@@ -1,0 +1,35 @@
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Casts\Attribute;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
+
+class Modality extends Model
+{
+    use HasFactory;
+
+    protected $fillable = ['code', 'name', 'abbreviature', 'type', 'description', 'start_graduation', 'end_graduation', 'state'];
+
+    /**
+     * Interact with the user's first name.
+     *
+     * @param  string  $value
+     * @return \Illuminate\Database\Eloquent\Casts\Attribute
+     */
+    protected function name(): Attribute
+    {
+        return Attribute::make(
+            set: fn ($value) => mb_strtoupper($value),
+        );
+    }
+
+    public function requirements(){
+    	return $this->belongsToMany(Requirement::class)->withPivot('order', 'mandatory', 'state')->orderByPivot('order');
+    }
+
+    public function payment_types(){
+    	return $this->belongsToMany(PaymentType::class)->withPivot('order', 'amount', 'amount_by_registered', 'check_out', 'state')->orderByPivot('order');
+    }
+}

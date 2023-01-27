@@ -1,0 +1,73 @@
+<?php
+
+namespace App\Models;
+
+use App\Casts\CheckStateSanctionedPerson;
+use Illuminate\Database\Eloquent\Casts\Attribute;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
+
+class Person extends Model
+{
+    use HasFactory;
+
+    protected $fillable = [
+        'document_type_id',
+        'document_number',
+        'only_one_lastname',
+        'first_surname',
+        'second_surname',
+        'name',
+        'civil_status',
+        'married_name',
+        'gender',
+        'country_birth_id',
+        'nationality_id',
+        'ubigeo_birth_id',
+        'birthdate',
+        'disabled',
+        'cellphone',
+        'phone',
+        'email',
+        'ubigeo_address_id',
+        'address',
+        'graduation_year',
+        'country_school_id',
+        'school_id',
+        'school_name',
+        'post_unu',
+        'post_others',
+        'mother_tongue',
+        'native_language_id',
+        'foreign_language_id',
+        'photo',
+    ];
+
+    protected $appends = ['state'];
+
+    protected function first_surname(): Attribute
+    {
+        return Attribute::make(
+            set: fn ($value) => mb_strtoupper($value),
+        );
+    }
+
+    protected function second_surname(): Attribute
+    {
+        return Attribute::make(
+            set: fn ($value) => mb_strtoupper($value),
+        );
+    }
+
+    protected function name(): Attribute
+    {
+        return Attribute::make(
+            set: fn ($value) => mb_strtoupper($value),
+        );
+    }
+
+    protected $casts = [
+        'state' => CheckStateSanctionedPerson::class
+    ];
+
+}

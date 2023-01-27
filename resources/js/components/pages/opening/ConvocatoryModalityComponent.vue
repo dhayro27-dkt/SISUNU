@@ -1,0 +1,516 @@
+<template>
+    <div>
+        <div class="card">
+            <div class="card-header">
+                <h5 class="card-title mb-0">Modalidades</h5>
+            </div>
+            <div class="card-body">
+                <div class="row mb-3">
+                    <div class="col-5 col-md-6">
+                        <button class="btn btn-primary" @click="showModal(0)">
+                            <i class="fas fa-circle-plus"></i>
+                            AGREGAR
+                        </button>
+                    </div>
+
+                    <div class="col-7 col-md-6">
+                        <div class="input-group d-flex justify-content-end">
+                            <div class="input-group">
+                                <input type="text" class="form-control" placeholder="Buscar por nombre de proceso" v-model="searchData.name" @keyup.enter="search()">
+                                <button class="btn btn-primary" type="button" @click="search()">BUSCAR</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="table-responsive" ref="tableContainer">
+                    <table class="table table-sm table-hover table-bordered">
+                        <thead>
+                            <tr class="text-center" style="vertical-align: middle;">
+                                <th rowspan="2">Modalidad</th>
+                                <th rowspan="2">Lugares de Inscripción</th>
+                                <th rowspan="2">Fecha de Examen</th>
+                                <th colspan="2">Año de egreso</th>
+                                <th colspan="2">Regularización de documentos</th>
+                                <th colspan="2">Entrega de constancia de ingreso</th>
+                                <th rowspan="2" colspan="3">Acciones</th>
+                            </tr>
+                            <tr class="text-center" style="vertical-align: middle;">
+                                <th>Mínimo</th>
+                                <th>Máximo</th>
+                                <th>Inicio</th>
+                                <th>Fin</th>
+                                <th>Inicio</th>
+                                <th>Fin</th>
+                            </tr>
+                        </thead>
+                        <tbody class="text-center">
+                            <tr v-for="(m, i) in data" :key="i" :class="{'bgGreenLight': (cmId == m.id) && stateConfig}">
+                                <td>{{ m.modality.name }}</td>
+                                <td>
+                                    <span v-for="(p, j) in m.places" :key="j" class="badge ms-1" :class="bgBadge[j]">{{ p }}</span>
+                                </td>
+                                <td>{{ dateFormat(m.exam_date, 'DD/MM/YYYY') }}</td>
+                                <td>{{ m.min_year_graduation }}</td>
+                                <td>{{ m.max_year_graduation }}</td>
+                                <td>{{ dateFormat(m.start_date_documents, 'DD/MM/YYYY hh:mm:ss') }}</td>
+                                <td>{{ dateFormat(m.end_date_documents, 'DD/MM/YYYY hh:mm:ss') }}</td>
+                                <td>{{ dateFormat(m.start_date_constancies, 'DD/MM/YYYY hh:mm:ss') }}</td>
+                                <td>{{ dateFormat(m.end_date_constancies, 'DD/MM/YYYY hh:mm:ss') }}</td>
+                                <td class="table-action">
+                                    <a @click.prevent="changeStateConfigFn(m)">
+                                        <vue-feather
+                                            type="settings"
+                                        ></vue-feather>
+                                    </a>
+                                </td>
+                                <td class="table-action">
+                                    <a
+                                        href="#"
+                                        title="Editar"
+                                        @click.prevent="
+                                            showModal(1, m, i)
+                                        "
+                                    >
+                                        <vue-feather
+                                            type="edit-2"
+                                        ></vue-feather>
+                                    </a>
+                                </td>
+                                <td class="table-action">
+                                    <a
+                                        href="#"
+                                        title="Eliminar"
+                                        @click.prevent="
+                                            destroy(convocatory.id)
+                                        "
+                                    >
+                                        <vue-feather
+                                            type="trash"
+                                        ></vue-feather>
+                                    </a>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Modal -->
+        <div class="modal fade" id="modalityIdModal" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1" aria-hidden="true" aria-labelledby="modalityModalLabel" ref="modalityModal" >
+            <div class="modal-dialog">
+                <div class="modal-content">
+                    <form
+                        @submit.prevent="
+                            condition
+                                ? update()
+                                : store()
+                        "
+                        ref="formContainer"
+                    >
+                        <div class="modal-header">
+                            <h5 class="modal-title" id="modalityModalLabel">{{ condition ? 'Modificar' : 'Agregar' }} modalidad {{condition ? '('+modality.name+')' : ''}}</h5>
+                            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                        </div>
+                        <div class="modal-body">
+                            <div class="row">
+                                <div class="mb-3 col-md-12" v-if="!condition">
+                                    <label for="modality_id" class="form-label">Modalidad de admisión:</label>
+                                    <select class="form-select" v-model="dataModality.modality_id"  :class="{ 'is-invalid': errors.modality_id }">
+                                        <option v-for="(r, i) in modalities" :value="r.id" :key="i">{{ r.name }}</option>
+                                    </select>
+                                    <div class="invalid-feedback" v-if="errors.modality_id">
+                                        {{ errors.modality_id[0] }}
+                                    </div>
+                                </div>
+                                <div class="mb-3 col-md-12">
+                                    <label for="exam_date" class="form-label">Fecha de Examen</label>
+                                    <input type="date" v-model="dataModality.exam_date" class="form-control" id="exam_date" :class="{ 'is-invalid': errors.exam_date }"/>
+                                    <div class="invalid-feedback" v-if="errors.exam_date">
+                                        {{ errors.exam_date[0] }}
+                                    </div>
+                                </div>
+                                <div class="mb-3 col-md-6">
+                                    <label for="min_year_graduation" class="form-label">Mínimo año de egreso</label>
+                                    <input type="text" v-model="dataModality.min_year_graduation" class="form-control" id="min_year_graduation" :class="{ 'is-invalid': errors.min_year_graduation }"/>
+                                    <div class="invalid-feedback" v-if="errors.min_year_graduation">
+                                        {{ errors.min_year_graduation[0] }}
+                                    </div>
+                                </div>
+                                <div class="mb-3 col-md-6">
+                                    <label for="max_year_graduation" class="form-label">Máximo año de egreos</label>
+                                    <input type="text" v-model="dataModality.max_year_graduation" class="form-control" id="max_year_graduation" :class="{ 'is-invalid': errors.max_year_graduation }"/>
+                                    <div class="invalid-feedback" v-if="errors.max_year_graduation">
+                                        {{ errors.max_year_graduation[0] }}
+                                    </div>
+                                </div>
+                                <div class="col-md-12 mt-2" style="font-weight: bold;">
+                                    <label for="document_regularization_date w-100" class="form-label">REGULARIZACIÓN DE DOCUMENTOS</label>
+                                </div>
+                                <div class="mb-3 col-md-6">
+                                    <label for="start_date_documents" class="form-label">Fecha de Inicio</label>
+                                    <input type="datetime-local" v-model="dataModality.start_date_documents" class="form-control" id="start_date_documents" :class="{ 'is-invalid': errors.start_date_documents }" :max="dataModality.end_date_documents" step="1"/>
+                                    <div class="invalid-feedback" v-if="errors.start_date_documents">
+                                        {{ errors.start_date_documents[0] }}
+                                    </div>
+                                </div>
+                                <div class="mb-3 col-md-6">
+                                    <label for="end_date_documents" class="form-label">Fecha de Finalización</label>
+                                    <input type="datetime-local" v-model="dataModality.end_date_documents" class="form-control" id="end_date_documents" :class="{ 'is-invalid': errors.end_date_documents }" :min="dataModality.start_date_documents" step="1"/>
+                                    <div class="invalid-feedback" v-if="errors.end_date_documents">
+                                        {{ errors.end_date_documents[0] }}
+                                    </div>
+                                </div>
+                                <div class="col-md-12 mt-2" style="font-weight: bold;">
+                                    <label for="document_regularization_date" class="form-label">ENTREGA DE CONSTANCIAS DE INGRESO</label>
+                                </div>
+                                <div class="mb-3 col-md-6">
+                                    <label for="start_date_constancies" class="form-label">Fecha de Inicio</label>
+                                    <input type="datetime-local" v-model="dataModality.start_date_constancies" class="form-control" id="start_date_constancies" :class="{ 'is-invalid': errors.start_date_constancies }" :max="dataModality.end_date_constancies" step="1"/>
+                                    <div class="invalid-feedback" v-if="errors.start_date_constancies">
+                                        {{ errors.start_date_constancies[0] }}
+                                    </div>
+                                </div>
+                                <div class="mb-3 col-md-6">
+                                    <label for="end_date_constancies" class="form-label">Fecha de Finalización</label>
+                                    <input type="datetime-local" v-model="dataModality.end_date_constancies" class="form-control" id="end_date_constancies" :class="{ 'is-invalid': errors.end_date_constancies }" :min="dataModality.start_date_constancies" step="1"/>
+                                    <div class="invalid-feedback" v-if="errors.end_date_constancies">
+                                        {{ errors.end_date_constancies[0] }}
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="modal-footer">
+                            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                            <button type="submit" class="btn btn-primary">
+                                {{ condition ? "Modificar" : "Guardar" }}
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</template>
+
+<script>
+    import { ref, onMounted } from "vue";
+    import { useLoading } from "vue-loading-overlay";
+    import { Modal } from "bootstrap";
+    import moment from 'moment';
+
+    export default {
+        name: "ConvocatoryModalityComponent",
+        props: {
+            convocatory: Object,
+            stateConfig: Boolean,
+            modality: Object,
+        },
+        emits: ["changeStateConfig"],
+        setup(props, context) {
+            const data = ref({});
+            const bgBadge = ref(['badge-primary-light', 'badge-success-light', 'badge-info-light', 'badge-secondary-light', 'badge-warning-light', 'badge-dark-light']);
+            const modalities = ref([]);
+            const places = ref([]);
+            const searchData = ref({
+                name: null,
+            });
+            const dataModality = ref({
+                id: null,
+                name: null,
+                exam_date: null,
+                start_date_documents: null,
+                end_date_documents: null,
+                start_date_constancies: null,
+                end_date_constancies: null,
+                order: null,
+                convocatory_id: props.convocatory.id,
+                modality_id: null,
+                min_year_graduation: null,
+                max_year_graduation: null,
+                places: null,
+                created_at: null,
+                updated_at: null,
+                indice: null,
+            });
+            const pagination = ref({
+                current_page: null,
+                last_page: null,
+                path: null,
+                from: null,
+                to: null,
+                total: null,
+            });
+            const config = ref(false);
+            const query = ref("");
+            const errors = ref({});
+            const condition = ref(null); /* 1: edit; 2: save; 3: search */
+            const formContainer = ref(null);
+            const tableContainer = ref(null);
+            const $loading = useLoading();
+            const modalityModal = ref(null);
+            const cmId = ref(props.modality.cm_id);
+
+            let thisModal = null;
+
+            onMounted(() => {
+                getData();
+                getmodalities();
+                getplaces();
+                thisModal = new Modal(modalityModal.value);
+            });
+
+            const changeStateConfigFn = (m) => {
+                cmId.value = m.id;
+                context.emit("changeStateConfig", {cm_id: m.id, modality_id: m.modality_id, name: m.modality.name});
+            }
+
+            const notyfSuccess = (text) => {
+                notyf.success({
+                    message: text,
+                    position: {
+                        x: "right",
+                        y: "top",
+                    },
+                    type: "success",
+                });
+            }
+
+            const notyfError = () => {
+                notyf.error({
+                    message: "Sucedió un error...",
+                    position: {
+                        x: "right",
+                        y: "top",
+                    },
+                });
+            };
+
+            const loading = (fullpage, container = null) => {
+                return $loading.show({
+                    loader: "dots",
+                    color: "#4965F1",
+                    container: fullpage ? null : container,
+                    height: 50,
+                    width: 50,
+                    canCancel: false,
+                });
+            };
+
+            const showModal = (c, data = null, i = null) => {
+                clear();
+                condition.value = c;
+                thisModal.show();
+                if(c){
+                    dataModality.value.id = data.id;
+                    dataModality.value.name = data.modality.abbreviature;
+                    dataModality.value.start_date_documents = data.start_date_documents;
+                    dataModality.value.end_date_documents = data.end_date_documents;
+                    dataModality.value.exam_date = data.exam_date;
+                    dataModality.value.start_date_constancies = data.start_date_constancies;
+                    dataModality.value.end_date_constancies = data.end_date_constancies;
+                    dataModality.value.convocatory_id = data.convocatory_id;
+                    dataModality.value.modality_id = data.modality_id;
+                    dataModality.value.min_year_graduation = data.min_year_graduation;
+                    dataModality.value.max_year_graduation = data.max_year_graduation;
+                    dataModality.value.indice = i;
+                    dataModality.value.places = data.places;
+                }
+            };
+
+            const clear = () => {
+                condition.value = null;
+                errors.value = {};
+                dataModality.value.id = null;
+                dataModality.value.name = null;
+                dataModality.value.start_date_documents = null;
+                dataModality.value.end_date_documents = null;
+                dataModality.value.exam_date = null;
+                dataModality.value.start_date_constancies = null;
+                dataModality.value.end_date_constancies = null;
+                dataModality.value.modality_id = null;
+                dataModality.value.min_year_graduation = null;
+                dataModality.value.max_year_graduation = null;
+                dataModality.value.indice = null;
+            };
+
+            const dateFormat = (date, format) => {
+                return moment(date).format(format);
+            };
+
+            const getData = () => {
+                const loader = loading(false, tableContainer.value);
+                axios
+                    .get(
+                        "/opening/convocatories/"+props.convocatory.id+"/modalities/alldata"
+                    )
+                    .then((response) => {
+                        data.value = response.data;
+                        loader.hide();
+                    }).catch((error) => {
+                        console.log(error);
+                        notyfError();
+                        loader.hide();
+                    });
+            };
+
+            const getmodalities = () => {
+                axios
+                    .get("/opening/processes/"+props.convocatory.process.id+"/modalities")
+                    .then((response) => {
+                        modalities.value = response.data;
+                    }).catch((error) => {
+                        console.log(error);
+                        notyfError();
+                    });
+            }
+
+            const getplaces = () => {
+                axios
+                    .get("/registers/places/get-data-enable")
+                    .then((response) => {
+                        places.value = response.data;
+                    }).catch((error) => {
+                        console.log(error);
+                        notyfError();
+                    });
+            }
+
+            const updatePagination = (res) => {
+                let data = {
+                    current_page: res.current_page,
+                    last_page: res.last_page,
+                    path: res.path,
+                    from: res.from,
+                    to: res.to,
+                    total: res.total,
+                };
+
+                pagination.value = data;
+            };
+
+            const store = () => {
+                const loader = loading(false, formContainer.value);
+                axios
+                .post("/opening/convocatories/"+props.convocatory.id+"/modalities", dataModality.value)
+                .then((response) => {
+                    pagination.value.current_page = 1;
+                    getData();
+                    getmodalities();
+                    clear();
+                    notyfSuccess(response.data.message);
+                    loader.hide();
+                    thisModal.hide();
+                })
+                .catch((error) => {
+                    if (error.response.status === 422) errors.value = error.response.data.errors;
+                    else notyfError();
+                    loader.hide();
+                });
+            };
+
+            const update = () => {
+                const loader = loading(null, formContainer.value);
+                axios
+                    .put("/opening/convocatories/modalities/"+dataModality.value.id+"/", dataModality.value)
+                    .then((response) => {
+                        getData();
+                        clear();
+                        notyfSuccess(response.data.message);
+                        loader.hide();
+                        thisModal.hide();
+                    })
+                    .catch((error) => {
+                        if (error.response.status === 422) errors.value = error.response.data.errors;
+                        else notyfError();
+                        loader.hide();
+                    });
+            };
+
+            const search = () => {
+                const loader = loading(false, tableContainer.value);
+                axios.post("/registers/modalities/"+props.convocatory.id+"/payment-types/search", {name: searchData.value.name})
+                    .then((response) => {
+                        data.value = response.data.data;
+                        updatePagination(response.data);
+                        loader.hide();
+                    }).catch((error) => {
+                        notyfError();
+                        loader.hide();
+                    });
+            };
+
+            const destroy = (id) => {
+                Swal.fire({
+                    title: "Seguro que desea eliminar?",
+                    text: "No podrás revertir esto!",
+                    icon: "warning",
+                    showCancelButton: true,
+                    showConfirmButton: true,
+                    cancelButtonColor: "#909497",
+                    cancelButtonText: "Cancelar",
+                    confirmButtonColor: "#E74C3C",
+                    confirmButtonText: "Confirmar",
+                    reverseButtons: true,
+                }).then((result) => {
+                    if (result.value) {
+                        const loader = loading(false, tableContainer.value);
+                        axios({
+                            method: 'DELETE',
+                            url: "/registers/modalities/"+props.convocatory.id+"/payment-types/" + id + "/delete",
+                            data: {
+                                payment_type_id: id,
+                            }
+                        }).then(response => {
+                            clear();
+                            getData();
+                            getmodalities();
+                            notyfSuccess(response.data.message);
+                            loader.hide();
+                        }).catch(e => {
+                            notyfError();
+                            loader.hide();
+                        })
+                    }
+                });
+            };
+
+            return {
+                data,
+                places,
+                modalities,
+                dataModality,
+                searchData,
+                pagination,
+                query,
+                errors,
+                modalityModal,
+                thisModal,
+                condition,
+                formContainer,
+                tableContainer,
+                config,
+                cmId,
+                bgBadge,
+                changeStateConfigFn,
+                notyfError,
+                showModal,
+                clear,
+                dateFormat,
+                getData,
+                store,
+                update,
+                search,
+                destroy,
+            };
+        },
+    };
+</script>
+
+<style scoped>
+    .bgGreenLight{
+        background: #FCF3CF;
+    }
+</style>
+

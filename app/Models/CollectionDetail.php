@@ -1,0 +1,34 @@
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Casts\Attribute;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
+
+class CollectionDetail extends Model
+{
+    use HasFactory;
+
+    protected $fillable = [
+        'customer_name', 'references', 'source_amount', 'amount_deposited', 'delinquent_amount', 'payment_office', 'movement_number', 'payment_date',
+        'value_type', 'input_channel', 'data_details', 'observation', 'state', 'account_id', 'collection_id'
+    ];
+
+    //observe this model being deleted and delete the child shifts
+
+    protected function amountDeposited(): Attribute
+    {
+        return Attribute::make(
+            get: fn ($value) => number_format($value, 2)
+        );
+    }
+
+    public function account(){
+        return $this->belongsTo(Account::class);
+    }
+
+    public function collection(){
+        return $this->belongsTo(Collection::class);
+    }
+}

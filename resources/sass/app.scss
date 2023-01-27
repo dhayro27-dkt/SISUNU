@@ -1,0 +1,95 @@
+// // Fonts
+// @import url('https://fonts.bunny.net/css?family=Nunito');
+
+// // Variables
+// @import 'variables';
+
+// // Bootstrap
+// @import 'bootstrap/scss/bootstrap';
+@import 'vue-select/dist/vue-select.css';
+
+// Variables
+@import "../template/scss/variables/app";
+
+// Bootstrap
+@import "bootstrap/scss/bootstrap";
+
+// Theme mixins
+@import "../template/scss/mixins/badge";
+@import "../template/scss/mixins/button";
+@import "../template/scss/mixins/modal";
+@import "../template/scss/mixins/switch";
+@import "../template/scss/mixins/tabs";
+@import "../template/scss/mixins/theme";
+
+// Theme components
+@import "../template/scss/components/accordion";
+@import "../template/scss/components/alert";
+@import "../template/scss/components/avatar";
+@import "../template/scss/components/badges";
+@import "../template/scss/components/buttons";
+@import "../template/scss/components/card";
+@import "../template/scss/components/chart";
+@import "../template/scss/components/chat";
+@import "../template/scss/components/content";
+@import "../template/scss/components/dropdown";
+@import "../template/scss/components/feather";
+@import "../template/scss/components/footer";
+@import "../template/scss/components/forms";
+@import "../template/scss/components/hamburger";
+@import "../template/scss/components/list-group";
+@import "../template/scss/components/main";
+@import "../template/scss/components/modal";
+@import "../template/scss/components/navbar";
+@import "../template/scss/components/pagination";
+@import "../template/scss/components/progress";
+@import "../template/scss/components/reboot";
+@import "../template/scss/components/settings";
+@import "../template/scss/components/sidebar";
+@import "../template/scss/components/sizing";
+@import "../template/scss/components/stat";
+@import "../template/scss/components/tables";
+@import "../template/scss/components/tabs";
+@import "../template/scss/components/timeline";
+@import "../template/scss/components/type";
+@import "../template/scss/components/wrapper";
+
+// Theme utilities
+@import "../template/scss/utilities/background";
+@import "../template/scss/utilities/cursors";
+@import "../template/scss/utilities/overflow";
+
+// 3rd party plugins
+$fa-font-path : "@fortawesome/fontawesome-free-webfonts/webfonts";
+@import "@fortawesome/fontawesome-free/scss/brands";
+@import "@fortawesome/fontawesome-free/scss/fontawesome";
+@import "@fortawesome/fontawesome-free/scss/regular";
+@import "@fortawesome/fontawesome-free/scss/solid";
+
+// @import 'datatables.net-dt';
+@import 'datatables.net-bs5';
+// @import "~apexcharts/src/assets/apexcharts";
+// @import "choices.js/src/styles/choices";
+// @import "datatables.net-bs5/css/dataTables.bootstrap5";
+// @import "datatables.net-buttons-bs5/css/buttons.bootstrap5";
+// @import "datatables.net-responsive-bs5/css/responsive.bootstrap5";
+// @import "datatables.net-fixedheader-bs5/css/fixedHeader.bootstrap5";
+// @import "~dragula/dist/dragula";
+@import "flatpickr/dist/flatpickr";
+// @import "~fullcalendar/main";
+// @import "~jsvectormap/dist/css/jsvectormap";
+// @import "~quill/dist/quill.bubble";
+// @import "~quill/dist/quill.snow";
+@import "simplebar/dist/simplebar";
+// @import "~notyf/notyf.min";
+
+// 3rd party plugin styles
+@import "../template/scss/vendor/datatables-select";
+@import "../template/scss/vendor/datatables-fixedHeader";
+@import "../template/scss/vendor/choices";
+@import "../template/scss/vendor/flatpickr";
+@import "../template/scss/vendor/fullcalendar";
+@import "../template/scss/vendor/highlight";
+@import "../template/scss/vendor/jsvectormap";
+@import "../template/scss/vendor/quill";
+@import "../template/scss/vendor/simplebar";

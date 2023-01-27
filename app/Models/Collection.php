@@ -1,0 +1,32 @@
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Casts\Attribute;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\Storage;
+
+class Collection extends Model
+{
+    use HasFactory;
+
+    protected $fillable = [
+        'description', 'ruc', 'class_code', 'type_currency', 'date_process', 'collection_account', 'data_headboard', 'total_records',
+        'total_payments', 'total_deposits', 'total_arrears', 'data_totals', 'file_url', 'total_validated'
+    ];
+
+    protected $appends = ['percentage'];
+
+    protected function percentage(): Attribute
+    {
+        return Attribute::make(
+            get: fn ($value, $attributes) => floor(($attributes['total_validated']/$attributes['total_records'])*100)
+        );
+    }
+
+    public function collection_details(){
+        return $this->hasMany(CollectionDetail::class);
+    }
+
+}

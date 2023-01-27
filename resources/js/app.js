@@ -1,0 +1,88 @@
+import './bootstrap';
+
+import { createApp } from "vue";
+import { Notyf } from 'notyf';
+import VueFeather from 'vue-feather';
+import swal from 'sweetalert2';
+import 'notyf/notyf.min.css';
+import DataTable from 'datatables.net-vue3';
+import DataTableBs5 from 'datatables.net-bs5';
+import vSelect from 'vue-select';
+// import Select from 'datatables.net-select';
+// DataTable.use(Select);
+DataTable.use(DataTableBs5);
+
+import { tooltip } from './components/directives/tooltip';
+
+import PaginationComponent from "./components/partials/PaginationComponent.vue";
+import PlaceComponent from "./components/pages/registers/PlaceComponent.vue";
+import DocumentTypeComponent from "./components/pages/registers/DocumentTypeComponent.vue";
+import CountryComponent from "./components/pages/registers/CountryComponent.vue";
+import NationalityComponent from "./components/pages/registers/NationalityComponent.vue";
+import ForeignLanguageComponent from "./components/pages/registers/ForeignLanguageComponent.vue";
+import NativeLanguageComponent from "./components/pages/registers/NativeLanguageComponent.vue";
+import UbigeoComponent from "./components/pages/registers/UbigeoComponent.vue";
+import SchoolComponent from "./components/pages/registers/SchoolComponent.vue";
+import QuestionComponent from "./components/pages/registers/QuestionComponent.vue";
+import AlternativeComponent from "./components/pages/registers/AlternativeComponent.vue";
+import RequirementComponent from "./components/pages/registers/RequirementComponent.vue";
+import PaymentTypeComponent from "./components/pages/registers/PaymentTypeComponent.vue";
+import ModalityComponent from "./components/pages/registers/ModalityComponent.vue";
+import ModalityRequirementComponent from "./components/pages/registers/ModalityRequirementComponent.vue";
+import ModalityPaymentTypeComponent from "./components/pages/registers/ModalityPaymentTypeComponent.vue";
+import AreaComponent from "./components/pages/registers/AreaComponent.vue";
+import CareerComponent from "./components/pages/registers/CareerComponent.vue";
+import HeadquarterComponent from "./components/pages/registers/HeadquarterComponent.vue";
+import CareerHeadquarterComponent from "./components/pages/registers/CareerHeadquarterComponent.vue";
+import PaymentConceptComponent from "./components/pages/payments/PaymentConceptComponent.vue";
+import PaymentEntityComponent from "./components/pages/payments/PaymentEntityComponent.vue";
+import AccountComponent from "./components/pages/payments/AccountComponent.vue";
+import CollectionComponent from "./components/pages/payments/CollectionComponent.vue";
+import DepositComponent from "./components/pages/payments/DepositComponent.vue";
+import ProcessComponent from "./components/pages/opening/ProcessComponent.vue";
+import ProcessVacancyComponent from "./components/pages/opening/ProcessVacancyComponent.vue";
+import ConvocatoryComponent from "./components/pages/opening/ConvocatoryComponent.vue";
+import ConvocatorySettingsComponent from "./components/pages/opening/ConvocatorySettingsComponent.vue";
+
+const app = createApp({});
+window.Swal = swal;
+window.notyf = new Notyf();
+
+app.directive('tooltip', tooltip)
+
+app.component('v-select', vSelect);
+app.component(VueFeather.name, VueFeather);
+app.component('pagination', PaginationComponent);
+app.component('DataTable', DataTable);
+app.component('registers-document-types', DocumentTypeComponent);
+app.component('registers-places', PlaceComponent);
+app.component('registers-countries', CountryComponent);
+app.component('registers-nationalities', NationalityComponent);
+app.component('registers-foreign-languages', ForeignLanguageComponent);
+app.component('registers-native-languages', NativeLanguageComponent);
+app.component('registers-ubigeos', UbigeoComponent);
+app.component('registers-schools', SchoolComponent);
+app.component('registers-questions', QuestionComponent);
+app.component('registers-alternatives', AlternativeComponent);
+app.component('registers-requirements', RequirementComponent);
+app.component('registers-payment-types', PaymentTypeComponent);
+app.component('registers-modalities', ModalityComponent);
+app.component('registers-modality-requirements', ModalityRequirementComponent);
+app.component('registers-modality-payment-types', ModalityPaymentTypeComponent);
+app.component('registers-areas', AreaComponent);
+app.component('registers-careers', CareerComponent);
+app.component('registers-headquarters', HeadquarterComponent);
+app.component('registers-careers-headquarters', CareerHeadquarterComponent);
+
+app.component('payments-payment-concepts', PaymentConceptComponent);
+app.component('payments-payment-entities', PaymentEntityComponent);
+app.component('payments-accounts', AccountComponent);
+app.component('payments-collections', CollectionComponent);
+app.component('payments-deposits', DepositComponent);
+
+app.component('opening-processes', ProcessComponent);
+app.component('opening-processes-vacancies', ProcessVacancyComponent);
+app.component('opening-convocatories', ConvocatoryComponent);
+app.component('opening-convocatory-settings', ConvocatorySettingsComponent);
+
+app.mount('#app');

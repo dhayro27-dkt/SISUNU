@@ -1,0 +1,65 @@
+<?php
+
+namespace App\Models;
+
+use App\Casts\CheckState;
+use Illuminate\Database\Eloquent\Casts\Attribute;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
+
+class Convocatory extends Model
+{
+    use HasFactory;
+
+    protected $fillable = ['name', 'start_date', 'end_date', 'name_resolution_vacants', 'path_resolution_vacants',
+    'name_resolution_cronogram', 'path_resolution_cronogram', 'process_id', 'convocatory_id'];
+
+    protected $appends = ['url_resolution_vacants', 'url_resolution_cronogram', 'state'];
+
+    public function getUrlResolutionVacantsAttribute(){
+
+        if(isset($this->attributes['path_resolution_vacants'])) {
+            $path = route('convocatory.pdf', [$this->attributes['id'], 1]);
+            return $path;
+        }
+        return '';
+    }
+
+    public function getUrlResolutionCronogramAttribute(){
+
+        if(isset($this->attributes['path_resolution_cronogram'])) {
+            $path = route('convocatory.pdf', [$this->attributes['id'], 0]);
+            return $path;
+        }
+        return '';
+    }
+
+    protected function name(): Attribute
+    {
+        return Attribute::make(
+            set: fn ($value) => mb_strtoupper($value),
+        );
+    }
+
+    protected function nameResolutionVacants(): Attribute
+    {
+        return Attribute::make(
+            set: fn ($value) => mb_strtoupper($value),
+        );
+    }
+
+    protected function nameResolutionCronogram(): Attribute
+    {
+        return Attribute::make(
+            set: fn ($value) => mb_strtoupper($value),
+        );
+    }
+
+    public function process(){
+        return $this->belongsTo(Process::class);
+    }
+
+    protected $casts = [
+        'state' => CheckState::class
+    ];
+}

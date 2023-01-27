@@ -1,0 +1,37 @@
+<?php
+
+namespace App\Models;
+
+use App\Casts\CheckStateExtemporaneousInscription;
+use App\Casts\CheckStateModalityPlaceInscription;
+use App\Casts\CheckStateTimeInscription;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
+
+class ConvocatoryModalityPlace extends Model
+{
+    use HasFactory;
+
+    protected $fillable = ['convocatory_modality_id', 'place_id', 'exam_place_id', 'start_date', 'end_date', 'start_time', 'end_time', 'exists_extemporaneous',
+    'start_date_extemporaneous', 'end_date_extemporaneous', 'amount_extemporaneous', 'is_public', 'inscription_type', 'inscription_url'];
+
+    protected $appends = ['state_inscription', 'state_time_inscription', 'state_extemporaneous'];
+
+    public function place(){
+        return $this->belongsTo(Place::class)->select('id', 'name');
+    }
+
+    public function convocatory_modality(){
+        return $this->belongsTo(ConvocatoryModality::class);
+    }
+
+    public function exam_place(){
+        return $this->belongsTo(Place::class, 'exam_place_id')->select('id', 'name');
+    }
+
+    protected $casts = [
+        'state_inscription' => CheckStateModalityPlaceInscription::class,
+        'state_time_inscription' => CheckStateTimeInscription::class,
+        'state_extemporaneous' => CheckStateExtemporaneousInscription::class,
+    ];
+}

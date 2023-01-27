@@ -1,0 +1,108 @@
+<?php
+
+namespace App\Http\Controllers\Payments;
+
+use App\Http\Controllers\Controller;
+use App\Http\Requests\PaymentConceptRequest;
+use App\Models\PaymentConcept;
+use Illuminate\Http\Request;
+
+class PaymentConceptController extends Controller
+{
+    /**
+     * Display a listing of the resource.
+     *
+     * @return \Illuminate\Http\Response
+     */
+    public function index()
+    {
+        return view('pages.payments.payment_concepts.index');
+    }
+
+    public function getAllData()
+    {
+        $payment_concepts = PaymentConcept::paginate(5);
+        return response()->json($payment_concepts, 200);
+    }
+
+    public function search(Request $request)
+    {
+        $payment_concepts = PaymentConcept::where('description', 'LIKE', '%' . $request->description . '%')->paginate(5);
+        return response()->json($payment_concepts, 200);
+    }
+
+    public function getDataEnable()
+    {
+        $payment_concepts = PaymentConcept::where('state', 1)->get();
+        return response()->json($payment_concepts, 200);
+    }
+
+    /**
+     * Show the form for creating a new resource.
+     *
+     * @return \Illuminate\Http\Response
+     */
+    public function create()
+    {
+        //
+    }
+
+    /**
+     * Store a newly created resource in storage.
+     *
+     * @param  \Illuminate\Http\Request  $request
+     * @return \Illuminate\Http\Response
+     */
+    public function store(PaymentConceptRequest $request)
+    {
+        $payment_concepts = PaymentConcept::create($request->all());
+        return response()->json(['data' => $payment_concepts, 'message' => 'Se guardó con éxito!'], 200);
+    }
+
+    /**
+     * Display the specified resource.
+     *
+     * @param  int  $id
+     * @return \Illuminate\Http\Response
+     */
+    public function show($id)
+    {
+        //
+    }
+
+    /**
+     * Show the form for editing the specified resource.
+     *
+     * @param  int  $id
+     * @return \Illuminate\Http\Response
+     */
+    public function edit($id)
+    {
+        //
+    }
+
+    /**
+     * Update the specified resource in storage.
+     *
+     * @param  \Illuminate\Http\Request  $request
+     * @param  int  $id
+     * @return \Illuminate\Http\Response
+     */
+    public function update(PaymentConceptRequest $request, PaymentConcept $payment_concept)
+    {
+        $payment_concept->update($request->all());
+        return response()->json(['data' => $payment_concept, 'message' => 'Se guardó con éxito!'], 200);
+    }
+
+    /**
+     * Remove the specified resource from storage.
+     *
+     * @param  int  $id
+     * @return \Illuminate\Http\Response
+     */
+    public function destroy(PaymentConcept $payment_concept)
+    {
+        $payment_concept->delete();
+        return response()->json(['message' => 'Se eliminó con éxito!'], 200);
+    }
+}
