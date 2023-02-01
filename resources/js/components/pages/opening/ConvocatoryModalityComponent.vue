@@ -26,12 +26,14 @@
                     <table class="table table-sm table-hover table-bordered">
                         <thead>
                             <tr class="text-center" style="vertical-align: middle;">
+                                <th rowspan="2"></th>
                                 <th rowspan="2">Modalidad</th>
                                 <th rowspan="2">Lugares de Inscripción</th>
                                 <th rowspan="2">Fecha de Examen</th>
-                                <th colspan="2">Año de egreso</th>
-                                <th colspan="2">Regularización de documentos</th>
-                                <th colspan="2">Entrega de constancia de ingreso</th>
+                                <th colspan="2">Año de graduación</th>
+                                <th colspan="2">Fecha de regularización de documentos</th>
+                                <th colspan="2">Fecha de entrega de constancia de ingreso</th>
+                                <th rowspan="2">Estado</th>
                                 <th rowspan="2" colspan="3">Acciones</th>
                             </tr>
                             <tr class="text-center" style="vertical-align: middle;">
@@ -45,6 +47,9 @@
                         </thead>
                         <tbody class="text-center">
                             <tr v-for="(m, i) in data" :key="i" :class="{'bgGreenLight': (cmId == m.id) && stateConfig}">
+                                <td class="table-action">
+                                    <i class="fas fa-circle" :style="{color: stateColor[m.state]}"></i>
+                                </td>
                                 <td>{{ m.modality.name }}</td>
                                 <td>
                                     <span v-for="(p, j) in m.places" :key="j" class="badge ms-1" :class="bgBadge[j]">{{ p }}</span>
@@ -94,6 +99,21 @@
                     </table>
                 </div>
             </div>
+            <div class="card-footer">
+                <strong>Leyenda:</strong>
+                <hr>
+                <div class="d-flex justify-content-between">
+                    <div>
+                        <i class="fas fa-circle" :style="{color: stateColor[1]}"></i> En Inscripción
+                    </div>
+                    <div>
+                        <i class="fas fa-circle" :style="{color: stateColor[2]}"></i> En Evaluación
+                    </div>
+                    <div>
+                        <i class="fas fa-circle" :style="{color: stateColor[0]}"></i> Culminado
+                    </div>
+                </div>
+            </div>
         </div>
 
         <!-- Modal -->
@@ -138,10 +158,21 @@
                                     </div>
                                 </div>
                                 <div class="mb-3 col-md-6">
-                                    <label for="max_year_graduation" class="form-label">Máximo año de egreos</label>
+                                    <label for="max_year_graduation" class="form-label">Máximo año de egreso</label>
                                     <input type="text" v-model="dataModality.max_year_graduation" class="form-control" id="max_year_graduation" :class="{ 'is-invalid': errors.max_year_graduation }"/>
                                     <div class="invalid-feedback" v-if="errors.max_year_graduation">
                                         {{ errors.max_year_graduation[0] }}
+                                    </div>
+                                </div>
+                                <div class="mb-3 col-md-12">
+                                    <label for="state" class="form-label">Estado</label>
+                                    <select v-model="dataModality.state" class="form-control" id="state" :class="{ 'is-invalid': errors.state }">
+                                        <option value="1">En Inscripción</option>
+                                        <option value="2">En Evaluación</option>
+                                        <option value="0">Culmino</option>
+                                    </select>
+                                    <div class="invalid-feedback" v-if="errors.state">
+                                        {{ errors.state[0] }}
                                     </div>
                                 </div>
                                 <div class="col-md-12 mt-2" style="font-weight: bold;">
@@ -216,6 +247,7 @@
             const searchData = ref({
                 name: null,
             });
+            const stateColor = ref(['#CB4335', '#1D8348', '#F1C40F']);
             const dataModality = ref({
                 id: null,
                 name: null,
@@ -230,6 +262,7 @@
                 min_year_graduation: null,
                 max_year_graduation: null,
                 places: null,
+                state: null,
                 created_at: null,
                 updated_at: null,
                 indice: null,
@@ -314,6 +347,7 @@
                     dataModality.value.modality_id = data.modality_id;
                     dataModality.value.min_year_graduation = data.min_year_graduation;
                     dataModality.value.max_year_graduation = data.max_year_graduation;
+                    dataModality.value.state = data.state;
                     dataModality.value.indice = i;
                     dataModality.value.places = data.places;
                 }
@@ -332,6 +366,7 @@
                 dataModality.value.modality_id = null;
                 dataModality.value.min_year_graduation = null;
                 dataModality.value.max_year_graduation = null;
+                dataModality.value.state = 1;
                 dataModality.value.indice = null;
             };
 
@@ -478,6 +513,7 @@
 
             return {
                 data,
+                stateColor,
                 places,
                 modalities,
                 dataModality,

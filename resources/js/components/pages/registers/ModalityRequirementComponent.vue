@@ -35,6 +35,7 @@
                                 <tr class="text-center">
                                     <th># Orden</th>
                                     <th style="text-align: left;">Requisito</th>
+                                    <th>Solicitar en inscripción:</th>
                                     <th>Es obligatorio?</th>
                                     <th>Estado</th>
                                     <th>Acciones</th>
@@ -47,6 +48,12 @@
                                 >
                                     <td> {{ req.pivot.order }} </td>
                                     <td style="text-align: justify"> {{ req.name }} </td>
+                                    <td>
+                                        <template v-if="req.pivot.required_registration == 1">PRESENCIAL</template>
+                                        <template v-else-if="req.pivot.required_registration == 2">VIRTUAL</template>
+                                        <template v-else-if="req.pivot.required_registration == 3">PRESENCIAL Y VIRTUAL </template>
+                                        <template v-else>-</template>
+                                    </td>
                                     <td> {{ req.pivot.mandatory ? 'SI' : 'NO'}} </td>
                                     <td>
                                         <span class="badge badge-success-light" v-if="req.pivot.state">ACTIVO</span>
@@ -120,6 +127,18 @@
                                         {{ errors.requirement_id[0] }}
                                     </div>
                                 </div>
+                                <div class="mb-3 col-md-12">
+                                    <label for="required_registration" class="form-label">Solicitar en digital al momento de la inscripción:</label>
+                                    <select class="form-select" v-model="requirement.pivot.required_registration"  :class="{ 'is-invalid': errors.required_registration }">
+                                        <option value="0">ELIGE</option>
+                                        <option value="1">PRESENCIAL</option>
+                                        <option value="2">VIRTUAL</option>
+                                        <option value="3">PRESENCIAL Y VIRTUAL</option>
+                                    </select>
+                                    <div class="invalid-feedback" v-if="errors.required_registration">
+                                        {{ errors.required_registration[0] }}
+                                    </div>
+                                </div>
                                 <div class="mb-3 col-md-6" v-if="condition">
                                     <label for="order" class="form-label">N° de Orden</label>
                                     <input type="text" v-model="requirement.pivot.order" class="form-control" id="order" :class="{ 'is-invalid': errors.order }"/>
@@ -180,6 +199,7 @@ export default {
             pivot: {
                 modality_id: props.modality.id,
                 requirement_id: null,
+                required_registration: 0,
                 order: null,
                 mandatory: 0,
                 state: 1,
@@ -253,6 +273,7 @@ export default {
                 requirement.value.pivot.requirement_id = data.pivot.requirement_id;
                 requirement.value.pivot.order = data.pivot.order;
                 requirement.value.pivot.mandatory = data.pivot.mandatory ? true : false;
+                requirement.value.pivot.required_registration = data.pivot.required_registration;
                 requirement.value.pivot.state = data.pivot.state;
                 requirement.value.indice = i;
             }
@@ -264,6 +285,7 @@ export default {
             requirement.value.name = "";
             requirement.value.pivot.requirement_id = null;
             requirement.value.pivot.order = null;
+            requirement.value.pivot.required_registration = 0;
             requirement.value.pivot.mandatory = 0;
             requirement.value.pivot.state = 1;
             requirement.value.indice = null;
@@ -316,6 +338,7 @@ export default {
                 modality_id: props.modality.id,
                 requirement_id: requirement.value.pivot.requirement_id,
                 mandatory: requirement.value.pivot.mandatory,
+                required_registration: requirement.value.pivot.required_registration,
             }
 
             const loader = loading(false, formContainer.value);
@@ -344,6 +367,7 @@ export default {
                 order: requirement.value.pivot.order,
                 state: requirement.value.pivot.state,
                 mandatory: requirement.value.pivot.mandatory,
+                required_registration: requirement.value.pivot.required_registration,
             }
             const loader = loading(null, formContainer.value);
             axios

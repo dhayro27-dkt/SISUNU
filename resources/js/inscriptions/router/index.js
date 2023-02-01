@@ -7,6 +7,7 @@ import AdmissionStepThreeView from '../views/admission/StepThreeView.vue';
 import AdmissionStepFourView from '../views/admission/StepFourView.vue';
 import AdmissionStepFiveView from '../views/admission/StepFiveView.vue';
 import AdmissionStepSixView from '../views/admission/StepSixView.vue';
+import AdmissionStepSevenView from '../views/admission/StepSevenView.vue';
 import NotFoundView from '../views/NotFoundView.vue';
 
 const routes = [
@@ -33,28 +34,54 @@ const routes = [
                 name: 'admission-step-two',
                 component: AdmissionStepTwoView,
                 meta: {
-                    requiresAuth: false,
+                    requiresAuth: true,
+                    requiresGuest: false,
                 }
             },
             {
                 path: 'step-three',
                 name: 'admission-step-three',
                 component: AdmissionStepThreeView,
+                meta: {
+                    requiresAuth: true,
+                    requiresGuest: false,
+                }
             },
             {
                 path: 'step-four',
                 name: 'admission-step-four',
                 component: AdmissionStepFourView,
+                meta: {
+                    requiresAuth: true,
+                    requiresGuest: false,
+                }
             },
             {
                 path: 'step-five',
                 name: 'admission-step-five',
                 component: AdmissionStepFiveView,
+                meta: {
+                    requiresAuth: true,
+                    requiresGuest: false,
+                }
             },
             {
                 path: 'step-six',
                 name: 'admission-step-six',
                 component: AdmissionStepSixView,
+                meta: {
+                    requiresAuth: true,
+                    requiresGuest: false,
+                }
+            },
+            {
+                path: 'step-seven',
+                name: 'admission-step-seven',
+                component: AdmissionStepSevenView,
+                meta: {
+                    requiresAuth: true,
+                    requiresGuest: false,
+                }
             }
         ]
     },

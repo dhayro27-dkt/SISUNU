@@ -13,7 +13,7 @@ return new class extends Migration
      */
     public function up()
     {
-        Schema::create('deposit_inscription', function (Blueprint $table) {
+        Schema::create('deposit_enrollment', function (Blueprint $table) {
             $table->primary(['deposit_id', 'enrollment_id']);
             $table->unsignedBigInteger('deposit_id');
             $table->foreign('deposit_id')->references('id')->on('deposits');
@@ -32,6 +32,6 @@ return new class extends Migration
      */
     public function down()
     {
-        Schema::dropIfExists('deposit_inscription');
+        Schema::dropIfExists('deposit_enrollment');
     }
 };

@@ -10,7 +10,7 @@ class Modality extends Model
 {
     use HasFactory;
 
-    protected $fillable = ['code', 'name', 'abbreviature', 'type', 'description', 'start_graduation', 'end_graduation', 'state'];
+    protected $fillable = ['code', 'name', 'abbreviature', 'university_origin', 'type', 'description', 'start_graduation', 'end_graduation', 'state'];
 
     /**
      * Interact with the user's first name.
@@ -26,7 +26,7 @@ class Modality extends Model
     }
 
     public function requirements(){
-    	return $this->belongsToMany(Requirement::class)->withPivot('order', 'mandatory', 'state')->orderByPivot('order');
+    	return $this->belongsToMany(Requirement::class)->withPivot('order', 'mandatory', 'required_registration', 'state')->orderByPivot('order');
     }
 
     public function payment_types(){

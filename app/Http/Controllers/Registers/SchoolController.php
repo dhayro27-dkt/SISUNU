@@ -47,6 +47,30 @@ class SchoolController extends Controller
         return response()->json($schools, 200);
     }
 
+    public function searchApi(Request $request)
+    {
+        $code = $request->code;
+        $name = $request->name;
+        $department = $request->department_index;
+        $province = $request->province_index;
+        $district = $request->district_id;
+        $school_type_id = $request->school_type_id;
+        $schools = School::with('ubigeo')
+                                ->where('school_type_id', $school_type_id)
+                                ->where('code', 'like', '%'.$code.'%')
+                                ->where('name', 'like', '%'.$name.'%')
+                                ->whereHas('ubigeo', function($q) use ($department, $province, $district){
+                                    if($department && $province && $district) $q->where('id', $district);
+                                    else if($department && $province) $q->where('code', 'like', $province.'%');
+                                    else $q->where('code', 'like', $department.'%');
+                                })
+                                ->limit(10)
+                                ->get();
+        // return $schools;
+
+        return response()->json($schools, 200);
+    }
+
     /**
      * Show the form for creating a new resource.
      *

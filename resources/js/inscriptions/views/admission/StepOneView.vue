@@ -40,12 +40,12 @@
                         </div>
                     </div>
                     <div class="d-flex justify-content-between">
-                        <router-link class="btn btn-secondary" :to="{name: 'home', params: {mode: $route.params.mode}}">Anterior</router-link>
+                        <router-link class="btn btn-secondary" :to="{name: 'home', params: {mode: $route.params.mode}}"><i class="fas fa-arrow-circle-left"></i> Anterior</router-link>
                         <button class="btn btn-success" type="button" v-if="btnLoading" disabled>
                             <span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span>
                             Cargando...
                         </button>
-                        <button class="btn btn-success" v-else>Continuar</button>
+                        <button class="btn btn-success" v-else>Continuar <i class="fas fa-arrow-circle-right"></i></button>
                     </div>
                 </div>
             </Form>
@@ -91,14 +91,16 @@ export default {
         const modalities = computed(() => store.state.modalities);
         const payment_types = computed(() => store.state.payment_types);
         const places = computed(() => store.state.places);
-        const dt_index = ref(null);
+        const dt_index = ref('');
         const data = ref({
             document_type_id: '',
             document_type_abbreviation: '',
             document_number: '',
             modality_id: '',
+            university_origin: '',
             payment_type_id: '',
-            cmp_id: ''
+            cmp_id: '',
+            cm_id: '',
         });
 
         const messageModal = ref(null);

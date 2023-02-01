@@ -86,6 +86,9 @@
                             Extranjeros</a>
                     </li>
                     <li class="sidebar-item">
+                        <a class="sidebar-link" href="{{ route('disabilities.index') }}">Discapacidades</a>
+                    </li>
+                    <li class="sidebar-item">
                         <a class="sidebar-link" href="{{ route('nationalities.index') }}">Nacionalidades</a>
                     </li>
                     <li class="sidebar-item">

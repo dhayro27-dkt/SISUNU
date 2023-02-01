@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Opening;
 
 use App\Http\Controllers\Controller;
 use App\Models\ConvocatoryModality;
+use App\Models\ConvocatoryModalityVacancy;
 use App\Models\ProcessVacancy;
 use Illuminate\Http\Request;
 
@@ -67,6 +68,28 @@ class ConvocatoryModalityVacancyController extends Controller
 
         foreach($cmv as $v){
             $data[$v->headquarter_id]['careers'][$v->career_id]['total'] = $v->total;
+        }
+
+        return response()->json($data, 200);
+    }
+
+    public function vacanciesByModalityForInscription($cm_id){
+        $modality_vacancies = ConvocatoryModalityVacancy::with('headquarter', 'career')
+                                                        ->where('convocatory_modality_id', $cm_id)
+                                                        ->orderby('headquarter_id')
+                                                        ->orderby('career_id')
+                                                        ->get();
+        $data = [];
+        foreach($modality_vacancies as $mv){
+            if($mv->available){
+                $data[$mv->headquarter_id]['id'] = $mv->headquarter_id;
+                $data[$mv->headquarter_id]['name'] = $mv->headquarter->name;
+                $data[$mv->headquarter_id]['careers'][] = array(
+                    'id' => $mv->id,
+                    'career_id' => $mv->career_id,
+                    'name' => $mv->career->name
+                );
+            }
         }
 
         return response()->json($data, 200);

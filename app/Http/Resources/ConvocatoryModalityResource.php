@@ -33,6 +33,7 @@ class ConvocatoryModalityResource extends JsonResource
             'order' => $this->order,
             'convocatory_id' => $this->convocatory_id,
             'modality_id' => $this->modality_id,
+            'state' => $this->state,
         ];
     }
 }

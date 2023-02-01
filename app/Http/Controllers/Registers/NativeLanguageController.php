@@ -24,6 +24,12 @@ class NativeLanguageController extends Controller
         return response()->json($laguages, 200);
     }
 
+    public function getDataEnable()
+    {
+        $laguages = NativeLanguage::get();
+        return response()->json($laguages, 200);
+    }
+
     public function search(Request $request)
     {
         $laguages = NativeLanguage::where('description', 'LIKE', '%' . $request->description . '%')->orderBy('id', 'desc')->paginate(5);

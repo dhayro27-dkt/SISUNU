@@ -33,7 +33,7 @@ class QuestionController extends Controller
 
     public function getAllDataforProduction()
     {
-        $questions = Question::with('alternatives')->orderBy('order', 'asc')->get()->toArray();
+        $questions = Question::with('alternatives')->withCount('alternatives')->orderBy('order', 'asc')->get()->toArray();
         $data = array();
 
         foreach($questions as $q){
@@ -55,14 +55,16 @@ class QuestionController extends Controller
                 $alternatives[] = array(
                     'id' => $a['id'],
                     'choice' => $a['choice'],
+                    'checked' => false,
                     'order' => $a['order'],
                     'exist_other_question' => $a['exist_other_question'],
-                    'other_question' => $this->getAlternatives($newquestion[0], $questions),
+                    'other_question' => $this->getAlternatives($newquestion[1], $questions),
                 );
             }else{
                 $alternatives[] = array(
                     'id' => $a['id'],
                     'choice' => $a['choice'],
+                    'checked' => false,
                     'order' => $a['order'],
                     'exist_other_question' => $a['exist_other_question'],
                     'other_question' => array()
@@ -77,6 +79,8 @@ class QuestionController extends Controller
             'orientation' => $q['orientation'],
             'type' => $q['type'],
             'type_alternative' => $q['type_alternative'],
+            'answer_id' => null,
+            'answer_description' => '',
             'alternatives' => $alternatives
         );
         return $data;

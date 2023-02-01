@@ -1,18 +1,39 @@
 import { createStore } from 'vuex'
 
-export default createStore({
-    state: {
+// make a default state
+const defaultState = () => {
+    return {
+        loading: false,
+        opening: {
+            init: false,
+            finally: false,
+            date: {}
+        },
+        convocatory: {},
         step: 1,
+        step_now: 1,
+        percentage: '0%',
         step_name: '',
         auth: null,
-        percentage: '0%',
         modalities: [],
+        requirements: [],
+        headquarters: [],
+        careers: [],
         payment_types: [],
+        native_languages: [],
+        foreign_languages: [],
         places: [],
         deposits: [],
         countries: [],
         nationalities: [],
+        school_types: [],
+        departments: [],
+        provinces: [],
+        districts: [],
+        disabilities: [],
         ubigeos: [], //RENIEC para dirección
+        questions: [],
+        convocatory_modality_id: '',
         data_stepone: {
             document_type_id: '',
             document_type_abbreviation: '',
@@ -22,78 +43,99 @@ export default createStore({
             cmp_id: ''
         },
         data_steptwo: {
-            only_one_lastname: '',
+            only_one_lastname: undefined,
             first_surname: '',
             second_surname: '',
             name: '',
             civil_status: '',
             married_name: '',
             gender: '',
-            country_birth_id: '',
-            nationality_id: '',
-            ubigeo_birth_id: '',
             birthdate: '',
+            country_birth_id: '',
+            country_birth_name: '',
+            nationality_id: '',
+            nationality_name: '',
+            ubigeo_birth_id: '',
+            ubigeo_birth_code: '',
             birthplace: '',
-            disabled: '',
+            ubigeo_address_id: '',
+            address: '',
+            disabling_condition: '',
+            disability_id: '',
             cellphone: '',
             phone: '',
             email: '',
-            ubigeo_address_id: '',
-            address: '',
             mother_tongue: '',
             native_language_id: '',
             foreign_language_id: '',
-            photo: '',
+
+            department_index: '',
+            province_index: '',
+            // photo: '',
         },
         data_stepthree: {
             country_school_id: '',
             school_id: '',
             school_name: '',
+            school_type_id: '',
             graduation_year: '',
         },
         data_stepfour: {
             post_unu: '',
             post_others: '',
             headquarter_id: '',
-            career_id: '',
-            payment_type_id: '',
-            convocatory_modality_place_id: '',
-            other_modality_id: '',
-            work: '',
+            cmv_id: '',
+            // other_modality_id: '',
             preparation: '',
             university: '',
             university_type: '',
             cycle: '',
-            age: '',
-            state: '',
-            description: '',
+            // age: '',
+            // state: '',
+            // description: '',
         },
+        data_stepfive: [],
+        data_stepsix: [],
         deposits: [],
-        alternatives: []
-    },
+        alternatives: [],
+        min_graduation: '',
+        max_graduation: '',
+        university_origin: '',
+    };
+};
+
+export default createStore({
+    state: defaultState(),
     getters: {
     },
     mutations: {
-        setDocumentTypes(state, payload){
-            state.document_types = payload;
+        RESET_STATE(state) {
+            Object.assign(state, defaultState());
         },
-        setModalities(state, payload){
-            state.modalities = payload;
+        setLoading(state, payload){
+            state.loading = payload;
         },
-        setPaymentTypesPlaces(state, payload){
-            state.payment_types = state.modalities[payload].payment_types;
-            state.places = state.modalities[payload].places;
+        setOpening(state, payload){
+            state.opening = payload;
+        },
+        setConvocatory(state, payload){
+            state.convocatory = payload;
+        },
+        setStepNow(state, payload){
+            state.step_now = payload;
+        },
+        setOpeningInit(state, payload){
+            state.opening.init = payload;
+            state.opening.date = {};
         },
         setNextStepTwo(state, payload){
             state.auth = true;
-            state.step = 2;
-            state.percentage = '15%';
+            if(state.step == state.step_now){
+                state.step = 2;
+                state.percentage = '15%';
+            }
             state.deposits = payload.deposits;
-
             state.data_stepone = payload.data;
-
-            state.data_stepfour.payment_type_id = payload.payment_type_id;
-            state.data_stepfour.convocatory_modality_place_id = payload.cmp_id;
 
             if(payload.person.length){
                 state.data_steptwo.only_one_lastname = payload.person.only_one_lastname;
@@ -102,6 +144,9 @@ export default createStore({
                 state.data_steptwo.name = payload.person.name;
                 state.data_steptwo.gender = payload.person.gender;
                 state.data_steptwo.country_birth_id = payload.person.country_birth_id;
+                // state.data_steptwo.country_birth_name = payload.person.country_birth.name;
+                state.data_steptwo.nationality_id = payload.person.nationality_id;
+                // state.data_steptwo.nationality_name = payload.person.nationality.name;
                 state.data_steptwo.ubigeo_birth_id = payload.person.ubigeo_birth_id;
                 state.data_steptwo.disabled = payload.person.disabled;
                 state.data_steptwo.graduation_year = payload.person.graduation_year;
@@ -111,17 +156,138 @@ export default createStore({
                 state.data_steptwo.native_language_id = payload.person.native_language_id;
             }
         },
+        setNextStepThree(state, payload){
+            if(state.step == state.step_now){
+                state.step = 3;
+                state.percentage = '30%';
+            }
+            state.data_steptwo = payload.data;
+        },
+        setNextStepFour(state, payload){
+            if(state.step == state.step_now){
+                state.step = 4;
+                state.percentage = '50%';
+            }
+            state.data_stepthree = payload.data;
+        },
+        setNextStepFive(state, payload){
+            if(state.step == state.step_now){
+                state.step = 5;
+                state.percentage = '65%';
+            }
+            state.data_stepfour = payload.data;
+        },
+        setNextStepSix(state, payload){
+            if(state.step == state.step_now){
+                state.step = 6;
+                state.percentage = '85%';
+            }
+            state.data_stepfive = payload.data;
+        },
+        setNextStepSeven(state, payload){
+            if(state.step == state.step_now){
+                state.step = 7;
+                state.percentage = '95%';
+            }
+            state.data_stepsix = payload.data;
+        },
+        setDocumentTypes(state, payload){
+            state.document_types = payload;
+        },
+        setModalities(state, payload){
+            state.modalities = payload;
+        },
+        setPaymentTypesPlaces(state, payload){
+            state.data_stepsix = state.modalities[payload].requirements;
+            state.payment_types = state.modalities[payload].payment_types;
+            state.places = state.modalities[payload].places;
+            state.convocatory_modality_id = state.modalities[payload].cm_id;
+            state.min_graduation = state.modalities[payload].min_graduation;
+            state.max_graduation = state.modalities[payload].max_graduation;
+            state.university_origin = state.modalities[payload].university_origin;
+        },
         setCountries(state, payload){
             state.countries = payload;
         },
         setNationalities(state, payload){
             state.nationalities = payload;
         },
+        setSchoolTypes(state, payload){
+            state.school_types = payload;
+        },
+        setDepartments(state, payload){
+            state.departments = payload;
+        },
+        setProvinces(state, payload){
+            state.provinces = payload;
+        },
+        setDistricts(state, payload){
+            state.districts = payload;
+        },
         setUbigeos(state, payload){
             state.ubigeos = payload;
-        }
+        },
+        setNativeLanguages(state, payload){
+            state.native_languages = payload;
+        },
+        setForeignLanguages(state, payload){
+            state.foreign_languages = payload;
+        },
+        setDisabilities(state, payload){
+            state.disabilities = payload;
+        },
+        setHeadquarters(state, payload){
+            state.headquarters = payload;
+        },
+        setCareers(state, payload){
+            state.careers = payload;
+        },
+        setQuestions(state, payload){
+            state.questions = payload;
+        },
     },
     actions: {
+        resetState({ commit, dispatch }) {
+            commit("RESET_STATE");
+            dispatch('getOpeningConvocatory');
+        },
+        async getNextStepTwo({commit}, params){
+            try { commit('setNextStepTwo', params); } catch (error) { console.log(error); }
+        },
+        async getNextStepThree({commit}, params){
+            try { commit('setNextStepThree', params); } catch (error) { console.log(error); }
+        },
+        async getNextStepFour({commit}, params){
+            try { commit('setNextStepFour', params); } catch (error) { console.log(error); }
+        },
+        async getNextStepFive({commit}, params){
+            try { commit('setNextStepFive', params); } catch (error) { console.log(error); }
+        },
+        async getNextStepSix({commit}, params){
+            try { commit('setNextStepSix', params); } catch (error) { console.log(error); }
+        },
+        async getNextStepSeven({commit}, params){
+            try { commit('setNextStepSeven', params); } catch (error) { console.log(error); }
+        },
+        async getOpeningConvocatory({commit}) {
+            try {
+                commit('setLoading', true);
+                axios.get("/api/inscriptions/opening")
+                .then((response) => {
+                    commit('setOpening', response.data.date);
+                    commit('setConvocatory', response.data.convocatory);
+                    commit('setLoading', false);
+                }).catch((error) => {
+                    console.log(error);
+                    commit('setLoading', false);
+                });
+            } catch (error) {
+                console.log(error);
+            }
+        },
+        async getOpeningInit({commit}, params){
+            try { commit('setOpeningInit', params); } catch (error) { console.log(error); }
+        },
         async getDocumentTypes({commit}) {
             await axios.get("/api/document-types/getDataEnable")
                 .then((response) => {
@@ -140,13 +306,6 @@ export default createStore({
         },
         async getPaymentTypesPlaces({commit}, params) {
             commit('setPaymentTypesPlaces', params)
-        },
-        async getNextStepTwo({commit}, params){
-            try {
-                commit('setNextStepTwo', params);
-            } catch (error) {
-                console.log(error);
-            }
         },
         async getCountries({commit}){
             try {
@@ -172,6 +331,44 @@ export default createStore({
                 console.log(error);
             }
         },
+        async getSchoolTypes({commit}){
+            try {
+                await axios.get("/api/school-types/getDataEnable")
+                .then((response) => {
+                    commit('setSchoolTypes', response.data);
+                }).catch((error) => {
+                    console.log(error);
+                });
+            } catch (error) {
+                console.log(error);
+            }
+        },
+        async getDepartments({commit}){
+            try {
+                await axios.get("/ubigeos/reniec/relations")
+                .then((response) => {
+                    commit('setDepartments', response.data);
+                }).catch((error) => {
+                    console.log(error);
+                });
+            } catch (error) {
+                console.log(error);
+            }
+        },
+        async getProvinces({commit}, params){
+            try {
+                commit('setProvinces', params);
+            } catch (error) {
+                console.log(error);
+            }
+        },
+        async getDistricts({commit}, params){
+            try {
+                commit('setDistricts', params);
+            } catch (error) {
+                console.log(error);
+            }
+        },
         async getUbigeos({commit}){
             try {
                 await axios.get("/api/ubigeos/reniec/relations")
@@ -180,6 +377,80 @@ export default createStore({
                     }).catch((error) => {
                         console.log(error);
                     });
+            } catch (error) {
+                console.log(error);
+            }
+        },
+        async getNativeLanguages({commit}, params){
+            try {
+                await axios.get("/api/native-languages/getDataEnable")
+                    .then((response) => {
+                        commit('setNativeLanguages', response.data);
+                    }).catch((error) => {
+                        console.log(error);
+                    });
+            } catch (error) {
+                console.log(error);
+            }
+        },
+        async getForeignLanguages({commit}){
+            try {
+                await axios.get("/api/foreign-languages/getDataEnable")
+                    .then((response) => {
+                        commit('setForeignLanguages', response.data);
+                    }).catch((error) => {
+                        console.log(error);
+                    });
+            } catch (error) {
+                console.log(error);
+            }
+        },
+        async getDisabilities({commit}){
+            try {
+                await axios.get("/api/disabilities/getDataEnable")
+                    .then((response) => {
+                        commit('setDisabilities', response.data);
+                    }).catch((error) => {
+                        console.log(error);
+                    });
+            } catch (error) {
+                console.log(error);
+            }
+        },
+        async getHeadquarters({commit}, params){
+            try {
+                await axios.get("/api/modality/vacancies/" + params + "/getalldata")
+                    .then((response) => {
+                        commit('setHeadquarters', response.data);
+                    }).catch((error) => {
+                        console.log(error);
+                    });
+            } catch (error) {
+                console.log(error);
+            }
+        },
+        async getCareers({commit}, params){
+            try {
+                commit("setCareers", params);
+            } catch (error) {
+                console.log(error);
+            }
+        },
+        async getQuestions({commit}){
+            try {
+                await axios.get("/api/questions/all-data-for-production")
+                    .then((response) => {
+                        commit('setQuestions', response.data);
+                    }).catch((error) => {
+                        console.log(error);
+                    });
+            } catch (error) {
+                console.log(error);
+            }
+        },
+        async getStepNow({commit}, params){
+            try {
+                commit('setStepNow', params);
             } catch (error) {
                 console.log(error);
             }

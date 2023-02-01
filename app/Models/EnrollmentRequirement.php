@@ -5,7 +5,9 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
-class Inscription extends Model
+class EnrollmentRequirement extends Model
 {
     use HasFactory;
+
+    protected $fillable = ['file', 'checked', 'description', 'enrollment_id', 'requirement_id'];
 }

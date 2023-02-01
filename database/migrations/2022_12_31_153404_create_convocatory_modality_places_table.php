@@ -24,7 +24,7 @@ return new class extends Migration
             $table->date('end_date_extemporaneous')->nullable(); // fecha de fin extemporaneo
             $table->double('amount_extemporaneous')->nullable(); // monto adicional
             $table->boolean('is_public'); // ¿es público? 1: publico, 2: privado // en caso de que este lugar de examen sea enlistado con las demas modalidades o debe generarse su propia URL
-            $table->integer('inscription_type'); // 1: presencia, 2: virtual, 3: presencial y virtual
+            $table->integer('inscription_type'); // 1: presencial, 2: virtual, 3: presencial y virtual
             $table->string('inscription_url');
             $table->foreignId('convocatory_modality_id')->constrained();
             $table->foreignId('place_id')->constrained();

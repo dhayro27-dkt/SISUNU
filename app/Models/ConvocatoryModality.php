@@ -13,7 +13,7 @@ class ConvocatoryModality extends Model
     use HasFactory;
 
     protected $fillable = ['min_year_graduation', 'max_year_graduation', 'exam_date', 'start_date_documents', 'end_date_documents',
-    'start_date_constancies', 'end_date_constancies', 'order', 'convocatory_id', 'modality_id'];
+    'start_date_constancies', 'end_date_constancies', 'order', 'convocatory_id', 'modality_id', 'state'];
 
     protected $appends = ['state_date_document', 'state_date_constancy'];
 
@@ -27,9 +27,12 @@ class ConvocatoryModality extends Model
         	'end_date_documents' => $attributes['end_date_documents'],
         	'start_date_constancies' => $attributes['start_date_constancies'],
         	'end_date_constancies' => $attributes['end_date_constancies'],
+            'min_year_graduation' => $attributes['min_year_graduation'],
+            'max_year_graduation' => $attributes['max_year_graduation'],
     		'order' => $order,
     		'convocatory_id' => $convocatory_id,
     		'modality_id' => $modality_id,
+            'state' => 1
         ]);
         return $paymentEntity;
     }

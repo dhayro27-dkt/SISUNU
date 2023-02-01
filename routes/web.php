@@ -18,6 +18,7 @@ use App\Http\Controllers\Registers\AreaController;
 use App\Http\Controllers\Registers\CareerController;
 use App\Http\Controllers\Registers\CareerHeadquarterController;
 use App\Http\Controllers\Registers\CountryController;
+use App\Http\Controllers\Registers\DisabilityController;
 use App\Http\Controllers\Registers\DocumentTypeController;
 use App\Http\Controllers\Registers\ForeignLanguageController;
 use App\Http\Controllers\Registers\HeadquarterController;
@@ -86,6 +87,7 @@ Route::post('/registers/{typeubigeo}/ubigeos/search', [UbigeoController::class, 
 Route::resource('/registers/{typeubigeo}/ubigeos', UbigeoController::class);
 
 Route::get('/registers/school-types/alldata', [SchoolTypeController::class, 'allData']);
+
 Route::get('/registers/schools/alldata', [SchoolController::class, 'getAllData']);
 Route::post('/registers/schools/search', [SchoolController::class, 'search']);
 Route::resource('/registers/schools', SchoolController::class);
@@ -163,6 +165,11 @@ Route::get('/registers/document-types/getDataEnable', [DocumentTypeController::c
 Route::get('/registers/document-types/alldata', [DocumentTypeController::class, 'getAllData']);
 Route::post('/registers/document-types/search', [DocumentTypeController::class, 'search']);
 Route::resource('/registers/document-types', DocumentTypeController::class);
+
+Route::get('/registers/disabilities/get-data-enable', [DisabilityController::class, 'getDataEnable']);
+Route::get('/registers/disabilities/alldata', [DisabilityController::class, 'getAllData']);
+Route::get('/registers/disabilities/search', [DisabilityController::class, 'search']);
+Route::resource('/registers/disabilities', DisabilityController::class);
 
 Route::get('/payments/payment-concepts/getDataEnable', [PaymentConceptController::class, 'getDataEnable']);
 Route::get('/payments/payment-concepts/alldata', [PaymentConceptController::class, 'getAllData']);

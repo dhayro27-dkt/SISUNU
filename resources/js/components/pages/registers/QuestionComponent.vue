@@ -55,11 +55,11 @@
                                     <td> {{ question.type_alternative ? 'MULTIPLE' : 'ÚNICO'}} </td>
                                     <td>
                                         <span class="badge badge-success-light" v-if="question.state == 1">PUBLICADO</span>
-                                        <span class="badge badge-warning-light" v-else-if="question.state == 2">DESPUBLICADO</span>
+                                        <!-- <span class="badge badge-warning-light" v-else-if="question.state == 2">DESPUBLICADO</span> -->
                                         <span class="badge badge-danger-light" v-else>INHABILITADO</span>
                                     </td>
                                     <td class="table-action">
-                                        <a :href="'/registers/questions/'+question.id+'/alternatives'">
+                                        <a :href="'/registers/questions/'+question.id+'/alternatives'" v-if="question.type != 1">
                                             <vue-feather
                                                 type="list"
                                             ></vue-feather>
@@ -162,14 +162,14 @@
                                     <label for="state" class="form-label">Estado:</label>
                                     <select class="form-select" v-model="question.state"  :class="{ 'is-invalid': errors.state }">
                                         <option selected value="1">PUBLICADO</option>
-                                        <option selected value="2">DESPUBLICADO</option>
+                                        <!-- <option selected value="2">DESPUBLICADO</option> -->
                                         <option selected value="0">INHABILITADO</option>
                                     </select>
                                     <div class="invalid-feedback" v-if="errors.state">
                                         {{ errors.state[0] }}
                                     </div>
                                 </div>
-                                <div class="mb-3 col-md-12">
+                                <div class="mb-3 col-md-12" v-if="question.type == 0">
                                     <div class="form-check form-switch">
 										<input class="form-check-input" type="checkbox" id="flexSwitchCheckChecked" value="1" v-model="question.type_alternative">
 										<label class="form-check-label" for="flexSwitchCheckChecked">Multiples respuestas</label>

@@ -16,14 +16,14 @@ class QuestionRequest extends FormRequest
      */
     public function __construct(ValidationFactory $validationFactory)
     {
-        $validationFactory->extend(
-            'statusQuestion',
-            function($attribute, $value, $parameters){
-                $alternative = Alternative::where('other_question_id', $parameters[0])->count();
-                if($alternative && $value != 2) return false;
-                return true;
-            }
-        );
+        // $validationFactory->extend(
+        //     'statusQuestion',
+        //     function($attribute, $value, $parameters){
+        //         $alternative = Alternative::where('other_question_id', $parameters[0])->count();
+        //         if($alternative && $value != 2) return false;
+        //         return true;
+        //     }
+        // );
     }
 
     /**
@@ -48,7 +48,8 @@ class QuestionRequest extends FormRequest
             'orientation' => 'required',
             'type' => 'required',
             'type_alternative' => 'required',
-            'state' =>  'required|statusQuestion:'.$this->id,
+            // 'state' =>  'required|statusQuestion:'.$this->id,
+            'state' =>  'required',
         ];
     }
 
@@ -65,7 +66,7 @@ class QuestionRequest extends FormRequest
             'type.required' => 'La :attribute es obligatorio',
             'type_alternative.required' => 'El :attribute es obligatorio',
             'state.required' => 'El :attribute es obligatorio',
-            'status_question' => 'La pregunta no debe estar relacionado con una alternativa',
+            // 'status_question' => 'La pregunta no debe estar relacionado con una alternativa',
         ];
     }
 

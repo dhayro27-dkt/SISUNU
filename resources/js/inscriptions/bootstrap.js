@@ -1,4 +1,5 @@
 import "../../template/js/modules/notyf";
+import 'vue-loading-overlay/dist/vue-loading.css';
 
 import axios from 'axios';
 window.axios = axios;

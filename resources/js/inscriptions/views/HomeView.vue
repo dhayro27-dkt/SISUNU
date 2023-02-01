@@ -16,7 +16,7 @@
 
         <!-- INGRESANTE POR CEPREUNU -->
         <div class="col-md-6 mb-3 p-3">
-            <div class="card cepreunu h-100">
+            <div class="card cepreunu h-100" @click="nextInscription(2)">
                 <div class="card-header">
                     <h3 class="titulo text-center">
                         Ingresantes por cepreunu
@@ -89,7 +89,7 @@ export default {
             if(i == 1){
                 router.push({ name: 'admission-step-one', params: { mode: modeParam.value.mode, type: 'admission' } });
             }else if(i == 2){
-
+                router.push({ name: 'admission-step-one', params: { mode: modeParam.value.mode, type: 'cepreunu' } });
             }else if(i == 3){
 
             }else if(i == 4){

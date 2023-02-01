@@ -6,7 +6,7 @@
             </div>
         </div>
         <div v-else>
-            <template v-if="data.init">
+            <template v-if="opening.init">
                 <header class="d-flex justify-content-between align-items-center">
                     <div class="ms-3 p-2 d-flex align-items-center">
                         <img src="/img/logo-unu.png" width="50" height="60" class="d-inline-block align-top me-2" alt=""/>
@@ -28,13 +28,13 @@
                     <div class="container">
                         <h1 class="text-white">UNIVERSIDAD NACIONAL DE UCAYALI</h1>
                         <h3 class="text-white">INSCRIPCIÓN PRESENCIAL DE POSTULANTES</h3>
-                        <div v-if="data.finally">
+                        <div v-if="opening.finally">
                             <div class="enrollment_finally">
                                 <h4>LAS INSCRIPCIONES YA SE CERRARON</h4>
                             </div>
                         </div>
                         <div v-else>
-                            <simply-countdown :data="data.date" @changeStateInit="changeStateInit"></simply-countdown>
+                            <simply-countdown :data="opening.date" @changeStateInit="changeStateInit"></simply-countdown>
                         </div>
                         <div class="text-center d-flex justify-content-center network-socials">
                             <a href="#" class="ms-4 btn-network-social d-flex justify-content-center align-items-center" style="background: #2980B9">
@@ -58,7 +58,8 @@
 </template>
 
 <script>
-    import { ref, onMounted } from "vue";
+    import { ref, onMounted, computed } from "vue";
+    import { useStore } from "vuex";
     import { Modal } from "bootstrap";
     import { Form, Field } from 'vee-validate';
     import * as yup from 'yup';
@@ -73,23 +74,13 @@
             simplyCountdown
         },
         setup(){
-            const data = ref({
-                init: false,
-                finally: false,
-                date: {
-                    year: 0,
-                    month: 0,
-                    day: 0,
-                    hour: 0,
-                    minute: 0,
-                    second: 0
-                }
-            });
-            const convocatory = ref({});
-            const loading = ref(true);
+            const store = useStore();
+            const opening = computed(() => store.state.opening);
+            const convocatory = computed(() => store.state.convocatory);
+            const loading = computed(() => store.state.loading);
 
             onMounted (() => {
-                getVerifyInscription();
+                store.dispatch('getOpeningConvocatory');
             });
 
             const notyfError = () => {
@@ -103,28 +94,13 @@
             };
 
             const changeStateInit = () => {
-                data.value.init = true;
-            };
-
-            const getVerifyInscription = () => {
-                loading.value = true;
-                axios.get("/api/inscriptions/opening")
-                    .then((response) => {
-                        data.value = response.data.date;
-                        convocatory.value = response.data.convocatory;
-                        loading.value = false;
-                    }).catch((error) => {
-                        console.log(error);
-                        notyfError();
-                        loading.value = false;
-                    });
+                store.dispatch('getOpeningInit', true);
             };
 
             return {
                 convocatory,
-                data,
+                opening,
                 loading,
-                getVerifyInscription,
                 changeStateInit
             };
         }

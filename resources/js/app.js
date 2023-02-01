@@ -21,6 +21,7 @@ import CountryComponent from "./components/pages/registers/CountryComponent.vue"
 import NationalityComponent from "./components/pages/registers/NationalityComponent.vue";
 import ForeignLanguageComponent from "./components/pages/registers/ForeignLanguageComponent.vue";
 import NativeLanguageComponent from "./components/pages/registers/NativeLanguageComponent.vue";
+import DisabilityComponent from "./components/pages/registers/DisabilityComponent.vue";
 import UbigeoComponent from "./components/pages/registers/UbigeoComponent.vue";
 import SchoolComponent from "./components/pages/registers/SchoolComponent.vue";
 import QuestionComponent from "./components/pages/registers/QuestionComponent.vue";
@@ -60,6 +61,7 @@ app.component('registers-countries', CountryComponent);
 app.component('registers-nationalities', NationalityComponent);
 app.component('registers-foreign-languages', ForeignLanguageComponent);
 app.component('registers-native-languages', NativeLanguageComponent);
+app.component('registers-disabilities', DisabilityComponent);
 app.component('registers-ubigeos', UbigeoComponent);
 app.component('registers-schools', SchoolComponent);
 app.component('registers-questions', QuestionComponent);

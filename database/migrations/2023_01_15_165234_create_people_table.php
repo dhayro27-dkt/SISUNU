@@ -30,20 +30,24 @@ return new class extends Migration
             $table->unsignedBigInteger('ubigeo_birth_id')->nullable();
             $table->foreign('ubigeo_birth_id')->references('id')->on('ubigeos');
             $table->date('birthdate');
-            $table->string('disabled');//discapacidad
+            $table->boolean('disabling_condition');
+            $table->foreignId('disability_id')->constrained();//discapacidad
             $table->string('cellphone', 15);
             $table->string('phone', 15);
             $table->string('email');
             $table->unsignedBigInteger('ubigeo_address_id');
             $table->foreign('ubigeo_address_id')->references('id')->on('ubigeos');
             $table->string('address');
+
             $table->integer('graduation_year');
             $table->unsignedBigInteger('country_school_id');
             $table->foreign('country_school_id')->references('id')->on('countries');
             $table->foreignId('school_id')->nullable()->constrained();
             $table->string('school_name');
+
             $table->integer('post_unu');
             $table->integer('post_others');
+
             $table->string('mother_tongue');
             $table->foreignId('native_language_id')->nullable()->constrained();
             $table->foreignId('foreign_language_id')->nullable()->constrained();

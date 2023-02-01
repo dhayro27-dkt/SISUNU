@@ -66,10 +66,9 @@ class UbigeoController extends Controller
         return response()->json($ubigeos, 200);
     }
 
-    public function getDataByCode(Request $request, $type)
+    public function getDataByCode($type, $code)
     {
-        $code = $request->code;
-        $ubigeo = Ubigeo::where('type', $type)->where('code', 'LIKE', $code . '%')->first();
+        $ubigeo = Ubigeo::where('type', $type)->where('code', $code)->first();
         if($ubigeo) return response()->json($ubigeo, 200);
 
         return response()->json(['message' => 'El ubigeo ingresado es incorrecto!'], 403);

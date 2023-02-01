@@ -16,7 +16,7 @@ return new class extends Migration
         Schema::create('person_alternatives', function (Blueprint $table) {
             $table->id();
             $table->string('answer')->nullable();
-            $table->foreignId('alternative_id')->constrained();
+            $table->foreignId('alternative_id')->nullable()->constrained();
             $table->foreignId('person_id')->constrained();
             $table->timestamps();
         });

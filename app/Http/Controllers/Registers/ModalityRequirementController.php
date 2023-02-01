@@ -65,13 +65,14 @@ class ModalityRequirementController extends Controller
         $requirement_id = $request->requirement_id;
         $modality_id = $request->modality_id;
         $mandatory = $request->mandatory;
+        $required_registration = $request->required_registration;
 
         $modality = Modality::find($modality_id);
         $requirement = Requirement::find($requirement_id);
 
         $quantity = $modality->requirements()->count() + 1;
 
-        $modalities_requirements = $modality->requirements()->save($requirement, ['order' => $quantity, 'mandatory' => $mandatory, 'state' => 1]);
+        $modalities_requirements = $modality->requirements()->save($requirement, ['order' => $quantity, 'mandatory' => $mandatory, 'required_registration' => $required_registration, 'state' => 1]);
 
         return response()->json(['data' => $modalities_requirements, 'message' => 'Se guardó con éxito!'], 200);
     }
@@ -111,8 +112,9 @@ class ModalityRequirementController extends Controller
         $order = $request->order;
         $state = $request->state;
         $mandatory = $request->mandatory;
+        $required_registration = $request->required_registration;
 
-        $requirement = $modality->requirements()->updateExistingPivot($requirement_id, ['order' => $order, 'state' => $state, 'mandatory' => $mandatory]);
+        $requirement = $modality->requirements()->updateExistingPivot($requirement_id, ['order' => $order, 'state' => $state, 'required_registration' => $required_registration, 'mandatory' => $mandatory]);
         return response()->json(['data' => $requirement, 'message' => 'Se guardó con éxito!'], 200);
     }
 

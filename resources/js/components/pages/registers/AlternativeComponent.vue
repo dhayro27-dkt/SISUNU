@@ -35,7 +35,7 @@
                                 <tr class="text-center">
                                     <th># Orden</th>
                                     <th style="text-align: justify">Alternativa</th>
-                                    <th>Siguiente Pregunta</th>
+                                    <th v-if="question.state == 4">Siguiente Pregunta</th>
                                     <th>Estado</th>
                                     <th>Acciones</th>
                                 </tr>
@@ -47,7 +47,7 @@
                                 >
                                     <td> {{ alternative.order }} </td>
                                     <td style="text-align: justify"> {{ alternative.choice }} </td>
-                                    <td> {{ alternative.exist_other_question ? alternative.other_question.ask.toLowerCase() : ''}} </td>
+                                    <td v-if="question.state == 4"> {{ alternative.exist_other_question ? alternative.other_question.ask.toLowerCase() : ''}} </td>
                                     <td>
                                         <span class="badge badge-success-light" v-if="alternative.state">ACTIVO</span>
                                         <span class="badge badge-danger-light" v-else>NO ACTIVO</span>
@@ -118,7 +118,7 @@
                                         {{ errors.choice[0] }}
                                     </div>
                                 </div>
-                                <div class="mb-3 col-md-12">
+                                <div class="mb-3 col-md-12" v-if="question.state == 4">
                                     <label for="other_question_id" class="form-label">Siguiente Pregunta:</label>
                                     <select class="form-select" v-model="alternative.other_question_id"  :class="{ 'is-invalid': errors.other_question_id }">
                                         <option value="0">Ninguna</option>

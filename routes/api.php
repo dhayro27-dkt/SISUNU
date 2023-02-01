@@ -1,9 +1,16 @@
 <?php
 
 use App\Http\Controllers\Inscription\Api\InscriptionController;
+use App\Http\Controllers\Opening\ConvocatoryModalityVacancyController;
 use App\Http\Controllers\Registers\CountryController;
+use App\Http\Controllers\Registers\DisabilityController;
 use App\Http\Controllers\Registers\DocumentTypeController;
+use App\Http\Controllers\Registers\ForeignLanguageController;
 use App\Http\Controllers\Registers\NationalityController;
+use App\Http\Controllers\Registers\NativeLanguageController;
+use App\Http\Controllers\Registers\QuestionController;
+use App\Http\Controllers\Registers\SchoolController;
+use App\Http\Controllers\Registers\SchoolTypeController;
 use App\Http\Controllers\Registers\UbigeoController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
@@ -26,9 +33,24 @@ Route::middleware('auth:sanctum')->get('/user', function (Request $request) {
 Route::get('/document-types/getDataEnable', [DocumentTypeController::class, 'getDataEnable']);
 Route::get('/countries/getDataEnable', [CountryController::class, 'getDataEnable']);
 Route::get('/nationalities/getDataEnable', [NationalityController::class, 'getDataEnable']);
+
+Route::get('/school-types/getDataEnable', [SchoolTypeController::class, 'allData']);
+Route::post('/schools/search', [SchoolController::class, 'searchApi']);
+
 Route::get('/ubigeos/{typeubigeo}/relations', [UbigeoController::class, 'relations']);
-Route::get('/ubigeos/{typeubigeo}/getDataByCode', [UbigeoController::class, 'getDataByCode']);
+Route::get('/ubigeos/{typeubigeo}/{code}/getDataByCode', [UbigeoController::class, 'getDataByCode']);
+
+Route::post('/inscriptions/store', [InscriptionController::class, 'store']);
 Route::get('/inscriptions/opening', [InscriptionController::class, 'opening']);
 Route::get('/inscriptions/{mode}/modalities/{type}', [InscriptionController::class, 'getModalities']);
 Route::get('/inscriptions/session', [InscriptionController::class, 'validate']);
 Route::post('/inscriptions/verify/payments', [InscriptionController::class, 'verifyPayments']);
+
+Route::get('/native-languages/getDataEnable', [NativeLanguageController::class, 'getDataEnable']);
+Route::get('/foreign-languages/getDataEnable', [ForeignLanguageController::class, 'getDataEnable']);
+
+Route::get('/disabilities/getDataEnable', [DisabilityController::class, 'getDataEnable']);
+
+Route::get('/modality/vacancies/{cm_id}/getalldata', [ConvocatoryModalityVacancyController::class, 'vacanciesByModalityForInscription']);
+
+Route::get('/questions/all-data-for-production', [QuestionController::class, 'getAllDataforProduction']);

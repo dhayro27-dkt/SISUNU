@@ -155,6 +155,16 @@
                                         {{ errors.abbreviature[0] }}
                                     </div>
                                 </div>
+                                <div class="mb-3 col-md-12">
+                                    <label for="university_origin" class="form-label">¿Necesita datos de universidad de procedencia?</label>
+                                    <select class="form-select" v-model="modality.university_origin"  :class="{ 'is-invalid': errors.university_origin }">
+                                        <option selected value="0">NO</option>
+                                        <option value="1">SI</option>
+                                    </select>
+                                    <div class="invalid-feedback" v-if="errors.university_origin">
+                                        {{ errors.university_origin[0] }}
+                                    </div>
+                                </div>
                                 <div class="mb-3 col-md-6">
                                     <label for="type" class="form-label">Tipo de modalidad:</label>
                                     <select class="form-select" v-model="modality.type"  :class="{ 'is-invalid': errors.type }">
@@ -212,6 +222,7 @@ export default {
             name: null,
             code: null,
             abbreviature: null,
+            university_origin: null,
             type: null,
             description: null,
             state: null,
@@ -282,6 +293,7 @@ export default {
                 modality.value.name = data.name;
                 modality.value.code = data.code;
                 modality.value.abbreviature = data.abbreviature;
+                modality.value.university_origin = data.university_origin;
                 modality.value.type = data.type;
                 modality.value.description = data.description;
                 modality.value.state = data.state;
@@ -296,6 +308,7 @@ export default {
             modality.value.name = null;
             modality.value.code = null;
             modality.value.abbreviature = null;
+            modality.value.university_origin = null;
             modality.value.type = null;
             modality.value.description = null;
             modality.value.state = null;

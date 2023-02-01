@@ -8,43 +8,33 @@
                     <hr />
                     <div class="progreso mb-4">
                         <div class="progress">
-                            <div class="progress-bar barra-de-progreso" role="progressbar" style="width: 0%;" aria-valuenow="25" aria-valuemin="0" aria-valuemax="100">0%</div>
+                            <div class="progress-bar barra-de-progreso" role="progressbar" :style="{ 'width': percentage, 'background': '#138D75' }" aria-valuemin="0" aria-valuemax="100">{{ percentage }}</div>
                         </div>
                     </div>
                     <div class="d-none d-md-block">
-                        <strong style="color: #000">Pasos de Inscripción</strong><hr>
+                        <strong style="color: #000">Pasos de Inscripción</strong>
                         <ul class="list-group mt-3">
-                            <li class="list-group-item d-flex justify-content-between align-items-center list-group-item-warning">
-                                <span><strong>Paso 1</strong> <br/>Verficación de pago</span>
-                                <i class="fa fa-check"></i>
+                            <li class="list-group-item d-flex justify-content-between align-items-center" v-for="(d, i) in data" :key="i"
+                                :class="{'d-none': (d.step != 1 && step == 1),
+                                        'list-group-item-warning': (step == d.step),
+                                        'list-group-item-success': (d.step == step_now),
+                                        'text-success': (d.step < step),
+                                        'bg-next-step': (d.step > 1 && step != d.step && d.step <= step),
+                                        'cursor-next-step': (d.step > 1 && d.step <= step),
+                                        }"
+                                @click="nextStep(d)"
+                            >
+                                <span><strong>Paso {{ d.step }}</strong> <br/>{{ d.description }}</span>
+                                <i class="fa fa-exclamation-triangle" v-if="(step == d.step)"></i>
+                                <i class="fa fa-check" v-else-if="d.step <= step"></i>
                             </li>
-                            <template class="d-block">
-                            <li class="list-group-item d-flex justify-content-between align-items-center text-success">
-                                <span><strong>Paso 2</strong> <br/> Datos Personales</span>
-                                <i class="fa fa-exclamation-triangle"></i>
-                            </li>
-                            <li class="list-group-item d-flex justify-content-between align-items-center ">
-                                <span><strong>Paso 3</strong> <br/> Datos de Educación</span>
-                                <!-- <i class="fa fa-exclamation-triangle"></i> -->
-                            </li>
-                            <li class="list-group-item d-flex justify-content-between align-items-center">
-                                <span><strong>Paso 4</strong> <br/> Datos de Postulación</span>
-                                <i></i>
-                            </li>
-                            <li class="list-group-item d-flex justify-content-between align-items-center">
-                                <span><strong>Paso 5</strong> <br/> Datos Complementarios</span>
-                                <i></i>
-                            </li>
-                            <li class="list-group-item d-flex justify-content-between align-items-center">
-                                <span><strong>Paso 6</strong> <br/> Entrega de documentos</span>
-                                <i></i>
-                            </li>
-                            <li class="list-group-item d-flex justify-content-between align-items-center">
-                                <span><strong>Paso 7</strong> <br/> Confirmación</span>
-                                <i></i>
-                            </li>
-                            </template>
                         </ul>
+
+                        <div class="mt-3" v-if="step != 1">
+                            <div class="close-inscription" @click="closeInscription()">
+                                <span> <i class="far fa-fw fa-times-circle"></i> <strong>Cancelar Inscripción</strong></span>
+                            </div>
+                        </div>
                     </div>
                 </div>
             </div>
@@ -56,10 +46,102 @@
 </template>
 
 <script>
-// @ is an alias to /src
+import { ref, onMounted, computed } from "vue";
+import { useStore } from "vuex";
+import { useRoute, useRouter } from "vue-router";
 
 export default {
-  name: 'AdmissionView',
+    name: 'AdmissionView',
+    setup(){
+        const store = useStore();
+        const route = useRoute();
+        const router = useRouter();
+
+        const modeParam = ref({
+            mode: route.params.mode,
+            type: route.params.type
+        });
+
+        const step = computed(() => store.state.step);
+        const percentage = computed(() => store.state.percentage);
+        const step_now = computed(() => store.state.step_now);
+
+        const data = ref([
+            {
+                step: 1,
+                description: 'Verficación de pago',
+                route_name:''
+            },
+            {
+                step: 2,
+                description: 'Datos Personales',
+                route_name:'admission-step-two'
+            },
+            {
+                step: 3,
+                description: 'Datos de Educación',
+                route_name:'admission-step-three'
+            },
+            {
+                step: 4,
+                description: 'Datos de Postulación',
+                route_name:'admission-step-four'
+            },
+            {
+                step: 5,
+                description: 'Datos Complementarios',
+                route_name:'admission-step-five'
+            },
+            {
+                step: 6,
+                description: 'Entrega de documentos',
+                route_name:'admission-step-six'
+            },
+            {
+                step: 7,
+                description: 'Declaración Jurada',
+                route_name:'admission-step-seven'
+            },
+        ]);
+
+        const nextStep = (d) => {
+            if(d.step <= step.value){
+                router.push({ name: d.route_name, params: { mode: modeParam.value.mode, type: modeParam.value.type } });
+            }
+        }
+
+        onMounted(() => {
+
+        });
+
+        const closeInscription = () => {
+            Swal.fire({
+			  	title: 'Seguro que deseas cancelar la inscripción?',
+			  	text: "No podrás revertir esto!",
+			  	icon: 'warning',
+			  	showCancelButton: true,
+                cancelButtonColor: "#909497",
+                cancelButtonText: "Cancelar",
+                confirmButtonColor: "#17A589",
+                confirmButtonText: "Confirmar",
+                reverseButtons: true,
+	  		}).then((result) => {
+	  		  	if (result.value){
+                    store.dispatch("resetState");
+                    router.push({ name: 'admission-step-one', params: { mode: modeParam.value.mode, type: modeParam.value.type } });
+                }
+			})
+        };
+
+        return {
+            step,
+            step_now,
+            percentage,
+            data,
+            nextStep,
+            closeInscription,
+        };
+  }
 }
 </script>
 
@@ -85,5 +167,21 @@ export default {
     .progreso .progress .barra-de-progreso-green{
         background: #0B5345;
         line-height: 25px;
+    }
+
+    .cursor-next-step{
+        cursor: pointer;
+    }
+
+    .bg-next-step:hover{
+        background: #d1e7dd;
+    }
+
+    .close-inscription{
+        border: 1px solid #ccc;
+        padding: 8px;
+        background: #E74C3C;
+        text-align: center;
+        cursor: pointer;
     }
 </style>

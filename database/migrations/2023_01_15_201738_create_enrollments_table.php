@@ -15,21 +15,19 @@ return new class extends Migration
     {
         Schema::create('enrollments', function (Blueprint $table) {
             $table->id();
-            $table->integer('age');
-            $table->unsignedBigInteger('headquarter_id');
-            $table->unsignedBigInteger('career_id');
-            $table->foreign(['headquarter_id', 'career_id'], 'fk_chid')->references(['headquarter_id','career_id'])->on('career_headquarter');
-            $table->foreignId('payment_type_id')->constrained();
             $table->foreignId('convocatory_modality_place_id')->constrained();
-            $table->unsignedBigInteger('other_modality_id');
+            $table->foreignId('convocatory_modality_vacancy_id')->constrained();
+            $table->foreignId('payment_type_id')->constrained();
+            $table->unsignedBigInteger('other_modality_id')->nullable();
             $table->foreign('other_modality_id')->references('id')->on('modalities');
-            $table->boolean('work'); //¿trabaja?
             $table->string('preparation', 50);
-            $table->string('university', 100);
-            $table->string('university_type', 100);
-            $table->string('cycle');
+            $table->string('university', 100)->nullable();
+            $table->string('university_type', 100)->nullable();
+            $table->string('cycle')->nullable();
+            $table->integer('type'); //1->presencial / 2->virtual
             $table->boolean('state')->default(1);
-            $table->string('description');
+            $table->string('description')->nullable();
+            $table->foreignId('person_id')->constrained();
             $table->timestamps();
         });
     }

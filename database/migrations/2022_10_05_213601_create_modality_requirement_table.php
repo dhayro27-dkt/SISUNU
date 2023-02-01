@@ -18,6 +18,7 @@ return new class extends Migration
             $table->foreignId('modality_id')->constrained();
             $table->foreignId('requirement_id')->constrained();
             $table->integer('order');
+            $table->integer('required_registration')->default(0); // 1->PRESENCIAL / 2->VIRTUAL / 3->PRESENCIAL Y VIRTUAL // 0->N.A.
             $table->boolean('mandatory')->default(0); //obligatorio
             $table->boolean('state')->default(1);
             $table->timestamps();
