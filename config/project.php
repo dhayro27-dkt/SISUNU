@@ -1,11 +1,6 @@
 <?php
 
 	return [
-        'places' => [
-            ['id' => 1, 'name' => 'PUCALLPA'],
-            ['id' => 2, 'name' => 'AGUAYTIA'],
-            ['id' => 3, 'name' => 'ATALAYA'],
-        ],
         'requirements' => [
             ['id' => 1, 'name' => 'COPIA AMPLIADA SIMPLE DE DNI'],
             ['id' => 3, 'name' => 'CERTIFICADO DE ESTUDIOS'],

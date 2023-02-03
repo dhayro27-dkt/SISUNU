@@ -87,7 +87,6 @@ class InscriptionController extends Controller
         $modes = ['presentially' => 1, 'virtual' => 2];
         $modeId = $modes[$mode];
         $convocatory = Convocatory::orderBy('id', 'DESC')->first();
-
         $modalities = ConvocatoryModality::with([
                                             'modality' => function($q) use ($type){
                                                 $q->where('type', $type);
@@ -116,8 +115,7 @@ class InscriptionController extends Controller
                                         ->orderBy('modality_id')
                                         ->get();
 
-        $data = [];
-        // return $modalities;
+        $data = array();
 
         foreach($modalities as $m){
             if($m->modality){

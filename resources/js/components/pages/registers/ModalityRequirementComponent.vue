@@ -86,7 +86,7 @@
                                     </td>
                                 </tr>
                                 <tr v-if="data.length == 0">
-                                    <td colspan="5" class="text-center">No se encontró ningún registro...</td>
+                                    <td colspan="6" class="text-center">No se encontró ningún registro...</td>
                                 </tr>
                             </tbody>
                         </table>

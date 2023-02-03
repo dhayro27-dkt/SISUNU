@@ -21,19 +21,19 @@ class CountryController extends Controller
 
     public function getAllData()
     {
-        $countries = Country::orderBy('id', 'desc')->paginate(5);
+        $countries = Country::paginate(5);
         return response()->json($countries, 200);
     }
 
     public function getDataEnable()
     {
-        $countries = Country::orderBy('id', 'desc')->get();
+        $countries = Country::get();
         return response()->json($countries, 200);
     }
 
     public function search(Request $request)
     {
-        $countries = Country::where('name', 'LIKE', '%' . $request->name . '%')->orderBy('id', 'desc')->paginate(5);
+        $countries = Country::where('name', 'LIKE', '%' . $request->name . '%')->paginate(5);
         return response()->json($countries, 200);
     }
 

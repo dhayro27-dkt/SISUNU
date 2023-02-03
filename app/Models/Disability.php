@@ -10,7 +10,7 @@ class Disability extends Model
 {
     use HasFactory;
 
-    protected $fillable = ['description'];
+    protected $fillable = ['code', 'description'];
 
     protected function description(): Attribute
     {

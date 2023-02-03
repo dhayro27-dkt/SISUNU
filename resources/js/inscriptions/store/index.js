@@ -66,6 +66,7 @@ const defaultState = () => {
             phone: '',
             email: '',
             mother_tongue: '',
+            ethnic_identity: '',
             native_language_id: '',
             foreign_language_id: '',
 

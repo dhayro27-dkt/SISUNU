@@ -308,7 +308,7 @@ export default {
             modality.value.name = null;
             modality.value.code = null;
             modality.value.abbreviature = null;
-            modality.value.university_origin = null;
+            modality.value.university_origin = 0;
             modality.value.type = null;
             modality.value.description = null;
             modality.value.state = null;

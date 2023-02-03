@@ -40,11 +40,11 @@
                                 <span class="invalid-feedback">{{ errors.second_surname }}</span>
                             </div>
                         </template>
-                            <div class="mb-3" :class="{'col-md-4': !data.only_one_surname, 'col-md-6': data.only_one_surname}">
-                                <label for="name" class="form-label">Nombres <span class="isrequired">*</span></label>
-                                <Field type="text" class="form-control" :class="{'is-invalid': errors.name}" v-model="data.name" name="name" id="name" placeholder="" @input="data.name = data.name.toUpperCase()" />
-                                <span class="invalid-feedback">{{ errors.name }}</span>
-                            </div>
+                        <div class="mb-3" :class="{'col-md-4': !data.only_one_surname, 'col-md-6': data.only_one_surname}">
+                            <label for="name" class="form-label">Nombres <span class="isrequired">*</span></label>
+                            <Field type="text" class="form-control" :class="{'is-invalid': errors.name}" v-model="data.name" name="name" id="name" placeholder="" @input="data.name = data.name.toUpperCase()" />
+                            <span class="invalid-feedback">{{ errors.name }}</span>
+                        </div>
                         <div class="mb-3" :class="{'col-md-6': (data.civil_status != 'CASADO(A)' || data.gender != 'F'), 'col-md-4': (data.civil_status == 'CASADO(A)' || data.gender == 'F')}" @change="data.married_name = ''">
                             <label for="civil_status" class="form-label">Estado Civil <span class="isrequired">*</span></label>
                             <Field as="select" v-model="data.civil_status" class="form-select" :class="{'is-invalid': errors.civil_status}" name="civil_status" id="civil_status">
@@ -80,25 +80,42 @@
                             <Field type="text" class="form-control birthplace" :class="{'is-invalid': errors.birthplace}" v-model="data.birthplace" name="birthplace" id="birthplace" placeholder="" @click="showModal()" readonly/>
                             <span class="invalid-feedback">{{ errors.birthplace }}</span>
                         </div>
-                        <div class="mb-3 col-md-4">
+                        <div class="mb-3 col-md-6">
                             <label for="mother_tongue" class="form-label">Lengua materna <span class="isrequired">*</span></label>
                             <Field type="text" class="form-control" :class="{'is-invalid': errors.mother_tongue}" v-model="data.mother_tongue" name="mother_tongue" id="mother_tongue" placeholder="" />
                             <span class="invalid-feedback">{{ errors.mother_tongue }}</span>
                         </div>
-                        <div class="mb-3 col-md-4">
-                            <label for="native_language_id" class="form-label">Lengua nativa<span class="isrequired">*</span></label>
+                        <div class="mb-3 col-md-6">
+                            <label for="foreign_language_id" class="form-label">Lengua Extranjera </label>
+                            <Field as="select" v-model="data.foreign_language_id" class="form-select" name="foreign_language_id" id="foreign_language_id" :class="{'is-invalid': errors.foreign_language_id}">
+                                <option value="">NINGUNA</option>
+                                <option v-for="(fl, i) in foreign_languages" :value="fl.id" :key="i">{{ fl.description }}</option>
+                            </Field>
+                            <span class="invalid-feedback">{{ errors.foreign_language_id }}</span>
+                        </div>
+                        <div class="mb-3 col-md-6">
+                            <label for="native_language_id" class="form-label">Lengua nativa</label>
                             <Field as="select" v-model="data.native_language_id" class="form-select" name="native_language_id" id="native_language_id" :class="{'is-invalid': errors.native_language_id}">
+                                <option value="">NINGUNA</option>
                                 <option v-for="(nl, i) in native_languages" :value="nl.id" :key="i">{{ nl.description }}</option>
                             </Field>
                             <span class="invalid-feedback">{{ errors.native_language_id }}</span>
                         </div>
-                        <div class="mb-3 col-md-4">
-                            <label for="foreign_language_id" class="form-label">Lengua Extranjera </label>
-                            <Field as="select" v-model="data.foreign_language_id" class="form-select" name="foreign_language_id" id="foreign_language_id" :class="{'is-invalid': errors.foreign_language_id}">
-                                <option value="">ELIGE</option>
-                                <option v-for="(fl, i) in foreign_languages" :value="fl.id" :key="i">{{ fl.description }}</option>
+                        <div class="mb-3 col-md-6">
+                            <label for="ethnic_identity" class="form-label">Identidad étnica</label>
+                            <Field as="select" v-model="data.ethnic_identity" class="form-select" :class="{'is-invalid': errors.ethnic_identity}" name="ethnic_identity" id="ethnic_identity">
+                                <option value="">NINGUNA</option>
+                                <option value="QUECHUA">QUECHUA</option>
+                                <option value="AYMARA">AYMARA</option>
+                                <option value="NATIVO O INDÍGENA DE LA AMAZONIA">NATIVO O INDÍGENA DE LA AMAZONIA</option>
+                                <option value="PERTENECIENTE O PARTE DE OTRO PUEBLO INDÍGENA U ORIGINARIO">PERTENECIENTE O PARTE DE OTRO PUEBLO INDÍGENA U ORIGINARIO</option>
+                                <option value="NEGRO/MORENO/ZAMBO/MULATO/PUEBLO AFROPERUANO O AFRODESCENDIENTE">NEGRO/MORENO/ZAMBO/MULATO/PUEBLO AFROPERUANO O AFRODESCENDIENTE</option>
+                                <option value="BLANCO">BLANCO</option>
+                                <option value="MESTIZO">MESTIZO</option>
+                                <option value="OTROS">OTROS</option>
+                                <option value="NO CUENTA CON INFORMACIÓN">NO CUENTA CON INFORMACIÓN</option>
                             </Field>
-                            <span class="invalid-feedback">{{ errors.foreign_language_id }}</span>
+                            <span class="invalid-feedback">{{ errors.ethnic_identity }}</span>
                         </div>
                         <div class="mb-3 col-md-4">
                             <label for="phone" class="form-label">Telefono</label>
@@ -304,6 +321,7 @@ export default {
             phone: '',//y
             email: '',//y
             mother_tongue: '',//y
+            ethnic_identity: '',//y
             native_language_id: '',//y
             foreign_language_id: '',//y
 
@@ -372,7 +390,7 @@ export default {
             birthplace: yup.string().required('El lugar de nacimiento es obligatorio.'),
             gender: yup.string().required('El sexo es obligatorio.'),
             married_name: yup.string()
-                             .matches(/^[A-ZÑÜ ]+$/i, 'Ingrese sólo letras, no se aceptan caracteres especiales.'),
+            ,
             phone: yup.string()
                           .matches(/^[0-9]+$/, 'Ingrese un número valido.')
                           .min(6, 'El número de telefono no debe ser menor que 6.')
@@ -396,7 +414,7 @@ export default {
             province_id: yup.string().required('Seleccione una provincia.'),
             ubigeo_address_id: yup.string().required('Seleccione un distrito.'),
             mother_tongue: yup.string().required('Ingrese su lengua materna.'),
-            native_language_id: yup.string().required('Ingrese su lengua nativa.'),
+            // native_language_id: yup.string().required('Ingrese su lengua nativa.'),
         });
 
         const showError = (message) => {

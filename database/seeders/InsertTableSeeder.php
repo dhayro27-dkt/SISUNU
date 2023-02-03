@@ -4,12 +4,19 @@ namespace Database\Seeders;
 
 use App\Models\Area;
 use App\Models\Career;
+use App\Models\Country;
+use App\Models\Disability;
+use App\Models\DocumentType;
+use App\Models\ForeignLanguage;
 use App\Models\Headquarter;
 use App\Models\Modality;
+use App\Models\Nationality;
+use App\Models\NativeLanguage;
 use App\Models\PaymentConcept;
 use App\Models\PaymentType;
 use App\Models\Place;
 use App\Models\Requirement;
+use App\Models\Ubigeo;
 use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
 
@@ -22,15 +29,19 @@ class InsertTableSeeder extends Seeder
      */
     public function run()
     {
-        Place::insert(config('project.places'));
+        Country::insert(config('json.countries'));
+        DocumentType::insert(config('json.document_types'));
+        Place::insert(config('json.places'));
+        Nationality::insert(config('json.nationalities'));
+        Disability::insert(config('json.disabilities'));
+        ForeignLanguage::insert(config('json.foreign_languages'));
+        NativeLanguage::insert(config('json.native_languages'));
+        Ubigeo::insert(config('json.ubigeos'));
+
     	PaymentType::insert(config('project.paymentTypes'));
     	PaymentConcept::insert(config('project.paymentConcepts'));
     	Requirement::insert(config('project.requirements'));
     	Modality::insert(config('project.modalities'));
-
-    	// foreach (config('project.modalities') as $m) {
-
-    	// }
 
     	Area::insert(config('project.areas'));
 

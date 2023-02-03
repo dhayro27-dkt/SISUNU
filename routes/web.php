@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Opening\CepreunuEnrollmentController;
 use App\Http\Controllers\Opening\ConvocatoryController;
 use App\Http\Controllers\Opening\ConvocatoryModalityController;
 use App\Http\Controllers\Opening\ConvocatoryModalityPetitionerController;
@@ -239,6 +240,12 @@ Route::post('/opening/convocatories/modalities/{id}/petitioners/search', [Convoc
 Route::post('/opening/convocatories/modalities/petitioners/store', [ConvocatoryModalityPetitionerController::class, 'store']);
 Route::put('/opening/convocatories/modalities/petitioners/{petitioner}/update', [ConvocatoryModalityPetitionerController::class, 'update']);
 Route::delete('/opening/convocatories/modalities/petitioners/{petitioner}/destroy', [ConvocatoryModalityPetitionerController::class, 'destroy']);
+
+Route::post('/opening/cepreunu/{convocatory_id}/store', [CepreunuEnrollmentController::class, 'store']);
+Route::get('/opening/cepreunu/{convocatory_id}/export-format', [CepreunuEnrollmentController::class, 'downloadExcel']);
+Route::get('/opening/cepreunu/convocatory', [CepreunuEnrollmentController::class, 'index'])->name('cepreunu.index');
+Route::get('/opening/cepreunu/{convocatory_id}/getAllData', [CepreunuEnrollmentController::class, 'getAllData']);
+
 
 /* ================ INSCRIPCIÓN =============== */
 Route::view('/inscription/{any?}', 'inscriptions.index')->where('any', '.*');

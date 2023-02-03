@@ -152,6 +152,7 @@ export default {
                     post_unu: step_four.value.post_unu,
                     post_others: step_four.value.post_others,
                     mother_tongue: step_two.value.mother_tongue,
+                    ethnic_identity: step_two.value.ethnic_identity,
                     native_language_id: step_two.value.native_language_id,
                     foreign_language_id: step_two.value.foreign_language_id,
                 };

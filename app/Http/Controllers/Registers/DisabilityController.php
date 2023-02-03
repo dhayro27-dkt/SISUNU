@@ -25,7 +25,7 @@ class DisabilityController extends Controller
     }
 
     public function getDataEnable(){
-        $disabilities = Disability::select('id', 'description')->get();
+        $disabilities = Disability::select('id', 'code', 'description')->get();
         return response()->json($disabilities, 200);
     }
 
@@ -54,9 +54,9 @@ class DisabilityController extends Controller
     public function store(Request $request)
     {
         $validateData = $request->validate(
-            ['description' => 'required|unique:disabilities'],
-            ['description.required' => 'La :attribute es obligatoria', 'description.unique' => 'Esta discapacidad ya existe'],
-            ['description' => 'discapacidad']
+            ['code' => 'required', 'description' => 'required|unique:disabilities'],
+            ['code.required' => 'El :attribute es obligatorio', 'description.required' => 'La :attribute es obligatoria', 'description.unique' => 'Esta discapacidad ya existe'],
+            ['code' => 'código', 'description' => 'discapacidad']
         );
         $disability = Disability::create($validateData);
         return response()->json(['data' => $disability, 'message' => 'Se guardó con éxito!'], 200);
@@ -94,9 +94,9 @@ class DisabilityController extends Controller
     public function update(Request $request, Disability $disability)
     {
         $validateData = $request->validate(
-            ['description' => 'required|unique:disabilities,description,' . $disability->id],
-            ['description.required' => 'La :attribute es obligatoria', 'description.unique' => 'Esta discapacidad ya existe'],
-            ['description' => 'discapacidad']
+            ['code' => 'required', 'description' => 'required|unique:disabilities,description,' . $disability->id],
+            ['code.required' => 'El :attribute es obligatorio', 'description.required' => 'La :attribute es obligatoria', 'description.unique' => 'Esta discapacidad ya existe'],
+            ['code' => 'código', 'description' => 'discapacidad']
         );
         $disability->update($validateData);
         return response()->json(['data' => $disability, 'message' => 'Se guardó con éxito!'], 200);

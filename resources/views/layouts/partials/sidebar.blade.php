@@ -139,6 +139,9 @@
                         <a class="sidebar-link" href="{{ route('convocatories.index') }}">Convocatorias</a>
                     </li>
                     <li class="sidebar-item">
+                        <a class="sidebar-link" href="{{ route('cepreunu.index') }}">Cepreunu</a>
+                    </li>
+                    <li class="sidebar-item">
                         <a class="sidebar-link" href="">Simulacros</a>
                     </li>
                     <li class="sidebar-item">

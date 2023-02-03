@@ -19,8 +19,7 @@ return new class extends Migration
             $table->string('name');
             $table->string('abbreviature');
             $table->text('description');
-            $table->integer('start_graduation');
-            $table->integer('end_graduation');
+            $table->integer('university_origin')->default(0);
             $table->enum('type', ['admission', 'cepreunu'])->default('admission')->index();
             $table->boolean('state')->default(1);
             $table->timestamps();

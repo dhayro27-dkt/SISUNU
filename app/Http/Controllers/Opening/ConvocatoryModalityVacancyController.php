@@ -100,6 +100,7 @@ class ConvocatoryModalityVacancyController extends Controller
     	$data = array();
         $bool = false;
 
+        //eliminando todas las vacantes que existian
     	$convocatory_modality->vacancies()->delete();
 
     	foreach ($vacants as $careers) {

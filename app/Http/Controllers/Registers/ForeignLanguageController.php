@@ -26,7 +26,7 @@ class ForeignLanguageController extends Controller
 
     public function getDataEnable()
     {
-        $laguages = ForeignLanguage::get();
+        $laguages = ForeignLanguage::orderBy('description')->get();
         return response()->json($laguages, 200);
     }
 

@@ -49,6 +49,7 @@ return new class extends Migration
             $table->integer('post_others');
 
             $table->string('mother_tongue');
+            $table->string('ethnic_identity')->nullable();
             $table->foreignId('native_language_id')->nullable()->constrained();
             $table->foreignId('foreign_language_id')->nullable()->constrained();
             $table->string('photo');

@@ -29,6 +29,7 @@ class ModalityRequest extends FormRequest
             'abbreviature' => 'required',
             'type' => 'required',
             'description' => 'required',
+            'university_origin' => 'required',
             'state' =>  'required',
         ];
     }
@@ -47,6 +48,7 @@ class ModalityRequest extends FormRequest
             'abbreviature.required' => 'La :attribute es obligatorio',
             'type.required' => 'La :attribute es obligatoria',
             'description.required' => 'La :attribute es obligatoria',
+            'university_origin.required' => 'Los :attribute son obligatorios',
             'state.required' => 'El :attribute es obligatorio',
         ];
     }
@@ -64,6 +66,7 @@ class ModalityRequest extends FormRequest
             'abbreviature' => 'abreviatura',
             'type' => 'tipo de modalidad',
             'description' => 'descripción',
+            'university_origin' => 'datos de universidad',
             'state' => 'estado',
         ];
     }
