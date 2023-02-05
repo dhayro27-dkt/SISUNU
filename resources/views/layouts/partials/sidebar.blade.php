@@ -10,30 +10,23 @@
             <div class="d-flex justify-content-center">
                 <div class="flex-shrink-0">
                     <img src="{{ asset('img/avatars/avatar.jpg') }}" class="avatar img-fluid rounded me-1"
-                        alt="Charles Hall" />
+                        alt="Jose Polo" />
                 </div>
                 <div class="flex-grow-1 ps-2">
                     <a class="sidebar-user-title dropdown-toggle" href="#" data-bs-toggle="dropdown">
-                        Charles Hall
+                        Jose Polo
                     </a>
                     <div class="dropdown-menu dropdown-menu-start">
                         <a class="dropdown-item" href="pages-profile.html"><i class="align-middle me-1"
-                                data-feather="user"></i> Profile</a>
+                                data-feather="user"></i> Perfil</a>
                         <a class="dropdown-item" href="#"><i class="align-middle me-1"
                                 data-feather="pie-chart"></i>
-                            Analytics</a>
+                            Estadistica</a>
                         <div class="dropdown-divider"></div>
-                        <a class="dropdown-item" href="pages-settings.html"><i class="align-middle me-1"
-                                data-feather="settings"></i> Settings &
-                            Privacy</a>
-                        <a class="dropdown-item" href="#"><i class="align-middle me-1"
-                                data-feather="help-circle"></i>
-                            Help Center</a>
-                        <div class="dropdown-divider"></div>
-                        <a class="dropdown-item" href="#">Log out</a>
+                        <a class="dropdown-item" href="#">Cerrar sesión</a>
                     </div>
 
-                    <div class="sidebar-user-subtitle">Designer</div>
+                    <div class="sidebar-user-subtitle">Administrador</div>
                 </div>
             </div>
         </div>
@@ -152,8 +145,9 @@
 
             <li class="sidebar-item">
                 <a data-bs-target="#ui" data-bs-toggle="collapse" class="sidebar-link collapsed">
-                    <i class="align-middle" data-feather="briefcase"></i> <span class="align-middle">UI
-                        Elements</span>
+                    <i class="align-middle" data-feather="briefcase"></i> <span class="align-middle">
+                        Evaluación
+                    </span>
                 </a>
                 <ul id="ui" class="sidebar-dropdown list-unstyled collapse " data-bs-parent="#sidebar">
                     <li class="sidebar-item"><a class="sidebar-link" href="ui-alerts.html">Alerts</a></li>

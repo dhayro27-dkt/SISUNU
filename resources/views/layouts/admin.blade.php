@@ -18,8 +18,8 @@
 
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600&display=swap" rel="stylesheet">
 
-    {{-- <link class="js-stylesheet" href="{{ mix('css/app.css') }}" rel="stylesheet"> --}}
     @vite(['resources/sass/app.scss'])
+
     <style>
         body {
             opacity: 0;
@@ -49,7 +49,6 @@
         </div>
     </div>
 
-    {{-- <script src="{{ mix('js/app.js') }}"></script> --}}
     @vite(['resources/js/app.js'])
 
     <script>

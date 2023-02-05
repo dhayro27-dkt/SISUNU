@@ -5,6 +5,7 @@ namespace App\Imports;
 use App\Models\CepreunuEnrollment;
 use App\Models\Person;
 use Illuminate\Support\Collection;
+use Illuminate\Validation\Rule;
 use Maatwebsite\Excel\Concerns\ToCollection;
 use Maatwebsite\Excel\Concerns\WithBatchInserts;
 use Maatwebsite\Excel\Concerns\WithChunkReading;
@@ -40,7 +41,9 @@ class CepreunuEnrollmentImport implements ToCollection, WithHeadingRow, WithVali
                 $person->country_birth_id = $row['codigo_nacimiento_pais'];
                 $person->nationality_id = $row['codigo_nacionalidad'];
                 $person->ubigeo_birth_id = $row['codigo_nacimiento_ubigeo'];
-                $person->birthdate = $row['fecha_nacimiento'];
+
+                $d = explode('/',$row['fecha_nacimiento']);
+                $person->birthdate = $d[2] . "/" . $d[1] . "/" . $d[0];
             }
 
             $person->civil_status = $row['estado_civil'];
@@ -69,7 +72,7 @@ class CepreunuEnrollmentImport implements ToCollection, WithHeadingRow, WithVali
             $enrollment = new CepreunuEnrollment();
             $enrollment->convocatory_modality_place_id = $row['codigo_lugar_examen'];
             $enrollment->convocatory_modality_vacancy_id = $row['codigo_carrera'];
-            $enrollment->description = $row['obvervacion'];
+            $enrollment->description = $row['observacion'];
             $enrollment->person_id = $person->id;
             $enrollment->save();
         }
@@ -88,29 +91,39 @@ class CepreunuEnrollmentImport implements ToCollection, WithHeadingRow, WithVali
             '*.sexo' => 'required',
             '*.codigo_nacimiento_pais' => 'required|exists:countries,id',
             '*.codigo_nacionalidad' => 'required|exists:nationalities,id',
-            '*.codigo_nacimiento_ubigeo' => 'required',
-            '*.fecha_nacimiento' => 'required',
+            '*.codigo_nacimiento_ubigeo' => [
+                'nullable',
+                Rule::exists('ubigeos', 'id')->where(function ($query) {
+                    return $query->where('type', 'reniec');
+                }),
+            ],
+            '*.fecha_nacimiento' => 'required|date_format:d/m/Y',
             '*.estado_civil' => 'required',
-            '*.apellido_casada' => 'required',
-            '*.condicion_discapacidad' => 'required',
-            '*.tipo_discapacidad' => 'required',
+            '*.apellido_casada' => 'nullable',
+            '*.condicion_discapacidad' => 'required|in:0,1',
+            '*.tipo_discapacidad' => 'nullable|exists:disabilities,id',
             '*.celular' => 'required',
-            '*.telefono' => 'required',
-            '*.correo_electronico' => 'required',
-            '*.codigo_ubigeo_direccion' => 'required',
+            '*.telefono' => 'nullable',
+            '*.correo_electronico' => 'required|email',
+            '*.codigo_ubigeo_direccion' => [
+                'required',
+                Rule::exists('ubigeos', 'id')->where(function ($query) {
+                    return $query->where('type', 'reniec');
+                }),
+            ],
             '*.direccion' => 'required',
-            '*.graduacion' => 'required',
+            '*.graduacion' => 'required|integer',
             '*.codigo_pais_colegio' => 'required|exists:countries,id',
-            '*.codigo_colegio' => 'required|exists:schools,id',
-            '*.nombre_colegio' => 'required',
-            '*.veces_post_unu' => 'required',
-            '*.veces_post_otros' => 'required',
+            '*.codigo_colegio' => 'nullable|exists:schools,id',
+            '*.nombre_colegio' => 'nullable',
+            '*.veces_post_unu' => 'required|integer',
+            '*.veces_post_otros' => 'required|integer',
             '*.lengua_materna' => 'required',
             '*.identidad_etnica' => 'nullable',
             '*.lengua_nativa' => 'nullable|exists:native_languages,id',
             '*.lengua_extranjera' => 'nullable|exists:foreign_languages,id',
             '*.codigo_lugar_examen' => 'required|exists:convocatory_modality_places,id',
-            '*.codigo_carrera' => 'required',
+            '*.codigo_carrera' => 'required|exists:convocatory_modality_vacancies,id',
         ];
     }
 

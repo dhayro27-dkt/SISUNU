@@ -31,9 +31,9 @@ return new class extends Migration
             $table->foreign('ubigeo_birth_id')->references('id')->on('ubigeos');
             $table->date('birthdate');
             $table->boolean('disabling_condition');
-            $table->foreignId('disability_id')->constrained();//discapacidad
+            $table->foreignId('disability_id')->nullable()->constrained();//discapacidad
             $table->string('cellphone', 15);
-            $table->string('phone', 15);
+            $table->string('phone', 15)->nullable();
             $table->string('email');
             $table->unsignedBigInteger('ubigeo_address_id');
             $table->foreign('ubigeo_address_id')->references('id')->on('ubigeos');

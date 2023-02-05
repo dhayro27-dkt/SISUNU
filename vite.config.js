@@ -30,7 +30,11 @@ export default defineConfig({
             vue: 'vue/dist/vue.esm-bundler.js',
         },
     },
-    define: {
-        global: {},
-    },
+    optimizeDeps: {
+        esbuildOptions: {
+          define: {
+            global: 'globalThis'
+          }
+        }
+    }
 });
