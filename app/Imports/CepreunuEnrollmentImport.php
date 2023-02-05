@@ -33,7 +33,7 @@ class CepreunuEnrollmentImport implements ToCollection, WithHeadingRow, WithVali
             }
 
             if(!$exist || ($exist && !$person->validated)){
-                $person->only_one_lastname = $row['solo_un_apellido'];
+                $person->only_one_lastname = $row['codigo_solo_un_apellido'];
                 $person->first_surname = $row['primer_apellido'];
                 $person->second_surname = $row['segundo_apellido'];
                 $person->name = $row['nombres'];
@@ -80,19 +80,18 @@ class CepreunuEnrollmentImport implements ToCollection, WithHeadingRow, WithVali
 
     public function rules(): array
     {
-
         return [
             '*.codigo_tipo_documento' => 'required|exists:document_types,id',
             '*.numero_documento' => 'required|min:8',
-            '*.solo_un_apellido' => 'required',
+            '*.codigo_solo_un_apellido' => 'required',
             '*.primer_apellido' => 'required',
-            '*.segundo_apellido' => 'required',
+            '*.segundo_apellido' => 'required_if:codigo_solo_un_apellido,==,0',
             '*.nombres' => 'required',
-            '*.sexo' => 'required',
+            '*.sexo' => 'required|in:M,F',
             '*.codigo_nacimiento_pais' => 'required|exists:countries,id',
             '*.codigo_nacionalidad' => 'required|exists:nationalities,id',
             '*.codigo_nacimiento_ubigeo' => [
-                'nullable',
+                'required_if:codigo_nacimiento_pais,==,1',
                 Rule::exists('ubigeos', 'id')->where(function ($query) {
                     return $query->where('type', 'reniec');
                 }),
@@ -114,8 +113,8 @@ class CepreunuEnrollmentImport implements ToCollection, WithHeadingRow, WithVali
             '*.direccion' => 'required',
             '*.graduacion' => 'required|integer',
             '*.codigo_pais_colegio' => 'required|exists:countries,id',
-            '*.codigo_colegio' => 'nullable|exists:schools,id',
-            '*.nombre_colegio' => 'nullable',
+            '*.codigo_colegio' => ['required_if:codigo_pais_colegio,==,1','exists:schools,id'],
+            '*.nombre_colegio' => 'nullable|required_if:codigo_colegio,==,""',
             '*.veces_post_unu' => 'required|integer',
             '*.veces_post_otros' => 'required|integer',
             '*.lengua_materna' => 'required',
@@ -134,6 +133,49 @@ class CepreunuEnrollmentImport implements ToCollection, WithHeadingRow, WithVali
             'codigo_tipo_documento.exists' => 'El :attribute no existe',
             'numero_documento.required' => 'El :attribute es obligatorio',
             'numero_documento.min' => 'El :attribute debe ser de 8 digitos',
+            'codigo_solo_un_apellido.required' => 'El :attribute es obligatorio',
+            'primer_apellido.required' => 'El :attribute es obligatorio',
+            'segundo_apellido.required_if' => 'El :attribute es obligatorio',
+            'nombres.required' => 'El :attribute es obligatorio',
+            'sexo.required' => 'El :attribute es obligatorio',
+            'sexo.in' => 'El :attribute debe ser M o F',
+            'codigo_nacimiento_pais.required' => 'El :attribute es obligatorio',
+            'codigo_nacimiento_pais.exists' => 'El :attribute no existe',
+            'codigo_nacionalidad.required' => 'La :attribute es obligatoria',
+            'codigo_nacionalidad.exists' => 'La :attribute no existe',
+            'codigo_nacimiento_ubigeo.required_if' => 'El :attribute es obligatorio',
+            'codigo_nacimiento_ubigeo.exists' => 'El :attribute no existe',
+            'fecha_nacimiento.required' => 'La :attribute es obligatorio',
+            'fecha_nacimiento.date_format' => 'La :attribute debe estar en formato d/m/Y',
+            'estado_civil.required' => 'El :attribute es obligatorio',
+            'condicion_discapacidad.required' => 'La :attribute es obligatorio',
+            'condicion_discapacidad.in' => 'La :attribute debe ser 0 -> NO, 1 -> SI',
+            'tipo_discapacidad.required' => 'El :attribute es obligatorio',
+            'tipo_discapacidad.exists' => 'El :attribute no existe',
+            'celular.required' => 'El :attribute es obligatorio',
+            'correo_electronico.required' => 'El :attribute es obligatorio',
+            'correo_electronico.email' => 'El :attribute no es válido',
+            'codigo_ubigeo_direccion.required' => 'El :attribute es obligatorio',
+            'codigo_ubigeo_direccion.exists' => 'El :attribute no existe',
+            'direccion.required' => 'La :attribute es obligatoria',
+            'graduacion.required' => 'El :attribute es obligatorio',
+            'graduacion.integer' => 'El :attribute debe ser un número entero',
+            'codigo_pais_colegio.required' => 'El :attribute es obligatorio',
+            'codigo_pais_colegio.exists' => 'El :attribute no existe',
+            'codigo_colegio.required_if' => 'El :attribute es obligatorio',
+            'codigo_colegio.exists' => 'El :attribute no existe',
+            'nombre_colegio.required_if' => 'El :attribute es obligatorio',
+            'veces_post_unu.required' => 'El :attribute es obligatorio',
+            'veces_post_unu.integer' => 'El :attribute debe ser un número entero',
+            'veces_post_otros.required' => 'El :attribute es obligatorio',
+            'veces_post_otros.integer' => 'El :attribute debe ser un número entero',
+            'lengua_materna.required' => 'La :attribute es obligatorio',
+            'lengua_nativa.exists' => 'La :attribute no existe',
+            'lengua_extranjera.exists' => 'La :attribute no existe',
+            'codigo_lugar_examen.required' => 'El :attribute es obligatorio',
+            'codigo_lugar_examen.exists' => 'El :attribute no existe',
+            'codigo_carrera.required' => 'El :attribute es obligatorio',
+            'codigo_carrera.exists' => 'El :attribute no existe'
         ];
     }
 
@@ -142,7 +184,7 @@ class CepreunuEnrollmentImport implements ToCollection, WithHeadingRow, WithVali
         return [
             'codigo_tipo_documento' => 'CODIGO_TIPO_DOCUMENTO',
             'numero_documento' => 'NUMERO_DOCUMENTO',
-            'solo_un_apellido' => 'SOLO_UN_APELLIDO',
+            'codigo_solo_un_apellido' => 'CODIGO_SOLO_UN_APELLIDO',
             'primer_apellido' => 'PRIMER_APELLIDO',
             'segundo_apellido' => 'SEGUNDO_APELLIDO',
             'nombres' => 'NOMBRES',

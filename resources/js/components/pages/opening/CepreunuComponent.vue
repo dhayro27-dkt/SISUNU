@@ -10,15 +10,21 @@
 
         <div class="row">
             <div class="col-5 col-md-6">
-                <div class="d-flex justify-content-between align-items-center" style="width: 200px">
-                    <div data-bs-toggle="popover" data-bs-content="Descargar formato Excel" data-bs-placement="top" class="d-inline-block me-2">
-                        <a :href="'/opening/cepreunu/'+convocatory.id+'/export-format'">
-                            <i class="fa fa-file-excel" style="color: #17A589; font-size: 33px;"></i>
-                        </a>
+                <div class="d-flex justify-content-between">
+                    <div class="d-flex justify-content-between align-items-center" style="width: 200px">
+                        <div data-bs-toggle="popover" data-bs-content="Descargar formato Excel" data-bs-placement="top" class="d-inline-block me-2">
+                            <a :href="'/opening/cepreunu/'+convocatory.id+'/export-format'">
+                                <i class="fa fa-file-excel" style="color: #17A589; font-size: 33px;"></i>
+                            </a>
+                        </div>
+                        <button class="btn btn-primary" @click="showModal(0)">
+                            <i class="fas fa-upload"></i>
+                            Subir archivo
+                        </button>
                     </div>
-                    <button class="btn btn-primary" @click="showModal(0)">
-                        <i class="fas fa-upload"></i>
-                        Subir archivo
+                    <button class="btn btn-secondary" @click="showModal(2)">
+                        <i class="fas fa-image"></i>
+                        Subir fotos
                     </button>
                 </div>
             </div>
@@ -129,7 +135,7 @@
             </div>
         </div>
 
-        <!-- Modal -->
+        <!-- SUBIR ARCHIVOS EXCEL -->
         <div class="modal fade" id="enrollmentIdModal" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1" aria-labelledby="enrollmentModalLabel" aria-hidden="true" ref="enrollmentModal">
             <div class="modal-dialog">
                 <div class="modal-content">
@@ -167,6 +173,35 @@
             </div>
         </div>
 
+        <!-- SUBIR FOTOS -->
+        <div class="modal fade" id="uploadPhotoIdModal" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1" aria-labelledby="uploadPhotoModalLabel" aria-hidden="true" ref="uploadPhotoModal">
+            <div class="modal-dialog">
+                <div class="modal-content">
+                    <form @submit.prevent="" ref="formContainer">
+                        <div class="modal-header">
+                            <h5 class="modal-title" id="uploadPhotoModalLabel">Subir Fotos</h5>
+                            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                        </div>
+                        <div class="modal-body">
+                            <div class="row">
+                                <div class="mb-3 col-md-12">
+                                    <label for="file" class="form-label">Subir archivo</label>
+                                    <input type="file" @change="fileChanged" class="form-control" id="file" :class="{ 'is-invalid': errors.file }" accept=".xlsx"/>
+                                    <div class="invalid-feedback" v-if="errors.file">
+                                        {{ errors.file[0] }}
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="modal-footer">
+                            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                            <button type="submit" class="btn btn-primary">Guardar</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
         <!-- Modal -->
         <div class="modal fade" id="enrollmentDetailModal" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1" aria-labelledby="enrollmentDetailModalLabel" aria-hidden="true" ref="enrollmentDetailModal">
             <div class="modal-dialog modal-xl">
@@ -178,48 +213,7 @@
                         </div>
 
                         <div class="modal-body mb-3" ref="tableDetailContainer">
-                            <template v-if="condition">
-                            <DataTable class="table table-responsive dataTable table-hover table-sm" :options="optionsDataTables" width="100%">
-                                <thead>
-                                    <tr>
-                                        <th class="text-center">Referencia</th>
-                                        <th class="text-center">N° Movimiento</th>
-                                        <th class="text-center">Fecha pago</th>
-                                        <th class="text-center">Monto</th>
-                                        <th class="text-center">Estado</th>
-                                        <th class="text-center"></th>
-                                    </tr>
-                                </thead>
-                                <tbody class="text-center">
-                                    <tr v-for="(detail, i) in enrollment.enrollment_details" :key="i" :class="{'table-warning': (detail.state == 4), 'table-secondary': (detail.state == 3)}">
-                                        <td style="text-align: justify;">{{ detail.references }}</td>
-                                        <td>{{ detail.movement_number }}</td>
-                                        <td>{{ dateFormat(detail.payment_date, 'DD/MM/Y') }}</td>
-                                        <td>S/ {{ detail.amount_deposited }}</td>
-                                        <td>
-                                            <span class="badge badge-success-light" v-if="detail.state == 1">DISPONIBLE</span>
-                                            <span class="badge badge-danger-light" v-else-if="detail.state == 2">UTILIZADO</span>
-                                            <span class="badge badge-secondary-light" v-else-if="detail.state == 3">INHABILITADO</span>
-                                            <span class="badge badge-warning-light" v-else-if="detail.state == 4">DUPLICADO</span>
-                                        </td>
-                                        <td class="table-action" v-if="detail.state == 1">
-                                            <a
-                                                href="#"
-                                                title="Inhabilitar"
-                                                @click.prevent="
-                                                    disable(detail.id, i, detail.movement_number)
-                                                "
-                                            >
-                                                <vue-feather
-                                                    type="lock"
-                                                ></vue-feather>
-                                            </a>
-                                        </td>
-                                        <td v-else></td>
-                                    </tr>
-                                </tbody>
-                            </DataTable>
-                            </template>
+
                         </div>
                         <div class="modal-footer">
                             <button type="button" class="btn btn-secondary" data-bs-dismiss="modal" @click="condition = 0">Cerrar</button>
@@ -236,7 +230,7 @@ import { ref, onMounted } from "vue";
 import { useLoading } from "vue-loading-overlay";
 import { Modal } from "bootstrap";
 import moment from 'moment';
-import languageSpanish from '../../../../template/json/dataTableLanguageEs.json';
+import { Popover } from "bootstrap";
 
 export default {
     name: "CepreunuComponent",
@@ -284,6 +278,9 @@ export default {
         const tableContainer = ref(null);
         const tableDetailContainer = ref(null);
         const $loading = useLoading();
+
+        const uploadPhotoModal = ref(null);
+
         const enrollmentModal = ref(null);
         const enrollmentDetailModal = ref(null);
         const table_data = ref({});
@@ -293,12 +290,18 @@ export default {
 
         let thisModal = null;
         let thisDetailModal = null;
+        let thisUploadPhotoModal = null;
 
         onMounted(() => {
             getData();
+            new Popover(document.body, {
+                selector: "[data-bs-toggle='popover']",
+                trigger: 'focus hover',
+            });
             thisModal = new Modal(enrollmentModal.value);
+            thisUploadPhotoModal = new Modal(uploadPhotoModal.value);
+
             thisDetailModal = new Modal(enrollmentDetailModal.value, {focus: false});
-            optionsDataTables.value.language = languageSpanish;
         });
 
         const notyfSuccess = (text) => {
@@ -337,9 +340,8 @@ export default {
             clear();
             condition.value = c;
             if(details) thisDetailModal.show();
-            else thisModal.show();
 
-            if(c){
+            if(c == 1){
                 let details = data.enrollment_details;
                 enrollment.value.id = data.id;
                 enrollment.value.ruc = data.ruc;
@@ -356,7 +358,9 @@ export default {
                 enrollment.value.total_validated = data.total_validated;
                 enrollment.value.enrollment_details = details;
                 enrollment.value.indice = i;
-            }
+            }else if(c == 2){
+                thisUploadPhotoModal.show();
+            }else thisModal.show();
         };
 
         const clear = () => {
@@ -570,6 +574,8 @@ export default {
             pagination,
             query,
             errors,
+            thisUploadPhotoModal,
+            uploadPhotoModal,
             enrollmentModal,
             enrollmentDetailModal,
             thisModal,

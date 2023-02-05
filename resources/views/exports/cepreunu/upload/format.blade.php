@@ -3,7 +3,7 @@
 		<tr>
 			<th>CODIGO_TIPO_DOCUMENTO</th>
 			<th>NUMERO_DOCUMENTO</th>
-			<th>SOLO_UN_APELLIDO</th>
+			<th>CODIGO_SOLO_UN_APELLIDO</th>
 			<th>PRIMER_APELLIDO</th>
 			<th>SEGUNDO_APELLIDO</th>
 			<th>NOMBRES</th>

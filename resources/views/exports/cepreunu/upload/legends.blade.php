@@ -12,7 +12,7 @@
             <th>1</th>
 			<th>CODIGO_TIPO_DOCUMENTO</th>
             <th>Indicar el código del tipo de documento</th>
-            <th>- Es obligatorio</th>
+            <th>- Es obligatorio, los datos están en la hoja MAESTRO GENERAL</th>
         </tr>
 		<tr>
             <th>2</th>
@@ -22,7 +22,7 @@
         </tr>
 		<tr>
             <th>3</th>
-			<th>SOLO_UN_APELLIDO</th>
+			<th>CODIGO_SOLO_UN_APELLIDO</th>
             <th>Indicar si el postulante solo tiene un solo apellido</th>
             <th>- Es obligatorio, los datos están en la hoja MAESTRO GENERAL</th>
         </tr>
@@ -144,13 +144,13 @@
             <th>23</th>
 			<th>CODIGO_COLEGIO</th>
             <th>Indicar el código del colegio del postulante</th>
-            <th>- Es obligatorio si el país del postulante es PERÚ. Los datos están en la hoja COLEGIOS</th>
+            <th>- Es obligatorio si el país del colegio del postulante es PERÚ. Los datos están en la hoja COLEGIOS</th>
         </tr>
 		<tr>
             <th>24</th>
 			<th>NOMBRE_COLEGIO</th>
             <th>Indicar el nombre del colegio</th>
-            <th>- Es obligatorio si el país del postulante es diferente a PERÚ.</th>
+            <th>- Es obligatorio si el país del colegio del postulante es diferente a PERÚ.</th>
         </tr>
 		<tr>
             <th>25</th>
@@ -180,25 +180,25 @@
             <th>29</th>
 			<th>CODIGO_LENGUA_NATIVA</th>
             <th>Indicar el código de la lengua nativa del postulante</th>
-            <th>- Es opcional</th>
+            <th>- Es opcional, los datos se encuentran en la hoja LENGUA NATIVA</th>
         </tr>
 		<tr>
             <th>30</th>
 			<th>CODIGO_LENGUA_EXTRANJERA</th>
             <th>Indicar el código de la lengua nativa del postulante</th>
-            <th>- Es opcional</th>
+            <th>- Es opcional, los datos se encuentran en la hoja LENGUA EXTRANJERA</th>
         </tr>
 		<tr>
             <th>31</th>
 			<th>CODIGO_LUGAR_EXAMEN</th>
             <th>Indicar el código del lugar del examen del postulante</th>
-            <th>- Es obligatorio</th>
+            <th>- Es obligatorio, los datos se encuentran en la hoja CARRERAS PROFESIONALES</th>
         </tr>
 		<tr>
             <th>32</th>
 			<th>CODIGO_CARRERA</th>
             <th>Indicar el código de la carrera profesional del postulante</th>
-            <th>- Es obligatorio</th>
+            <th>- Es obligatorio, los datos se encuentran en la hoja CARRERAS PROFESIONALES</th>
         </tr>
 		<tr>
             <th>33</th>
