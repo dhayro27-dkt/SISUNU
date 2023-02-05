@@ -1,11 +1,12 @@
 import _ from 'lodash';
 window._ = _;
 
+import 'core-js/es/symbol';
+
 import 'bootstrap';
 
 import 'sweetalert2/src/sweetalert2.scss'
 
-// AdminKit (required)
 import "../template/js/modules/bootstrap";
 import "../template/js/modules/sidebar";
 import "../template/js/modules/theme";
@@ -16,7 +17,6 @@ import "../template/js/modules/dragula";
 import "../template/js/modules/notyf";
 
 // Forms
-// import "../template/js/modules/choices";
 import "../template/js/modules/flatpickr";
 import "../template/js/modules/inputmask";
 

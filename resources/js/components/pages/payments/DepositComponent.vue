@@ -648,7 +648,7 @@ export default {
 
         const searchDeposit = () => {
             const loader = loading(false, tableContainer.value);
-            axios.get("/payments/deposits/search?name=" + deposit.value.name)
+            axios.post("/payments/deposits/search", deposit.value)
                 .then((response) => {
                     deposits.value = response.data.data;
                     updatePagination(response.data);

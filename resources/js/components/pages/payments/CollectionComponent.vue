@@ -184,48 +184,85 @@
                             <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close" @click="condition = 0"></button>
                         </div>
 
-                        <div class="modal-body mb-3" ref="tableDetailContainer">
+                        <div class="modal-body" ref="tableDetailContainer">
+                            <div class="row d-flex justify-content-end mb-2">
+                                <div class="col-md-6">
+                                    <select v-model="totalForPages" class="form-select w-25" @change="getDataPage(1)">
+                                        <option value="10">10</option>
+                                        <option value="25">25</option>
+                                        <option value="50">50</option>
+                                        <option value="75">75</option>
+                                        <option value="100">100</option>
+                                    </select>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="input-group mb-3">
+                                        <div class="input-group">
+                                            <input type="text" class="form-control" placeholder="Buscar por N° Operación / DNI / Nombres" v-model="searchCollection" @input="getDataPage(1)">
+                                            <button class="btn btn-secondary disabled" type="button">Buscar</button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
                             <template v-if="condition">
-                            <DataTable class="table table-responsive dataTable table-hover table-sm" :options="optionsDataTables" width="100%">
-                                <thead>
-                                    <tr>
-                                        <th class="text-center">Referencia</th>
-                                        <th class="text-center">N° Movimiento</th>
-                                        <th class="text-center">Fecha pago</th>
-                                        <th class="text-center">Monto</th>
-                                        <th class="text-center">Estado</th>
-                                        <th class="text-center"></th>
-                                    </tr>
-                                </thead>
-                                <tbody class="text-center">
-                                    <tr v-for="(detail, i) in collection.collection_details" :key="i" :class="{'table-warning': (detail.state == 4), 'table-secondary': (detail.state == 3)}">
-                                        <td style="text-align: justify;">{{ detail.references }}</td>
-                                        <td>{{ detail.movement_number }}</td>
-                                        <td>{{ dateFormat(detail.payment_date, 'DD/MM/Y') }}</td>
-                                        <td>S/ {{ detail.amount_deposited }}</td>
-                                        <td>
-                                            <span class="badge badge-success-light" v-if="detail.state == 1">DISPONIBLE</span>
-                                            <span class="badge badge-danger-light" v-else-if="detail.state == 2">UTILIZADO</span>
-                                            <span class="badge badge-secondary-light" v-else-if="detail.state == 3">INHABILITADO</span>
-                                            <span class="badge badge-warning-light" v-else-if="detail.state == 4">DUPLICADO</span>
-                                        </td>
-                                        <td class="table-action" v-if="detail.state == 1">
-                                            <a
-                                                href="#"
-                                                title="Inhabilitar"
-                                                @click.prevent="
-                                                    disable(detail.id, i, detail.movement_number)
-                                                "
-                                            >
-                                                <vue-feather
-                                                    type="lock"
-                                                ></vue-feather>
-                                            </a>
-                                        </td>
-                                        <td v-else></td>
-                                    </tr>
-                                </tbody>
-                            </DataTable>
+                            <div class="table-responsive">
+                                <table class="table table-hover table-sm" width="100%">
+                                    <thead>
+                                        <tr class="table-secondary">
+                                            <th class="text-center">Referencia</th>
+                                            <th class="text-center">N° Movimiento</th>
+                                            <th class="text-center">Fecha pago</th>
+                                            <th class="text-center">Monto</th>
+                                            <th class="text-center">Estado</th>
+                                            <th class="text-center"></th>
+                                        </tr>
+                                    </thead>
+                                    <tbody class="text-center">
+                                        <tr v-for="(detail, i) in collectionsPaginated" :key="i" :class="{'table-warning': (detail.state == 4), 'table-secondary': (detail.state == 3)}">
+                                            <td style="text-align: justify;">{{ detail.references }}</td>
+                                            <td>{{ detail.movement_number }}</td>
+                                            <td>{{ dateFormat(detail.payment_date, 'DD/MM/Y') }}</td>
+                                            <td>S/ {{ detail.amount_deposited }}</td>
+                                            <td>
+                                                <span class="badge badge-success-light" v-if="detail.state == 1">DISPONIBLE</span>
+                                                <span class="badge badge-danger-light" v-else-if="detail.state == 2">UTILIZADO</span>
+                                                <span class="badge badge-secondary-light" v-else-if="detail.state == 3">INHABILITADO</span>
+                                                <span class="badge badge-warning-light" v-else-if="detail.state == 4">DUPLICADO</span>
+                                            </td>
+                                            <td class="table-action" v-if="detail.state == 1">
+                                                <a
+                                                    href="#"
+                                                    title="Inhabilitar"
+                                                    @click.prevent="
+                                                        disable(detail.id, i, detail.movement_number)
+                                                    "
+                                                >
+                                                    <vue-feather
+                                                        type="lock"
+                                                    ></vue-feather>
+                                                </a>
+                                            </td>
+                                            <td v-else></td>
+                                        </tr>
+                                        <tr v-if="collectionsPaginated.length == 0" class="text-center">
+                                            <td colspan="6">No se encontraron registros</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                                <nav aria-label="Page navigation example">
+                                    <ul class="pagination justify-content-end">
+                                        <li class="page-item" :class="{'disabled': pageActual == 1}">
+                                            <a class="page-link" @click="getPreviousPage()">Previous</a>
+                                        </li>
+                                        <li class="page-item" v-for="page in totalPages" :key="page" @click="getDataPage(page)">
+                                            <a class="page-link" :class="{'active': page == pageActual}" href="#">{{ page }}</a>
+                                        </li>
+                                        <li class="page-item" @click="getNextPage()" :class="{'disabled': pageActual == totalPages}">
+                                            <a class="page-link" href="#">Next</a>
+                                        </li>
+                                    </ul>
+                                </nav>
+                            </div>
                             </template>
                         </div>
                         <div class="modal-footer">
@@ -239,11 +276,10 @@
 </template>
 
 <script>
-import { ref, onMounted } from "vue";
+import { ref, onMounted, computed } from "vue";
 import { useLoading } from "vue-loading-overlay";
 import { Modal } from "bootstrap";
 import moment from 'moment';
-import languageSpanish from '../../../../template/json/dataTableLanguageEs.json';
 
 export default {
     name: "CollectionComponent",
@@ -291,19 +327,21 @@ export default {
         const collectionModal = ref(null);
         const collectionDetailModal = ref(null);
         const table_data = ref({});
-        const optionsDataTables = ref({
-            language: null
-        });
 
         let thisModal = null;
         let thisDetailModal = null;
+
+        //collections-details pagination
+        const totalForPages = ref(10);
+        const collectionsPaginated = ref([]);
+        const pageActual = ref(1);
+        const searchCollection = ref("");
 
         onMounted(() => {
             getPaymentEntities();
             getData();
             thisModal = new Modal(collectionModal.value);
             thisDetailModal = new Modal(collectionDetailModal.value, {focus: false});
-            optionsDataTables.value.language = languageSpanish;
         });
 
         const notyfSuccess = (text) => {
@@ -338,6 +376,41 @@ export default {
             });
         };
 
+        const totalPages = computed(() => {
+            let search = searchCollection.value;
+            let list = collection.value.collection_details;
+            if(search){
+                list = list.filter(e => (e.movement_number.includes(search) || (e.references).toLowerCase().includes(search.toLowerCase())));
+            }
+
+            return Math.ceil(list.length / totalForPages.value);
+        });
+
+        const getDataPage = (noPage) => {
+            pageActual.value = noPage;
+            let list = collection.value.collection_details;
+            let init = (noPage * totalForPages.value) - totalForPages.value;
+            let end = (noPage * totalForPages.value);
+            let search = searchCollection.value;
+
+            if(search){
+                collectionsPaginated.value = list.filter(e => (e.movement_number.includes(search) || (e.references).toLowerCase().includes(search.toLowerCase())));
+                collectionsPaginated.value = collectionsPaginated.value.slice(init, end);
+            }else{
+                collectionsPaginated.value = list.slice(init, end);
+            }
+        }
+
+        const getPreviousPage = () => {
+            if(pageActual.value > 1) pageActual.value--;
+            getDataPage(pageActual.value);
+        }
+
+        const getNextPage = () => {
+            if(pageActual.value < totalPages.value) pageActual.value++;
+            getDataPage(pageActual.value);
+        }
+
         const showModal = (c, data = null, i = null, details = 0) => {
             clear();
             condition.value = c;
@@ -361,6 +434,8 @@ export default {
                 collection.value.total_validated = data.total_validated;
                 collection.value.collection_details = details;
                 collection.value.indice = i;
+                searchCollection.value = "";
+                getDataPage(1);
             }
         };
 
@@ -583,11 +658,11 @@ export default {
         };
 
         return {
-            optionsDataTables,
             table_data,
             accounts,
             paymentEntities,
             collections,
+            collectionsPaginated,
             collection,
             searchData,
             pagination,
@@ -601,6 +676,13 @@ export default {
             formContainer,
             tableContainer,
             tableDetailContainer,
+            searchCollection,
+            totalForPages,
+            totalPages,
+            pageActual,
+            getDataPage,
+            getPreviousPage,
+            getNextPage,
             disable,
             dateFormat,
             getAccounts,

@@ -149,7 +149,7 @@
                             <div class="row">
                                 <div class="mb-3 col-md-12">
                                     <label for="file" class="form-label">Subir archivo</label>
-                                    <input type="file" @change="fileChanged" class="form-control" id="file" :class="{ 'is-invalid': errors.file }" accept=".csv"/>
+                                    <input type="file" @change="fileChanged" class="form-control" id="file" :class="{ 'is-invalid': errors.file }" accept=".xlsx"/>
                                     <div class="invalid-feedback" v-if="errors.file">
                                         {{ errors.file[0] }}
                                     </div>

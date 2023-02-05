@@ -10,7 +10,7 @@
 	<tbody>
 		<tr>
             <th>1</th>
-			<th>TIPO_DOCUMENTO</th>
+			<th>CODIGO_TIPO_DOCUMENTO</th>
             <th>Indicar el código del tipo de documento</th>
             <th>- Es obligatorio</th>
         </tr>
@@ -130,7 +130,7 @@
         </tr>
 		<tr>
             <th>21</th>
-			<th>AÑO_GRADUACION</th>
+			<th>GRADUACION</th>
             <th>Indicar el año de graduación que terminará o terminó la secundaria</th>
             <th>- Es obligatorio</th>
         </tr>

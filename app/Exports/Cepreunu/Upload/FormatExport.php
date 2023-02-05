@@ -30,6 +30,7 @@ class FormatExport implements WithMultipleSheets
                         ->get();
         $ubigeos = DB::table('ubigeos')
                         ->selectRaw('id as code, concat(code, "/", department,"/",province,"/",district) as description')
+                        ->where('type', 'reniec')
                         ->get();
         $ethnic_identities = json_decode(json_encode([
             ['code' => 'QUECHUA', 'description' => 'QUECHUA'],
@@ -48,7 +49,9 @@ class FormatExport implements WithMultipleSheets
         $foreign_languages = DB::table('foreign_languages')
                         ->selectRaw('id as code, description')
                         ->get();
-
+        $schools = DB::table('schools')
+                        ->selectRaw('id as code, concat(code, "/", name) as description')
+                        ->get();
 
         $sheets = [];
 
@@ -62,6 +65,7 @@ class FormatExport implements WithMultipleSheets
         $sheets[7] = new FormatData($ethnic_identities, 'IDENTIDAD ETNICA', 80);
         $sheets[8] = new FormatData($native_languages, 'LENGUA NATIVA');
         $sheets[9] = new FormatData($foreign_languages, 'LENGUA EXTRANJERA');
+        $sheets[10] = new FormatData($schools, 'COLEGIOS');
 
         return $sheets;
     }

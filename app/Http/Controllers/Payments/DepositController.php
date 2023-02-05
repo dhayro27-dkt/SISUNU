@@ -22,13 +22,20 @@ class DepositController extends Controller
 
     public function getAllData()
     {
-        $deposits = Deposit::with('payment_concept', 'account', 'account.paymentEntity')->orderBy('id', 'desc')->paginate(5);
+        $deposits = Deposit::with('payment_concept', 'account', 'account.paymentEntity')
+                            ->orderBy('id', 'desc')
+                            ->paginate(10);
         return response()->json($deposits, 200);
     }
 
     public function search(Request $request)
     {
-        $deposits = Deposit::where('name', 'LIKE', '%' . $request->name . '%')->orderBy('id', 'desc')->paginate(5);
+        $deposits = Deposit::with('payment_concept', 'account', 'account.paymentEntity')
+                            ->where('document_type_id', $request->document_type_id)
+                            ->where('document_number', 'LIKE', '%' . $request->document_number . '%')
+                            ->where('movement_number', 'LIKE', '%' . $request->movement_number . '%')
+                            ->orderBy('id', 'desc')
+                            ->paginate(10);
         return response()->json($deposits, 200);
     }
 

@@ -200,7 +200,7 @@ Route::post('/payments/collections/collection-details/alldata', [CollectionDetai
 Route::post('/payments/collections/collection-details/{collection_detail}/disable', [CollectionDetailController::class, 'disable']);
 
 Route::get('/payments/deposits/alldata', [DepositController::class, 'getAllData']);
-Route::get('/payments/deposits/search', [DepositController::class, 'search']);
+Route::post('/payments/deposits/search', [DepositController::class, 'search']);
 Route::resource('/payments/deposits', DepositController::class);
 
 Route::get('/opening/processes/alldata', [ProcessController::class, 'getAllData']);

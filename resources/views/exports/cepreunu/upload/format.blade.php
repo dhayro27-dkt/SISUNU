@@ -1,7 +1,7 @@
 <table>
 	<thead>
 		<tr>
-			<th>TIPO_DOCUMENTO</th>
+			<th>CODIGO_TIPO_DOCUMENTO</th>
 			<th>NUMERO_DOCUMENTO</th>
 			<th>SOLO_UN_APELLIDO</th>
 			<th>PRIMER_APELLIDO</th>
@@ -21,7 +21,7 @@
 			<th>CORREO_ELECTRONICO</th>
 			<th>CODIGO_UBIGEO_DIRECCION</th>
 			<th>DIRECCION</th>
-			<th>AÑO_GRADUACION</th>
+			<th>GRADUACION</th>
 			<th>CODIGO_PAIS_COLEGIO</th>
 			<th>CODIGO_COLEGIO</th>
 			<th>NOMBRE_COLEGIO</th>

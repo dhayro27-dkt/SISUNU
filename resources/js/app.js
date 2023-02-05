@@ -5,12 +5,8 @@ import { Notyf } from 'notyf';
 import VueFeather from 'vue-feather';
 import swal from 'sweetalert2';
 import 'notyf/notyf.min.css';
-import DataTable from 'datatables.net-vue3';
-import DataTableBs5 from 'datatables.net-bs5';
 import vSelect from 'vue-select';
-// import Select from 'datatables.net-select';
-// DataTable.use(Select);
-DataTable.use(DataTableBs5);
+import 'core-js/modules/es.parse-int.js';
 
 import { tooltip } from './components/directives/tooltip';
 
@@ -55,7 +51,7 @@ app.directive('tooltip', tooltip)
 app.component('v-select', vSelect);
 app.component(VueFeather.name, VueFeather);
 app.component('pagination', PaginationComponent);
-app.component('DataTable', DataTable);
+// app.component('DataTable', DataTable);
 app.component('registers-document-types', DocumentTypeComponent);
 app.component('registers-places', PlaceComponent);
 app.component('registers-countries', CountryComponent);

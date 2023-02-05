@@ -38,6 +38,16 @@ class FormatCareers implements WithEvents, WithColumnWidths, FromView, WithTitle
                                         ->whereHas('convocatory', function (Builder $query) use ($convocatory) {
                                             $query->where('id', $convocatory->id);
                                         })
+                                        ->whereHas('modality', function (Builder $query) use ($convocatory) {
+                                            $query->where('type', 'cepreunu');
+                                        })
+                                        // ->whereHas([
+                                        //     'convocatory', function (Builder $query) use ($convocatory) {
+                                        //         $query->where('id', $convocatory->id);
+                                        //     },'modality', function (Builder $query) {
+                                        //         $query->where('type', 'cepreunu');
+                                        //     },
+                                        // ])
                                         ->get()
                                         ->toArray();
 

@@ -53,6 +53,8 @@ return new class extends Migration
             $table->foreignId('native_language_id')->nullable()->constrained();
             $table->foreignId('foreign_language_id')->nullable()->constrained();
             $table->string('photo');
+            $table->string('validated')->default(0);
+
             $table->timestamps();
         });
     }
