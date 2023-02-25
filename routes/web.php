@@ -6,6 +6,7 @@ use App\Http\Controllers\Opening\ConvocatoryModalityController;
 use App\Http\Controllers\Opening\ConvocatoryModalityPetitionerController;
 use App\Http\Controllers\Opening\ConvocatoryModalityPlaceController;
 use App\Http\Controllers\Opening\ConvocatoryModalityVacancyController;
+use App\Http\Controllers\Opening\PhotoController;
 use App\Http\Controllers\Opening\ProcessController;
 use App\Http\Controllers\Opening\ProcessVacancyController;
 use App\Http\Controllers\Payments\AccountController;
@@ -246,6 +247,7 @@ Route::get('/opening/cepreunu/{convocatory_id}/export-format', [CepreunuEnrollme
 Route::get('/opening/cepreunu/convocatory', [CepreunuEnrollmentController::class, 'index'])->name('cepreunu.index');
 Route::get('/opening/cepreunu/{convocatory_id}/getAllData', [CepreunuEnrollmentController::class, 'getAllData']);
 
+Route::post('/opening/photos/{convocatory_id}/store', [PhotoController::class, 'store'])->name('photos.store');
 
 /* ================ INSCRIPCIÓN =============== */
 Route::view('/inscription/{any?}', 'inscriptions.index')->where('any', '.*');

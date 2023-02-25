@@ -17,7 +17,6 @@ class Convocatory extends Model
     protected $appends = ['url_resolution_vacants', 'url_resolution_cronogram', 'state'];
 
     public function getUrlResolutionVacantsAttribute(){
-
         if(isset($this->attributes['path_resolution_vacants'])) {
             $path = route('convocatory.pdf', [$this->attributes['id'], 1]);
             return $path;

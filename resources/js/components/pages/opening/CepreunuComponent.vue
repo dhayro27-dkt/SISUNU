@@ -64,45 +64,11 @@
                                     >
                                         <td> {{ i + 1 }} </td>
                                         <td>  </td>
-                                        <td style="text-align: justify"> {{ enrollment.description }} </td>
-                                        <td> {{ dateFormat(enrollment.date_process, 'DD/MM/Y') }} </td>
-                                        <td>
-                                            <div class="progress bg-danger-light" v-if="enrollment.percentage < 36">
-                                                <div class="progress-bar bg-danger" role="progressbar" :style="{width: enrollment.percentage + '%'}" :aria-valuenow="enrollment.percentage" aria-valuemin="0" aria-valuemax="100">
-                                                    {{ enrollment.percentage + '%' }}
-                                                </div>
-                                            </div>
-                                            <div class="progress bg-warning-light" v-else-if="enrollment.percentage >= 36 && enrollment.percentage < 71">
-                                                <div class="progress-bar bg-warning" role="progressbar" :style="{width: enrollment.percentage + '%'}" :aria-valuenow="enrollment.percentage" aria-valuemin="0" aria-valuemax="100">
-                                                    {{ enrollment.percentage + '%' }}
-                                                </div>
-                                            </div>
-                                            <div class="progress bg-success-light" v-else>
-                                                <div class="progress-bar bg-success" role="progressbar" :style="{width: enrollment.percentage + '%'}" :aria-valuenow="enrollment.percentage" aria-valuemin="0" aria-valuemax="100">
-                                                    {{ enrollment.percentage + '%' }}
-                                                </div>
-                                            </div>
-                                        </td>
-                                        <td class="table-action">
-                                            <a
-                                                href="#"
-                                                title="Editar"
-                                                @click.prevent="
-                                                    showModal(1, enrollment, i, 1)
-                                                "
-                                            >
-                                                <vue-feather
-                                                    type="list"
-                                                ></vue-feather>
-                                            </a>
-                                        </td>
-                                        <td class="table-action">
-                                            <a :href="'/payments/enrollments/'+enrollment.id+'/getFile'">
-                                                <vue-feather
-                                                    type="file-text"
-                                                ></vue-feather>
-                                            </a>
-                                        </td>
+                                        <td style="text-align: justify"> {{ enrollment.person.document_type.abbreviation }} N° {{ enrollment.person.document_number }}</td>
+                                        <td>{{ enrollment.person.first_surname }} {{ enrollment.person.second_surname }}, {{ enrollment.person.name }} </td>
+                                        <td>{{ enrollment.convocatory_modality_place.convocatory_modality.modality.name }}</td>
+                                        <td>{{ enrollment.convocatory_modality_vacancy.headquarter.name }} - {{ enrollment.convocatory_modality_vacancy.career.name }}</td>
+                                        <td>{{ enrollment.convocatory_modality_place.place.name }}</td>
                                         <td class="table-action">
 
                                             <span aria-hidden="true">&nbsp;</span>
@@ -177,24 +143,43 @@
         <div class="modal fade" id="uploadPhotoIdModal" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1" aria-labelledby="uploadPhotoModalLabel" aria-hidden="true" ref="uploadPhotoModal">
             <div class="modal-dialog">
                 <div class="modal-content">
-                    <form @submit.prevent="" ref="formContainer">
-                        <div class="modal-header">
-                            <h5 class="modal-title" id="uploadPhotoModalLabel">Subir Fotos</h5>
-                            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                    <form @submit.prevent="uploadPhotos" ref="photosContainer">
+                        <div class="modal-header bg-dark">
+                            <h5 class="modal-title text-white" id="uploadPhotoModalLabel">Subir Fotos</h5>
+                            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close" @click="clear"></button>
                         </div>
                         <div class="modal-body">
                             <div class="row">
                                 <div class="mb-3 col-md-12">
-                                    <label for="file" class="form-label">Subir archivo</label>
-                                    <input type="file" @change="fileChanged" class="form-control" id="file" :class="{ 'is-invalid': errors.file }" accept=".xlsx"/>
+                                    <p>Las fotos deben estar con el número de documento de identidad del postulante.</p>
+                                    <div class="alert alert-warning alert-dismissible" role="alert">
+                                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                                        <div class="alert-icon">
+                                            <i class="far fa-fw fa-bell"></i>
+                                        </div>
+                                        <div class="alert-message">
+                                            40 fotos fueron subidos correctamente y <a href="" title="Exportar a Excel" class="observation_photos"><strong>1000 tuvieron problemas</strong></a>
+                                        </div>
+                                    </div>
+                                    <label for="file" class="form-label">Seleccionar imagenes</label>
+                                    <input type="file" multiple class="form-control" id="file" :class="{ 'is-invalid': errors.file }" accept="image/png,image/jpeg" ref="uploadfiles"/>
                                     <div class="invalid-feedback" v-if="errors.file">
                                         {{ errors.file[0] }}
                                     </div>
+                                    <!-- <DropzoneComponent url="/opening/photos/store" v-if="condition == 2"/> -->
+                                    <!-- <DropZone
+                                        :maxFiles="Number(10000000000)"
+                                        url="http://localhost:5000/item"
+                                        :uploadOnDrop="true"
+                                        :multipleUpload="true"
+                                        :parallelUpload="3"
+                                        :acceptedFiles="['jpg']"
+                                    /> -->
                                 </div>
                             </div>
                         </div>
-                        <div class="modal-footer">
-                            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                        <div class="modal-footer d-flex justify-content-between">
+                            <button type="button" class="btn btn-secondary" @click="clear">Cerrar</button>
                             <button type="submit" class="btn btn-primary">Guardar</button>
                         </div>
                     </form>
@@ -202,26 +187,6 @@
             </div>
         </div>
 
-        <!-- Modal -->
-        <div class="modal fade" id="enrollmentDetailModal" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1" aria-labelledby="enrollmentDetailModalLabel" aria-hidden="true" ref="enrollmentDetailModal">
-            <div class="modal-dialog modal-xl">
-                <div class="modal-content">
-                    <form ref="formContainerDetail">
-                        <div class="modal-header bg-primary">
-                            <h5 class="modal-title text-white" id="enrollmentDetailModalLabel">Detalles del recaudo</h5>
-                            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close" @click="condition = 0"></button>
-                        </div>
-
-                        <div class="modal-body mb-3" ref="tableDetailContainer">
-
-                        </div>
-                        <div class="modal-footer">
-                            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal" @click="condition = 0">Cerrar</button>
-                        </div>
-                    </form>
-                </div>
-            </div>
-        </div>
     </div>
 </template>
 
@@ -231,9 +196,13 @@ import { useLoading } from "vue-loading-overlay";
 import { Modal } from "bootstrap";
 import moment from 'moment';
 import { Popover } from "bootstrap";
+// import DropzoneComponent from "../../partials/DropzoneComponent.vue";
 
 export default {
     name: "CepreunuComponent",
+    components: {
+        // DropzoneComponent
+    },
     props: {
         convocatory: Object
     },
@@ -275,18 +244,16 @@ export default {
         const errors = ref({});
         const condition = ref(null);
         const formContainer = ref(null);
+        const photosContainer = ref(null);
         const tableContainer = ref(null);
-        const tableDetailContainer = ref(null);
         const $loading = useLoading();
 
         const uploadPhotoModal = ref(null);
 
         const enrollmentModal = ref(null);
-        const enrollmentDetailModal = ref(null);
         const table_data = ref({});
-        const optionsDataTables = ref({
-            language: null
-        });
+
+        const uploadfiles = ref(null);
 
         let thisModal = null;
         let thisDetailModal = null;
@@ -300,8 +267,6 @@ export default {
             });
             thisModal = new Modal(enrollmentModal.value);
             thisUploadPhotoModal = new Modal(uploadPhotoModal.value);
-
-            thisDetailModal = new Modal(enrollmentDetailModal.value, {focus: false});
         });
 
         const notyfSuccess = (text) => {
@@ -336,27 +301,39 @@ export default {
             });
         };
 
+        const uploadPhotos = () => {
+            const loader = loading(false, photosContainer.value);
+
+            let formData = new FormData();
+
+            var files = uploadfiles.value.files;
+
+            var totalfiles = files.length;
+            for (var index = 0; index < totalfiles; index++) {
+                formData.append("images[]", files[index]);
+            }
+
+            axios.post("/opening/photos/"+props.convocatory.id+"/store", formData, {headers: {"Content-Type": "multipart/form-data"}})
+            .then(function (response) {
+                // el.filenames = response.data;
+                // alert(el.filenames.length + " los archivos se han subido.");
+                loader.hide();
+            })
+            .catch(function (error) {
+                console.log(error);
+                loader.hide();
+            });
+
+        }
+
         const showModal = (c, data = null, i = null, details = 0) => {
             clear();
             condition.value = c;
             if(details) thisDetailModal.show();
 
             if(c == 1){
-                let details = data.enrollment_details;
                 enrollment.value.id = data.id;
                 enrollment.value.ruc = data.ruc;
-                enrollment.value.class_code = data.class_code;
-                enrollment.value.type_currency = data.type_currency;
-                enrollment.value.date_process = dateFormat(data.date_process, 'dd/mm/Y');
-                enrollment.value.enrollment_account = data.enrollment_account;
-                enrollment.value.data_headboard = data.data_headboard;
-                enrollment.value.total_records = data.total_records;
-                enrollment.value.total_payments = data.total_payments;
-                enrollment.value.total_deposits = data.total_deposits;
-                enrollment.value.total_arrears = data.total_arrears;
-                enrollment.value.data_totals = data.data_totals;
-                enrollment.value.total_validated = data.total_validated;
-                enrollment.value.enrollment_details = details;
                 enrollment.value.indice = i;
             }else if(c == 2){
                 thisUploadPhotoModal.show();
@@ -564,7 +541,6 @@ export default {
         };
 
         return {
-            optionsDataTables,
             table_data,
             accounts,
             paymentEntities,
@@ -577,17 +553,18 @@ export default {
             thisUploadPhotoModal,
             uploadPhotoModal,
             enrollmentModal,
-            enrollmentDetailModal,
             thisModal,
             thisDetailModal,
             condition,
             formContainer,
+            photosContainer,
             tableContainer,
-            tableDetailContainer,
+            uploadfiles,
             disable,
             dateFormat,
             getAccounts,
             fileChanged,
+            uploadPhotos,
             notyfError,
             showModal,
             clear,
@@ -600,3 +577,34 @@ export default {
     },
 };
 </script>
+
+<style scoped>
+    .observation_photos{
+        outline: none !important;
+        text-decoration: none;
+        padding: 2px 1px 0 !important;
+    }
+
+    .observation_photos:link {
+        color: #A2D9CE;
+        text-decoration: none;
+    }
+
+    .observation_photos:visited {
+        color: #117864;
+        text-decoration: none;
+    }
+
+    .observation_photos:focus {
+        border-bottom: 1px solid;
+    }
+
+    .observation_photos:hover {
+        border-bottom: 1px solid;
+    }
+
+    .observation_photos:active {
+        background: #A2D9CE;
+        color: #A2D9CE;
+    }
+</style>

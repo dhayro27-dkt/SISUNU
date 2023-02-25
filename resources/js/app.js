@@ -7,6 +7,8 @@ import swal from 'sweetalert2';
 import 'notyf/notyf.min.css';
 import vSelect from 'vue-select';
 import 'core-js/modules/es.parse-int.js';
+import DropZone from 'dropzone-vue';
+import 'dropzone-vue/dist/dropzone-vue.common.css';
 
 import { tooltip } from './components/directives/tooltip';
 
@@ -47,6 +49,7 @@ window.Swal = swal;
 window.notyf = new Notyf();
 
 app.directive('tooltip', tooltip)
+app.use(DropZone);
 
 app.component('v-select', vSelect);
 app.component(VueFeather.name, VueFeather);

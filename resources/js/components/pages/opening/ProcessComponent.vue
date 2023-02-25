@@ -231,7 +231,7 @@ export default {
             path_resolution_vacants: null,
             url_resolution_vacants: null,
             file: null,
-            change_file: 0,
+            change_file: false,
             state: 1,
             indice: null,
         });
@@ -310,7 +310,7 @@ export default {
                 process.value.state = data.state;
                 process.value.indice = i;
             }else{
-                process.value.change_file = 1;
+                process.value.change_file = true;
             }
         };
 
@@ -325,7 +325,7 @@ export default {
             process.value.name_resolution_vacants = null;
             process.value.path_resolution_vacants = null;
             process.value.url_resolution_vacants = null;
-            process.value.change_file = 0;
+            process.value.change_file = false;
             process.value.state = 1;
             process.value.indice = null;
         };

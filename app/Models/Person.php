@@ -68,6 +68,10 @@ class Person extends Model
         );
     }
 
+    public function document_type(){
+        return $this->belongsTo(DocumentType::class);
+    }
+
     protected $casts = [
         'state' => CheckStateSanctionedPerson::class
     ];

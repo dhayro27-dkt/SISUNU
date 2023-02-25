@@ -132,12 +132,12 @@ class ConvocatoryController extends Controller
             'convocatory_id' => $request->convocatory_id,
         ];
 
-        if($request->change_file_vacant == true){
+        if($request->change_file_vacant == 'true'){
             $data['name_resolution_vacants'] = $request->name_resolution_vacants;
             $data['path_resolution_vacants'] = $file_vacant->store('convocatories', 'local');
         }
 
-        if($request->change_file_cronogram == true){
+        if($request->change_file_cronogram == 'true'){
             $data['name_resolution_cronogram'] = $request->name_resolution_cronogram;
             $data['path_resolution_cronogram'] = $file_cronogram->store('convocatories', 'local');
         }

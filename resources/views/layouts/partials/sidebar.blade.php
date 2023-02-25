@@ -95,7 +95,7 @@
                     </li>
                 </ul>
             </li>
-{{--
+            {{--
             <li class="sidebar-header">
                 Inscripción
             </li> --}}
@@ -124,8 +124,8 @@
                 <a href="#opening" data-bs-toggle="collapse" class="sidebar-link collapsed">
                     <i class="align-middle" data-feather="file-text"></i> <span class="align-middle">Apertura</span>
                 </a>
-                <ul id="opening" class="sidebar-dropdown list-unstyled collapse show" data-bs-parent="#sidebar">
-                    <li class="sidebar-item active">
+                <ul id="opening" class="sidebar-dropdown list-unstyled collapse" data-bs-parent="#sidebar">
+                    <li class="sidebar-item">
                         <a class="sidebar-link" href="{{ route('processes.index') }}">Procesos</a>
                     </li>
                     <li class="sidebar-item">
@@ -149,11 +149,11 @@
                         Evaluación
                     </span>
                 </a>
-                <ul id="ui" class="sidebar-dropdown list-unstyled collapse " data-bs-parent="#sidebar">
+                {{-- <ul id="ui" class="sidebar-dropdown list-unstyled collapse " data-bs-parent="#sidebar">
                     <li class="sidebar-item"><a class="sidebar-link" href="ui-alerts.html">Alerts</a></li>
                     <li class="sidebar-item"><a class="sidebar-link" href="ui-buttons.html">Buttons</a>
                     </li>
-                </ul>
+                </ul> --}}
             </li>
         </ul>
     </div>

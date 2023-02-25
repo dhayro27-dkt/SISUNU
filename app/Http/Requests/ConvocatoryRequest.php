@@ -27,10 +27,10 @@ class ConvocatoryRequest extends FormRequest
             'name' => 'required',
             'start_date' => 'required|date|before_or_equal:end_date',
             'end_date' => 'required|date|after_or_equal:start_date',
-            'name_resolution_vacants' => ($this->method() === 'PUT' ? ($this->change_file_vacant == true ? 'required' : '') : 'required'),
-            'name_resolution_cronogram' => ($this->method() === 'PUT' ? ($this->change_file_cronogram == true ? 'required' : '') : 'required'),
-            'file_vacant' =>  ($this->method() === 'PUT' ? ($this->change_file_vacant == true ? 'required|mimes:pdf|max:2000' : '') : 'required|mimes:pdf|max:2000'),
-            'file_cronogram' =>  ($this->method() === 'PUT' ? ($this->change_file_cronogram == true ? 'required|mimes:pdf|max:2000' : '') : 'required|mimes:pdf|max:2000'),
+            'name_resolution_vacants' => ($this->method() === 'PUT' ? ($this->change_file_vacant == 'true' ? 'required' : '') : 'required'),
+            'name_resolution_cronogram' => ($this->method() === 'PUT' ? ($this->change_file_cronogram == 'true' ? 'required' : '') : 'required'),
+            'file_vacant' =>  ($this->method() === 'PUT' ? ($this->change_file_vacant == 'true' ? 'required|mimes:pdf|max:2000' : '') : 'required|mimes:pdf|max:2000'),
+            'file_cronogram' =>  ($this->method() === 'PUT' ? ($this->change_file_cronogram == 'true' ? 'required|mimes:pdf|max:2000' : '') : 'required|mimes:pdf|max:2000'),
             'process_id' => 'required',
         ];
     }

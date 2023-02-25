@@ -21,27 +21,30 @@ class CepreunuEnrollmentController extends Controller
 
     public function getAllData($convocatory_id)
     {
-        // $cepreunuEnrollments = CepreunuEnrollment::with(
-        //                                                 'person',
-        //                                                 'convocatory_modality_place.convocatory_modality.convocatory',
-        //                                                 'convocatory_modality_place',
-        //                                                 'convocatory_modality_place.place',
-        //                                                 'convocatory_modality_vacancy',
-        //                                                 'convocatory_modality_vacancy.headquarter',
-        //                                                 'convocatory_modality_vacancy.career',
-        //                                             )
-        //                                             ->where('convocatory_modality_id', $convocatory_id)->get();
-        $cepreunuEnrollments = DB::table('cepreunu_enrollments as ce')
-                                    ->join('people as p', 'ce.person_id', '=', 'p.id')
-                                    ->join('convocatory_modality_places as cmp', 'ce.convocatory_modality_place_id', '=', 'cmp.id')
-                                    ->join('convocatory_modalities as cm', 'cmp.convocatory_modality_id', '=', 'cm.id')
-                                    ->join('convocatories as c', 'cm.convocatory_id', '=', 'c.id')
-                                    ->join('modalities as m', 'cm.modality_id', '=', 'm.id')
-                                    ->join('convocatory_modality_vacancies as cmv', 'ce.convocatory_modality_vacancy_id', '=', 'cmv.id')
-                                    ->join('headquarters as h', 'cmv.headquarter_id', '=', 'cmv.id')
-                                    ->join('careers as car', 'cmv.career_id', '=', 'car.id')
-                                    ->where('c.id', $convocatory_id)
-                                    ->paginate(20);
+        $cepreunuEnrollments = CepreunuEnrollment::with(
+                                                        'person',
+                                                        'person.document_type',
+                                                        'convocatory_modality_place.convocatory_modality.convocatory',
+                                                        'convocatory_modality_place.convocatory_modality.modality',
+                                                        'convocatory_modality_place',
+                                                        'convocatory_modality_place.place',
+                                                        'convocatory_modality_vacancy',
+                                                        'convocatory_modality_vacancy.headquarter',
+                                                        'convocatory_modality_vacancy.career',
+                                                    )
+                                                    // ->where('convocatory_modality_id', $convocatory_id)
+                                                    ->paginate(10);
+        // $cepreunuEnrollments = DB::table('cepreunu_enrollments as ce')
+        //                             ->join('people as p', 'ce.person_id', '=', 'p.id')
+        //                             ->join('convocatory_modality_places as cmp', 'ce.convocatory_modality_place_id', '=', 'cmp.id')
+        //                             ->join('convocatory_modalities as cm', 'cmp.convocatory_modality_id', '=', 'cm.id')
+        //                             ->join('convocatories as c', 'cm.convocatory_id', '=', 'c.id')
+        //                             ->join('modalities as m', 'cm.modality_id', '=', 'm.id')
+        //                             ->join('convocatory_modality_vacancies as cmv', 'ce.convocatory_modality_vacancy_id', '=', 'cmv.id')
+        //                             ->join('headquarters as h', 'cmv.headquarter_id', '=', 'cmv.id')
+        //                             ->join('careers as car', 'cmv.career_id', '=', 'car.id')
+        //                             ->where('c.id', $convocatory_id)
+        //                             ->paginate(20);
 
         return response()->json($cepreunuEnrollments, 200);
     }

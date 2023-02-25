@@ -28,8 +28,8 @@ class ProcessRequest extends FormRequest
             'year_study' => 'required',
             'start_date' => 'required|date|before_or_equal:end_date',
             'end_date' => 'required|date|after_or_equal:start_date',
-            'name_resolution_vacants' => ($this->method() === 'PUT' ? ($this->change_file == true ? 'required' : '') : 'required'),
-            'file' =>  ($this->method() === 'PUT' ? ($this->change_file == true ? 'required|mimes:pdf|max:2000' : '') : 'required|mimes:pdf|max:2000'),
+            'name_resolution_vacants' => ($this->method() === 'PUT' ? ($this->change_file == 'true' ? 'required' : '') : 'required'),
+            'file' =>  ($this->method() === 'PUT' ? ($this->change_file == 'true' ? 'required|mimes:pdf|max:2000' : '') : 'required|mimes:pdf|max:2000'),
         ];
     }
 

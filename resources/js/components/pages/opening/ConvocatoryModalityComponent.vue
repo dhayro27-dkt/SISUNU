@@ -26,24 +26,25 @@
                     <table class="table table-sm table-hover table-bordered">
                         <thead>
                             <tr class="text-center" style="vertical-align: middle;">
-                                <th rowspan="2"></th>
-                                <th rowspan="2">Modalidad</th>
-                                <th rowspan="2">Lugares de Inscripción</th>
-                                <th rowspan="2">Fecha de Examen</th>
+                                <th></th>
+                                <th>Modalidad</th>
+                                <th>Lugares de Inscripción</th>
+                                <!-- <th>Fecha de Examen</th> -->
                                 <th colspan="2">Año de graduación</th>
-                                <th colspan="2">Fecha de regularización de documentos</th>
-                                <th colspan="2">Fecha de entrega de constancia de ingreso</th>
-                                <th rowspan="2">Estado</th>
-                                <th rowspan="2" colspan="3">Acciones</th>
+                                <th>Cronogramas</th>
+                                <!-- <th colspan="2">Fecha de regularización de documentos</th>
+                                <th colspan="2">Fecha de entrega de constancia de ingreso</th> -->
+                                <!-- <th>Estado</th> -->
+                                <th colspan="3">Acciones</th>
                             </tr>
-                            <tr class="text-center" style="vertical-align: middle;">
+                            <!-- <tr class="text-center" style="vertical-align: middle;">
                                 <th>Mínimo</th>
                                 <th>Máximo</th>
                                 <th>Inicio</th>
                                 <th>Fin</th>
                                 <th>Inicio</th>
                                 <th>Fin</th>
-                            </tr>
+                            </tr> -->
                         </thead>
                         <tbody class="text-center">
                             <tr v-for="(m, i) in data" :key="i" :class="{'bgGreenLight': (cmId == m.id) && stateConfig}">
@@ -54,13 +55,20 @@
                                 <td>
                                     <span v-for="(p, j) in m.places" :key="j" class="badge ms-1" :class="bgBadge[j]">{{ p }}</span>
                                 </td>
-                                <td>{{ dateFormat(m.exam_date, 'DD/MM/YYYY') }}</td>
+                                <!-- <td>{{ dateFormat(m.exam_date, 'DD/MM/YYYY') }}</td> -->
                                 <td>{{ m.min_year_graduation }}</td>
                                 <td>{{ m.max_year_graduation }}</td>
-                                <td>{{ dateFormat(m.start_date_documents, 'DD/MM/YYYY hh:mm:ss') }}</td>
+                                <td class="table-action">
+                                    <a href="#" title="Editar" @click.prevent="showModal(2, m, i)">
+                                        <vue-feather
+                                            type="eye"
+                                        ></vue-feather>
+                                    </a>
+                                </td>
+                                <!-- <td>{{ dateFormat(m.start_date_documents, 'DD/MM/YYYY hh:mm:ss') }}</td>
                                 <td>{{ dateFormat(m.end_date_documents, 'DD/MM/YYYY hh:mm:ss') }}</td>
                                 <td>{{ dateFormat(m.start_date_constancies, 'DD/MM/YYYY hh:mm:ss') }}</td>
-                                <td>{{ dateFormat(m.end_date_constancies, 'DD/MM/YYYY hh:mm:ss') }}</td>
+                                <td>{{ dateFormat(m.end_date_constancies, 'DD/MM/YYYY hh:mm:ss') }}</td> -->
                                 <td class="table-action">
                                     <a @click.prevent="changeStateConfigFn(m)">
                                         <vue-feather
@@ -222,6 +230,23 @@
             </div>
         </div>
 
+        <!-- Modal -->
+        <div class="modal fade" id="cronogramIdModal" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1" aria-hidden="true" aria-labelledby="cronogramModalLabel" ref="cronogramModal" >
+            <div class="modal-dialog">
+                <div class="modal-content">
+                        <div class="modal-header">
+                            <h5 class="modal-title" id="cronogramModalLabel">Cronograma de {{ dataModality.name }}</h5>
+                            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                        </div>
+                        <div class="modal-body">
+
+                        </div>
+                        <div class="modal-footer">
+                            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cerrr</button>
+                        </div>
+                </div>
+            </div>
+        </div>
     </div>
 </template>
 
@@ -259,6 +284,7 @@
                 order: null,
                 convocatory_id: props.convocatory.id,
                 modality_id: null,
+                modality_name: null,
                 min_year_graduation: null,
                 max_year_graduation: null,
                 places: null,
@@ -283,15 +309,18 @@
             const tableContainer = ref(null);
             const $loading = useLoading();
             const modalityModal = ref(null);
+            const cronogramModal = ref(null);
             const cmId = ref(props.modality.cm_id);
 
             let thisModal = null;
+            let showCronogramModal = null;
 
             onMounted(() => {
                 getData();
                 getmodalities();
                 getplaces();
                 thisModal = new Modal(modalityModal.value);
+                showCronogramModal = new Modal(cronogramModal.value);
             });
 
             const changeStateConfigFn = (m) => {
@@ -334,8 +363,7 @@
             const showModal = (c, data = null, i = null) => {
                 clear();
                 condition.value = c;
-                thisModal.show();
-                if(c){
+                if(c == 1 || c == 2){
                     dataModality.value.id = data.id;
                     dataModality.value.name = data.modality.abbreviature;
                     dataModality.value.start_date_documents = data.start_date_documents;
@@ -350,7 +378,11 @@
                     dataModality.value.state = data.state;
                     dataModality.value.indice = i;
                     dataModality.value.places = data.places;
-                }
+
+                    if(c == 1) thisModal.show();
+                    else showCronogramModal.show();
+
+                }else thisModal.show();
             };
 
             const clear = () => {
@@ -522,7 +554,9 @@
                 query,
                 errors,
                 modalityModal,
+                cronogramModal,
                 thisModal,
+                showCronogramModal,
                 condition,
                 formContainer,
                 tableContainer,

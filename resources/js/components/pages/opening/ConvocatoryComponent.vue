@@ -280,8 +280,8 @@ export default {
             state: 1,
             file_vacant: null,
             file_cronogram: null,
-            change_file_vacant: 0,
-            change_file_cronogram: 0,
+            change_file_vacant: false,
+            change_file_cronogram: false,
             indice: null,
         });
         const pagination = ref({
@@ -358,8 +358,8 @@ export default {
                 convocatory.value.state = data.state;
                 convocatory.value.indice = i;
             }else{
-                convocatory.value.change_file_vacant = 1;
-                convocatory.value.change_file_cronogram = 1;
+                convocatory.value.change_file_vacant = true;
+                convocatory.value.change_file_cronogram = true;
             }
         };
 
@@ -373,8 +373,8 @@ export default {
             convocatory.value.name_resolution_vacants = null;
             convocatory.value.path_resolution_vacants = null;
             convocatory.value.url_resolution_vacants = null;
-            convocatory.value.change_file_vacant = 0;
-            convocatory.value.change_file_cronogram = 0;
+            convocatory.value.change_file_vacant = false;
+            convocatory.value.change_file_cronogram = false;
             convocatory.value.convocatory_id = '';
             convocatory.value.state = 1;
             convocatory.value.indice = null;

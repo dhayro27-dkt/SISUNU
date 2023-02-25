@@ -118,7 +118,7 @@ class ProcessController extends Controller
         $file = $request->file('file');
         $data = array();
 
-        if($request->change_file == true){
+        if($request->change_file == 'true'){
             Storage::disk('local')->delete($process->path_resolution_vacants);
             $data = [
                 'name' => $request->name,
