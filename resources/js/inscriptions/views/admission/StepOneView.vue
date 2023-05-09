@@ -39,8 +39,8 @@
                             <span class="invalid-feedback">{{ errors.cmp_id }}</span>
                         </div>
                     </div>
-                    <div class="d-flex justify-content-between">
-                        <router-link class="btn btn-secondary" :to="{name: 'home', params: {mode: $route.params.mode}}"><i class="fas fa-arrow-circle-left"></i> Anterior</router-link>
+                    <div class="d-flex" :class="{'justify-content-between': modeParam.mode != 'private', 'justify-content-end': modeParam.mode == 'private'}">
+                        <router-link class="btn btn-secondary" :to="{name: 'home', params: {mode: $route.params.mode}}" v-if="modeParam.mode != 'private'"><i class="fas fa-arrow-circle-left"></i> Anterior</router-link>
                         <button class="btn btn-success" type="button" v-if="btnLoading" disabled>
                             <span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span>
                             Cargando...
@@ -150,12 +150,28 @@ export default {
             store.dispatch("getDocumentTypes");
         };
 
-        const getModalities = () => {
-            store.dispatch("getModalities", {'mode': route.params.mode, 'type': route.params.type});
+        const getModalities = async () => {
+            await store.dispatch("getModalities", route.params);
+            store.dispatch("getPaymentTypes", {});
+            store.dispatch("getPlaces", {});
+
+            if(route.params.mode == 'private'){
+                const keys = Object.keys(modalities.value);
+                let i = keys[0];
+                console.log(keys);
+
+                getPaymentTypePlaces(i);
+                data.value.cmp_id = route.params.cmp;
+                data.value.cm_id = modalities.value[i].cm_id;
+                data.value.modality_id = i;
+            }
         };
 
-        const getPaymentTypePlaces = () => {
-            store.dispatch("getPaymentTypesPlaces", data.value.modality_id);
+        const getPaymentTypePlaces = async (modality_id = null) => {
+
+            if(!modality_id) modality_id = data.value.modality_id;
+
+            await store.dispatch("getPaymentTypesPlaces", modality_id);
         };
 
         const getDataDocumentType = () => {

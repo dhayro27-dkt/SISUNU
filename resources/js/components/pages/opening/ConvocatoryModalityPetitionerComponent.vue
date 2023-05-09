@@ -27,60 +27,62 @@
                     <div class="col-12 order-2 order-sm-1" id="tableId">
                         <div class="card">
                             <div class="card-body" ref="tableContainer">
-                                <table class="table table-hover">
-                                    <thead>
-                                        <tr class="text-center">
-                                            <th>#</th>
-                                            <th>Tipo Doc.</th>
-                                            <th>N° de Doc.</th>
-                                            <th style="text-align: justify">Nombre Completo</th>
-                                            <th>Tipo de pago</th>
-                                            <th style="text-align: justify">Descripción</th>
-                                            <th>Acciones</th>
-                                        </tr>
-                                    </thead>
-                                    <tbody class="text-center">
-                                        <tr
-                                            v-for="(petitioner, i) in petitioners"
-                                            :key="i"
-                                        >
-                                            <td> {{ i + 1 }} </td>
-                                            <td> {{ petitioner.document_type.abbreviation }} </td>
-                                            <td> {{ petitioner.document_number }} </td>
-                                            <td style="text-align: justify"> {{ petitioner.fullname }} </td>
-                                            <td> {{ petitioner.payment_type.name }} </td>
-                                            <td style="text-align: justify"> {{ petitioner.description }} </td>
-                                            <td class="table-action">
-                                                <a
-                                                    href="#"
-                                                    title="Editar"
-                                                    @click.prevent="
-                                                        showModal(1, petitioner, i)
-                                                    "
-                                                >
-                                                    <vue-feather
-                                                        type="edit-2"
-                                                    ></vue-feather>
-                                                </a>
-                                                <span aria-hidden="true">&nbsp;</span>
-                                                <a
-                                                    href="#"
-                                                    title="Eliminar"
-                                                    @click.prevent="
-                                                        destroy(petitioner.id)
-                                                    "
-                                                >
-                                                    <vue-feather
-                                                        type="trash"
-                                                    ></vue-feather>
-                                                </a>
-                                            </td>
-                                        </tr>
-                                        <tr v-if="petitioners.length == 0">
-                                            <td colspan="7" class="text-center">No se encontró ningún registro...</td>
-                                        </tr>
-                                    </tbody>
-                                </table>
+                                <div class="table-responsive">
+                                    <table class="table table-hover">
+                                        <thead>
+                                            <tr class="text-center">
+                                                <th>#</th>
+                                                <th>Tipo Doc.</th>
+                                                <th>N° de Doc.</th>
+                                                <th style="text-align: justify">Nombre Completo</th>
+                                                <th>Tipo de pago</th>
+                                                <th style="text-align: justify">Descripción</th>
+                                                <th>Acciones</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody class="text-center">
+                                            <tr
+                                                v-for="(petitioner, i) in petitioners"
+                                                :key="i"
+                                            >
+                                                <td> {{ i + 1 }} </td>
+                                                <td> {{ petitioner.document_type.abbreviation }} </td>
+                                                <td> {{ petitioner.document_number }} </td>
+                                                <td style="text-align: justify"> {{ petitioner.fullname }} </td>
+                                                <td> {{ petitioner.payment_type.name }} </td>
+                                                <td style="text-align: justify"> {{ petitioner.description }} </td>
+                                                <td class="table-action">
+                                                    <a
+                                                        href="#"
+                                                        title="Editar"
+                                                        @click.prevent="
+                                                            showModal(1, petitioner, i)
+                                                        "
+                                                    >
+                                                        <vue-feather
+                                                            type="edit-2"
+                                                        ></vue-feather>
+                                                    </a>
+                                                    <span aria-hidden="true">&nbsp;</span>
+                                                    <a
+                                                        href="#"
+                                                        title="Eliminar"
+                                                        @click.prevent="
+                                                            destroy(petitioner.id)
+                                                        "
+                                                    >
+                                                        <vue-feather
+                                                            type="trash"
+                                                        ></vue-feather>
+                                                    </a>
+                                                </td>
+                                            </tr>
+                                            <tr v-if="petitioners.length == 0">
+                                                <td colspan="7" class="text-center">No se encontró ningún registro...</td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </div>
                                 <pagination
                                     :pagination="pagination"
                                     :offset="5"

@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\ModalityRequest;
 use App\Models\Modality;
 use Illuminate\Http\Request;
+use Illuminate\Support\Str;
 
 class ModalityController extends Controller
 {
@@ -21,13 +22,13 @@ class ModalityController extends Controller
 
     public function getAllData()
     {
-        $modalities = Modality::orderBy('code', 'asc')->paginate(5);
+        $modalities = Modality::orderBy('id', 'asc')->paginate(10);
         return response()->json($modalities, 200);
     }
 
     public function search(Request $request)
     {
-        $modalities = Modality::where('name', 'LIKE', '%' . $request->name . '%')->paginate(5);
+        $modalities = Modality::where('name', 'LIKE', '%' . $request->name . '%')->orderBy('id', 'asc')->paginate(10);
         return response()->json($modalities, 200);
     }
 
@@ -50,6 +51,7 @@ class ModalityController extends Controller
     public function store(ModalityRequest $request)
     {
         // dd($request->all());
+        $request['slug'] = Str::slug($request->abbreviature);
         $modalities = Modality::create($request->all());
         return response()->json(['data' => $modalities, 'message' => 'Se guardó con éxito!'], 200);
     }
@@ -85,6 +87,7 @@ class ModalityController extends Controller
      */
     public function update(ModalityRequest $request, Modality $modality)
     {
+        $request['slug'] = Str::slug($request->abbreviature);
         $modality->update($request->all());
         return response()->json(['data' => $modality, 'message' => 'Se guardó con éxito!'], 200);
     }

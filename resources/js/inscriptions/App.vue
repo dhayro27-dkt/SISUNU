@@ -7,27 +7,58 @@
         </div>
         <div v-else>
             <template v-if="opening.init">
-                <header class="d-flex justify-content-between align-items-center">
-                    <div class="ms-3 p-2 d-flex align-items-center">
-                        <img src="/img/logo-unu.png" width="50" height="60" class="d-inline-block align-top me-2" alt=""/>
-                        <h3 class="d-inline-block institute d-none d-md-block text-white">UNIVERSIDAD NACIONAL<br>DE UCAYALI</h3>
+                <template v-if="opening.inactive">
+                    <div class="vh-100 d-flex align-items-center text-center">
+                        <div class="container">
+                            <h1 class="text-white">UNIVERSIDAD NACIONAL DE UCAYALI</h1>
+                            <h3 class="text-white">INSCRIPCIÓN {{ ruta_text }} DE POSTULANTES</h3>
+                            <div class="d-flex justify-content-center">
+                                <div class="enrollment_finally" style="color: #B3B6B7; max-width: 700px;">
+                                    <h4><strong>
+                                        Las inscripciones son los días {{ opening.days }}. <br>Inician a las {{ opening.start_time }} y culminan a las {{ opening.end_time }}.
+                                    </strong></h4>
+                                </div>
+                            </div>
+                            <div class="text-center d-flex justify-content-center network-socials">
+                                <a href="#" class="ms-4 btn-network-social d-flex justify-content-center align-items-center" style="background: #2980B9">
+                                    <i class="fab fa-facebook-f"></i>
+                                </a>
+                                <a href="#" class="ms-4 btn-network-social d-flex justify-content-center align-items-center" style="background: #239B56">
+                                    <i class="fab fa-whatsapp"></i>
+                                </a>
+                                <a href="#" class="ms-4 btn-network-social d-flex justify-content-center align-items-center" style="background: #E74C3C">
+                                    <i class="fab fa-google-plus"></i>
+                                </a>
+                                <a href="#" class="ms-4 btn-network-social d-flex justify-content-center align-items-center" style="background: #2E86C1">
+                                    <i class="fas fa-globe"></i>
+                                </a>
+                            </div>
+                        </div>
                     </div>
-                    <div class="convocatory me-3 me-md-0 text-white">
-                        PROCESO DE ADMISIÓN {{ convocatory.process_name }} - {{ convocatory.convocatory_name }}
-                    </div>
-                    <div class="direction me-3 d-none d-md-block text-white">
-                        DIRECCIÓN DE ADMISIÓN
-                    </div>
-                </header>
-                <main class="container">
-                    <router-view></router-view>
-                </main>
+                </template>
+                <template v-else>
+                    <header class="d-flex justify-content-between align-items-center">
+                        <div class="ms-3 p-2 d-flex align-items-center">
+                            <img src="/img/logo-unu.png" width="50" height="60" class="d-inline-block align-top me-2" alt=""/>
+                            <h3 class="d-inline-block institute d-none d-md-block text-white">UNIVERSIDAD NACIONAL<br>DE UCAYALI</h3>
+                        </div>
+                        <div class="convocatory me-3 me-md-0 text-white">
+                            PROCESO DE ADMISIÓN {{ convocatory.process_name }} - {{ convocatory.convocatory_name }}
+                        </div>
+                        <div class="direction me-3 d-none d-md-block text-white">
+                            DIRECCIÓN DE ADMISIÓN
+                        </div>
+                    </header>
+                    <main class="container">
+                        <router-view></router-view>
+                    </main>
+                </template>
             </template>
             <template v-else>
                 <div class="vh-100 d-flex align-items-center text-center">
                     <div class="container">
                         <h1 class="text-white">UNIVERSIDAD NACIONAL DE UCAYALI</h1>
-                        <h3 class="text-white">INSCRIPCIÓN PRESENCIAL DE POSTULANTES</h3>
+                        <h3 class="text-white">INSCRIPCIÓN {{ ruta_text }} DE POSTULANTES</h3>
                         <div v-if="opening.finally">
                             <div class="enrollment_finally">
                                 <h4>LAS INSCRIPCIONES YA SE CERRARON</h4>
@@ -79,9 +110,47 @@
             const convocatory = computed(() => store.state.convocatory);
             const loading = computed(() => store.state.loading);
 
-            onMounted (() => {
-                store.dispatch('getOpeningConvocatory');
+            const dayNames = {
+                'Monday': 'Lunes',
+                'Tuesday': 'Martes',
+                'Wednesday': 'Miércoles',
+                'Thursday': 'Jueves',
+                'Friday': 'Viernes',
+                'Saturday': 'Sábado',
+                'Sunday': 'Domingo'
+            };
+            const rutas = ref({
+                code: null,
+                cmp_id: null,
+                m_slug: null
             });
+
+            const ruta_text = ref(null);
+
+            onMounted (() => {
+                let ruta = window.location.pathname;
+                ruta = ruta.split('/');
+                ruta_text.value = ruta[2] == 'presentially' ? 'PRESENCIAL' : (ruta[2] == 'virtual' ? 'VIRTUAL' : '');
+
+                rutas.value.code = ruta[2];
+
+                if(ruta[2] == 'private'){
+                    rutas.value.cmp_id = ruta[5];
+                    rutas.value.m_slug = ruta[6];
+                }
+                
+                
+                store.dispatch('getOpeningConvocatory', rutas.value);
+            });
+
+            const getDayNames = (days) => {
+                if (!days) {
+                    return '';
+                }
+                const dayArray = days.split(',').map(day => day.trim());
+                const dataDays = dayArray.map(day => dayNames[day]);
+                return dataDays.join(', ');
+            }
 
             const notyfError = () => {
                 notyf.error({
@@ -98,10 +167,13 @@
             };
 
             return {
+                dayNames,
+                ruta_text,
                 convocatory,
                 opening,
                 loading,
-                changeStateInit
+                changeStateInit,
+                getDayNames
             };
         }
     }
@@ -176,6 +248,6 @@
     .enrollment_finally{
         color: #fff;
         padding: 50px 0;
-        margin: 20px 0;
+        /* margin: 20px 0; */
     }
 </style>

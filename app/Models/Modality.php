@@ -10,7 +10,7 @@ class Modality extends Model
 {
     use HasFactory;
 
-    protected $fillable = ['code', 'name', 'abbreviature', 'university_origin', 'type', 'description', 'start_graduation', 'end_graduation', 'state'];
+    protected $fillable = ['code', 'name', 'abbreviature', 'slug', 'university_origin', 'type', 'is_reserve', 'description', 'start_graduation', 'end_graduation', 'state'];
 
     /**
      * Interact with the user's first name.

@@ -23,8 +23,9 @@
                                 <th colspan="2">Inscripción ordinaria</th>
                                 <th colspan="2">Horario de inscripción</th>
                                 <th colspan="3">Inscripción Extemporanea</th>
+                                <th rowspan="2">Días de inscripción</th>
                                 <th rowspan="2">Inscripción</th>
-                                <th rowspan="2">Condición</th>
+                                <th rowspan="2">Tipo de Acceso</th>
                                 <th rowspan="2">URL</th>
                                 <th rowspan="2" colspan="3">Acciones</th>
                             </tr>
@@ -41,8 +42,7 @@
                         <tbody class="text-center">
                             <tr v-for="(p, i) in data" :key="i">
                                 <td class="table-action">
-                                    <i class="fas fa-circle" style="color: green" v-if="p.state_inscription"></i>
-                                    <i class="fas fa-circle" style="color: red" v-else></i>
+                                    <i class="fas fa-circle" :style="{color: stateColor[p.state_inscription]}"></i>
                                 </td>
                                 <td>{{ p.place.name }}</td>
                                 <td>{{ p.exam_place.name }}</td>
@@ -53,31 +53,16 @@
                                 <td>{{ p.exists_extemporaneous ? dateFormat(p.start_date_extemporaneous, 'DD/MM/YYYY'): '-' }}</td>
                                 <td>{{ p.exists_extemporaneous ? dateFormat(p.end_date_extemporaneous, 'DD/MM/YYYY')  : '-'}}</td>
                                 <td>S/ {{ p.exists_extemporaneous ? p.amount_extemporaneous : '-' }}</td>
-                                <td>{{ p.inscription_type == 1 ? 'Presencial' : (p.inscription_type == 2 ? 'Virtual' : 'Presencial y Virtual') }}</td>
-                                <template v-if="p.is_public">
-                                    <td>
-                                        <span class="badge badge-success-light ms-1">Público</span>
-                                    </td>
-                                    <td></td>
-                                </template>
-                                <template v-else>
-                                    <td>
-                                        <span class="badge badge-primary-light ms-1">Privado</span>
-                                    </td>
-                                    <td class="table-action">
-                                        <a
-                                            href="#"
-                                            title="URL de inscripción"
-                                            @click.prevent="
-                                                showModal(1, m, i)
-                                            "
-                                        >
-                                            <vue-feather
-                                                type="external-link"
-                                            ></vue-feather>
-                                        </a>
-                                    </td>
-                                </template>
+                                <td>{{ getDayNames(p.days) }}</td>
+                                <td>{{ p.inscription_type == 1 ? 'Presencial' : (p.inscription_type == 2 ? 'Virtual' : (p.inscription_type == 3 ? 'Presencial y Virtual' : '')) }}</td>
+                                <td>{{ p.access_type == 1 ? 'Público' : (p.access_type == 2 ? 'Privado' : '') }}</td>
+                                <td class="table-action">
+                                    <a :href="p.inscription_url" title="Link inscripción" target="_blank" v-if="p.inscription_url">
+                                        <vue-feather
+                                            type="link-2"
+                                        ></vue-feather>
+                                    </a>
+                                </td>
                                 <td class="table-action">
                                     <a
                                         href="#"
@@ -110,6 +95,21 @@
                             </tr>
                         </tbody>
                     </table>
+                </div>
+            </div>
+            <div class="card-footer">
+                <strong>Leyenda:</strong>
+                <hr>
+                <div class="d-flex justify-content-between">
+                    <div>
+                        <i class="fas fa-circle" :style="{color: stateColor[1]}"></i> Inscripción
+                    </div>
+                    <div>
+                        <i class="fas fa-circle" :style="{color: stateColor[5]}"></i> Esperando fechas
+                    </div>
+                    <div>
+                        <i class="fas fa-circle" :style="{color: stateColor[0]}"></i> Culminado
+                    </div>
                 </div>
             </div>
         </div>
@@ -148,6 +148,27 @@
                                         {{ errors.exam_place_id[0] }}
                                     </div>
                                 </div>
+                                <div class="mb-3" :class="{'col-md-12': (!place.access_type || place.access_type == 2), 'col-md-6': place.access_type == 1}">
+                                    <label for="access_type" class="form-label">Tipo de Acceso</label>
+                                    <select class="form-select" v-model="place.access_type"  :class="{ 'is-invalid': errors.access_type }" @change="place.inscription_type = null">
+                                        <option value="1">Público</option>
+                                        <option value="2">Privado</option>
+                                    </select>
+                                    <div class="invalid-feedback" v-if="errors.access_type">
+                                        {{ errors.access_type[0] }}
+                                    </div>
+                                </div>
+                                <div class="mb-3 col-md-6" v-if="place.access_type == 1">
+                                    <label for="inscription_type" class="form-label">Tipo de Inscripción</label>
+                                    <select class="form-select" v-model="place.inscription_type"  :class="{ 'is-invalid': errors.inscription_type }">
+                                        <option value="1">Presencial</option>
+                                        <option value="2">Virtual</option>
+                                        <option value="3">Presencial y Virtual</option>
+                                    </select>
+                                    <div class="invalid-feedback" v-if="errors.inscription_type">
+                                        {{ errors.inscription_type[0] }}
+                                    </div>
+                                </div>
                                 <div class="mb-3 col-md-6">
                                     <label for="start_date" class="form-label">Fecha de Inicio</label>
                                     <input type="date" v-model="place.start_date" class="form-control" id="start_date" :class="{ 'is-invalid': errors.start_date }" :max="place.end_date"/>
@@ -176,25 +197,19 @@
                                         {{ errors.end_time[0] }}
                                     </div>
                                 </div>
-                                <div class="mb-3 col-md-6">
-                                    <label for="inscription_type" class="form-label">Tipo de Inscripción</label>
-                                    <select class="form-select" v-model="place.inscription_type"  :class="{ 'is-invalid': errors.inscription_type }">
-                                        <option value="1">Presencial</option>
-                                        <option value="2">Virtual</option>
-                                        <option value="3">Presencial y Virtual</option>
+                                <div class="mb-3 col-md-12">
+                                    <label for="days" class="form-label">Dias disponibles</label>
+                                    <select class="form-select" v-model="place.days"  :class="{ 'is-invalid': errors.days }" multiple style="height: 140px;">
+                                        <option value="Monday">Lunes</option>
+                                        <option value="Tuesday">Martes</option>
+                                        <option value="Wednesday">Miércoles</option>
+                                        <option value="Thursday">Jueves</option>
+                                        <option value="Friday">Viernes</option>
+                                        <option value="Saturday">Sábado</option>
+                                        <option value="Sunday">Domingo</option>
                                     </select>
-                                    <div class="invalid-feedback" v-if="errors.inscription_type">
-                                        {{ errors.inscription_type[0] }}
-                                    </div>
-                                </div>
-                                <div class="mb-3 col-md-6">
-                                    <label for="is_public" class="form-label">Condición</label>
-                                    <select class="form-select" v-model="place.is_public"  :class="{ 'is-invalid': errors.is_public }">
-                                        <option value="1">Público</option>
-                                        <option value="0">Privado</option>
-                                    </select>
-                                    <div class="invalid-feedback" v-if="errors.is_public">
-                                        {{ errors.is_public[0] }}
+                                    <div class="invalid-feedback" v-if="errors.days">
+                                        {{ errors.days[0] }}
                                     </div>
                                 </div>
                                 <div class="mb-3 col-md-12">
@@ -271,8 +286,9 @@
                 start_date_extemporaneous: null,
                 end_date_extemporaneous: null,
                 amount_extemporaneous: null,
-                is_public: null,
                 inscription_type: null,
+                days: [],
+                access_type: "",
                 inscription_url: null,
                 created_at: null,
                 updated_at: null,
@@ -286,6 +302,17 @@
                 to: null,
                 total: null,
             });
+
+            const dayNames = {
+                'Monday': 'Lunes',
+                'Tuesday': 'Martes',
+                'Wednesday': 'Miércoles',
+                'Thursday': 'Jueves',
+                'Friday': 'Viernes',
+                'Saturday': 'Sábado',
+                'Sunday': 'Domingo'
+            };
+
             const config = ref(false);
             const query = ref("");
             const errors = ref({});
@@ -295,6 +322,8 @@
             const $loading = useLoading();
             const placeModal = ref(null);
             const mcId = ref(null);
+
+            const stateColor = ref(['#CB4335', '#1D8348', '#283747']);
 
             let thisModal = null;
 
@@ -322,6 +351,15 @@
 
                 return newPlaces;
             });
+
+            const getDayNames = (days) => {
+                if (!days) {
+                    return '';
+                }
+                const dayArray = days.split(',').map(day => day.trim());
+                const dataDays = dayArray.map(day => dayNames[day]);
+                return dataDays.join(', ');
+            }
 
             const notyfSuccess = (text) => {
                 notyf.success({
@@ -373,9 +411,10 @@
                     place.value.exists_extemporaneous = data.exists_extemporaneous ? true : false;
                     place.value.amount_extemporaneous = data.amount_extemporaneous;
                     place.value.inscription_type = data.inscription_type;
-                    place.value.is_public = data.is_public;
+                    place.value.access_type = data.access_type;
                     place.value.state_time_inscription = data.state_time_inscription;
                     place.value.state_inscription = data.state_inscription;
+                    place.value.days = data.days.split(',');
                     place.value.indice = i;
                 }
             };
@@ -394,8 +433,11 @@
                 place.value.start_date_extemporaneous = null;
                 place.value.end_date_extemporaneous = null;
                 place.value.amount_extemporaneous = null;
+                place.value.inscription_type = null;
+                place.value.access_type = null;
                 place.value.state_time_inscription = null;
                 place.value.state_inscription = null;
+                place.value.days = null;
                 place.value.indice = null;
             };
 
@@ -516,6 +558,8 @@
             };
 
             return {
+                stateColor,
+                dayNames,
                 data,
                 places,
                 cmPlaces,
@@ -531,6 +575,7 @@
                 config,
                 mcId,
                 bgBadge,
+                getDayNames,
                 notyfError,
                 showModal,
                 clear,

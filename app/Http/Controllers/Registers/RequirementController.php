@@ -20,13 +20,13 @@ class RequirementController extends Controller
 
     public function getAllData()
     {
-        $requirements = Requirement::orderBy('id', 'desc')->paginate(5);
+        $requirements = Requirement::orderBy('id', 'desc')->paginate(10);
         return response()->json($requirements, 200);
     }
 
     public function search(Request $request)
     {
-        $requirements = Requirement::where('name', 'LIKE', '%' . $request->name . '%')->orderBy('id', 'desc')->paginate(5);
+        $requirements = Requirement::where('name', 'LIKE', '%' . $request->name . '%')->orderBy('id', 'desc')->paginate(10);
         return response()->json($requirements, 200);
     }
 

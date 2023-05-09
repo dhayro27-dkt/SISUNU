@@ -21,7 +21,7 @@ class QuestionController extends Controller
 
     public function getAllData()
     {
-        $questions = Question::orderBy('order', 'asc')->paginate(5);
+        $questions = Question::orderBy('order', 'asc')->paginate(10);
         return response()->json($questions, 200);
     }
 
@@ -104,7 +104,7 @@ class QuestionController extends Controller
 
     public function search(Request $request)
     {
-        $questions = Question::where('ask', 'LIKE', '%' . $request->ask . '%')->orderBy('order', 'asc')->paginate(5);
+        $questions = Question::where('ask', 'LIKE', '%' . $request->ask . '%')->orderBy('order', 'asc')->paginate(10);
         return response()->json($questions, 200);
     }
 

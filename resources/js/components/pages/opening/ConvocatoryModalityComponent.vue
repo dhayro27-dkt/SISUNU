@@ -31,7 +31,7 @@
                                 <th>Lugares de Inscripción</th>
                                 <!-- <th>Fecha de Examen</th> -->
                                 <th colspan="2">Año de graduación</th>
-                                <th>Cronogramas</th>
+                                <th>Detalles</th>
                                 <!-- <th colspan="2">Fecha de regularización de documentos</th>
                                 <th colspan="2">Fecha de entrega de constancia de ingreso</th> -->
                                 <!-- <th>Estado</th> -->
@@ -49,11 +49,13 @@
                         <tbody class="text-center">
                             <tr v-for="(m, i) in data" :key="i" :class="{'bgGreenLight': (cmId == m.id) && stateConfig}">
                                 <td class="table-action">
-                                    <i class="fas fa-circle" :style="{color: stateColor[m.state]}"></i>
+                                    <template v-for="s in m.state">
+                                        <i class="fas fa-circle ms-1" v-if="s.value" :style="{color: stateColor[s.code]}"></i>
+                                    </template>
                                 </td>
                                 <td>{{ m.modality.name }}</td>
                                 <td>
-                                    <span v-for="(p, j) in m.places" :key="j" class="badge ms-1" :class="bgBadge[j]">{{ p }}</span>
+                                    <span v-for="(p, j) in m.places" :key="j" class="badge ms-1" :class="bgBadge[j]">{{ p.name }}</span>
                                 </td>
                                 <!-- <td>{{ dateFormat(m.exam_date, 'DD/MM/YYYY') }}</td> -->
                                 <td>{{ m.min_year_graduation }}</td>
@@ -65,10 +67,6 @@
                                         ></vue-feather>
                                     </a>
                                 </td>
-                                <!-- <td>{{ dateFormat(m.start_date_documents, 'DD/MM/YYYY hh:mm:ss') }}</td>
-                                <td>{{ dateFormat(m.end_date_documents, 'DD/MM/YYYY hh:mm:ss') }}</td>
-                                <td>{{ dateFormat(m.start_date_constancies, 'DD/MM/YYYY hh:mm:ss') }}</td>
-                                <td>{{ dateFormat(m.end_date_constancies, 'DD/MM/YYYY hh:mm:ss') }}</td> -->
                                 <td class="table-action">
                                     <a @click.prevent="changeStateConfigFn(m)">
                                         <vue-feather
@@ -112,10 +110,19 @@
                 <hr>
                 <div class="d-flex justify-content-between">
                     <div>
-                        <i class="fas fa-circle" :style="{color: stateColor[1]}"></i> En Inscripción
+                        <i class="fas fa-circle" :style="{color: stateColor[1]}"></i> Inscripción
                     </div>
                     <div>
-                        <i class="fas fa-circle" :style="{color: stateColor[2]}"></i> En Evaluación
+                        <i class="fas fa-circle" :style="{color: stateColor[2]}"></i> Evaluación
+                    </div>
+                    <div>
+                        <i class="fas fa-circle" :style="{color: stateColor[3]}"></i> Regularización de Documentos
+                    </div>
+                    <div>
+                        <i class="fas fa-circle" :style="{color: stateColor[4]}"></i> Entrega de constancias
+                    </div>
+                    <div>
+                        <i class="fas fa-circle" :style="{color: stateColor[5]}"></i> Esperando fechas
                     </div>
                     <div>
                         <i class="fas fa-circle" :style="{color: stateColor[0]}"></i> Culminado
@@ -172,23 +179,12 @@
                                         {{ errors.max_year_graduation[0] }}
                                     </div>
                                 </div>
-                                <div class="mb-3 col-md-12">
-                                    <label for="state" class="form-label">Estado</label>
-                                    <select v-model="dataModality.state" class="form-control" id="state" :class="{ 'is-invalid': errors.state }">
-                                        <option value="1">En Inscripción</option>
-                                        <option value="2">En Evaluación</option>
-                                        <option value="0">Culmino</option>
-                                    </select>
-                                    <div class="invalid-feedback" v-if="errors.state">
-                                        {{ errors.state[0] }}
-                                    </div>
-                                </div>
                                 <div class="col-md-12 mt-2" style="font-weight: bold;">
                                     <label for="document_regularization_date w-100" class="form-label">REGULARIZACIÓN DE DOCUMENTOS</label>
                                 </div>
                                 <div class="mb-3 col-md-6">
                                     <label for="start_date_documents" class="form-label">Fecha de Inicio</label>
-                                    <input type="datetime-local" v-model="dataModality.start_date_documents" class="form-control" id="start_date_documents" :class="{ 'is-invalid': errors.start_date_documents }" :max="dataModality.end_date_documents" step="1"/>
+                                    <input type="datetime-local" v-model="dataModality.start_date_documents" class="form-control" id="start_date_documents" :class="{ 'is-invalid': errors.start_date_documents }" :min="dataModality.exam_date+'T23:59:59'" :max="dataModality.end_date_documents" step="1"/>
                                     <div class="invalid-feedback" v-if="errors.start_date_documents">
                                         {{ errors.start_date_documents[0] }}
                                     </div>
@@ -272,7 +268,7 @@
             const searchData = ref({
                 name: null,
             });
-            const stateColor = ref(['#CB4335', '#1D8348', '#F1C40F']);
+            const stateColor = ref(['#CB4335', '#1D8348', '#F1C40F', '#E67E22', '#2E86C1', '#283747']);
             const dataModality = ref({
                 id: null,
                 name: null,
@@ -398,7 +394,7 @@
                 dataModality.value.modality_id = null;
                 dataModality.value.min_year_graduation = null;
                 dataModality.value.max_year_graduation = null;
-                dataModality.value.state = 1;
+                dataModality.value.state = null;
                 dataModality.value.indice = null;
             };
 

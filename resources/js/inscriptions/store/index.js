@@ -198,13 +198,19 @@ export default createStore({
         setModalities(state, payload){
             state.modalities = payload;
         },
+        setPaymentTypes(state, payload){
+            state.payment_types = payload;
+        },
+        setPlaces(state, payload){
+            state.places = payload;
+        },
         setPaymentTypesPlaces(state, payload){
             state.data_stepsix = state.modalities[payload].requirements;
             state.payment_types = state.modalities[payload].payment_types;
             state.places = state.modalities[payload].places;
             state.convocatory_modality_id = state.modalities[payload].cm_id;
-            state.min_graduation = state.modalities[payload].min_graduation;
-            state.max_graduation = state.modalities[payload].max_graduation;
+            // state.min_graduation = state.modalities[payload].min_graduation;
+            // state.max_graduation = state.modalities[payload].max_graduation;
             state.university_origin = state.modalities[payload].university_origin;
         },
         setCountries(state, payload){
@@ -270,10 +276,10 @@ export default createStore({
         async getNextStepSeven({commit}, params){
             try { commit('setNextStepSeven', params); } catch (error) { console.log(error); }
         },
-        async getOpeningConvocatory({commit}) {
+        async getOpeningConvocatory({commit}, params) {
             try {
                 commit('setLoading', true);
-                axios.get("/api/inscriptions/opening")
+                axios.post("/api/inscriptions/opening", params)
                 .then((response) => {
                     commit('setOpening', response.data.date);
                     commit('setConvocatory', response.data.convocatory);
@@ -298,7 +304,7 @@ export default createStore({
                 });
         },
         async getModalities({commit}, params) {
-            await axios.get("/api/inscriptions/" + params.mode + "/modalities/" + params.type)
+            await axios.post("/api/inscriptions/modalities", params)
                 .then((response) => {
                     commit('setModalities', response.data)
                 }).catch((error) => {
@@ -307,6 +313,12 @@ export default createStore({
         },
         async getPaymentTypesPlaces({commit}, params) {
             commit('setPaymentTypesPlaces', params)
+        },
+        async getPaymentTypes({commit}, params) {
+            commit('setPaymentTypes', params)
+        },
+        async getPlaces({commit}, params) {
+            commit('setPlaces', params)
         },
         async getCountries({commit}){
             try {

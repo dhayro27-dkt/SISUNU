@@ -31,9 +31,10 @@ class ConvocatoryModalityPlaceRequest extends FormRequest
             'start_date_extemporaneous' => $this->exists_extemporaneous ? 'required|date|before_or_equal:end_date_extemporaneous' : '',
             'end_date_extemporaneous' => $this->exists_extemporaneous ? 'required|date|after_or_equal:start_date_extemporaneous': '',
             'amount_extemporaneous' => $this->exists_extemporaneous ? 'required|numeric' : '',
-            'is_public' => 'required|min:0|max:1',
-            'inscription_type' => 'required|min:1|max:3',
+            'access_type' => 'required|max:1',
+            'inscription_type' => $this->access_type == 1 ? 'required|min:1|max:3' : '',
             'places' => ($this->method() === 'PUT' ? '' : 'required'),
+            'days' => 'required',
             'exam_place_id' => 'required',
         ];
     }
@@ -64,10 +65,11 @@ class ConvocatoryModalityPlaceRequest extends FormRequest
             'end_date_extemporaneous.after_or_equal' => 'La :attribute debe ser una fecha posterior o igual a la fecha de inicio',
             'amount_extemporaneous.required' => 'El :attribute es obligatorio',
             'amount_extemporaneous.numeric' => 'El :attribute debe ser un número',
-            'is_public.required' => 'La :attribute es obligatorio',
             'inscription_type.required' => 'El :attribute es obligatorio',
+            'access_type.required' => 'El :attribute es obligatorio',
             'places.required' => 'El :attribute es obligatorio',
             'exam_place_id.required' => 'El :attribute es obligatorio',
+            'days.required' => 'Los :attribute son obligatorios',
         ];
     }
 
@@ -86,10 +88,11 @@ class ConvocatoryModalityPlaceRequest extends FormRequest
             'start_date_extemporaneous' => 'fecha de inicio',
             'end_date_extemporaneous' => 'fecha de finalización',
             'amount_extemporaneous' => 'monto adicional',
-            'is_public' => 'condición',
             'inscription_type' => 'tipo de inscripción',
+            'access_type' => 'tipo de acceso',
             'places' => 'lugar de examen',
             'exam_place_id' => 'lugar de examen',
+            'days' => 'días disponibles para la inscripción',
         ];
     }
 }

@@ -32,19 +32,19 @@
                                     <input type="text" v-model="school.name" class="form-control" id="code_search" placeholder="Nombre colegio">
                                 </div>
                                 <div class="form-group mb-3 col-md-4">
-                                    <select class="form-select" @change="getProvinces()" v-model="school.ubigeo.department_code">
+                                    <select class="form-select" @change="getProvinces()" v-model="indices.department">
                                         <option v-for="(dep, i) in departments" :value="i" :key="i">{{dep.name}}</option>
                                     </select>
                                 </div>
                                 <div class="form-group mb-3 col-md-4">
                                     <!-- <input type="text" v-model="school.province" class="form-control" id="province_search" placeholder="Provincia"> -->
-                                    <select class="form-select" @change="getDistricts()" v-model="school.ubigeo.province_code">
+                                    <select class="form-select" @change="getDistricts()" v-model="indices.province">
                                         <option v-for="(province, j) in provinces.provinces" :value="j" :key="j">{{ province.name }}</option>
                                     </select>
                                 </div>
                                 <div class="form-group col-md-4">
                                     <!-- <input type="text" v-model="school.district" class="form-control" id="district_search" placeholder="Distrito"> -->
-                                    <select class="form-select" v-model="school.ubigeo.id">
+                                    <select class="form-select" v-model="indices.district">
                                         <option v-for="(district, k) in districts.districts" :value="district.id" :key="k">{{ district.name }}</option>
                                     </select>
                                 </div>
@@ -404,9 +404,10 @@ export default {
         };
 
         const getProvinces = (w = 1) => {
-            let i = school.value.ubigeo.department_code;
+            let i = indices.value.department;
             if(w){
-                school.value.ubigeo.province_code = null;
+                indices.value.province = null;
+                indices.value.district = null;
                 school.value.ubigeo.code = null;
                 school.value.ubigeo.id = null;
                 school.value.ubigeo_id = null;
@@ -419,15 +420,17 @@ export default {
         }
 
         const getDistricts = (w = 1) => {
-            let i = school.value.ubigeo.department_code;
-            let j = school.value.ubigeo.province_code;
+            let i = indices.value.department;
+            let j = indices.value.province;
             if(w){
+                indices.value.district = null;
                 school.value.ubigeo_id = null;
                 school.value.ubigeo.id = null;
                 school.value.ubigeo.code = null;
                 districts.value = {};
             }
             if(j){
+                console.log(departments.value[i].provinces[j]);
                 districts.value = departments.value[i].provinces[j];
             }
         }

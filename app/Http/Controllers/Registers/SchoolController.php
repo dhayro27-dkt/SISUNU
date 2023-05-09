@@ -21,7 +21,7 @@ class SchoolController extends Controller
 
     public function getAllData()
     {
-        $school = School::with(['schoolType', 'ubigeo'])->orderBy('updated_at', 'desc')->paginate(5);
+        $school = School::with(['schoolType', 'ubigeo'])->orderBy('updated_at', 'desc')->paginate(10);
         return response()->json($school, 200);
     }
 
@@ -42,7 +42,7 @@ class SchoolController extends Controller
                                     else $q->where('code', 'like', $department.'%');
                                 })
                                 ->orderBy('updated_at', 'desc')
-                                ->paginate(5);
+                                ->paginate(10);
 
         return response()->json($schools, 200);
     }

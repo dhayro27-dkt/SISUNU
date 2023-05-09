@@ -27,7 +27,17 @@ const routes = [
                 component: AdmissionStepOneView,
                 meta: {
                     requiresGuest: true,
-                }
+                },
+                children: [
+                    {
+                        path: ':cmp/:modality',
+                        name: 'step-one-private',
+                        component: AdmissionStepOneView,
+                        meta: {
+                            requiresGuest: true,
+                        }
+                    },
+                ]
             },
             {
                 path: 'step-two',

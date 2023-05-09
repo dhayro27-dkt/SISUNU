@@ -126,7 +126,7 @@
                         <pagination
                             :pagination="pagination"
                             :offset="5"
-                            @paginate="query === '' ? getData() : search()"
+                            @paginate="(indices.department === -1) ? getData() : search()"
                         ></pagination>
                     </div>
                 </div>
@@ -311,20 +311,19 @@ export default {
 
         const getData = () => {
             const loader = loading(false, tableContainer.value);
-            axios
-                .get(
-                    "/registers/"+ props.typeubigeo +"/ubigeos/alldata?page=" +
-                        pagination.value.current_page
-                )
-                .then((response) => {
-                    ubigeos.value = response.data.data;
-                    updatePagination(response.data);
-                    loader.hide();
-                }).catch((error) => {
-                    console.log(error);
-                    notyfError();
-                    loader.hide();
-                });
+            axios.get(
+                "/registers/"+ props.typeubigeo +"/ubigeos/alldata?page=" +
+                    pagination.value.current_page
+            )
+            .then((response) => {
+                ubigeos.value = response.data.data;
+                updatePagination(response.data);
+                loader.hide();
+            }).catch((error) => {
+                console.log(error);
+                notyfError();
+                loader.hide();
+            });
         };
 
         const getDepartments = () => {
@@ -332,7 +331,7 @@ export default {
                 .get(
                     "/ubigeos/"+ props.typeubigeo +"/relations"
                 )
-                .then((response) => {
+                .then((response) => {                    
                     departments.value = response.data;
                 }).catch((error) => {
                     console.log(error);
@@ -346,6 +345,7 @@ export default {
             indices.value.district = -1;
             provinces.value = {};
             districts.value = {};
+            pagination.value.current_page = 1;
             if(i > -1){
                 provinces.value = departments.value[i];
             }
@@ -355,6 +355,7 @@ export default {
             let i = indices.value.department;
             let j = indices.value.province;
             indices.value.district = -1;
+            pagination.value.current_page = 1;
             districts.value = {};
             if(j > -1){
                 districts.value = departments.value[i].provinces[j];
@@ -427,15 +428,18 @@ export default {
             if(j > -1) prov = departments.value[i].provinces[j].code;
             if(k > -1) dist = departments.value[i].provinces[j].districts[k].code;
 
-            axios.post("/registers/" + props.typeubigeo + "/ubigeos/search", {department_code: dep, province_code: prov, district_code: dist})
-                .then((response) => {
-                    ubigeos.value = response.data.data;
-                    updatePagination(response.data);
-                    loader.hide();
-                }).catch((error) => {
-                    notyfError();
-                    loader.hide();
-                });
+            axios.post("/registers/" + props.typeubigeo + "/ubigeos/search?page=" + pagination.value.current_page, {
+                department_code: dep,
+                province_code: prov,
+                district_code: dist
+            }).then((response) => {
+                ubigeos.value = response.data.data;
+                updatePagination(response.data);
+                loader.hide();
+            }).catch((error) => {
+                notyfError();
+                loader.hide();
+            });
         };
 
         const destroy = (id) => {

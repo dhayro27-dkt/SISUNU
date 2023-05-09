@@ -24,14 +24,39 @@ use Illuminate\Support\Str;
 
 class InscriptionController extends Controller
 {
-    public function opening(){
-        $convocatory = Convocatory::with('process')->orderBy('id', 'DESC')->first();
+    public function opening(Request $request){
 
-        $dates = DB::select('SELECT min(cmp.start_date) as start_date, max(cmp.end_date) as end_date, max(cmp.end_date_extemporaneous) as end_date_ext, min(cmp.start_time) as start_time, max(cmp.end_time) as end_time
-        FROM admission.convocatory_modality_places as cmp
-        inner join convocatory_modalities as cm on cmp.convocatory_modality_id = cm.id
-        inner join convocatories as c on cm.convocatory_id = c.id
-        where c.id = ? and cmp.is_public = 1 and cm.state = 1;', [$convocatory->id])[0];
+        $mode = $request->code;
+
+        $convocatory = Convocatory::with('process')->orderBy('id', 'DESC')->first();
+        $currentDate = Carbon::now();
+        $modes = ['presentially' => 1, 'virtual' => 2, 'private' => 3];
+
+        if($mode == 'private'){
+            $cmp_id = $request->cmp_id;
+            $m_slug = $request->m_slug;
+            
+            $dates = DB::select('SELECT min(concat(cmp.start_date, " ", cmp.start_time)) as start_datetime, max(concat(cmp.end_date, " ", cmp.end_time)) as end_datetime, 
+                                min(concat(cmp.start_date_extemporaneous, " ", cmp.start_time)) as start_datetime_ext, max(concat(cmp.end_date_extemporaneous, " ", cmp.end_time)) as end_datetime_ext, 
+                                min(cmp.start_time) as start_time, max(cmp.end_time) as end_time,
+                                GROUP_CONCAT(DISTINCT days ORDER BY days SEPARATOR ",") AS week_days
+                                FROM admission.convocatory_modality_places as cmp
+                                inner join convocatory_modalities as cm on cmp.convocatory_modality_id = cm.id
+                                inner join convocatories as c on cm.convocatory_id = c.id
+                                where c.id = ? and access_type = ? and cmp.id = ? having end_datetime >= ?',
+                                [$convocatory->id, 2, $cmp_id, $currentDate]);
+        }else{
+            $dates = DB::select('SELECT min(concat(cmp.start_date, " ", cmp.start_time)) as start_datetime, max(concat(cmp.end_date, " ", cmp.end_time)) as end_datetime, 
+                                min(concat(cmp.start_date_extemporaneous, " ", cmp.start_time)) as start_datetime_ext, max(concat(cmp.end_date_extemporaneous, " ", cmp.end_time)) as end_datetime_ext, 
+                                min(cmp.start_time) as start_time, max(cmp.end_time) as end_time,
+                                GROUP_CONCAT(DISTINCT days ORDER BY days SEPARATOR ",") AS week_days
+                                FROM admission.convocatory_modality_places as cmp
+                                inner join convocatory_modalities as cm on cmp.convocatory_modality_id = cm.id
+                                inner join convocatories as c on cm.convocatory_id = c.id
+                                where c.id = ? and access_type = ? and (inscription_type = ? or inscription_type = 3)
+                                having end_datetime >= ?',
+                                [$convocatory->id, 1, $modes[$mode], $currentDate]);
+        }
 
         $data = $this->getArrayDate($dates);
         $dataConvocatory = [
@@ -49,19 +74,31 @@ class InscriptionController extends Controller
 
         $data = [
             'init' => false,
-            'finally' => true,
-            'date' => []
+            'finally' => false,
+            'inactive' => false,
+            'days' => "",
+            'start_time' => null,
+            'end_time' => null,
+            'date' => [],
         ];
 
-        if($dates->start_date){
-            $start_date = $dates->start_date;
-            $end_date = $dates->end_date > $dates->end_date_ext ? $dates->end_date : $dates->end_date_ext;
-            $startDate = Carbon::createFromFormat('Y-m-d H:i:s', $start_date." ".$dates->start_time);
-            $endDate = Carbon::createFromFormat('Y-m-d H:i:s', $end_date." ".$dates->end_time);
+        if(!isset($dates[0])){
+            $data['finally'] = true;
+            return $data;
+        }
+
+        $dates = $dates[0];
+
+        if($dates->start_datetime){
+            $start_datetime = $dates->start_datetime;
+            $end_datetime = $dates->end_datetime > $dates->end_datetime_ext ? $dates->end_datetime : $dates->end_datetime_ext;
+
+            $startDate = Carbon::createFromFormat('Y-m-d H:i:s', $start_datetime);
+            $endDate = Carbon::createFromFormat('Y-m-d H:i:s', $end_datetime);
             $now = Carbon::now();
 
-            if($startDate->gte($now)){
-                $data['finally'] = false;
+            if($startDate->isFuture()){ //aún no inicia las inscripciones
+                // $data['finally'] = false;
                 $data['date'] = [
                     'year' => $startDate->year,
                     'month' => $startDate->month,
@@ -70,12 +107,58 @@ class InscriptionController extends Controller
                     'minute' => $startDate->minute,
                     'second' => $startDate->second,
                 ];
-            }else if($now->gte($endDate)){
-                $data['init'] = false;
+            }else if($now->gte($endDate)){ //la fecha actual es mayor o igual que la fecha de finalizacion
+                // $data['init'] = false;
                 $data['finally'] = true;
             }else{
                 $data['init'] = true;
-                $data['finally'] = false;
+                // $data['finally'] = false;
+
+                $weekdays = explode(',', $dates->week_days);
+                $weekdays = array_unique($weekdays);
+
+                $now_day = $now->format('l');
+
+                $start_time = Carbon::parse($dates->start_time);
+                $end_time = Carbon::parse($dates->end_time);
+
+                if(!in_array($now_day, $weekdays) || !$now->isBetween($start_time, $end_time)) {
+                    $data['inactive'] = true;
+                    $data['start_time'] = $start_time->format('h:i a');
+                    $data['end_time'] = $end_time->format('h:i a');
+                    
+                    usort($weekdays, function($a, $b) {
+                        $days = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
+                        $a_index = array_search($a, $days);
+                        $b_index = array_search($b, $days);
+                        return $a_index - $b_index;
+                    });
+
+                    $day_on_spanish = array(
+                        "Monday" => "Lunes",
+                        "Tuesday" => "Martes",
+                        "Wednesday" => "Miércoles",
+                        "Thursday" => "Jueves",
+                        "Friday" => "Viernes",
+                        "Saturday" => "Sábado",
+                        "Sunday" => "Domingo"
+                    );
+
+                    $day_on_spanish_array = array();
+                    foreach ($weekdays as $dia) {
+                        if (isset($day_on_spanish[$dia])) {
+                            $day_on_spanish_array[] = $day_on_spanish[$dia];
+                        }
+                    }
+                    // return $day_on_spanish_array;
+
+                    // Verificamos si los días en el array están en orden consecutivo
+                    $days = $this->formatDays($day_on_spanish_array);
+
+                    // $last_element = array_pop($day_on_spanish_array);
+                    
+                    $data['days'] = $days;
+                }
             }
 
         }
@@ -83,61 +166,152 @@ class InscriptionController extends Controller
         return $data;
     }
 
-    public function getModalities($mode, $type){
-        $modes = ['presentially' => 1, 'virtual' => 2];
-        $modeId = $modes[$mode];
+    function formatDays(array $days): string
+    {
+        $daysCount = count($days);
+        
+        switch ($daysCount) {
+            case 0:
+                return '';
+            case 1:
+                return $days[0];
+            case 2:
+                return implode(' y ', $days);
+            default:
+                $daysOrder = [
+                    'Lunes' => 1,
+                    'Martes' => 2,
+                    'Miércoles' => 3,
+                    'Jueves' => 4,
+                    'Viernes' => 5,
+                    'Sábado' => 6,
+                    'Domingo' => 7
+                ];
+                uasort($days, function($a, $b) use ($daysOrder) {
+                    return $daysOrder[$a] - $daysOrder[$b];
+                });
+                $firstDay = reset($days);
+                $lastDay = end($days);
+                $isConsecutive = true;
+                $currentDay = $firstDay;
+                $nextDayNumber = $daysOrder[$firstDay] + 1;
+                while ($currentDay !== $lastDay && $nextDayNumber <= 7) {
+                    $nextDay = array_search($nextDayNumber, $daysOrder);
+                    if (!in_array($nextDay, $days)) {
+                        $isConsecutive = false;
+                        break;
+                    }
+                    $currentDay = $nextDay;
+                    $nextDayNumber++;
+                }
+                if ($isConsecutive) {
+                    return ' de ' . $firstDay . ' a ' . $lastDay;
+                } else {
+                    $daysList = implode(', ', $days);
+                    $lastCommaPosition = strrpos($daysList, ',');
+                    $daysList = substr_replace($daysList, ' y', $lastCommaPosition, 1);
+                    return $daysList;
+                }
+        }
+    }
+
+    public function getModalities(Request $request){
+        $mode = $request->mode;
+        $type = $request->type;
+
         $convocatory = Convocatory::orderBy('id', 'DESC')->first();
-        $modalities = ConvocatoryModality::with([
+
+        if($mode == "private"){
+            $cmp = $request->cmp;
+
+            $modalities = ConvocatoryModality::with([
+                'modality' => function($q) use ($type){
+                    $q->where('type', $type);
+                },
+                'modality.payment_types' => function($q){
+                    $q->where('state', 1);
+                },
+                'modality.requirements' => function($q){
+                    $q->where('state', 1);
+                },
+                'convocatory_modality_places' => function($q) use ($cmp){
+                    $q->where('id', $cmp);
+                },
+                'convocatory_modality_places.place'
+            ])
+            ->whereHas('convocatory_modality_places', function($q) use ($cmp){
+                $q->where('id', $cmp);
+            })
+            ->where('convocatory_id', $convocatory->id)
+            ->orderBy('modality_id')
+            ->get();
+        }else{
+
+            $modes = ['presentially' => 1, 'virtual' => 2];
+            $modeId = $modes[$mode];
+            $currentDate = Carbon::now();
+
+            $modalities = ConvocatoryModality::with([
                                             'modality' => function($q) use ($type){
                                                 $q->where('type', $type);
                                             },
                                             'modality.payment_types' => function($q){
                                                 $q->where('state', 1);
                                             },
-                                            'modality.requirements' => function($q) use ($modeId){
-                                                $q->where('state', 1)
-                                                ->where(function($qu) use ($modeId){
-                                                    $qu->where('required_registration', $modeId)
-                                                    ->orWhere('required_registration', 3);
-                                                });
+                                            'modality.requirements' => function($q){
+                                                $q->where('state', 1);
                                             },
-                                            'convocatory_modality_places' => function($q) use ($modeId){
-                                                $q->where('is_public', 1)
-                                                ->where(function($qu) use ($modeId){
+                                            'convocatory_modality_places' =>function($q) use ($currentDate, $modeId){
+                                                $q->where(function($qu) use ($modeId){
                                                     $qu->where('inscription_type', $modeId)
                                                     ->orWhere('inscription_type', 3);
+                                                })
+                                                ->where(function($qu) use ($currentDate){
+                                                    $qu->where(DB::raw('concat(end_date, " ", end_time)'), '>=', $currentDate)
+                                                    ->orWhere(DB::raw('concat(end_date_extemporaneous, " ", end_time)'), '>=', $currentDate);
                                                 });
                                             },
                                             'convocatory_modality_places.place'
                                         ])
+                                        ->whereHas('convocatory_modality_places', function($q) use ($currentDate, $modeId){
+                                            $q->where(function($qu) use ($modeId){
+                                                $qu->where('inscription_type', $modeId)
+                                                ->orWhere('inscription_type', 3);
+                                            })
+                                            ->where(function($qu) use ($currentDate){
+                                                $qu->where(DB::raw('concat(end_date, " ", end_time)'), '>=', $currentDate)
+                                                ->orWhere(DB::raw('concat(end_date_extemporaneous, " ", end_time)'), '>=', $currentDate);
+                                            });
+                                        })
                                         ->where('convocatory_id', $convocatory->id)
-                                        ->where('state', 1)
                                         ->orderBy('modality_id')
                                         ->get();
+        }
 
+        $data = $this->getModalitiesPaymentTypesAndPlaces($modalities, $type);
+
+        return response()->json($data, 200);
+    }
+
+    public function getModalitiesPaymentTypesAndPlaces($modalities, $type)
+    {
         $data = array();
+        $places = array();
+        $mod_id = 0;
 
-        foreach($modalities as $m){
+        foreach($modalities as $i => $m){
+            if($i == 0) $mod_id = $m->modality_id;
+
+            if($mod_id != $m->modality_id) $places = array();
+
             if($m->modality){
                 if($m->modality->type == $type && count($m->convocatory_modality_places) && count($m->modality->payment_types)){
-                    $data[$m->modality_id] = [
-                        'cm_id' => $m->id,
-                        'min_graduation' => $m->min_year_graduation,
-                        'max_graduation' => $m->max_year_graduation,
-                        'cm_id' => $m->id,
-                        'm_id' => $m->modality->id,
-                        'name' => $m->modality->name,
-                        'university_origin' => $m->modality->university_origin,
-                        'places' => array(),
-                        'requirements' => array(),
-                        'payment_types' => array(),
-                    ];
 
                     $bool = true;
 
                     foreach($m->convocatory_modality_places as $cmp){
                         if($cmp->state_inscription && $cmp->state_time_inscription){
-                            $data[$m->modality_id]['places'][] = [
+                            $places[] = [
                                 'cmp_id' => $cmp->id,
                                 'p_id' => $cmp->place_id,
                                 'name' => $cmp->place->name
@@ -146,8 +320,10 @@ class InscriptionController extends Controller
                         }
                     }
 
+                    $requirements = array();
+
                     foreach($m->modality->requirements as $req){
-                            $data[$m->modality_id]['requirements'][] = [
+                            $requirements[] = [
                                 'requirement_id' => $req->pivot->requirement_id,
                                 'requirement_name' => $req->name,
                                 'modality_id' => $req->pivot->modality_id,
@@ -157,9 +333,11 @@ class InscriptionController extends Controller
                             ];
                     }
 
+                    $payment_types = array();
+
                     foreach($m->modality->payment_types as $mpt){
                         if($mpt->pivot->state){
-                            $data[$m->modality_id]['payment_types'][] = [
+                            $payment_types[] = [
                                 'pt_id' => $mpt->id,
                                 'name' => $mpt->name,
                                 'amount' => $mpt->pivot->amount,
@@ -168,13 +346,27 @@ class InscriptionController extends Controller
                             ];
                         }
                     }
+
+
+                    $data[$m->modality_id] = [
+                        'cm_id' => $m->id,
+                        'min_graduation' => $m->min_year_graduation,
+                        'max_graduation' => $m->max_year_graduation,
+                        'm_id' => $m->modality->id,
+                        'name' => $m->modality->name,
+                        'university_origin' => $m->modality->university_origin,
+                        'places' => $places,
+                        'requirements' => $requirements,
+                        'payment_types' => $payment_types,
+                    ];
+                    
                     // dd($data);
                     if($bool) unset($data[$m->modality_id]);
                 }
             }
         }
 
-        return response()->json($data, 200);
+        return $data;
     }
 
     public function verifyPayments(Request $request){

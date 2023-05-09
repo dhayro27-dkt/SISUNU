@@ -18,7 +18,9 @@ return new class extends Migration
             $table->string('code', 10);
             $table->string('name');
             $table->string('abbreviature');
+            $table->string('slug');
             $table->text('description');
+            $table->boolean('is_reserve')->default(0);
             $table->integer('university_origin')->default(0);
             $table->enum('type', ['admission', 'cepreunu'])->default('admission')->index();
             $table->boolean('state')->default(1);

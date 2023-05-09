@@ -22,7 +22,7 @@ class UbigeoController extends Controller
 
     public function getAllData(Request $request)
     {
-        $ubigeos = Ubigeo::where('type', $request->typeubigeo)->orderBy('id', 'desc')->paginate(5);
+        $ubigeos = Ubigeo::where('type', $request->typeubigeo)->paginate(5);
         return response()->json($ubigeos, 200);
     }
 
@@ -38,7 +38,7 @@ class UbigeoController extends Controller
         foreach ($departments as $dep) {
             $dataProvinces = $this->getProvinces($ubigeos, $dep);
             $department_code = $dep['department_code'];
-            $data[$department_code] = array(
+            $data[] = array(
                 'code' => $department_code,
                 'name' => $dep['department'],
                 'provinces' => $dataProvinces
@@ -60,7 +60,6 @@ class UbigeoController extends Controller
         else if ($province) $ubigeos = $ubigeos->where('code', 'LIKE', $province . '%');
         else $ubigeos = $ubigeos->where('code', 'LIKE', $department . '%');
 
-        $ubigeos = $ubigeos->orderBy('id', 'desc');
         $ubigeos = $ubigeos->paginate(5);
 
         return response()->json($ubigeos, 200);
@@ -154,7 +153,7 @@ class UbigeoController extends Controller
         $provinces = $this->getUniqueData($provinces, 'province_code');
         foreach ($provinces as $prov) {
             $province_code = $prov['province_code'];
-            $dataProvinces[$province_code] = array(
+            $dataProvinces[] = array(
                 'code' => $province_code,
                 'name' => $prov['province'],
                 'districts' => $this->getDistricts($ubigeos, $prov)
@@ -173,7 +172,7 @@ class UbigeoController extends Controller
         foreach ($districts as $dist) {
             $code = $dist['code'];
             $id = $dist['id'];
-            $dataDistricts[$code] = array(
+            $dataDistricts[] = array(
                 'id' => $id,
                 'code' => $code,
                 'name' => $dist['district'],

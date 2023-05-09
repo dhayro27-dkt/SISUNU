@@ -7,8 +7,6 @@ use App\Http\Requests\ConvocatoryModalityRequest;
 use App\Http\Resources\ConvocatoryModalityResource;
 use App\Models\Convocatory;
 use App\Models\ConvocatoryModality;
-use App\Models\Modality;
-use Illuminate\Http\Request;
 
 class ConvocatoryModalityController extends Controller
 {
@@ -21,6 +19,7 @@ class ConvocatoryModalityController extends Controller
     public function getAllData()
     {
         $modalities = ConvocatoryModality::with('modality', 'places')->get();
+        return $modalities;
         $data = ConvocatoryModalityResource::collection($modalities);
         return response()->json($data, 200);
     }

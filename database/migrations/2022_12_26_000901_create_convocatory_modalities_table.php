@@ -23,7 +23,6 @@ return new class extends Migration
             $table->datetime('start_date_constancies'); // fecha de regularización de documentos
             $table->datetime('end_date_constancies'); // fecha de entrega de constancias
             $table->integer('order');
-            $table->integer('state')->default(1); //0 -> culminado / 1-> inscripción / 2 -> en evaluación
             $table->foreignId('convocatory_id')->constrained();
             $table->foreignId('modality_id')->constrained();
             $table->timestamps();

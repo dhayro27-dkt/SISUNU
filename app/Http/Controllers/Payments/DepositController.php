@@ -57,9 +57,10 @@ class DepositController extends Controller
      */
     public function store(DepositRequest $request)
     {
+        $request['user_id'] = auth()->id();
         $validated = $request->safe()->only(['document_type_id', 'document_number', 'payment_concept_id',
                                             'account_id', 'movement_number', 'payment_date', 'collection_detail_id',
-                                            'amount_deposited', 'observation', 'state']);
+                                            'amount_deposited', 'user_id', 'observation', 'state']);
         $deposit = Deposit::create($validated);
 
         return response()->json(['data' => $deposit, 'message' => 'Se guardó con éxito!'], 200);
@@ -100,6 +101,7 @@ class DepositController extends Controller
         else $validated = $request->all();
 
         $validated['state'] = 0;
+        $validated['user_id'] = null;
 
         if($deposit->state){
             $concept = PaymentConcept::find($request->payment_concept_id);

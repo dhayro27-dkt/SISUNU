@@ -37,6 +37,7 @@
                                         <th>Código</th>
                                         <th>Modalidad</th>
                                         <th class="d-none d-lg-table-cell">Abreviatura</th>
+                                        <th class="d-none d-lg-table-cell">¿Es reserva?</th>
                                         <th class="d-none d-lg-table-cell">Tipo</th>
                                         <th class="d-none d-lg-table-cell">Descripción</th>
                                         <th>Estado</th>
@@ -53,6 +54,7 @@
                                         <td> {{ modality.code }} </td>
                                         <td style="text-align: justify"> {{ modality.name }} </td>
                                         <td> {{ modality.abbreviature }} </td>
+                                        <td> {{ modality.is_reserve ? 'SI' : 'NO' }} </td>
                                         <td> {{ modality.type === 'admission' ? 'ADMISIÓN' : 'CEPREUNU' }} </td>
                                         <td> <span v-html="modality.description"></span> </td>
                                         <!-- style="white-space: pre-line;" -->
@@ -155,6 +157,17 @@
                                         {{ errors.abbreviature[0] }}
                                     </div>
                                 </div>
+
+                                <div class="mb-3 col-md-12">
+                                    <label for="is_reserve" class="form-label">¿Es una modalidad de reserva de vacante?</label>
+                                    <select class="form-select" v-model="modality.is_reserve"  :class="{ 'is-invalid': errors.is_reserve }">
+                                        <option selected value="0">NO</option>
+                                        <option value="1">SI</option>
+                                    </select>
+                                    <div class="invalid-feedback" v-if="errors.is_reserve">
+                                        {{ errors.is_reserve[0] }}
+                                    </div>
+                                </div>
                                 <div class="mb-3 col-md-12">
                                     <label for="university_origin" class="form-label">¿Necesita datos de universidad de procedencia?</label>
                                     <select class="form-select" v-model="modality.university_origin"  :class="{ 'is-invalid': errors.university_origin }">
@@ -224,6 +237,7 @@ export default {
             abbreviature: null,
             university_origin: null,
             type: null,
+            is_reserve: null,
             description: null,
             state: null,
             indice: null,
@@ -295,6 +309,7 @@ export default {
                 modality.value.abbreviature = data.abbreviature;
                 modality.value.university_origin = data.university_origin;
                 modality.value.type = data.type;
+                modality.value.is_reserve = data.is_reserve;
                 modality.value.description = data.description;
                 modality.value.state = data.state;
                 modality.value.indice = i;
@@ -310,6 +325,7 @@ export default {
             modality.value.abbreviature = null;
             modality.value.university_origin = 0;
             modality.value.type = null;
+            modality.value.is_reserve = null;
             modality.value.description = null;
             modality.value.state = null;
             modality.value.indice = null;

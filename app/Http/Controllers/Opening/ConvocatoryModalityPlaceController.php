@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Opening;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\ConvocatoryModalityPlaceRequest;
+use App\Models\ConvocatoryModality;
 use App\Models\ConvocatoryModalityPlace;
 use Illuminate\Http\Request;
 
@@ -16,12 +17,11 @@ class ConvocatoryModalityPlaceController extends Controller
     }
 
     public function store(ConvocatoryModalityPlaceRequest $request){
-        // dd($request->all());
         $places = $request->places;
         $data = array();
 
         foreach($places as $p){
-            $data[] = array(
+            $data = array(
                 'start_date' => $request->start_date,
                 'end_date' => $request->end_date,
                 'start_time' => $request->start_time,
@@ -30,18 +30,28 @@ class ConvocatoryModalityPlaceController extends Controller
                 'start_date_extemporaneous' => $request->start_date_extemporaneous,
                 'end_date_extemporaneous' => $request->end_date_extemporaneous,
                 'amount_extemporaneous' => $request->amount_extemporaneous,
-                'is_public' => $request->is_public,
                 'inscription_type' => $request->inscription_type,
-                'inscription_url' => 'falta-generar-url',
+                'access_type' => $request->access_type,
+                'days' => implode(',', $request->days),
                 'convocatory_modality_id' => $request->convocatory_modality_id,
                 'place_id' => $p['id'],
-                'exam_place_id' => $request->exam_place_id,
+                'exam_place_id' => $request->exam_place_id
             );
+            
+            $cmp = ConvocatoryModalityPlace::create($data);
+
+            if($cmp->access_type == 2){
+                $convocatory_modality = ConvocatoryModality::with('modality')->find($request->convocatory_modality_id);
+                $modality = $convocatory_modality->modality;
+                $cmp->inscription_url = '/inscription/private/' . $modality->type . '/step-one/' . $cmp->id . '/' . $modality->slug;
+                $cmp->save();
+            }else{
+                $cmp->inscription_url = '';
+                $cmp->save();
+            }
         }
 
-        ConvocatoryModalityPlace::insert($data);
-
-        // $cm =ConvocatoryModalityPlace::create($request->all());
+        // $cm =ConvocatoryModalityPlace::insert($request->all());
         return response()->json(['message' => 'Se guardó con éxito!'], 200);
     }
 
@@ -55,13 +65,23 @@ class ConvocatoryModalityPlaceController extends Controller
             'start_date_extemporaneous' => $request->start_date_extemporaneous,
             'end_date_extemporaneous' => $request->end_date_extemporaneous,
             'amount_extemporaneous' => $request->amount_extemporaneous,
-            'is_public' => $request->is_public,
             'inscription_type' => $request->inscription_type,
-            'inscription_url' => 'falta-generar-url',
+            'access_type' => $request->access_type,
+            'days' => implode(',', $request->days),
             'exam_place_id' => $request->exam_place_id,
         );
 
-        $result = $convocatory_modality_place->update($data);
+        $convocatory_modality_place->update($data);
+
+        if($convocatory_modality_place->access_type == 2){
+            $convocatory_modality = ConvocatoryModality::with('modality')->find($request->convocatory_modality_id);
+            $modality = $convocatory_modality->modality;
+            $convocatory_modality_place->inscription_url = '/inscription/private/' . $modality->type . '/step-one/' . $convocatory_modality_place->id . '/' . $modality->slug;
+            $convocatory_modality_place->save();
+        }else{
+            $convocatory_modality_place->inscription_url = '';
+            $convocatory_modality_place->save();
+        }
 
         // $cm =ConvocatoryModalityPlace::create($request->all());
         return response()->json(['message' => 'Se guardó con éxito!'], 200);
