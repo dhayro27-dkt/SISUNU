@@ -294,6 +294,7 @@ export default {
         const years = computed(() => {
             let min_year = store.state.min_graduation;
             let max_year = store.state.max_graduation;
+            console.log(min_year, max_year);
             let actual_year = new Date().getFullYear();
             let process_year = store.state.convocatory.process_year;
 

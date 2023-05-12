@@ -209,8 +209,8 @@ export default createStore({
             state.payment_types = state.modalities[payload].payment_types;
             state.places = state.modalities[payload].places;
             state.convocatory_modality_id = state.modalities[payload].cm_id;
-            // state.min_graduation = state.modalities[payload].min_graduation;
-            // state.max_graduation = state.modalities[payload].max_graduation;
+            state.min_graduation = state.modalities[payload].min_graduation;
+            state.max_graduation = state.modalities[payload].max_graduation;
             state.university_origin = state.modalities[payload].university_origin;
         },
         setCountries(state, payload){

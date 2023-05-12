@@ -177,7 +177,7 @@
                                 </div>
                                 <div class="form-group mb-3 col-md-4">
                                     <label for="code" class="form-label">Departamento</label>
-                                    <select class="form-select" v-model="school.ubigeo.department_code" @change="getProvinces()"  :class="{ 'is-invalid': errors.department }">
+                                    <select class="form-select" v-model="indices.department" @change="getProvinces()"  :class="{ 'is-invalid': errors.department }">
                                         <option v-for="(dep, i) in departments" :value="i" :key="i">{{dep.name}}</option>
                                     </select>
                                     <div class="invalid-feedback" v-if="errors.department">
@@ -186,7 +186,7 @@
                                 </div>
                                 <div class="form-group mb-3 col-md-4">
                                     <label for="code" class="form-label">Provincia</label>
-                                    <select class="form-select" v-model="school.ubigeo.province_code" @change="getDistricts()"  :class="{ 'is-invalid': errors.province }">
+                                    <select class="form-select" v-model="indices.province" @change="getDistricts()"  :class="{ 'is-invalid': errors.province }">
                                         <option v-for="(province, j) in provinces.provinces" :value="j" :key="j">{{ province.name }}</option>
                                     </select>
                                     <div class="invalid-feedback" v-if="errors.province">
@@ -329,6 +329,17 @@ export default {
                 school.value.ubigeo_id = data.ubigeo_id;
                 school.value.ubigeo = data.ubigeo;
                 school.value.indice = i;
+
+                indices.value.department = departments.value.findIndex(department =>
+                    department.provinces.findIndex(province => 
+                        province.districts.findIndex(district => district.id == data.ubigeo_id) != -1
+                    ) != -1
+                );
+
+                indices.value.province = departments.value[indices.value.department].provinces.findIndex(province => 
+                    province.districts.findIndex(district => district.id == data.ubigeo_id) != -1
+                );
+
                 getProvinces(0);
                 getDistricts(0);
             }
@@ -357,8 +368,13 @@ export default {
                 updated_at: null,
             };
             school.value.indice = null;
-            getProvinces();
-            getDistricts();
+            indices.value.department = -1;
+            indices.value.province = -1;
+            indices.value.district = -1;
+            provinces.value = [];
+            districts.value = [];
+            // getProvinces();
+            // getDistricts();
         };
 
         const getSchoolTypes = () => {
@@ -406,15 +422,16 @@ export default {
         const getProvinces = (w = 1) => {
             let i = indices.value.department;
             if(w){
-                indices.value.province = null;
-                indices.value.district = null;
+                indices.value.province = -1;
+                indices.value.district = -1;
                 school.value.ubigeo.code = null;
                 school.value.ubigeo.id = null;
                 school.value.ubigeo_id = null;
                 provinces.value = {};
                 districts.value = {};
             }
-            if(i){
+            if(i > -1){
+                school.value.ubigeo.department_code = departments.value[i].code;
                 provinces.value = departments.value[i];
             }
         }
@@ -423,14 +440,14 @@ export default {
             let i = indices.value.department;
             let j = indices.value.province;
             if(w){
-                indices.value.district = null;
+                indices.value.district = -1;
                 school.value.ubigeo_id = null;
                 school.value.ubigeo.id = null;
                 school.value.ubigeo.code = null;
                 districts.value = {};
             }
-            if(j){
-                console.log(departments.value[i].provinces[j]);
+            if(j > -1){
+                school.value.ubigeo.province_code = departments.value[i].provinces[j].code;
                 districts.value = departments.value[i].provinces[j];
             }
         }
