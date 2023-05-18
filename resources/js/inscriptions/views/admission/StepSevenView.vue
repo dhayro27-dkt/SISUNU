@@ -77,6 +77,7 @@ export default {
         });
 
         const deposits = computed(() => store.state.deposits);
+        const convocatory_modality_id = computed(() => store.state.convocatory_modality_id);
         const step_one = computed(() => store.state.data_stepone);
         const step_two = computed(() => store.state.data_steptwo);
         const step_three = computed(() => store.state.data_stepthree);
@@ -160,6 +161,7 @@ export default {
                 let person_alternatives = step_five.value;
 
                 let enrollment = {
+                    convocatory_modality_id: convocatory_modality_id.value,
                     convocatory_modality_place_id: step_one.value.cmp_id,
                     convocatory_modality_vacancy_id: step_four.value.cmv_id,
                     payment_type_id: step_one.value.payment_type_id,

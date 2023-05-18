@@ -10,6 +10,11 @@ use Intervention\Image\Facades\Image;
 
 class PhotoController extends Controller
 {
+
+    public function index(){
+        return view('pages.enrollments.photos');
+    }
+
     public function store(Request $request, $convocatory_id){
         $files = array();
         $count = 0;

@@ -15,10 +15,11 @@ return new class extends Migration
     {
         Schema::create('enrollments', function (Blueprint $table) {
             $table->id();
+            $table->foreignId('convocatory_modality_id')->constrained();
             $table->foreignId('convocatory_modality_place_id')->constrained();
             $table->foreignId('convocatory_modality_vacancy_id')->constrained();
             $table->foreignId('payment_type_id')->constrained();
-            $table->unsignedBigInteger('other_modality_id')->nullable();
+            $table->unsignedBigInteger('other_modality_id')->nullable();    
             $table->foreign('other_modality_id')->references('id')->on('modalities');
             $table->string('preparation', 50);
             $table->string('university', 100)->nullable();

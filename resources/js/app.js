@@ -43,6 +43,11 @@ import ProcessVacancyComponent from "./components/pages/opening/ProcessVacancyCo
 import ConvocatoryComponent from "./components/pages/opening/ConvocatoryComponent.vue";
 import ConvocatorySettingsComponent from "./components/pages/opening/ConvocatorySettingsComponent.vue";
 import CepreunuComponent from "./components/pages/opening/CepreunuComponent.vue";
+import EnrollmentPostulantComponent from "./components/pages/enrollments/PostulantComponent.vue";
+import EnrollmentPostulantEditComponent from "./components/pages/enrollments/PostulantEditComponent.vue";
+import EnrollmentPhotosComponent from "./components/pages/enrollments/PhotosComponent.vue";
+// import ExamTypeComponent from "./components/pages/evaluation/ExamTypeComponent.vue";
+// import ExamSettingsComponent from "./components/pages/evaluation/ExamSettingsComponent.vue";
 
 const app = createApp({});
 window.Swal = swal;
@@ -87,5 +92,12 @@ app.component('opening-processes-vacancies', ProcessVacancyComponent);
 app.component('opening-convocatories', ConvocatoryComponent);
 app.component('opening-convocatory-settings', ConvocatorySettingsComponent);
 app.component('opening-cepreunu', CepreunuComponent);
+
+app.component('enrollments-postulants', EnrollmentPostulantComponent);
+app.component('enrollments-postulants-edit', EnrollmentPostulantEditComponent);
+app.component('enrollments-photos', EnrollmentPhotosComponent);
+
+// app.component('evaluation-exam-types', ExamTypeComponent);
+// app.component('evaluation-exam-settings', ExamSettingsComponent);
 
 app.mount('#app');

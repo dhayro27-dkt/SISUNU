@@ -1,5 +1,9 @@
 <?php
 
+use App\Http\Controllers\Enrollments\PostulantEnrollmentController;
+use App\Http\Controllers\Evaluation\ExamSettingsController;
+use App\Http\Controllers\Evaluation\ExamTypesController;
+use App\Http\Controllers\HomeController;
 use App\Http\Controllers\Opening\CepreunuEnrollmentController;
 use App\Http\Controllers\Opening\ConvocatoryController;
 use App\Http\Controllers\Opening\ConvocatoryModalityController;
@@ -51,12 +55,12 @@ use Illuminate\Support\Facades\Route;
 */
 
 Route::get('/', function () {
-    return view('welcome');
+    return redirect()->route('login');
 });
 
 Auth::routes();
 
-Route::get('/home', [App\Http\Controllers\HomeController::class, 'index'])->name('home');
+Route::get('/home', [HomeController::class, 'index'])->name('home.index');
 
 Route::get('/admin', function () {
     return view('layouts.admin');
@@ -68,18 +72,22 @@ Route::get('/registers/places/search', [PlaceController::class, 'search']);
 Route::resource('/registers/places', PlaceController::class);
 
 Route::get('/registers/countries/alldata', [CountryController::class, 'getAllData']);
+Route::get('/registers/countries/allDataEnable', [CountryController::class, 'getDataEnable']);
 Route::get('/registers/countries/search', [CountryController::class, 'search']);
 Route::resource('/registers/countries', CountryController::class);
 
 Route::get('/registers/nationalities/alldata', [NationalityController::class, 'getAllData']);
+Route::get('/registers/nationalities/allDataEnable', [NationalityController::class, 'getDataEnable']);
 Route::get('/registers/nationalities/search', [NationalityController::class, 'search']);
 Route::resource('/registers/nationalities', NationalityController::class);
 
 Route::get('/registers/foreign-languages/alldata', [ForeignLanguageController::class, 'getAllData']);
+Route::get('/registers/foreign-languages/getDataEnable', [ForeignLanguageController::class, 'getDataEnable']);
 Route::get('/registers/foreign-languages/search', [ForeignLanguageController::class, 'search']);
 Route::resource('/registers/foreign-languages', ForeignLanguageController::class);
 
 Route::get('/registers/native-languages/alldata', [NativeLanguageController::class, 'getAllData']);
+Route::get('/registers/native-languages/getDataEnable', [NativeLanguageController::class, 'getDataEnable']);
 Route::get('/registers/native-languages/search', [NativeLanguageController::class, 'search']);
 Route::resource('/registers/native-languages', NativeLanguageController::class);
 
@@ -91,6 +99,7 @@ Route::resource('/registers/{typeubigeo}/ubigeos', UbigeoController::class);
 Route::get('/registers/school-types/alldata', [SchoolTypeController::class, 'allData']);
 
 Route::get('/registers/schools/alldata', [SchoolController::class, 'getAllData']);
+Route::get('/registers/schools/allDataEnable', [SchoolController::class, 'getAllDataEnable']);
 Route::post('/registers/schools/search', [SchoolController::class, 'search']);
 Route::resource('/registers/schools', SchoolController::class);
 
@@ -218,6 +227,7 @@ Route::get('/opening/processes/{process}/vacancies/alldata', [ProcessVacancyCont
 Route::post('/opening/processes/{process}/vacancies', [ProcessVacancyController::class, 'store']);
 Route::delete('/opening/processes/{process}/vacancies', [ProcessVacancyController::class, 'destroy']);
 
+Route::get('/opening/convocatories/getDataEnable', [ConvocatoryController::class, 'getDataEnable']);
 Route::get('/opening/convocatories/{id}/settings', [ConvocatoryController::class, 'settings'])->name('convocatory.settings');
 Route::get('/opening/convocatories/{convocatory}/pdf/{type}', [ConvocatoryController::class, 'getPdf'])->name('convocatory.pdf');
 Route::get('/opening/convocatories/alldata', [ConvocatoryController::class, 'getAllData']);
@@ -225,8 +235,10 @@ Route::post('/opening/convocatories/search', [ConvocatoryController::class, 'sea
 Route::resource('/opening/convocatories', ConvocatoryController::class);
 
 Route::post('/opening/convocatories/{id}/modalities/', [ConvocatoryModalityController::class, 'store'])->name('convocatory_modalities.store');
+Route::get('/opening/convocatories/{id}/getmodalities', [ConvocatoryModalityController::class, 'getModality']);
 Route::put('/opening/convocatories/modalities/{convocatory_modality}/', [ConvocatoryModalityController::class, 'update'])->name('convocatory_modalities.update');
 Route::get('/opening/convocatories/{id}/modalities/alldata', [ConvocatoryModalityController::class, 'getAllData']);
+Route::get('/opening/convocatories/{id}/modalities/alldataenable', [ConvocatoryModalityController::class, 'getAllDataEnable']);
 
 Route::get('/opening/convocatories/modalities/{id}/places/alldata', [ConvocatoryModalityPlaceController::class, 'getAllData']);
 Route::post('/opening/convocatories/modalities/places', [ConvocatoryModalityPlaceController::class, 'store']);
@@ -247,7 +259,18 @@ Route::get('/opening/cepreunu/{convocatory_id}/export-format', [CepreunuEnrollme
 Route::get('/opening/cepreunu/convocatory', [CepreunuEnrollmentController::class, 'index'])->name('cepreunu.index');
 Route::get('/opening/cepreunu/{convocatory_id}/getAllData', [CepreunuEnrollmentController::class, 'getAllData']);
 
+Route::get('/opening/photos', [PhotoController::class, 'index'])->name('photos.index');
 Route::post('/opening/photos/{convocatory_id}/store', [PhotoController::class, 'store'])->name('photos.store');
+
+Route::get('/enrollments/postulants', [PostulantEnrollmentController::class, 'index'])->name('enrollments_postulants.index');
+Route::get('/enrollments/postulants/{id}/edit', [PostulantEnrollmentController::class, 'edit'])->name('enrollments_postulants.edit');
+Route::get('/enrollments/postulants/{id}/show', [PostulantEnrollmentController::class, 'show'])->name('enrollments_postulants.show');
+Route::get('/enrollments/postulants/{process}/getalldata', [PostulantEnrollmentController::class, 'getDataInscriptions']);
 
 /* ================ INSCRIPCIÓN =============== */
 Route::view('/inscription/{any?}', 'inscriptions.index')->where('any', '.*');
+
+/* ================ EVALUACIÓN ================ */
+Route::get('/evaluation/exams-types', [ExamTypesController::class, 'index'])->name('exam-types.index');
+
+Route::get('/evaluation/exams/settings', [ExamSettingsController::class, 'settings'])->name('exam.settings');

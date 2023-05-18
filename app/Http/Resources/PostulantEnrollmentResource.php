@@ -1,0 +1,68 @@
+<?php
+
+namespace App\Http\Resources;
+
+use Illuminate\Http\Request;
+use Illuminate\Http\Resources\Json\JsonResource;
+
+class PostulantEnrollmentResource extends JsonResource
+{
+    /**
+     * Transform the resource into an array.
+     *
+     * @return array<string, mixed>
+     */
+    public function toArray(Request $request): array
+    {
+        return [
+            'document_type_id' => $this->person->document_type_id,
+            'document_number' => $this->person->document_number,
+            'first_surname' => $this->person->first_surname,
+            'second_surname' => $this->person->second_surname,
+            'name' => $this->person->name,
+            'cellphone' => $this->person->cellphone,
+            'phone' => $this->person->phone,
+            'email' => $this->person->email,
+            'gender' => $this->person->gender,
+            'ubigeo_address' => [
+                'id' => $this->person->ubigeo_address_id,
+                'department_index' => -1,
+                'province_index' => -1,
+                'district_index' => -1,
+                'ubigeo_fullname' => '',
+            ],
+            'address' => $this->person->address,
+            'birthdate' => $this->person->birthdate,
+            'civil_status' => $this->person->civil_status,
+            'married_name' => $this->person->married_name,
+            'country_birth_id' => $this->person->country_birth_id,
+            'nationality_id' => $this->person->nationality_id,
+            'ubigeo_birth_id' => $this->person->ubigeo_birth_id,
+            'ubigeo_code' => $this->person->ubigeo_birth->code,
+            'disabling_condition' => $this->person->disabling_condition,
+            'disability_id' => $this->person->disability_id,
+            'country_school_id' => $this->person->country_school_id,
+            'school_id' => $this->person->school_id,
+            'school_code' => $this->person->school_id ? $this->person->school->code : null,
+            'school_name' => $this->person->school_name,
+            'graduation_year' => $this->person->graduation_year,
+            'post_unu' => $this->person->post_unu,
+            'post_others' => $this->person->post_others,
+            'mother_tongue' => $this->person->mother_tongue,
+            'ethnic_identity' => $this->person->ethnic_identity ? $this->person->ethnic_identity : '',
+            'native_language_id' => $this->person->native_language_id ? $this->person->native_language_id : '',
+            'foreign_language_id' => $this->person->foreign_language_id ? $this->person->foreign_language_id : '',
+            'university_origin' => 0,
+            'cycle' => $this->cycle,
+            'university_type' => $this->university_type,
+            'university' => $this->university,
+            'convocatory_modality_id' => $this->convocatory_modality_id,
+            'payment_type_id' => $this->payment_type_id,
+            'convocatory_modality_place_id' => $this->convocatory_modality_place_id,
+            'preparation' => $this->preparation,
+            'description' => $this->description,
+            'headquarter_id' => $this->convocatory_modality_vacancy->headquarter_id,
+            'convocatory_modality_vacancy_id' => $this->convocatory_modality_vacancy_id,
+        ];
+    }
+}

@@ -22,6 +22,23 @@ class ConvocatoryController extends Controller
         return view('pages.opening.convocatories.index');
     }
 
+    public function getDataEnable(){
+        $now = now();
+        $convocatories = Convocatory::with('process')->where('start_date', '<=', $now)->where('end_date', '>=', $now)->get();
+
+        $data = array();
+        foreach($convocatories as $c){
+            $data[] = array(
+                'id' => $c->id,
+                'fullname' => $c->process->name . " - " . $c->name,
+                'name' => $c->name,
+                'process_id' => $c->process->id,
+                'process_name' => $c->process->name
+            );
+        }
+        return response()->json($data, 200);
+    }
+
     public function getAllData()
     {
         $convocatories = Convocatory::with('process')->paginate(5);

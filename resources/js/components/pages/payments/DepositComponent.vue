@@ -89,7 +89,7 @@
                                         </td>
                                     </tr>
                                     <tr v-if="deposits.length == 0">
-                                        <td colspan="8" class="text-center">No se encontró ningún registro...</td>
+                                        <td colspan="9" class="text-center">No se encontró ningún registro...</td>
                                     </tr>
                                 </tbody>
                             </table>
@@ -353,6 +353,7 @@ export default {
             getPaymentConcepts();
             getPaymentEntities();
             getData();
+            conditionDeposit(2);
             thisModal = new Modal(collectionDetailModal.value);
         });
 
@@ -604,6 +605,7 @@ export default {
                     pagination.value.current_page = 1;
                     getData();
                     clearDeposit();
+                    conditionDeposit(2);
                     notyfSuccess(response.data.message);
                     loader.hide();
                 })
@@ -637,6 +639,7 @@ export default {
                     getData();
                     clearDeposit();
                     notyfSuccess(response.data.message);
+                    conditionDeposit(2);
                     loader.hide();
                 })
                 .catch((error) => {

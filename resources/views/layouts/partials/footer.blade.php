@@ -8,7 +8,7 @@
                 </p>
             </div>
             <div class="col-6 text-end">
-                <ul class="list-inline">
+                {{-- <ul class="list-inline">
                     <li class="list-inline-item">
                         <a class="text-muted" href="#">Support</a>
                     </li>
@@ -21,7 +21,7 @@
                     <li class="list-inline-item">
                         <a class="text-muted" href="#">Terms</a>
                     </li>
-                </ul>
+                </ul> --}}
             </div>
         </div>
     </div>

@@ -72,6 +72,14 @@ class Person extends Model
         return $this->belongsTo(DocumentType::class);
     }
 
+    public function ubigeo_birth(){
+        return $this->belongsTo(Ubigeo::class, 'ubigeo_birth_id', 'id');
+    }
+
+    public function school(){
+        return $this->belongsTo(School::class);
+    }
+
     protected $casts = [
         'state' => CheckStateSanctionedPerson::class
     ];

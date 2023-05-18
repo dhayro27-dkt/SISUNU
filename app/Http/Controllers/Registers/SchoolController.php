@@ -25,6 +25,12 @@ class SchoolController extends Controller
         return response()->json($school, 200);
     }
 
+    public function getAllDataEnable()
+    {
+        $school = School::get();
+        return response()->json($school, 200);
+    }
+
     public function search(Request $request)
     {
         $code = $request->code;

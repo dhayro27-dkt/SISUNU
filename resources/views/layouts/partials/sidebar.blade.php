@@ -6,7 +6,7 @@
             </span>
         </a>
 
-        <div class="sidebar-user">
+        {{-- <div class="sidebar-user">
             <div class="d-flex justify-content-center">
                 <div class="flex-shrink-0">
                     <img src="{{ asset('img/avatars/avatar.jpg') }}" class="avatar img-fluid rounded me-1"
@@ -29,17 +29,57 @@
                     <div class="sidebar-user-subtitle">Administrador</div>
                 </div>
             </div>
-        </div>
+        </div> --}}
 
         <ul class="sidebar-nav">
             <li class="sidebar-header">
-                Inicio
+                DASHBOARD
             </li>
 
             <li class="sidebar-item">
-                <a class="sidebar-link" href="pages-profile.html">
-                    <i class="align-middle" data-feather="sliders"></i> <span class="align-middle">Dashboard</span>
+                <a class="sidebar-link" href="{{ route('home.index') }}">
+                    <i class="align-middle" data-feather="sliders"></i> <span class="align-middle">Inicio</span>
                 </a>
+            </li>
+
+            <li class="sidebar-header">
+                PAGOS
+            </li>
+
+            <li class="sidebar-item">
+                <a class="sidebar-link" href="{{ route('deposits.index') }}">
+                    <i class="align-middle fas fa-money-bill-alt"></i> 
+                    <span class="align-middle">Depositos</span>
+                </a>
+            </li>
+
+            <li class="sidebar-item">
+                <a class="sidebar-link" href="{{ route('collections.index') }}">
+                    <i class="align-middle fas fa-credit-card"></i> 
+                    <span class="align-middle">Recaudos</span>
+                </a>
+            </li>
+
+            <li class="sidebar-header">
+                INSCRIPCIONES
+            </li>
+
+            <li class="sidebar-item">
+                <a class="sidebar-link" href="{{ route('enrollments_postulants.index') }}">
+                    <i class="align-middle" data-feather="users"></i> 
+                    <span class="align-middle">Postulantes</span>
+                </a>
+            </li>
+
+            <li class="sidebar-item">
+                <a class="sidebar-link" href="{{ route('photos.index') }}">
+                    <i class="align-middle" data-feather="camera"></i> 
+                    <span class="align-middle">Fotos</span>
+                </a>
+            </li>
+
+            <li class="sidebar-header">
+                MANTENIMIENTO
             </li>
 
             <li class="sidebar-item {{ active('') }}">
@@ -47,7 +87,13 @@
                     <i class="align-middle" data-feather="file"></i> <span class="align-middle">Registros</span>
                 </a>
                 <ul id="registers" class="sidebar-dropdown list-unstyled collapse" data-bs-parent="#sidebar"> {{--show--}}
-                    <li class="sidebar-item active">
+                    <li class="sidebar-item">
+                        <a class="sidebar-link" href="{{ route('payment-entities.index') }}">Entidad de Pagos</a>
+                    </li>
+                    <li class="sidebar-item">
+                        <a class="sidebar-link" href="{{ route('payment-concepts.index') }}">Conceptos</a>
+                    </li>
+                    <li class="sidebar-item">
                         <a class="sidebar-link" href="{{ route('headquarters.index') }}">Sedes</a>
                     </li>
                     <li class="sidebar-item">
@@ -95,36 +141,12 @@
                     </li>
                 </ul>
             </li>
-            {{--
-            <li class="sidebar-header">
-                Inscripción
-            </li> --}}
 
             <li class="sidebar-item {{ active('') }}">
-                <a href="#payments" data-bs-toggle="collapse" class="sidebar-link collapsed">
-                    <i class="align-middle" data-feather="credit-card"></i> <span class="align-middle">Pagos</span>
+                <a href="#apertura" data-bs-toggle="collapse" class="sidebar-link collapsed">
+                    <i class="align-middle" data-feather="file"></i> <span class="align-middle">Apertura</span>
                 </a>
-                <ul id="payments" class="sidebar-dropdown list-unstyled collapse" data-bs-parent="#sidebar">
-                    <li class="sidebar-item">
-                        <a class="sidebar-link" href="{{ route('deposits.index') }}">Depositos</a>
-                    </li>
-                    <li class="sidebar-item">
-                        <a class="sidebar-link" href="{{ route('collections.index') }}">Recaudos</a>
-                    </li>
-                    <li class="sidebar-item">
-                        <a class="sidebar-link" href="{{ route('payment-entities.index') }}">Entidad de Pagos</a>
-                    </li>
-                    <li class="sidebar-item">
-                        <a class="sidebar-link" href="{{ route('payment-concepts.index') }}">Conceptos</a>
-                    </li>
-                </ul>
-            </li>
-
-            <li class="sidebar-item {{ active('') }}">
-                <a href="#opening" data-bs-toggle="collapse" class="sidebar-link collapsed">
-                    <i class="align-middle" data-feather="file-text"></i> <span class="align-middle">Apertura</span>
-                </a>
-                <ul id="opening" class="sidebar-dropdown list-unstyled collapse" data-bs-parent="#sidebar">
+                <ul id="apertura" class="sidebar-dropdown list-unstyled collapse" data-bs-parent="#sidebar"> {{--show--}}
                     <li class="sidebar-item">
                         <a class="sidebar-link" href="{{ route('processes.index') }}">Procesos</a>
                     </li>
@@ -132,28 +154,20 @@
                         <a class="sidebar-link" href="{{ route('convocatories.index') }}">Convocatorias</a>
                     </li>
                     <li class="sidebar-item">
-                        <a class="sidebar-link" href="{{ route('cepreunu.index') }}">Cepreunu</a>
-                    </li>
-                    <li class="sidebar-item">
-                        <a class="sidebar-link" href="">Simulacros</a>
-                    </li>
-                    <li class="sidebar-item">
-                        <a class="sidebar-link" href="">Inscripción</a>
+                        <a class="sidebar-link" href="{{ route('cepreunu.index') }}">CepreUNU</a>
                     </li>
                 </ul>
             </li>
 
+            <li class="sidebar-header">
+                EVALUACIÓN
+            </li>
+
             <li class="sidebar-item">
-                <a data-bs-target="#ui" data-bs-toggle="collapse" class="sidebar-link collapsed">
-                    <i class="align-middle" data-feather="briefcase"></i> <span class="align-middle">
-                        Evaluación
-                    </span>
+                <a class="sidebar-link" href="{{ route('exam-types.index') }}">
+                    <i class="align-middle" data-feather="credit-card"></i> 
+                    <span class="align-middle">Examenes</span>
                 </a>
-                {{-- <ul id="ui" class="sidebar-dropdown list-unstyled collapse " data-bs-parent="#sidebar">
-                    <li class="sidebar-item"><a class="sidebar-link" href="ui-alerts.html">Alerts</a></li>
-                    <li class="sidebar-item"><a class="sidebar-link" href="ui-buttons.html">Buttons</a>
-                    </li>
-                </ul> --}}
             </li>
         </ul>
     </div>
