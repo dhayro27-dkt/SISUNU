@@ -402,6 +402,24 @@ class InscriptionController extends Controller
                                                     ], 403);
             }
 
+            $amountRequired = $payment_type->amount;
+
+            $deposits = Deposit::whereRelation('payment_concept', 'type', 1)
+                                ->where('document_type_id', $document_type_id)
+                                ->where('document_number', $document_number)
+                                ->where('state', 1)
+                                ->get();
+            $amountPostulant = 0;
+            $requireExtemporaneo = 1;
+            foreach($deposits as $d){
+                
+                if($d->payment_date < $cmp->start_date_extemporaneous && $requireExtemporaneo) $requireExtemporaneo = 0;
+                
+                $amountPostulant += $d->amount_deposited;
+            }
+
+            if($cmp->state_extemporaneous && $requireExtemporaneo) $amountRequired += $cmp->amount_extemporaneous;
+
             $person = Person::where('document_type_id', $document_type_id)
                             ->where('document_number', $document_number)
                             ->first();
@@ -444,31 +462,13 @@ class InscriptionController extends Controller
             // Verificando si el postulante participa en la modalidad de cepreunu
             if($payment_type->modality->type == 'cepreunu'){
                 //verificar
+
                 // mensaje de error
                 return response()->json([
                     'state' => false,
                     'message_header' => '¡Modalidad Incorrecta!',
                     'message_body' => 'Lo sentimos, usted no pertenece a esta modalidad'
                 ], 403);
-            }
-
-            $amountRequired = $payment_type->amount;
-
-            if($cmp->state_extemporaneous) $amountRequired += $cmp->amount_extemporaneous;
-
-            $deposits = Deposit::with([
-                                    'payment_concept' => function($q){
-                                        $q->where('id', '<=', 3);
-                                    },
-                                ])
-                                ->where('document_type_id', $document_type_id)
-                                ->where('document_number', $document_number)
-                                ->where('state', 1)
-                                ->get();
-            $amountPostulant = 0;
-
-            foreach($deposits as $d){
-                if($d->payment_concept) $amountPostulant += $d->amount_deposited;
             }
 
             if($amountPostulant >= $amountRequired){

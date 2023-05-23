@@ -14,13 +14,13 @@ return new class extends Migration
     public function up()
     {
         Schema::create('deposit_enrollment', function (Blueprint $table) {
-            $table->primary(['deposit_id', 'enrollment_id']);
+            $table->id();
             $table->unsignedBigInteger('deposit_id');
             $table->foreign('deposit_id')->references('id')->on('deposits');
             $table->unsignedBigInteger('enrollment_id');
             $table->foreign('enrollment_id')->references('id')->on('enrollments');
-            $table->boolean('state')->default(1);
-            $table->string('obvervation')->nullable();
+            $table->string('reason')->nullable();
+            $table->softDeletes();
             $table->timestamps();
         });
     }

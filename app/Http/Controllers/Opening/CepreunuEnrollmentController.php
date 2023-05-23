@@ -32,7 +32,7 @@ class CepreunuEnrollmentController extends Controller
                                                         'convocatory_modality_vacancy.headquarter',
                                                         'convocatory_modality_vacancy.career',
                                                     )
-                                                    // ->where('convocatory_modality_id', $convocatory_id)
+                                                    ->whereRelation('convocatory_modality_place.convocatory_modality.convocatory', 'id', $convocatory_id)
                                                     ->paginate(10);
         // $cepreunuEnrollments = DB::table('cepreunu_enrollments as ce')
         //                             ->join('people as p', 'ce.person_id', '=', 'p.id')

@@ -21,19 +21,19 @@ class NationalityController extends Controller
 
     public function getAllData()
     {
-        $nationalities = Nationality::orderBy('id', 'desc')->paginate(5);
+        $nationalities = Nationality::paginate(5);
         return response()->json($nationalities, 200);
     }
 
     public function getDataEnable()
     {
-        $nationalities = Nationality::orderBy('id', 'desc')->get();
+        $nationalities = Nationality::get();
         return response()->json($nationalities, 200);
     }
 
     public function search(Request $request)
     {
-        $nationalities = Nationality::where('name', 'LIKE', '%' . $request->name . '%')->orderBy('id', 'desc')->paginate(5);
+        $nationalities = Nationality::where('name', 'LIKE', '%' . $request->name . '%')->paginate(5);
         return response()->json($nationalities, 200);
     }
 

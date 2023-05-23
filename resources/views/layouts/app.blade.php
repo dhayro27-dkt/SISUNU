@@ -18,62 +18,58 @@
 </head>
 <body>
     <div id="app">
-        <nav class="navbar navbar-expand-md navbar-light bg-white shadow-sm">
-            <div class="container">
-                <a class="navbar-brand" href="{{ url('/') }}">
-                    {{ config('app.name', 'Laravel') }}
-                </a>
-                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarSupportedContent" aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="{{ __('Toggle navigation') }}">
-                    <span class="navbar-toggler-icon"></span>
-                </button>
-
-                <div class="collapse navbar-collapse" id="navbarSupportedContent">
-                    <!-- Left Side Of Navbar -->
-                    <ul class="navbar-nav me-auto">
-
-                    </ul>
-
-                    <!-- Right Side Of Navbar -->
-                    <ul class="navbar-nav ms-auto">
-                        <!-- Authentication Links -->
-                        @guest
-                            @if (Route::has('login'))
-                                <li class="nav-item">
-                                    <a class="nav-link" href="{{ route('login') }}">{{ __('Login') }}</a>
-                                </li>
-                            @endif
-
-                            @if (Route::has('register'))
-                                <li class="nav-item">
-                                    <a class="nav-link" href="{{ route('register') }}">{{ __('Register') }}</a>
-                                </li>
-                            @endif
-                        @else
-                            <li class="nav-item dropdown">
-                                <a id="navbarDropdown" class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false" v-pre>
-                                    {{ Auth::user()->name }}
-                                </a>
-
-                                <div class="dropdown-menu dropdown-menu-end" aria-labelledby="navbarDropdown">
-                                    <a class="dropdown-item" href="{{ route('logout') }}"
-                                       onclick="event.preventDefault();
-                                                     document.getElementById('logout-form').submit();">
-                                        {{ __('Logout') }}
-                                    </a>
-
-                                    <form id="logout-form" action="{{ route('logout') }}" method="POST" class="d-none">
-                                        @csrf
-                                    </form>
+        <main class="d-flex w-100 h-100">
+            <div class="container d-flex flex-column">
+                <div class="row vh-100">
+                    <div class="col-sm-10 col-md-8 col-lg-5 mx-auto d-table h-100">
+                        <div class="d-table-cell align-middle">
+    
+                            <div class="text-center mt-4 mb-4">
+                                <h1 class="h2">UNIVERSIDAD NACIONAL DE UCAYALI</h1>
+                                <h3>
+                                    DIRECCIÓN DE ADMISIÓN
+                                </h3>
+                            </div>
+    
+                            <div class="card">
+                                <div class="card-body">
+                                    <div class="m-sm-4">
+                                        <div class="text-center">
+                                            <img src="img/logo-unu.png" alt="Charles Hall" class="img-fluid rounded-circle" width="100" height="100" />
+                                        </div>
+                                        <form action="{{route('home.index')}}">
+                                            <div class="mb-3">
+                                                <label class="form-label">Usuario</label>
+                                                <input class="form-control form-control-lg" type="email" name="email" placeholder="" />
+                                            </div>
+                                            <div class="mb-3">
+                                                <label class="form-label">Contraseña</label>
+                                                <input class="form-control form-control-lg" type="password" name="password" placeholder="" />
+                                                {{-- <small>
+                                                    <a href="pages-reset-password.html">Olvidaste tu contraseña?</a>
+                                                </small> --}}
+                                            </div>
+                                            <div>
+                                                <label class="form-check">
+                                                    <input class="form-check-input" type="checkbox" value="remember-me" name="remember-me" checked>
+                                                    <span class="form-check-label">
+                                                        Recordarme
+                                                    </span>
+                                                </label>
+                                            </div>
+                                            <div class="text-center mt-3">
+                                                <button type="submit" class="btn btn-lg btn-primary">Iniciar sesión</button>
+                                                <!-- <button type="submit" class="btn btn-lg btn-primary">Sign in</button> -->
+                                            </div>
+                                        </form>
+                                    </div>
                                 </div>
-                            </li>
-                        @endguest
-                    </ul>
+                            </div>
+    
+                        </div>
+                    </div>
                 </div>
             </div>
-        </nav>
-
-        <main class="py-4">
-            @yield('content')
         </main>
     </div>
 </body>

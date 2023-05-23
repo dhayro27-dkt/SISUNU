@@ -16,9 +16,9 @@ class DepositObserver
             $cd->save();
         };
 
-        $concept = PaymentConcept::find($deposit->payment_concept_id);
-        if($concept->type) $deposit->state = 1;
-        else $deposit->state = 0;
+        // $concept = PaymentConcept::find($deposit->payment_concept_id);
+        // if($concept->type) $deposit->state = 1;
+        // else $deposit->state = 0;
     }
 
     public function deleting(Deposit $deposit)

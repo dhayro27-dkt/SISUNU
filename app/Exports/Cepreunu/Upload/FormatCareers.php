@@ -157,8 +157,8 @@ class FormatCareers implements WithEvents, WithColumnWidths, FromView, WithTitle
 
     public function getAllData($modality, $higher, $less, $count){
         $data = array();
-
         foreach($higher as $i => $h){
+            dd($i);
             $data[$i] = array(
                 'count' => $i == 0 ? $count : false,
                 'modality_code' => $i == 0 ? $modality['id']: '',

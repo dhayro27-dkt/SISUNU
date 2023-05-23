@@ -7,8 +7,7 @@ import swal from 'sweetalert2';
 import 'notyf/notyf.min.css';
 import vSelect from 'vue-select';
 import 'core-js/modules/es.parse-int.js';
-import DropZone from 'dropzone-vue';
-import 'dropzone-vue/dist/dropzone-vue.common.css';
+import '../css/dropzone.min.css';
 
 import { tooltip } from './components/directives/tooltip';
 
@@ -44,6 +43,7 @@ import ConvocatoryComponent from "./components/pages/opening/ConvocatoryComponen
 import ConvocatorySettingsComponent from "./components/pages/opening/ConvocatorySettingsComponent.vue";
 import CepreunuComponent from "./components/pages/opening/CepreunuComponent.vue";
 import EnrollmentPostulantComponent from "./components/pages/enrollments/PostulantComponent.vue";
+import EnrollmentPostulantShowComponent from "./components/pages/enrollments/PostulantShowComponent.vue";
 import EnrollmentPostulantEditComponent from "./components/pages/enrollments/PostulantEditComponent.vue";
 import EnrollmentPhotosComponent from "./components/pages/enrollments/PhotosComponent.vue";
 // import ExamTypeComponent from "./components/pages/evaluation/ExamTypeComponent.vue";
@@ -54,7 +54,7 @@ window.Swal = swal;
 window.notyf = new Notyf();
 
 app.directive('tooltip', tooltip)
-app.use(DropZone);
+// app.use(DropZone);
 
 app.component('v-select', vSelect);
 app.component(VueFeather.name, VueFeather);
@@ -94,6 +94,7 @@ app.component('opening-convocatory-settings', ConvocatorySettingsComponent);
 app.component('opening-cepreunu', CepreunuComponent);
 
 app.component('enrollments-postulants', EnrollmentPostulantComponent);
+app.component('enrollments-postulants-show', EnrollmentPostulantShowComponent);
 app.component('enrollments-postulants-edit', EnrollmentPostulantEditComponent);
 app.component('enrollments-photos', EnrollmentPhotosComponent);
 

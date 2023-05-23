@@ -259,12 +259,26 @@ Route::get('/opening/cepreunu/{convocatory_id}/export-format', [CepreunuEnrollme
 Route::get('/opening/cepreunu/convocatory', [CepreunuEnrollmentController::class, 'index'])->name('cepreunu.index');
 Route::get('/opening/cepreunu/{convocatory_id}/getAllData', [CepreunuEnrollmentController::class, 'getAllData']);
 
+Route::get('/opening/photos/{name_img}/show', [PhotoController::class, 'show'])->name('photos.show');
+Route::get('/opening/photos/{name_img}/show-temporary', [PhotoController::class, 'showTemporary']);
 Route::get('/opening/photos', [PhotoController::class, 'index'])->name('photos.index');
+Route::get('/opening/photos/lists', [PhotoController::class, 'getPhotoList'])->name('photos.lists');
+Route::post('/opening/photos/upload', [PhotoController::class, 'upload'])->name('photos.upload');
 Route::post('/opening/photos/{convocatory_id}/store', [PhotoController::class, 'store'])->name('photos.store');
 
 Route::get('/enrollments/postulants', [PostulantEnrollmentController::class, 'index'])->name('enrollments_postulants.index');
-Route::get('/enrollments/postulants/{id}/edit', [PostulantEnrollmentController::class, 'edit'])->name('enrollments_postulants.edit');
-Route::get('/enrollments/postulants/{id}/show', [PostulantEnrollmentController::class, 'show'])->name('enrollments_postulants.show');
+Route::get('/enrollments/postulants/{enrollment_id}/edit', [PostulantEnrollmentController::class, 'edit'])->name('enrollments_postulants.edit');
+Route::get('/enrollments/postulants/{enrollment_id}/view', [PostulantEnrollmentController::class, 'viewEnrollment']);
+Route::get('/enrollments/postulants/{enrollment_id}/show', [PostulantEnrollmentController::class, 'show']);
+Route::get('/enrollments/postulants/{enrollment_id}/show-career', [PostulantEnrollmentController::class, 'getDataCareer']);
+Route::get('/enrollments/postulants/{enrollment_id}/show-enrollment', [PostulantEnrollmentController::class, 'getDataEnrollment']);
+Route::post('/enrollments/postulants/update-enrollment', [PostulantEnrollmentController::class, 'updateEnrollment']);
+Route::post('/enrollments/postulants/update-career', [PostulantEnrollmentController::class, 'updateCareer']);
+Route::get('/enrollments/postulants/{enrollment_id}/show-person', [PostulantEnrollmentController::class, 'getDataPerson']);
+Route::get('/enrollments/postulants/{enrollment_id}/get-deposits', [PostulantEnrollmentController::class, 'getDataDeposits']);
+Route::post('/enrollments/postulants/deposit/delete', [PostulantEnrollmentController::class, 'deleteDeposit']);
+Route::post('/enrollments/postulants/{enrollment_id}/store-deposits', [PostulantEnrollmentController::class, 'storeDeposit']);
+Route::post('/enrollments/postulants/update-person', [PostulantEnrollmentController::class, 'updatePerson']);
 Route::get('/enrollments/postulants/{process}/getalldata', [PostulantEnrollmentController::class, 'getDataInscriptions']);
 
 /* ================ INSCRIPCIÓN =============== */

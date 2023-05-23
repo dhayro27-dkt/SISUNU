@@ -84,7 +84,7 @@
 
             <li class="sidebar-item {{ active('') }}">
                 <a href="#registers" data-bs-toggle="collapse" class="sidebar-link collapsed">
-                    <i class="align-middle" data-feather="file"></i> <span class="align-middle">Registros</span>
+                    <i class="align-middle" data-feather="file-text"></i> <span class="align-middle">Registros</span>
                 </a>
                 <ul id="registers" class="sidebar-dropdown list-unstyled collapse" data-bs-parent="#sidebar"> {{--show--}}
                     <li class="sidebar-item">
@@ -165,8 +165,12 @@
 
             <li class="sidebar-item">
                 <a class="sidebar-link" href="{{ route('exam-types.index') }}">
-                    <i class="align-middle" data-feather="credit-card"></i> 
+                    <i class="align-middle" data-feather="inbox"></i> 
                     <span class="align-middle">Examenes</span>
+                </a>
+                <a class="sidebar-link" href="">
+                    <i class="align-middle" data-feather="award"></i> 
+                    <span class="align-middle">Competencia</span>
                 </a>
             </li>
         </ul>

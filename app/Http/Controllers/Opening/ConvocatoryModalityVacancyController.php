@@ -112,6 +112,8 @@ class ConvocatoryModalityVacancyController extends Controller
                         'convocatory_modality_id' => $convocatory_modality->id,
                         'headquarter_id' => $c['headquarter_id'],
                         'career_id' => $c['career_id'],
+                        'created_at' => now(),
+                        'updated_at' => now(),
                     );
                 }
                 if($c['total']) $bool = true;

@@ -42,7 +42,7 @@ class Person extends Model
         'ethnic_identity',
         'native_language_id',
         'foreign_language_id',
-        'photo',
+        'photo_src',
     ];
 
     protected $appends = ['state'];
@@ -70,6 +70,18 @@ class Person extends Model
 
     public function document_type(){
         return $this->belongsTo(DocumentType::class);
+    }
+
+    public function ubigeo_address(){
+        return $this->belongsTo(Ubigeo::class, 'ubigeo_address_id', 'id');
+    }
+
+    public function country_birth(){
+        return $this->belongsTo(Country::class, 'country_birth_id', 'id');
+    }
+
+    public function nationality(){
+        return $this->belongsTo(Nationality::class, 'nationality_id', 'id');
     }
 
     public function ubigeo_birth(){

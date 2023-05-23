@@ -14,8 +14,10 @@ class PostulantEnrollmentResource extends JsonResource
      */
     public function toArray(Request $request): array
     {
+        $photo = $this->person->photo_src ? explode('.', $this->person->photo_src) : [];
         return [
             'document_type_id' => $this->person->document_type_id,
+            'document_type' => $this->person->document_type->abbreviation,
             'document_number' => $this->person->document_number,
             'first_surname' => $this->person->first_surname,
             'second_surname' => $this->person->second_surname,
@@ -23,20 +25,14 @@ class PostulantEnrollmentResource extends JsonResource
             'cellphone' => $this->person->cellphone,
             'phone' => $this->person->phone,
             'email' => $this->person->email,
-            'gender' => $this->person->gender,
-            'ubigeo_address' => [
-                'id' => $this->person->ubigeo_address_id,
-                'department_index' => -1,
-                'province_index' => -1,
-                'district_index' => -1,
-                'ubigeo_fullname' => '',
-            ],
+            'gender' => $this->person->gender == 'M' ? 'Masculino' : 'Femenino',
+            'ubigeo_address' => $this->person->ubigeo_address->department . " / " . $this->person->ubigeo_address->province . " / " . $this->person->ubigeo_address->district,
             'address' => $this->person->address,
             'birthdate' => $this->person->birthdate,
             'civil_status' => $this->person->civil_status,
             'married_name' => $this->person->married_name,
-            'country_birth_id' => $this->person->country_birth_id,
-            'nationality_id' => $this->person->nationality_id,
+            'country_birth' => $this->person->country_birth->name,
+            'nationality' => $this->person->nationality->name,
             'ubigeo_birth_id' => $this->person->ubigeo_birth_id,
             'ubigeo_code' => $this->person->ubigeo_birth->code,
             'disabling_condition' => $this->person->disabling_condition,
@@ -52,6 +48,8 @@ class PostulantEnrollmentResource extends JsonResource
             'ethnic_identity' => $this->person->ethnic_identity ? $this->person->ethnic_identity : '',
             'native_language_id' => $this->person->native_language_id ? $this->person->native_language_id : '',
             'foreign_language_id' => $this->person->foreign_language_id ? $this->person->foreign_language_id : '',
+            'photo_src' => $photo ? env('APP_URL').'/opening/photos/' . $photo[0] . '/show?' . time() : ($this->person->gender == 'M' ? env('APP_URL').'/img/man.png' : env('APP_URL').'/img/women.png'),
+            'photo_file' => '',
             'university_origin' => 0,
             'cycle' => $this->cycle,
             'university_type' => $this->university_type,

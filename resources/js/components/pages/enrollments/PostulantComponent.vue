@@ -54,7 +54,7 @@
                                         </td>
                                         <td>{{ e.id }}</td>
                                         <td>
-                                            <img src="/img/avatars/09359889.JPG" width="32" height="32" class="rounded-circle my-n1" alt="Foto">
+                                            <img :src="e.photo_src" width="32" height="32" class="rounded-circle my-n1" alt="Foto">
                                         </td>
                                         <td class="text-center">{{ e.identification_document }}</td>
                                         <td>{{ e.fullname }}</td>
@@ -68,7 +68,7 @@
                                             <span class="badge bg-danger" v-else>NO ACTIVO</span>
                                         </td>
                                         <td class="table-action">
-                                            <a href="#">
+                                            <a :href="'/enrollments/postulants/' + e.id + '/view'">
                                                 <vue-feather
                                                     type="eye"
                                                 ></vue-feather>

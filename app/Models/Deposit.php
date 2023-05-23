@@ -11,18 +11,7 @@ class Deposit extends Model
     use HasFactory;
 
     protected $fillable = ['document_type_id', 'document_number', 'movement_number', 'payment_date', 'amount_deposited',
-                           'state', 'observation', 'payment_concept_id', 'account_id', 'collection_detail_id'];
-
-
-    // public static function create(array $attributes = []){
-    //     $concept = PaymentConcept::find($attributes['payment_concept_id']);
-
-    //     if($concept->type) $attributes['state'] = 1;
-    //     else $attributes['state'] = 0;
-
-    //     $deposit = static::query()->create($attributes);
-    //     return $deposit;
-    // }
+                           'state', 'observation', 'payment_concept_id', 'account_id', 'collection_detail_id', 'user_id'];
 
     protected function amountDeposited(): Attribute
     {

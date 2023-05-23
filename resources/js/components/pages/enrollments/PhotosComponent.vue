@@ -19,16 +19,9 @@
                         </div>
                     </div>
                     <div class="card-body">
-                        <vue-dropzone ref="dropzone" id="dropzone" :options="dropzoneOptions" @vdropzone-complete="afterComplete"></vue-dropzone>
-                        <!-- <DropzoneComponent url="/opening/photos"/> -->
-                        <!-- <DropZone
-                            :maxFiles="Number(10000000000)"
-                            url="http://localhost:5000/item"
-                            :uploadOnDrop="true"
-                            :multipleUpload="true"
-                            :parallelUpload="3"
-                            :acceptedFiles="['jpg']"
-                        /> -->
+                        <div class="dropzone-uploader">
+                            <div ref="dropzoneRef" class="dropzone"></div>
+                        </div>
                     </div>
                 </div>
             </div>
@@ -42,6 +35,10 @@
                         </div>
                     </div>
                     <div class="card-body">
+                        <div class="d-flex flex-wrap justify-content-center">
+                            <img v-for="(p, i) in photos" :src="p" :key="i" alt="Imagen" class="img-thumbnail" width="130" style="margin: 5px;">
+                            <span style="color: #808B96" v-if="photos.length == 0">No se encontraron imagenes disponibles</span>
+                        </div>
                     </div>
                 </div>
             </div>
@@ -53,40 +50,47 @@
 import { ref, onMounted } from "vue";
 import { useLoading } from "vue-loading-overlay";
 import { Modal } from "bootstrap";
-import vue2Dropzone from 'vue2-dropzone';
-import 'vue2-dropzone/dist/vue2Dropzone.min.css';
-
-// import DropzoneComponent from "../../partials/DropzoneComponent.vue";
+import Dropzone from 'dropzone';
 
 export default {
     name: "PostulantComponent",
-    component: {
-        // DropzoneComponent
-        vueDropzone: vue2Dropzone
-    },
     setup() {
+        const dropzoneRef = ref(null);
+        const imageData = ref(null);
+        const uploadStatus = ref(null);
 
         const tableContainer = ref(null);
         const $loading = useLoading();
         const errors = ref({});
         const photos = ref([]);
 
-        const dropzoneOptions = {
-            url: '/api/fotos/store',
-            thumbnailWidth: 150,
-            maxFilesize: 0.5,
-            headers: {
-                'X-CSRF-TOKEN': document.head.querySelector('meta[name="csrf-token"]').content
-            },
-            dictDefaultMessage: "Arrastre una imagen al recuadro para subirlo",
-            acceptedFiles: "image/.jpg,.JPG",
-            maxFilesize: 0.3,
-            // paramName: '' // nombre del imput file
-            addRemoveLinks: false,
-        }
-
         onMounted(() => {
             getData();
+            const myDropzone = new Dropzone(dropzoneRef.value, {
+                url: '/opening/photos/upload',
+                headers: {
+                    'X-CSRF-TOKEN': document.head.querySelector('meta[name="csrf-token"]').content
+                },
+                acceptedFiles: "image/.jpg,.JPG,.png",
+                thumbnailWidth: 100,
+                thumbnailHeight: 100,
+                dictDefaultMessage: 'Arrastra y suelta la imagen aquí',
+                queuecomplete: () => {
+                    console.log("actualizando fotos");
+                    getData();
+                }
+            });
+
+            myDropzone.on('complete', (file) => {
+                if (file.xhr && file.xhr.status === 200) {
+                    const response = JSON.parse(file.xhr.response);
+                    // notyfSuccess(response.message);
+                    // uploadStatus.value = response.status;
+                    // if (uploadStatus.value === 'OK') {
+                    //     imageData.value = URL.createObjectURL(file);
+                    // }
+                }
+            });
         });
 
         const loading = (fullpage, container = null) => {
@@ -100,6 +104,17 @@ export default {
             });
         };
 
+        const notyfSuccess = (text) => {
+            notyf.success({
+                message: text,
+                position: {
+                    x: "right",
+                    y: "top",
+                },
+                type: "success",
+            });
+        }
+
         const notyfError = () => {
             notyf.error({
                 message: "Sucedió un error...",
@@ -112,8 +127,9 @@ export default {
         
         const getData = () => {
             const loader = loading(false, tableContainer.value);
-            axios.get('')
+            axios.get('/opening/photos/lists')
                 .then((response) => {
+                    photos.value = response.data.imageUrls;
                     loader.hide();
                 }).catch((error) => {
                     console.log(error);
@@ -122,23 +138,12 @@ export default {
                 });
         };
 
-        const getPhotos = () => {
-            photos.value = [];
-            axios
-            .get('/api/fotos/all')
-            .then(response => (photos.value = response.data))
-            .catch(error => console.log(error))
-        };
-
-        const afterComplete = (file) => {
-            getPhotos();
-        };
-
         return {
-            tableContainer,
             photos,
-            dropzoneOptions,
-            afterComplete,
+            tableContainer,
+            dropzoneRef,
+            imageData,
+            uploadStatus,
         };
     },
 };

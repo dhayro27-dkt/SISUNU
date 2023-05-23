@@ -101,7 +101,7 @@ class DepositController extends Controller
         else $validated = $request->all();
 
         $validated['state'] = 0;
-        $validated['user_id'] = null;
+        $validated['user_id'] = auth()->id();
 
         if($deposit->state){
             $concept = PaymentConcept::find($request->payment_concept_id);
