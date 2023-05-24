@@ -15,12 +15,15 @@ return new class extends Migration
     {
         Schema::create('enrollments', function (Blueprint $table) {
             $table->id();
+            $table->char('exam_code', 8);
+            $table->string('code')->unique();
             $table->foreignId('convocatory_modality_id')->constrained();
             $table->foreignId('convocatory_modality_place_id')->constrained();
             $table->foreignId('convocatory_modality_vacancy_id')->constrained();
             $table->foreignId('payment_type_id')->constrained();
             $table->unsignedBigInteger('other_modality_id')->nullable();    
             $table->foreign('other_modality_id')->references('id')->on('modalities');
+            $table->integer('studied_university');
             $table->string('preparation', 50);
             $table->string('university', 100)->nullable();
             $table->string('university_type', 100)->nullable();
@@ -29,6 +32,7 @@ return new class extends Migration
             $table->boolean('updated_photo')->default(0);
             $table->boolean('state')->default(1);
             $table->string('description')->nullable();
+            $table->string('file')->nullable();
             $table->foreignId('person_id')->constrained();
             $table->timestamps();
         });

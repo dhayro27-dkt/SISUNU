@@ -48,7 +48,7 @@
                                 <tbody>
                                     <tr class="align-middle" v-for="(e, i) in enrollments">
                                         <td class="text-center">
-                                            <a href="#">
+                                            <a :href="e.file_url" target="_blank">
                                                 <i class="fas fa-file-pdf fa-2x" style="color: #DE3C21;"></i>
                                             </a>
                                         </td>

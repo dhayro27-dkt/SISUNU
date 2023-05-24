@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Opening;
 
 use App\Http\Controllers\Controller;
+use App\Models\Person;
 use Exception;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
@@ -17,11 +18,12 @@ class PhotoController extends Controller
         return view('pages.enrollments.photos');
     }
 
-    public function upload(Request $request){
+    public function upload(Request $request)
+    {
         
         $image = $request->file('file');
 
-        $route = storage_path('app').'/temp/photos';
+        $route = Storage::disk('local')->path('temp');
         if(!file_exists($route)) mkdir($route, 0777, true);
 
         $name = explode(".",$image->getClientOriginalName())[0];
@@ -38,14 +40,13 @@ class PhotoController extends Controller
 
     }
 
-    public function show($name_img)
+    public function show(Person $person)
     {
-        $directory = 'photos';
-        $imagePath = $directory . '/' . $name_img . '.jpg';
+        $imagePath = $person->photo_src;
         
-        if (Storage::disk('local')->exists($imagePath)) {
-            $imageFullPath = Storage::disk('local')->path($imagePath);
-            $mimeType = Storage::disk('local')->mimeType($imagePath);
+        if (Storage::disk('archivos')->exists($imagePath)) {
+            $imageFullPath = Storage::disk('archivos')->path($imagePath);
+            $mimeType = Storage::disk('archivos')->mimeType($imagePath);
 
             return response()->file($imageFullPath, [
                 'Content-Type' => $mimeType,
@@ -59,7 +60,7 @@ class PhotoController extends Controller
     }
 
     public function showTemporary($name_img){
-        $directory = 'temp/photos';
+        $directory = 'temp';
         $imagePath = $directory . '/' . $name_img . '.jpg';
         // return $imagePath;
         if (Storage::disk('local')->exists($imagePath)) {
@@ -75,7 +76,7 @@ class PhotoController extends Controller
 
     public function getPhotoList()
     {
-        $directory = 'temp/photos';
+        $directory = 'temp';
 
         $files = Storage::disk('local')->allFiles($directory);
 
@@ -89,7 +90,7 @@ class PhotoController extends Controller
         foreach ($limitedFiles as $file) {
             // return $file;
             $doc = explode('/', $file);
-            $doc = explode('.', $doc[2]);
+            $doc = explode('.', $doc[1]);
             $imageUrl = env('APP_URL').'/opening/photos/' . $doc[0] . '/show-temporary';
             $imageUrls[] = $imageUrl;
         }

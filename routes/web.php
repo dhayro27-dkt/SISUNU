@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Enrollments\EnrollmentFormController;
 use App\Http\Controllers\Enrollments\PostulantEnrollmentController;
 use App\Http\Controllers\Evaluation\ExamSettingsController;
 use App\Http\Controllers\Evaluation\ExamTypesController;
@@ -259,7 +260,7 @@ Route::get('/opening/cepreunu/{convocatory_id}/export-format', [CepreunuEnrollme
 Route::get('/opening/cepreunu/convocatory', [CepreunuEnrollmentController::class, 'index'])->name('cepreunu.index');
 Route::get('/opening/cepreunu/{convocatory_id}/getAllData', [CepreunuEnrollmentController::class, 'getAllData']);
 
-Route::get('/opening/photos/{name_img}/show', [PhotoController::class, 'show'])->name('photos.show');
+Route::get('/opening/photos/{person}/show', [PhotoController::class, 'show'])->name('photos.show');
 Route::get('/opening/photos/{name_img}/show-temporary', [PhotoController::class, 'showTemporary']);
 Route::get('/opening/photos', [PhotoController::class, 'index'])->name('photos.index');
 Route::get('/opening/photos/lists', [PhotoController::class, 'getPhotoList'])->name('photos.lists');
@@ -280,6 +281,10 @@ Route::post('/enrollments/postulants/deposit/delete', [PostulantEnrollmentContro
 Route::post('/enrollments/postulants/{enrollment_id}/store-deposits', [PostulantEnrollmentController::class, 'storeDeposit']);
 Route::post('/enrollments/postulants/update-person', [PostulantEnrollmentController::class, 'updatePerson']);
 Route::get('/enrollments/postulants/{process}/getalldata', [PostulantEnrollmentController::class, 'getDataInscriptions']);
+
+Route::get('/enrollments/forms/postulants', [EnrollmentFormController::class, 'index'])->name('enrollment-form.index');
+Route::get('/enrollments/forms/get-missing-file', [EnrollmentFormController::class, 'getMissingFile'])->name('enrollment-form.getmissing');
+Route::get('/enrollments/forms/{code}', [EnrollmentFormController::class, 'enrollment'])->name('enrollment.form');
 
 /* ================ INSCRIPCIÓN =============== */
 Route::view('/inscription/{any?}', 'inscriptions.index')->where('any', '.*');

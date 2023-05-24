@@ -78,6 +78,13 @@
                 </a>
             </li>
 
+            <li class="sidebar-item">
+                <a class="sidebar-link" href="{{ route('enrollment-form.index') }}">
+                    <i class="align-middle" data-feather="file-plus"></i> 
+                    <span class="align-middle">Fichas</span>
+                </a>
+            </li>
+
             <li class="sidebar-header">
                 MANTENIMIENTO
             </li>

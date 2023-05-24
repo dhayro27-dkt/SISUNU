@@ -26,22 +26,6 @@ class ExamTypesController extends Controller
         return response()->json($convocatories, 200);
     }
 
-    public function getPdf(Convocatory $convocatory, $type){
-        if($type){
-            $filename = $convocatory->path_resolution_vacants;
-            $name = $convocatory->name_resolution_vacants;
-        }else{
-            $filename = $convocatory->path_resolution_cronogram;
-            $name = $convocatory->name_resolution_cronogram;
-        }
-
-        $path = storage_path('app').'/'.$filename;
-        return response()->file($path, [
-            'Content-Type' => 'application/pdf',
-            'Content-Disposition' => 'inline; filename="'.$name.'.pdf"'
-        ]);
-    }
-
     public function search(Request $request)
     {
         $convocatories = Convocatory::where('name', 'LIKE', '%' . $request->name . '%')->orderBy('order', 'asc')->paginate(5);

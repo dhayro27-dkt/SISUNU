@@ -20,8 +20,10 @@ use App\Models\Process;
 use Illuminate\Http\Request;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\Validator;
 use Intervention\Image\Facades\Image;
+use Ramsey\Uuid\Uuid;
 
 class PostulantEnrollmentController extends Controller
 {
@@ -104,7 +106,7 @@ class PostulantEnrollmentController extends Controller
                     )
                     ->where('id', $enrollment_id)
                     ->first();
-                
+
         $data = new PostulantEnrollmentResource($enrollment);
         
         return response()->json(['data' => $data, 'deposits' => $enrollment->deposits], 200);
@@ -131,7 +133,7 @@ class PostulantEnrollmentController extends Controller
     public function updateCareer(Request $request){
 
         $enrollment = Enrollment::with('person')->find($request->enrollment_id);
-        
+
         $person = $enrollment->person;
 
         $deposit = Deposit::where('document_type_id', $person->document_type_id)
@@ -306,6 +308,7 @@ class PostulantEnrollmentController extends Controller
             }
         }
 
+        // $enrollment->code = Uuid::uuid4()->toString();
         $enrollment->convocatory_modality_place_id = $request->convocatory_modality_place_id;
         $enrollment->preparation = $request->preparation;
         $enrollment->description = $request->description;
@@ -394,12 +397,20 @@ class PostulantEnrollmentController extends Controller
             $person->update($data);
 
             if($request->photo_file){
-                $image = $request->file('photo_file');
-                $route = storage_path('app').'/photos';
+                $enrollment = Enrollment::with(['convocatory_modality', 'convocatory_modality.convocatory'])->find($request->enrollment_id);
+                $process_id = $enrollment->convocatory_modality->convocatory->process_id;
                 $name = md5($person->document_number);
-                Image::make($image)->resize(240, 288)->encode('jpg', 75)->save($route . "/" . $name . ".jpg");
+                $image = $request->file('photo_file');
 
-                $person->photo_src = $name.'.jpg';
+                $url = Storage::disk('archivos')->path($process_id. "/photos");
+                if(!file_exists($url)) mkdir($url, 0777, true);
+                
+                $photo_src = $process_id . "/photos/" . $name . ".jpg";
+                $route = Storage::disk('archivos')->path($photo_src);
+
+                Image::make($image)->resize(240, 288)->encode('jpg', 75)->save($route);
+
+                $person->photo_src = $photo_src;
                 $person->save();
             }
 

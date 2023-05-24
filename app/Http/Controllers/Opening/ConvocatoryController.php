@@ -54,7 +54,7 @@ class ConvocatoryController extends Controller
             $name = $convocatory->name_resolution_cronogram;
         }
 
-        $path = storage_path('app').'/'.$filename;
+        $path = Storage::disk('archivos')->path($filename);
         return response()->file($path, [
             'Content-Type' => 'application/pdf',
             'Content-Disposition' => 'inline; filename="'.$name.'.pdf"'
@@ -99,9 +99,9 @@ class ConvocatoryController extends Controller
             'start_date' => $request->start_date,
             'end_date' => $request->end_date,
             'name_resolution_vacants' => $request->name_resolution_vacants,
-            'path_resolution_vacants' => $file_vacant->store('convocatories', 'local'),
+            'path_resolution_vacants' => $file_vacant->store('convocatorias', 'archivos', ['recursive' => true]),
             'name_resolution_cronogram' => $request->name_resolution_cronogram,
-            'path_resolution_cronogram' => $file_cronogram->store('convocatories', 'local'),
+            'path_resolution_cronogram' => $file_cronogram->store('convocatorias', 'archivos', ['recursive' => true]),
             'process_id' => $request->process_id,
             'convocatory_id' => $request->convocatory_id,
         ]);
@@ -151,12 +151,12 @@ class ConvocatoryController extends Controller
 
         if($request->change_file_vacant == 'true'){
             $data['name_resolution_vacants'] = $request->name_resolution_vacants;
-            $data['path_resolution_vacants'] = $file_vacant->store('convocatories', 'local');
+            $data['path_resolution_vacants'] = $file_vacant->store('convocatorias', 'archivos', ['recursive' => true]);
         }
 
         if($request->change_file_cronogram == 'true'){
             $data['name_resolution_cronogram'] = $request->name_resolution_cronogram;
-            $data['path_resolution_cronogram'] = $file_cronogram->store('convocatories', 'local');
+            $data['path_resolution_cronogram'] = $file_cronogram->store('convocatorias', 'archivos', ['recursive' => true]);
         }
 
         $convocatory->update($data);
@@ -179,7 +179,7 @@ class ConvocatoryController extends Controller
 
             if($delete){
 
-                $file = Storage::disk('local')->delete($convocatory->path_resolution_vacants);
+                $file = Storage::disk('archivos')->delete($convocatory->path_resolution_vacants);
 
                 if(!$file) throw new Exception("Surgió un problema al momento de eliminar.");
 

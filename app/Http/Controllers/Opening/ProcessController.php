@@ -38,7 +38,7 @@ class ProcessController extends Controller
 
     public function getVacantsPdf(Process $process){
         $filename = $process->path_resolution_vacants;
-        $path = storage_path('app').'/'.$filename;
+        $path = Storage::disk('archivos')->path($filename);
         $name = $process->name_resolution_vacants;
 
         return response()->file($path, [
@@ -79,8 +79,12 @@ class ProcessController extends Controller
             'start_date' => $request->start_date,
             'end_date' => $request->end_date,
             'name_resolution_vacants' => $request->name_resolution_vacants,
-            'path_resolution_vacants' => $file->store('processes', 'local')
+            'path_resolution_vacants' => $file->store('procesos', 'archivos', ['recursive' => true])
         ]);
+
+        $route = Storage::disk('archivos')->path("/archivos/" . $process->id);
+        mkdir($route, 0777, true);
+
         return response()->json(['message' => 'Se guardó con éxito!'], 200);
     }
 
@@ -119,14 +123,14 @@ class ProcessController extends Controller
         $data = array();
 
         if($request->change_file == 'true'){
-            Storage::disk('local')->delete($process->path_resolution_vacants);
+            Storage::disk('archivos')->delete($process->path_resolution_vacants);
             $data = [
                 'name' => $request->name,
                 'year_study' => $request->year_study,
                 'start_date' => $request->start_date,
                 'end_date' => $request->end_date,
                 'name_resolution_vacants' => $request->name_resolution_vacants,
-                'path_resolution_vacants' => $file->store('processes', 'local')
+                'path_resolution_vacants' => $file->store('procesos', 'archivos', ['recursive' => true])
             ];
         }else $data = [
                 'name' => $request->name,
@@ -155,7 +159,7 @@ class ProcessController extends Controller
 
             if($delete){
 
-                $file = Storage::disk('local')->delete($process->path_resolution_vacants);
+                $file = Storage::disk('archivos')->delete($process->path_resolution_vacants);
 
                 if(!$file) throw new Exception("Surgió un problema al momento de eliminar.");
 

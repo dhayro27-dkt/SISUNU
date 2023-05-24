@@ -368,12 +368,12 @@ export default {
                 return URL.createObjectURL(data.value.photo_file);
             }
 
-            // let key = Math.floor(Math.random() * (100000 - 1 + 1)) + 5;
-            return data.value.photo_src; //+ `?key=${key}`
+            let key = Math.floor(Math.random() * (100000 - 1 + 1)) + 5;
+            return data.value.photo_src + `?key=${key}`;
         });
 
         const data = ref({
-            id: null,
+            enrollment_id: null,
             document_type_id: null,
             document_number: null,
             first_surname: null,

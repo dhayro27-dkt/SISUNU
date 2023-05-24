@@ -14,7 +14,7 @@
                         <h5 class="card-title mb-0">Perfil del postulante</h5>
                     </div>
                     <div class="card-body text-center">
-                        <img :src="enrollment.photo_src" alt="Christina Mason" class="img-fluid rounded-circle mb-2" width="128" height="128" />
+                        <img :src="enrollment.photo_src" :alt="enrollment.document_type" class="img-fluid rounded-circle mb-2" width="128" height="128" />
                         <h5 class="card-title mb-0">{{ enrollment.name }}</h5>
                         <div class="text-muted">{{ enrollment.first_surname }} {{ enrollment.second_surname }}</div>
 

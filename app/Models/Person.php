@@ -68,6 +68,10 @@ class Person extends Model
         );
     }
 
+    public function disability(){
+        return $this->belongsTo(Disability::class);
+    }
+
     public function document_type(){
         return $this->belongsTo(DocumentType::class);
     }

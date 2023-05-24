@@ -496,10 +496,6 @@ class InscriptionController extends Controller
 
     public function store(Request $request){
 
-        // return $request->all();
-        // dd(date("Ymd").Str::random());
-        // dd(storage_path('app'));
-
         DB::beginTransaction();
 
         try {
@@ -537,6 +533,7 @@ class InscriptionController extends Controller
             //Save Enrollment
             $dataEnrollment = $request->enrollment;
             $dataEnrollment['person_id'] = $person->id;
+            $dataEnrollment['exam_code'] = str_pad(substr($person->document_number, -8), 8, "0", STR_PAD_LEFT);
             $enrollment = Enrollment::create($dataEnrollment);
 
             //Save Enrollment Deposits

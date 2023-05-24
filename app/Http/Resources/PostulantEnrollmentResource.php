@@ -14,7 +14,6 @@ class PostulantEnrollmentResource extends JsonResource
      */
     public function toArray(Request $request): array
     {
-        $photo = $this->person->photo_src ? explode('.', $this->person->photo_src) : [];
         return [
             'document_type_id' => $this->person->document_type_id,
             'document_type' => $this->person->document_type->abbreviation,
@@ -48,7 +47,7 @@ class PostulantEnrollmentResource extends JsonResource
             'ethnic_identity' => $this->person->ethnic_identity ? $this->person->ethnic_identity : '',
             'native_language_id' => $this->person->native_language_id ? $this->person->native_language_id : '',
             'foreign_language_id' => $this->person->foreign_language_id ? $this->person->foreign_language_id : '',
-            'photo_src' => $photo ? env('APP_URL').'/opening/photos/' . $photo[0] . '/show?' . time() : ($this->person->gender == 'M' ? env('APP_URL').'/img/man.png' : env('APP_URL').'/img/women.png'),
+            'photo_src' => $this->person->photo_src ? env('APP_URL').'/opening/photos/' . $this->person->id . '/show' : ($this->person->gender == 'M' ? env('APP_URL').'/img/man.png' : env('APP_URL').'/img/women.png'),
             'photo_file' => '',
             'university_origin' => 0,
             'cycle' => $this->cycle,

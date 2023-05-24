@@ -14,7 +14,6 @@ class PersonEnrollmentResource extends JsonResource
      */
     public function toArray(Request $request): array
     {
-        $photo = $this->person->photo_src ? explode('.', $this->person->photo_src) : [];
         return [
             'enrollment_id' => $this->id,
             'person_id' => $this->person->id,
@@ -55,7 +54,7 @@ class PersonEnrollmentResource extends JsonResource
             'ethnic_identity' => $this->person->ethnic_identity ? $this->person->ethnic_identity : '',
             'native_language_id' => $this->person->native_language_id ? $this->person->native_language_id : '',
             'foreign_language_id' => $this->person->foreign_language_id ? $this->person->foreign_language_id : '',
-            'photo_src' => $photo ? env('APP_URL').'/opening/photos/' . $photo[0] . '/show' : ($this->person->gender == 'M' ? env('APP_URL').'/img/man.png' : env('APP_URL').'/img/women.png'),
+            'photo_src' => $this->person->photo_src ? env('APP_URL').'/opening/photos/' . $this->person->id . '/show' : ($this->person->gender == 'M' ? env('APP_URL').'/img/man.png' : env('APP_URL').'/img/women.png'),
             'photo_file' => '',
             'requirements' => $this->requirements,
             'validated' => $this->person->validated == 1 ? true : false
