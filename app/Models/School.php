@@ -12,7 +12,21 @@ class School extends Model
 {
     use HasFactory;
 
-    protected $fillable = ['code', 'name', 'level', 'state', 'school_type_id', 'ubigeo_id'];
+    protected $fillable = ['code', 'name', 'level', 'state', 'latitude', 'longitude', 'school_type_id', 'ubigeo_id'];
+    protected $dates = ['created_at', 'updated_at'];
+
+    protected static function boot()
+    {
+        parent::boot();
+
+        static::creating(function ($model) {
+            $model->created_at = $model->freshTimestamp();
+        });
+        
+        static::updating(function ($model) {
+            $model->updated_at = $model->freshTimestamp();
+        });
+    }
 
     protected function name(): Attribute
     {

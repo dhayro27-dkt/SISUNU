@@ -99,6 +99,8 @@ class SchoolController extends Controller
             'code' => $request->code,
             'name' => $request->name,
             'level' => $request->level,
+            'latitude' => $request->latitude,
+            'longitude' => $request->longitude,
             'school_type_id' => $request->school_type,
             'ubigeo_id' => $request->district
         ]);
@@ -140,6 +142,8 @@ class SchoolController extends Controller
             'code' => $request->code,
             'name' => $request->name,
             'level' => $request->level,
+            'latitude' => $request->latitude,
+            'longitude' => $request->longitude,
             'school_type_id' => $request->school_type,
             'ubigeo_id' => $request->district
         ]);

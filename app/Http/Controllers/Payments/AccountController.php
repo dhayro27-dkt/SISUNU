@@ -90,7 +90,7 @@ class AccountController extends Controller
      */
     public function update(AccountRequest $request, Account $account)
     {
-        $account->update($request->only('value', 'order', 'state'));
+        $account->update($request->only('value', 'type_file', 'order', 'state'));
         return response()->json(['data' => $account, 'message' => 'Se guardó con éxito!'], 200);
     }
 

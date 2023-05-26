@@ -18,7 +18,9 @@ return new class extends Migration
             $table->char('code', 7)->unique();
             $table->string('name');
             $table->string('state')->default(1);
-            $table->boolean('level');
+            $table->string('level');
+            $table->double('latitude');
+            $table->double('longitude');
             $table->foreignId('school_type_id')->constrained();
             $table->foreignId('ubigeo_id')->constrained();
             $table->timestamps();

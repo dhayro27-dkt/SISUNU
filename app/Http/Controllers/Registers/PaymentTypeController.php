@@ -20,13 +20,13 @@ class PaymentTypeController extends Controller
 
     public function getAllData()
     {
-        $paymentTypes = PaymentType::orderBy('id', 'desc')->paginate(10);
+        $paymentTypes = PaymentType::paginate(10);
         return response()->json($paymentTypes, 200);
     }
 
     public function search(Request $request)
     {
-        $paymentTypes = PaymentType::where('name', 'LIKE', '%' . $request->name . '%')->orderBy('id', 'desc')->paginate(10);
+        $paymentTypes = PaymentType::where('name', 'LIKE', '%' . $request->name . '%')->paginate(10);
         return response()->json($paymentTypes, 200);
     }
 

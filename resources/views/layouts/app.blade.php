@@ -31,40 +31,7 @@
                                 </h3>
                             </div>
     
-                            <div class="card">
-                                <div class="card-body">
-                                    <div class="m-sm-4">
-                                        <div class="text-center">
-                                            <img src="img/logo-unu.png" alt="Charles Hall" class="img-fluid rounded-circle" width="100" height="100" />
-                                        </div>
-                                        <form action="{{route('home.index')}}">
-                                            <div class="mb-3">
-                                                <label class="form-label">Usuario</label>
-                                                <input class="form-control form-control-lg" type="email" name="email" placeholder="" />
-                                            </div>
-                                            <div class="mb-3">
-                                                <label class="form-label">Contraseña</label>
-                                                <input class="form-control form-control-lg" type="password" name="password" placeholder="" />
-                                                {{-- <small>
-                                                    <a href="pages-reset-password.html">Olvidaste tu contraseña?</a>
-                                                </small> --}}
-                                            </div>
-                                            <div>
-                                                <label class="form-check">
-                                                    <input class="form-check-input" type="checkbox" value="remember-me" name="remember-me" checked>
-                                                    <span class="form-check-label">
-                                                        Recordarme
-                                                    </span>
-                                                </label>
-                                            </div>
-                                            <div class="text-center mt-3">
-                                                <button type="submit" class="btn btn-lg btn-primary">Iniciar sesión</button>
-                                                <!-- <button type="submit" class="btn btn-lg btn-primary">Sign in</button> -->
-                                            </div>
-                                        </form>
-                                    </div>
-                                </div>
-                            </div>
+                            @yield('content')
     
                         </div>
                     </div>

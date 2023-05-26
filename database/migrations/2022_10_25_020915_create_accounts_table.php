@@ -17,6 +17,7 @@ return new class extends Migration
             $table->id();
             $table->string('value');
             $table->integer('order');
+            $table->integer('type_file');
             $table->boolean('state')->default(1);
             $table->foreignId('payment_entity_id')->constrained();
             $table->timestamps();

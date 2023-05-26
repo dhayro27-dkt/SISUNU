@@ -69,6 +69,7 @@
                                     <th>Nombre del colegio</th>
                                     <th>Nivel</th>
                                     <th>Tipo de Colegio</th>
+                                    <th>Latitud / Longitud</th>
                                     <th>Departmento / Provincia / Distrito</th>
                                     <th>Acciones</th>
                                 </tr>
@@ -80,8 +81,9 @@
                                 >
                                     <td> {{ school.code }} </td>
                                     <td> {{ school.name }} </td>
-                                    <td> {{ school.level ? 'E.B.A' : 'E.B.R' }} </td>
+                                    <td> {{ school.level }} </td>
                                     <td> {{ school.school_type.name }} </td>
+                                    <td> {{ school.latitude }} / {{ school.longitude }} </td>
                                     <td> {{ school.ubigeo.department }} / {{ school.ubigeo.province }} / {{ school.ubigeo.district }} </td>
                                     <td class="table-action">
                                         <a
@@ -158,10 +160,7 @@
                                 </div>
                                 <div class="mb-3 col-md-6">
                                     <label for="level" class="form-label">Nivel</label>
-                                    <select class="form-select" v-model="school.level"  :class="{ 'is-invalid': errors.level }">
-                                        <option selected value="0">EDUCACIÓN BÁSICA REGULAR</option>
-                                        <option selected value="1">EDUCACIÓN BÁSICA ALTERNATIVA</option>
-                                    </select>
+                                    <input type="text" v-model="school.level" class="form-control" id="level" :class="{ 'is-invalid': errors.level }"/>
                                     <div class="invalid-feedback" v-if="errors.level">
                                         {{ errors.level[0] }}
                                     </div>
@@ -173,6 +172,20 @@
                                     </select>
                                     <div class="invalid-feedback" v-if="errors.school_type">
                                         {{ errors.school_type[0] }}
+                                    </div>
+                                </div>
+                                <div class="mb-3 col-md-6">
+                                    <label for="latitude" class="form-label">Latitud</label>
+                                    <input type="text" v-model="school.latitude" class="form-control" id="latitude" :class="{ 'is-invalid': errors.latitude }"/>
+                                    <div class="invalid-feedback" v-if="errors.latitude">
+                                        {{ errors.latitude[0] }}
+                                    </div>
+                                </div>
+                                <div class="mb-3 col-md-6">
+                                    <label for="longitude" class="form-label">Longitud</label>
+                                    <input type="text" v-model="school.longitude" class="form-control" id="longitude" :class="{ 'is-invalid': errors.longitude }"/>
+                                    <div class="invalid-feedback" v-if="errors.longitude">
+                                        {{ errors.longitude[0] }}
                                     </div>
                                 </div>
                                 <div class="form-group mb-3 col-md-4">
@@ -232,6 +245,8 @@ export default {
             name: null,
             state: null,
             level: null,
+            latitude: null,
+            longitude: null,
             school_type_id: null,
             school_type: null,
             ubigeo_id: null,
@@ -324,6 +339,8 @@ export default {
                 school.value.code = data.code;
                 school.value.name = data.name;
                 school.value.level = data.level;
+                school.value.latitude = data.latitude;
+                school.value.longitude = data.longitude;
                 school.value.school_type_id = data.school_type_id;
                 school.value.school_type = data.school_type;
                 school.value.ubigeo_id = data.ubigeo_id;
@@ -352,6 +369,8 @@ export default {
             school.value.code = null;
             school.value.name = null;
             school.value.level = null;
+            school.value.latitude = null;
+            school.value.longitude = null;
             school.value.school_type_id = null;
             school.value.school_type = null;
             school.value.ubigeo_id = null;
@@ -470,6 +489,8 @@ export default {
                 code: school.value.code,
                 name: school.value.name,
                 level: school.value.level,
+                latitude: school.value.latitude,
+                longitude: school.value.longitude,
                 school_type: school.value.school_type_id,
                 department: school.value.ubigeo.department_code,
                 province: school.value.ubigeo.province_code,
@@ -499,6 +520,8 @@ export default {
                 code: school.value.code,
                 name: school.value.name,
                 level: school.value.level,
+                latitude: school.value.latitude,
+                longitude: school.value.longitude,
                 school_type: school.value.school_type_id,
                 department: school.value.ubigeo.department_code,
                 province: school.value.ubigeo.province_code,

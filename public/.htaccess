@@ -25,3 +25,4 @@ php_value max_file_uploads 3000
 php_value post_max_size 256M
 php_value max_execution_time 600
 php_value max_input_time 600
+php_value memory_limit 2048M

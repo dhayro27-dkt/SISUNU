@@ -35,6 +35,7 @@
                                 <tr class="text-center">
                                     <th># Orden</th>
                                     <th style="text-align: justify">Número de cuenta</th>
+                                    <th>Tipo de Archivo</th>
                                     <th>Estado</th>
                                     <th>Acciones</th>
                                 </tr>
@@ -46,6 +47,7 @@
                                 >
                                     <td> {{ account.order }} </td>
                                     <td style="text-align: justify"> {{ account.value }} </td>
+                                    <td>{{ account.type_file == 1 ? 'RECAUDO BBVA' : account.type_file == 2 ? 'CSV' : '' }}</td>
                                     <td>
                                         <span class="badge badge-success-light" v-if="account.state">ACTIVO</span>
                                         <span class="badge badge-danger-light" v-else>NO ACTIVO</span>
@@ -116,6 +118,16 @@
                                         {{ errors.value[0] }}
                                     </div>
                                 </div>
+                                <div class="mb-3 col-md-12">
+                                    <label for="value" class="form-label">Tipo de archivo</label>
+                                    <select v-model="account.type_file" class="form-select" id="value" :class="{ 'is-invalid': errors.value }">
+                                        <option value="1">RECAUDO</option>
+                                        <option value="2">CSV</option>
+                                    </select>
+                                    <div class="invalid-feedback" v-if="errors.value">
+                                        {{ errors.value[0] }}
+                                    </div>
+                                </div>
                                 <div class="mb-3 col-md-6" v-if="condition">
                                     <label for="order" class="form-label">N° de Orden</label>
                                     <input type="text" v-model="account.order" class="form-control" id="order" :class="{ 'is-invalid': errors.order }"/>
@@ -167,6 +179,7 @@ export default {
         const account = ref({
             id: null,
             value: null,
+            type_file: null,
             order: null,
             payment_entity_id: props.entity.id,
             state: 1,
@@ -234,6 +247,7 @@ export default {
             if(c){
                 account.value.id = data.id;
                 account.value.value = data.value;
+                account.value.type_file = data.type_file;
                 account.value.order = data.order;
                 account.value.state = data.state;
                 account.value.indice = i;
@@ -245,6 +259,7 @@ export default {
             errors.value = {};
             account.value.id = null;
             account.value.value = null;
+            account.value.type_file = null;
             account.value.order = null;
             account.value.state = 1;
             account.value.indice = null;

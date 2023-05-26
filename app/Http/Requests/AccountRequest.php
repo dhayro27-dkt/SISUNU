@@ -34,6 +34,7 @@ class AccountRequest extends FormRequest
 
         return [
             'value' => ['required', $rule],
+            'type_file' => ['required'],
             'order' => $this->method() === 'PUT' ?  'required' : '',
             'state' => $this->method() === 'PUT' ?  'required' : '',
         ];
@@ -49,6 +50,7 @@ class AccountRequest extends FormRequest
         return [
             'value.required' => 'El :attribute es obligatoria',
             'value.unique' => 'El :attribute debe ser única',
+            'type_file.required' => 'El :attribute es obligatorio',
             'order.required' => 'El :attribute es obligatorio',
             'state.required' => 'El :attribute es obligatorio',
         ];
@@ -63,6 +65,7 @@ class AccountRequest extends FormRequest
     {
         return [
             'value' => 'número de cuenta',
+            'type_file' => 'tipo de archivo',
             'order' => 'número de orden',
             'state' => 'estado'
         ];
