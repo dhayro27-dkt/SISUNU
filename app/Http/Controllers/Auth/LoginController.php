@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
+use App\Models\User;
 use App\Providers\RouteServiceProvider;
 use Illuminate\Foundation\Auth\AuthenticatesUsers;
 use Illuminate\Http\Request;
@@ -30,6 +31,24 @@ class LoginController extends Controller
      */
     protected $redirectTo = RouteServiceProvider::HOME;
 
+    public function username()
+    {
+        return 'username';
+    }
+
+    protected function validateLogin(Request $request)
+    {
+        $messages = [
+            $this->username() . '.required' => 'El nombre de usuario es obligatorio.',
+            'password.required' => 'La contraseña es obligatorio.',
+        ];
+
+        $request->validate([
+            $this->username() => 'required|string',
+            'password' => 'required|string',
+        ], $messages);
+    }
+
     /**
      * Create a new controller instance.
      *
@@ -40,4 +59,26 @@ class LoginController extends Controller
         $this->middleware('guest')->except('logout');
     }
     
+    protected function credentials(Request $request)
+    {
+        $credentials = $request->only($this->username(), 'password');
+        $credentials['state'] = true;
+
+        return $credentials;
+    }
+
+    protected function sendFailedLoginResponse(Request $request)
+    {
+        $user = User::where($this->username(), $request->{$this->username()})->first();
+
+        if ($user && $user->state === false) {
+            return redirect()->back()->withInput($request->only($this->username()))->withErrors([
+                $this->username() => 'Tu cuenta no está activa. Por favor, contacta al administrador.',
+            ]);
+        }
+
+        return redirect()->back()->withInput($request->only($this->username()))->withErrors([
+            $this->username() => 'Credenciales incorrectas. Verifica tu nombre de usuario y contraseña.',
+        ]);
+    }
 }

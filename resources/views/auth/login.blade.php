@@ -20,7 +20,12 @@
                 </div>
                 <div class="mb-3">
                     <label class="form-label" for="password">Contraseña</label>
-                    <input type="password" class="form-control form-control-lg @error('password') is-invalid @enderror" id="password" name="password" autocomplete="on"/>
+                    <input type="password" class="form-control form-control-lg @error('password') is-invalid @enderror" id="password" name="password" autocomplete="current-password"/>
+                    @error('password')
+                        <span class="invalid-feedback" role="alert">
+                            <strong>{{ $message }}</strong>
+                        </span>
+                    @enderror
                     {{-- <small>
                         <a href="pages-reset-password.html">Olvidaste tu contraseña?</a>
                     </small> --}}
