@@ -33,6 +33,39 @@ class PostulantEnrollmentController extends Controller
         return view('pages.enrollments.index', compact('process'));
     }
 
+    public function search(Request $request)
+    {
+        $process_id = $request->process_id;
+        $search = $request->data;
+
+        $inscriptions = Enrollment::with('person',
+                                         'payment_type',
+                                         'other_modality',
+                                         'convocatory_modality.convocatory',
+                                         'convocatory_modality.modality',
+                                         'convocatory_modality_vacancy',
+                                         'convocatory_modality_vacancy.headquarter',
+                                         'convocatory_modality_vacancy.career',
+                                         'convocatory_modality_vacancy',
+                                         'convocatory_modality_place',
+                                         'convocatory_modality_place.place',
+                                         'convocatory_modality_place.exam_place',
+                                         'deposits',
+                                         'requirements'
+                                    )
+                                    ->whereRelation('convocatory_modality.convocatory.process', 'id', $process_id)
+                                    ->where(function ($query) use ($search) {
+                                        $query->where('id', 'LIKE', "%{$search}%")
+                                        ->orWhereHas('person', function ($query) use ($search) {
+                                            $query->where('document_number', 'LIKE', "%{$search}%")
+                                                ->orWhere(DB::raw("CONCAT(first_surname, ' ', second_surname, ' ', name)"), 'LIKE', "%{$search}%");
+                                        });
+                                    })
+                                    ->orderBy('id', 'desc')
+                                    ->paginate();
+        return new EnrollmentResourceCollection($inscriptions);
+    }
+
     public function getDataInscriptions($process)
     {
         $inscriptions = Enrollment::with('person',
@@ -155,6 +188,7 @@ class PostulantEnrollmentController extends Controller
                     'enrollment_id' => $enrollment->id,
                 ]);
                 
+                $deposit->user_id = auth()->id();
                 $deposit->state = 0;
                 $deposit->save();
 
@@ -181,6 +215,7 @@ class PostulantEnrollmentController extends Controller
                         'payment_concept_id' => 12, //cambio de carrera
                         'account_id' => $collection->account_id,
                         'collection_detail_id' => $collection->id,
+                        'user_id' => auth()->id(),
                         'state' => 0,
                         // 'user_id' => auth()->id(),
                     ]);
@@ -446,7 +481,6 @@ class PostulantEnrollmentController extends Controller
     }
 
     public function storeDeposit(Request $request, $enrollment_id){
-        $change_career = $request->change_career;
 
         $enrollment = Enrollment::with('person')->find($enrollment_id);
         
@@ -458,7 +492,7 @@ class PostulantEnrollmentController extends Controller
                             ->where('payment_date', $request->payment_date)
                             ->where('movement_number', $request->movement_number)
                             ->first();
-        
+
         $message = '';
         $ok = 1;
 
@@ -477,42 +511,6 @@ class PostulantEnrollmentController extends Controller
                     
             }else {
                 $message = "Este deposito ya fue utilizado.";
-                $ok = 0;
-            }
-        }else if($change_career){
-            $collection = CollectionDetail::where('account_id', $request->account_id)
-                                            ->where('payment_date', $request->payment_date)
-                                            ->where('movement_number', $request->movement_number)
-                                            ->where('state', '<>', 4)
-                                            ->first();
-            if($collection){
-                if($collection->state == 1){
-                    $deposit = Deposit::create([
-                        'document_type_id' => $person->document_type_id,
-                        'document_number' => $person->document_number,
-                        'movement_number' => $collection->movement_number,
-                        'payment_date' => $collection->payment_date,
-                        'amount_deposited' => $collection->amount_deposited,
-                        'payment_concept_id' => 12, //cambio de carrera
-                        'account_id' => $collection->account_id,
-                        'collection_detail_id' => $collection->id,
-                        'state' => 0,
-                        // 'user_id' => auth()->id(),
-                    ]);
-
-                    DepositEnrollment::create([
-                        'deposit_id' => $deposit->id,
-                        'enrollment_id' => $enrollment->id,
-                    ]);
-    
-                    $message = "Se agregó con éxito.";
-                    
-                } else{
-                    $message = "Este deposito ya fue utilizado.";
-                    $ok = 0;
-                }
-            }else {
-                $message = "El deposito no existe.";
                 $ok = 0;
             }
         }else {

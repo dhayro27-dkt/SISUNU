@@ -20,7 +20,6 @@ class PhotoController extends Controller
 
     public function upload(Request $request)
     {
-        
         $image = $request->file('file');
 
         $route = Storage::disk('local')->path('temp');

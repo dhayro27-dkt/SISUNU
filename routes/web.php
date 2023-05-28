@@ -41,6 +41,10 @@ use App\Http\Controllers\Registers\RequirementController;
 use App\Http\Controllers\Registers\SchoolController;
 use App\Http\Controllers\Registers\SchoolTypeController;
 use App\Http\Controllers\Registers\UbigeoController;
+use App\Http\Controllers\Settings\PermissionController;
+use App\Http\Controllers\Settings\RoleController;
+use App\Http\Controllers\Settings\UserController;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -267,23 +271,37 @@ Route::post('/opening/photos/upload', [PhotoController::class, 'upload'])->name(
 Route::post('/opening/photos/{convocatory_id}/store', [PhotoController::class, 'store'])->name('photos.store');
 
 Route::get('/enrollments/postulants', [PostulantEnrollmentController::class, 'index'])->name('enrollments_postulants.index');
+Route::post('/enrollments/postulants/searchdata', [PostulantEnrollmentController::class, 'search']);
+Route::post('/enrollments/postulants/update-enrollment', [PostulantEnrollmentController::class, 'updateEnrollment']);
+Route::post('/enrollments/postulants/update-career', [PostulantEnrollmentController::class, 'updateCareer']);
+Route::post('/enrollments/postulants/deposit/delete', [PostulantEnrollmentController::class, 'deleteDeposit']);
+Route::post('/enrollments/postulants/update-person', [PostulantEnrollmentController::class, 'updatePerson']);
+Route::post('/enrollments/postulants/{enrollment_id}/store-deposits', [PostulantEnrollmentController::class, 'storeDeposit']);
 Route::get('/enrollments/postulants/{enrollment_id}/edit', [PostulantEnrollmentController::class, 'edit'])->name('enrollments_postulants.edit');
 Route::get('/enrollments/postulants/{enrollment_id}/view', [PostulantEnrollmentController::class, 'viewEnrollment']);
 Route::get('/enrollments/postulants/{enrollment_id}/show', [PostulantEnrollmentController::class, 'show']);
 Route::get('/enrollments/postulants/{enrollment_id}/show-career', [PostulantEnrollmentController::class, 'getDataCareer']);
 Route::get('/enrollments/postulants/{enrollment_id}/show-enrollment', [PostulantEnrollmentController::class, 'getDataEnrollment']);
-Route::post('/enrollments/postulants/update-enrollment', [PostulantEnrollmentController::class, 'updateEnrollment']);
-Route::post('/enrollments/postulants/update-career', [PostulantEnrollmentController::class, 'updateCareer']);
 Route::get('/enrollments/postulants/{enrollment_id}/show-person', [PostulantEnrollmentController::class, 'getDataPerson']);
 Route::get('/enrollments/postulants/{enrollment_id}/get-deposits', [PostulantEnrollmentController::class, 'getDataDeposits']);
-Route::post('/enrollments/postulants/deposit/delete', [PostulantEnrollmentController::class, 'deleteDeposit']);
-Route::post('/enrollments/postulants/{enrollment_id}/store-deposits', [PostulantEnrollmentController::class, 'storeDeposit']);
-Route::post('/enrollments/postulants/update-person', [PostulantEnrollmentController::class, 'updatePerson']);
 Route::get('/enrollments/postulants/{process}/getalldata', [PostulantEnrollmentController::class, 'getDataInscriptions']);
 
 Route::get('/enrollments/forms/postulants', [EnrollmentFormController::class, 'index'])->name('enrollment-form.index');
 Route::get('/enrollments/forms/get-missing-file', [EnrollmentFormController::class, 'getMissingFile'])->name('enrollment-form.getmissing');
+Route::post('/enrollments/forms/upload', [EnrollmentFormController::class, 'upload'])->name('enrollment-form.upload');
+Route::delete('/enrollments/forms/{enrollment}/delete', [EnrollmentFormController::class, 'destroy'])->name('enrollment-form.delete');
 Route::get('/enrollments/forms/{code}', [EnrollmentFormController::class, 'enrollment'])->name('enrollment.form');
+
+Route::get('/settings/users/alldata', [UserController::class, 'getAllData']);
+Route::post('/settings/users/search', [UserController::class, 'search']);
+Route::resource('/settings/users', UserController::class);
+
+Route::get('/settings/roles/alldata', [RoleController::class, 'getAllData']);
+Route::get('/settings/roles/allDataEnable', [RoleController::class, 'getDataEnable']);
+Route::post('/settings/roles/search', [RoleController::class, 'search']);
+Route::resource('/settings/roles', RoleController::class);
+
+Route::get('/settings/permissions/allDataEnable', [PermissionController::class, 'getDataEnable']);
 
 /* ================ INSCRIPCIÓN =============== */
 Route::view('/inscription/{any?}', 'inscriptions.index')->where('any', '.*');

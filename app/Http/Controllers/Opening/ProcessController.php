@@ -82,7 +82,7 @@ class ProcessController extends Controller
             'path_resolution_vacants' => $file->store('procesos', 'archivos', ['recursive' => true])
         ]);
 
-        $route = Storage::disk('archivos')->path("/archivos/" . $process->id);
+        $route = Storage::disk('archivos')->path($process->id);
         mkdir($route, 0777, true);
 
         return response()->json(['message' => 'Se guardó con éxito!'], 200);

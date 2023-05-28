@@ -47,8 +47,8 @@
                                 </thead>
                                 <tbody>
                                     <tr class="align-middle" v-for="(e, i) in enrollments">
-                                        <td class="text-center">
-                                            <a :href="e.file_url" target="_blank">
+                                        <td class="text-center" title="(CTRL + CLICK) para eliminar ficha escaneada">
+                                            <a :href="e.file_url" target="_blank" @click="event => handleClick(event, e.id)">
                                                 <i class="fas fa-file-pdf fa-2x" style="color: #DE3C21;"></i>
                                             </a>
                                         </td>
@@ -81,13 +81,16 @@
                                                 ></vue-feather>
                                             </a>
                                         </td>
-                                        <td class="table-action">
+                                        <!-- <td class="table-action">
                                             <a href="#">
                                                 <vue-feather
                                                     type="trash-2"
                                                 ></vue-feather>
                                             </a>
-                                        </td>
+                                        </td> -->
+                                    </tr>
+                                    <tr v-if="enrollments.length == 0" class="text-center">
+                                        <td colspan="14">No se encontraron registros</td>
                                     </tr>
                                 </tbody>
                             </table>
@@ -116,8 +119,11 @@ export default {
     },
     setup(props) {
 
-        const enrollments = ref({});
+        const enrollments = ref([]);
         const tableContainer = ref(null);
+
+        const searchData = ref(null);
+
         const $loading = useLoading();
         const pagination = ref({
             current_page: null,
@@ -135,6 +141,40 @@ export default {
             thisModal = new Modal(tableContainer.value);
         });
 
+        const handleClick = (event, id) => {
+            if (event.ctrlKey) {
+                event.preventDefault(); // Previene el comportamiento predeterminado del clic en el enlace
+                
+                Swal.fire({
+                    title: "Seguro que desea eliminar la ficha escaneada?",
+                    text: "No podrás revertir esto!",
+                    icon: "warning",
+                    showCancelButton: true,
+                    showConfirmButton: true,
+                    cancelButtonColor: "#909497",
+                    cancelButtonText: "Cancelar",
+                    confirmButtonColor: "#E74C3C",
+                    confirmButtonText: "Confirmar",
+                    reverseButtons: true,
+                }).then((result) => {
+                    if (result.value) {
+                        const loader = loading(false, tableContainer.value);
+                        axios
+                            .delete("/enrollments/forms/" + id + "/delete")
+                            .then((response) => {
+                                getData();
+                                notyfSuccess(response.data.message);
+                                loader.hide();
+                            })
+                            .catch((error) => {
+                                notyfError();
+                                loader.hide();
+                            });
+                    }
+                });
+            }
+        };
+
         const loading = (fullpage, container = null) => {
             return $loading.show({
                 loader: "dots",
@@ -145,6 +185,17 @@ export default {
                 canCancel: false,
             });
         };
+
+        const notyfSuccess = (text) => {
+            notyf.success({
+                message: text,
+                position: {
+                    x: "right",
+                    y: "top",
+                },
+                type: "success",
+            });
+        }
 
         const notyfError = () => {
             notyf.error({
@@ -187,10 +238,28 @@ export default {
                 });
         };
 
+        const search = () => {
+            const loader = loading(false, tableContainer.value);
+            axios.post("/enrollments/postulants/searchdata?page=" + pagination.value.current_page, 
+                        {process_id: props.process.id, data: searchData.value}
+                )
+                .then((response) => {
+                    enrollments.value = response.data.data;
+                    updatePagination(response.data);
+                    loader.hide();
+                }).catch((error) => {
+                    notyfError();
+                    loader.hide();
+                });
+        };
+
         return {
             enrollments,
             pagination,
+            searchData,
             tableContainer,
+            handleClick,
+            search
         };
     },
 };

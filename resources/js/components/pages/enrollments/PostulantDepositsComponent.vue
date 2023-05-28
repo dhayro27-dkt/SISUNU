@@ -133,9 +133,9 @@ export default {
         
         let modalDeposit = null;
 
-        onMounted(async () => {
-            await getPaymentEntities();
-            await getData();
+        onMounted(() => {
+            getPaymentEntities();
+            getData();
             modalDeposit = new Modal(depositModal.value);
         });
 
@@ -171,8 +171,8 @@ export default {
             });
         };
 
-        const getPaymentEntities = async () => {
-            await axios.get("/payments/payment-entities/get-accounts-actived")
+        const getPaymentEntities = () => {
+            axios.get("/payments/payment-entities/get-accounts-actived")
                 .then((response) => {
                     payment_entities.value = response.data;
                 }).catch((error) => {
@@ -196,9 +196,9 @@ export default {
             modalDeposit.show();
         }
         
-        const getData = async () => {
+        const getData = () => {
             const loader = loading(false, tableContainer.value);
-            await axios
+            axios
                 .get(
                     "/enrollments/postulants/" + props.enrollment_id + "/get-deposits"
                 )

@@ -1,6 +1,12 @@
 <?php
 
     return [
+        ['name' => 'view_users', 'description' => 'Ver usuarios'],
+        ['name' => 'create_users', 'description' => 'Crear usuarios'],
+        ['name' => 'update_users', 'description' => 'Actualizar usuarios'],
+        ['name' => 'search_users', 'description' => 'Buscar usuarios'],
+        ['name' => 'delete_users', 'description' => 'Eliminar usuarios'],
+
         ['name' => 'view_deposits', 'description' => 'Ver depósitos'],
         ['name' => 'create_deposits', 'description' => 'Crear depósitos'],
         ['name' => 'update_deposits', 'description' => 'Actualizar depósitos'],

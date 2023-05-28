@@ -30,7 +30,7 @@
                 </div>
             </div>
         </div> --}}
-
+        
         <ul class="sidebar-nav">
             <li class="sidebar-header">
                 DASHBOARD
@@ -41,50 +41,61 @@
                     <i class="align-middle" data-feather="sliders"></i> <span class="align-middle">Inicio</span>
                 </a>
             </li>
-
+            
             <li class="sidebar-header">
                 PAGOS
             </li>
 
+            @can('view_deposits')
             <li class="sidebar-item">
                 <a class="sidebar-link" href="{{ route('deposits.index') }}">
                     <i class="align-middle fas fa-money-bill-alt"></i> 
                     <span class="align-middle">Depositos</span>
                 </a>
             </li>
-
+            @endcan
+            
+            @can('view_collections')
             <li class="sidebar-item">
                 <a class="sidebar-link" href="{{ route('collections.index') }}">
                     <i class="align-middle fas fa-credit-card"></i> 
                     <span class="align-middle">Recaudos</span>
                 </a>
             </li>
+            @endcan
 
             <li class="sidebar-header">
                 INSCRIPCIONES
             </li>
 
+            @can('view_postulants')
             <li class="sidebar-item">
                 <a class="sidebar-link" href="{{ route('enrollments_postulants.index') }}">
                     <i class="align-middle" data-feather="users"></i> 
                     <span class="align-middle">Postulantes</span>
                 </a>
             </li>
+            @endcan
 
+            @can('upload_photos_temp')
             <li class="sidebar-item">
                 <a class="sidebar-link" href="{{ route('photos.index') }}">
                     <i class="align-middle" data-feather="camera"></i> 
                     <span class="align-middle">Fotos</span>
                 </a>
             </li>
+            @endcan
 
+            @can('upload_enrollments_form')
             <li class="sidebar-item">
                 <a class="sidebar-link" href="{{ route('enrollment-form.index') }}">
                     <i class="align-middle" data-feather="file-plus"></i> 
                     <span class="align-middle">Fichas</span>
                 </a>
             </li>
+            @endcan
 
+            @role('admin')
             <li class="sidebar-header">
                 MANTENIMIENTO
             </li>
@@ -148,7 +159,8 @@
                     </li>
                 </ul>
             </li>
-
+            
+            
             <li class="sidebar-item {{ active('') }}">
                 <a href="#apertura" data-bs-toggle="collapse" class="sidebar-link collapsed">
                     <i class="align-middle" data-feather="file"></i> <span class="align-middle">Apertura</span>
@@ -180,6 +192,22 @@
                     <span class="align-middle">Competencia</span>
                 </a>
             </li>
+
+            <li class="sidebar-header">
+                CONFIGURACIÓN
+            </li>
+
+            <li class="sidebar-item">
+                <a class="sidebar-link" href="{{ route('users.index') }}">
+                    <i class="fas fa-users"></i> 
+                    <span class="align-middle">Usuarios</span>
+                </a>
+                <a class="sidebar-link" href="{{ route('roles.index') }}">
+                    <i class="align-middle" data-feather="command"></i> 
+                    <span class="align-middle">Roles</span>
+                </a>
+            </li>
+            @endrole
         </ul>
     </div>
 </nav>

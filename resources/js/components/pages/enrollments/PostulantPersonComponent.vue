@@ -126,23 +126,21 @@
                                     {{ errors.civil_status[0] }}
                                 </div>
                             </div>
-                            <div class="mb-3 col-md-4" v-if="data.civil_status == 'CASADO(A)'">
+                            <div class="mb-3 col-md-4" v-if="data.civil_status == 'CASADO(A)' && data.gender == 'F'">
                                 <label class="form-label" for="married_name">Apellido de Casada</label>
                                 <input type="text" v-model="data.married_name" class="form-control" id="married_name" :class="{ 'is-invalid': errors.married_name }"/>
                                 <div class="invalid-feedback" v-if="errors.married_name">
                                     {{ errors.married_name[0] }}
                                 </div>
                             </div>
-                        </div>
-                        <div class="row">
-                            <div class="mb-3 col-md-6">
+                            <div class="mb-3" :class="{'col-md-4': (data.civil_status == 'CASADO(A)' && data.gender == 'F'), 'col-md-6': (data.civil_status != 'CASADO(A)' || data.gender != 'F')}">
                                 <label class="form-label" for="direction">Ubicación de dirección</label>
                                 <input type="text" v-model="data.ubigeo_address.ubigeo_fullname" class="form-control" id="direction" :class="{ 'is-invalid': errors.ubigeo_fullname }" style="cursor: pointer;" @click="showModalAddress(1)" readonly>
                                 <div class="invalid-feedback" v-if="errors.ubigeo_fullname">
                                     {{ errors.ubigeo_fullname[0] }}
                                 </div>
                             </div>
-                            <div class="mb-3 col-md-6">
+                            <div class="mb-3" :class="{'col-md-4': (data.civil_status == 'CASADO(A)' && data.gender == 'F'), 'col-md-6': (data.civil_status != 'CASADO(A)' || data.gender != 'F')}">
                                 <label class="form-label" for="address">Dirección actual</label>
                                 <input type="text" v-model="data.address" class="form-control" id="address" :class="{ 'is-invalid': errors.address }"/>
                                 <div class="invalid-feedback" v-if="errors.address">
@@ -428,14 +426,14 @@ export default {
         let modalAddress = null;
 
         onMounted(async () => {
-            await getDocumentType();
-            await getDepartmentsReniec();
-            await getCountries();
-            await getNationalities();
-            await getDisabilities();
-            await getSchools();
-            await getNativeLanguages();
-            await getForeignLanguages();
+            getDocumentType();
+            getDepartmentsReniec();
+            getCountries();
+            getNationalities();
+            getDisabilities();
+            getSchools();
+            getNativeLanguages();
+            getForeignLanguages();
             await getData();
             modalAddress = new Modal(addressModal.value);
         });
@@ -477,8 +475,8 @@ export default {
             console.log(data.value.photo_file);
         };
 
-        const getDocumentType = async () => {
-            await axios.get("/registers/document-types/getDataEnable")
+        const getDocumentType = () => {
+            axios.get("/registers/document-types/getDataEnable")
                 .then((response) => {
                     document_types.value = response.data;
                 }).catch((error) => {
@@ -487,8 +485,8 @@ export default {
                 });
         }
 
-        const getDepartmentsReniec = async () => {
-            await axios.get("/ubigeos/reniec/relations")
+        const getDepartmentsReniec = () => {
+             axios.get("/ubigeos/reniec/relations")
                 .then((response) => {
                     departmentsReniec.value = response.data;
                 }).catch((error) => {
@@ -497,8 +495,8 @@ export default {
                 });
         }
 
-        const getCountries = async () => {
-            await axios.get("/registers/countries/allDataEnable")
+        const getCountries = () => {
+            axios.get("/registers/countries/allDataEnable")
                 .then((response) => {
                     countries.value = response.data;
                 }).catch((error) => {
@@ -507,8 +505,8 @@ export default {
                 });
         }
 
-        const getNationalities = async () => {
-            await axios.get("/registers/nationalities/allDataEnable")
+        const getNationalities = () => {
+            axios.get("/registers/nationalities/allDataEnable")
                 .then((response) => {
                     nationalities.value = response.data;
                 }).catch((error) => {
@@ -517,8 +515,8 @@ export default {
                 });
         }
 
-        const getDisabilities = async () => {
-            await axios.get("/registers/disabilities/get-data-enable")
+        const getDisabilities = () => {
+            axios.get("/registers/disabilities/get-data-enable")
                 .then((response) => {
                     disabilities.value = response.data;
                 }).catch((error) => {
@@ -527,8 +525,8 @@ export default {
                 });
         }
 
-        const getSchools = async () => {
-            await axios.get("/registers/schools/allDataEnable")
+        const getSchools = () => {
+            axios.get("/registers/schools/allDataEnable")
                 .then((response) => {
                     schools.value = response.data;
                 }).catch((error) => {
@@ -537,8 +535,8 @@ export default {
                 });
         }
 
-        const getNativeLanguages = async () => {
-            await axios.get("/registers/native-languages/getDataEnable")
+        const getNativeLanguages = () => {
+            axios.get("/registers/native-languages/getDataEnable")
                 .then((response) => {
                     native_languages.value = response.data;
                 }).catch((error) => {
@@ -547,8 +545,8 @@ export default {
                 });
         }
 
-        const getForeignLanguages = async () => {
-            await axios.get("/registers/foreign-languages/getDataEnable")
+        const getForeignLanguages = () => {
+            axios.get("/registers/foreign-languages/getDataEnable")
                 .then((response) => {
                     foreign_languages.value = response.data;
                 }).catch((error) => {

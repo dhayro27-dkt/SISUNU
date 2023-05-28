@@ -34,7 +34,7 @@ class InsertTableSeeder extends Seeder
      */
     public function run()
     {
-		User::create(config('project.admin.user'));
+		// User::create(config('project.admin.user'))->assignRole('admin');
 
         Country::insert(config('json.countries'));
         DocumentType::insert(config('json.document_types'));

@@ -71,7 +71,7 @@ class LoginController extends Controller
     {
         $user = User::where($this->username(), $request->{$this->username()})->first();
 
-        if ($user && $user->state === false) {
+        if ($user && $user->state == 0) {
             return redirect()->back()->withInput($request->only($this->username()))->withErrors([
                 $this->username() => 'Tu cuenta no está activa. Por favor, contacta al administrador.',
             ]);

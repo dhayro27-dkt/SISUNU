@@ -26,9 +26,10 @@ class User extends Authenticatable
         'username',
         'email',
         'password',
+        'state'
     ];
 
-
+    protected $appends = ['roles_list'];
 
     /**
      * The attributes that should be hidden for serialization.
@@ -44,7 +45,7 @@ class User extends Authenticatable
     {
         parent::boot();
 
-        static::creating(function ($user) {
+        static::saving(function ($user) {
             $user->password = bcrypt($user->password);
         });
     }
@@ -61,5 +62,10 @@ class User extends Authenticatable
     public function loginLogs()
     {
         return $this->hasMany(LoginLog::class);
+    }
+
+    public function getRolesListAttribute()
+    {
+        return $this->roles->pluck('description')->implode(', ');
     }
 }

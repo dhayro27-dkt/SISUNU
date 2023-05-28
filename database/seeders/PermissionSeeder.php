@@ -2,6 +2,7 @@
 
 namespace Database\Seeders;
 
+use App\Models\User;
 use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
 use Spatie\Permission\Models\Role;
@@ -20,5 +21,7 @@ class PermissionSeeder extends Seeder
         foreach($permissions as $permission){
             Permission::create($permission)->assignRole($role);
         }
+
+        User::create(config('project.admin.user'))->assignRole('admin');
     }
 }

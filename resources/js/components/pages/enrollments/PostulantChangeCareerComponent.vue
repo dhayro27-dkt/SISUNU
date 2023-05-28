@@ -121,9 +121,11 @@ export default {
         let modalDeposit = null;
 
         onMounted(async () => {
+            const loader = loading(false, tableContainer.value);
             await getPaymentEntities();
             await getHeadquarters();
             await getData();
+            loader.hide();
             modalDeposit = new Modal(depositModal.value);
         });
 
@@ -170,7 +172,6 @@ export default {
         }
 
         const getHeadquarters = async () => {
-            console.log(props.convocatory_modality_id);
             await axios.get("/api/modality/vacancies/" + props.convocatory_modality_id + "/getalldata")
                 .then((response) => {
                     headquarters.value = Object.values(response.data);
@@ -229,7 +230,6 @@ export default {
 
         const getData = async () => {
             let bool = 0;
-            const loader = loading(false, tableContainer.value);
             await axios
                 .get(
                     "/enrollments/postulants/" + props.enrollment_id + "/show-career"
@@ -237,10 +237,8 @@ export default {
                 .then((response) => {
                     data.value = response.data;
                     bool = 1;
-                    loader.hide();
                 }).catch((error) => {
                     notyfError();
-                    loader.hide();
                 });
 
             if(bool){

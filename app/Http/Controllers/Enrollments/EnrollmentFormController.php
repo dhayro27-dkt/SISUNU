@@ -24,24 +24,31 @@ class EnrollmentFormController extends Controller
       return response()->json($enrollments, 200);
     }
 
-    public function upload()
+    public function upload(Request $request)
     {
-      // $image = $request->file('file');
+      
+      $image = $request->file('file');
+      $enrollment_id = explode(".",$image->getClientOriginalName())[0];
+      
+      $enrollment = Enrollment::with('convocatory_modality', 'convocatory_modality.convocatory')->find($enrollment_id);
+      // return $enrollment;
+      
+      if($enrollment){
+        $process_id = $enrollment->convocatory_modality->convocatory->process_id;
+      
+        $route = Storage::disk('archivos')->path($process_id . "/fichas");
+        if(!file_exists($route)) mkdir($route, 0777, true);
 
-      //   $route = storage_path('app').'/files';
-      //   if(!file_exists($route)) mkdir($route, 0777, true);
+        $name = $enrollment->code . ".pdf";
 
-      //   $name = explode(".",$image->getClientOriginalName())[0];
-      //   $name = md5($name);
+        $enrollment->file = $image->storeAs($process_id . "/fichas", $name, 'archivos');
+        $enrollment->save();
 
-      //   $path = $route . "/" . $name . ".jpg";
+        return response()->json(['status' => 'OK', 'message' => 'Se guardó con correctamente!']);
+      }
+        
+      return response()->json(['status' => 'fallido', 'message' => 'Código de ficha incorrecto'], 500);
 
-      //   $img = Image::make($image);
-      //   $img->resize(240, 288);
-      //   $img->encode('jpg', 75);
-      //   $img->save($path);
-
-      //   return response()->json(['status' => 'OK', 'message' => 'Se guardó con correctamente!']);
     }
 
     public function enrollment($code)
@@ -79,9 +86,8 @@ class EnrollmentFormController extends Controller
       // return $enrollment;
 
       if($enrollment->file){
-
-        return "aqui mostraré el archivo";
-
+        // return $enrollment->file;
+        return $this->showFilePDF($enrollment->file);
       }else{
 
         $pdf = new TCPDF();
@@ -460,5 +466,33 @@ class EnrollmentFormController extends Controller
         
         return $pdf::Output('example.pdf', 'I');
       }
+    }
+
+    public function showFilePDF($pdfFilePath)
+    {
+        $pdfPath = Storage::disk('archivos')->path($pdfFilePath);
+
+        // Verificar si el archivo PDF existe en el disco de almacenamiento
+        if (!Storage::disk('archivos')->exists($pdfFilePath)) {
+            abort(404);
+        }
+
+        // Obtener el tipo de contenido del archivo PDF
+        $contentType = Storage::disk('archivos')->mimeType($pdfFilePath);
+
+        // Devolver el archivo PDF como respuesta
+        return response()->file($pdfPath, [
+            'Content-Type' => $contentType,
+            'Cache-Control' => 'no-cache, must-revalidate',
+            'Content-Disposition' => 'inline; filename="archivo.pdf"',
+        ]);
+    }
+
+    public function destroy(Enrollment $enrollment){
+      $file = Storage::disk('archivos')->delete($enrollment->file);
+      $enrollment->file = "";
+      $enrollment->save();
+      
+      return response()->json(['message' => 'Se eliminó con éxito!'], 200);
     }
 }

@@ -35,8 +35,8 @@
                         </div>
                     </div>
                     <div class="card-body">
-                        <div class="table-responsive text-center">
-                            <table class="table table-hover table-bordered">
+                        <div class="table-responsive">
+                            <table class="table table-hover table-bordered text-center">
                                 <thead>
                                     <th>Código de Ficha</th>
                                     <th>Ver Ficha</th>
@@ -49,6 +49,9 @@
                                                 <i class="fas fa-file-pdf" style="color: #DE3C21;"></i>
                                             </a>
                                         </td>
+                                    </tr>
+                                    <tr v-if="enrollments.length == 0">
+                                        <td colspan="2">No hay registros</td>
                                     </tr>
                                 </tbody>
                             </table>
@@ -83,11 +86,11 @@ export default {
         onMounted(() => {
             getData();
             const myDropzone = new Dropzone(dropzoneRef.value, {
-                url: '/enrollments/upload',
+                url: '/enrollments/forms/upload',
                 headers: {
                     'X-CSRF-TOKEN': document.head.querySelector('meta[name="csrf-token"]').content
                 },
-                acceptedFiles: "image/.jpg,.JPG,.png",
+                acceptedFiles: "application/pdf",
                 thumbnailWidth: 100,
                 thumbnailHeight: 100,
                 dictDefaultMessage: 'Arrastra y suelta la imagen aquí',
@@ -105,6 +108,10 @@ export default {
                     // if (uploadStatus.value === 'OK') {
                     //     imageData.value = URL.createObjectURL(file);
                     // }
+                }
+                if (file.xhr && file.xhr.status === 500) {
+                    const response = JSON.parse(file.xhr.response);
+                    notyfError(response.message);
                 }
             });
         });
@@ -131,9 +138,9 @@ export default {
             });
         }
 
-        const notyfError = () => {
+        const notyfError = ($message = "Sucedió un error...") => {
             notyf.error({
-                message: "Sucedió un error...",
+                message: $message,
                 position: {
                     x: "right",
                     y: "top",

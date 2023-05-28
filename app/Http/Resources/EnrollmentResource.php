@@ -27,6 +27,7 @@ class EnrollmentResource extends JsonResource
             if(!file_exists($route)) mkdir($route, 0777, true);
 
             $photoFilePath = Storage::disk('archivos')->path($file_photo);
+            // dd($file_photo);
             
             if (File::exists($tempFilePath)) {
 

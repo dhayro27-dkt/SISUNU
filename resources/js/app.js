@@ -47,6 +47,9 @@ import EnrollmentPostulantShowComponent from "./components/pages/enrollments/Pos
 import EnrollmentPostulantEditComponent from "./components/pages/enrollments/PostulantEditComponent.vue";
 import EnrollmentPhotosComponent from "./components/pages/enrollments/PhotosComponent.vue";
 import EnrollmentFilesComponent from "./components/pages/enrollments/FilesComponent.vue";
+
+import SettingUserComponent from "./components/pages/settings/UserComponent.vue";
+import SettingRoleComponent from "./components/pages/settings/RoleComponent.vue";
 // import ExamTypeComponent from "./components/pages/evaluation/ExamTypeComponent.vue";
 // import ExamSettingsComponent from "./components/pages/evaluation/ExamSettingsComponent.vue";
 
@@ -99,6 +102,9 @@ app.component('enrollments-postulants-show', EnrollmentPostulantShowComponent);
 app.component('enrollments-postulants-edit', EnrollmentPostulantEditComponent);
 app.component('enrollments-photos', EnrollmentPhotosComponent);
 app.component('enrollments-files', EnrollmentFilesComponent);
+
+app.component('settings-users', SettingUserComponent);
+app.component('settings-roles', SettingRoleComponent);
 
 // app.component('evaluation-exam-types', ExamTypeComponent);
 // app.component('evaluation-exam-settings', ExamSettingsComponent);

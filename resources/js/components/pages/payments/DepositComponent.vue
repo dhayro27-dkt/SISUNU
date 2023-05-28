@@ -28,16 +28,17 @@
                 <div class="card">
                     <div class="card-body" ref="tableContainer">
                         <div class="table-responsive">
-                            <table class="table table-hover">
+                            <table class="table table-hover table-bordered">
                                 <thead>
-                                    <tr>
+                                    <tr style="vertical-align: middle;" class="text-center">
                                         <th></th>
                                         <th class="text-center">Código</th>
                                         <th>Núm. Ident.</th>
                                         <th>Concepto de pago</th>
+                                        <th>N° de Cuenta</th>
                                         <th class="text-center">N° Movimiento</th>
                                         <th class="text-center">Fecha</th>
-                                        <th>Monto</th>
+                                        <th style="width: 110px" class="text-center">Monto</th>
                                         <th class="text-center">Estado</th>
                                         <th class="text-center">Acciones</th>
                                     </tr>
@@ -53,9 +54,10 @@
                                         <td class="text-center"> {{ deposit.id }} </td>
                                         <td> {{ deposit.document_number }} </td>
                                         <td> {{ deposit.payment_concept.description }} </td>
+                                        <td> {{ deposit.account.payment_entity.name }} ({{ deposit.account.value }}) </td>
                                         <td class="text-center"> {{ deposit.movement_number }} </td>
                                         <td class="text-center"> {{ dateFormat(deposit.payment_date, 'DD/MM/Y') }} </td>
-                                        <td> S/ {{ deposit.amount_deposited }} </td>
+                                        <td class="text-center"> S/ {{ deposit.amount_deposited }} 95</td>
                                         <td class="text-center">
                                             <span class="badge badge-success-light" v-if="deposit.state">DISPONIBLE</span>
                                             <span class="badge badge-danger-light" v-else>EN USO</span>
