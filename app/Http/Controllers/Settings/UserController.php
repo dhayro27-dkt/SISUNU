@@ -17,19 +17,19 @@ class UserController extends Controller
 
     public function getAllData()
     {
-        $users = User::where('id', '<>', auth()->id())->paginate();
+        $users = User::with('places')->where('id', '<>', auth()->id())->paginate();
         return response()->json($users, 200);
     }
 
     public function search(Request $request)
     {
-        $users = User::where('fullname', 'LIKE', '%' . $request->fullname . '%')->paginate();
+        $users = User::with('places')->where('fullname', 'LIKE', '%' . $request->fullname . '%')->paginate();
         return response()->json($users, 200);
     }
 
     public function getDataEnable()
     {
-        $users = User::where('state', 1)->get();
+        $users = User::with('places')->where('state', 1)->get();
         return response()->json($users, 200);
     }
 
@@ -53,8 +53,15 @@ class UserController extends Controller
     {
         $user = User::create($request->all());
 
+        $places = [];
+        foreach($request->places as $p){
+            if($p['selected'] == true) $places[] = $p['id'];
+        }
+
         $role = Role::findByName($request->role);
         $user->syncRoles([$role]);
+        
+        if($places) $user->places()->sync($places);
 
         return response()->json(['data' => $user, 'message' => 'Se guardó con éxito!'], 200);
     }
@@ -96,6 +103,13 @@ class UserController extends Controller
             $role = Role::findByName($request->role);
             $user->syncRoles([$role]);
         }
+
+        $places = [];
+        foreach($request->places as $p){
+            if($p['selected'] == true) $places[] = $p['id'];
+        }
+        
+        if($places) $user->places()->sync($places);
 
         return response()->json(['data' => $user, 'message' => 'Se actualizó con éxito!'], 200);
     }

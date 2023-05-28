@@ -95,7 +95,6 @@
             </li>
             @endcan
 
-            @role('admin')
             <li class="sidebar-header">
                 MANTENIMIENTO
             </li>
@@ -207,7 +206,6 @@
                     <span class="align-middle">Roles</span>
                 </a>
             </li>
-            @endrole
         </ul>
     </div>
 </nav>

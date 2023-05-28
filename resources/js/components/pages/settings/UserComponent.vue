@@ -187,6 +187,22 @@
                                     </div>
                                 </div>
                             </div>
+                            <div class="row">
+                                <div class="col-md-12">
+                                    <div class="text-center py-1 my-1" style="border-bottom;: 2px solid #ccc">
+                                        <strong>LUGARES</strong>
+                                    </div>
+                                    <div class="text-center row">
+                                        <div class="col-md-4 py-1" v-for="(p, i) in places" style="cursor: pointer" @click="selectedPlace(i)">
+                                            <span class="badge badge-primary-light" v-if="p.selected">{{ p.name }}</span>
+                                            <span v-else>{{ p.name }}</span>
+                                        </div>
+                                        <div class="col-md-12" v-if="places.length == 0">
+                                            No hay registros
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
                         </div>
                         <div class="modal-footer">
                             <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
@@ -210,7 +226,8 @@ export default {
     name: "UserComponent",
     setup() {
         const roles = ref({});
-        const users = ref({});
+        const places = ref({});
+        const users = ref([]);
         const user = ref({
             id: null,
             dni: null,
@@ -221,6 +238,7 @@ export default {
             username: null,
             password: null,
             change_password: false,
+            places: [],
             state: 1,
             indice: null,
         });
@@ -244,6 +262,7 @@ export default {
         let thisModal = null;
 
         onMounted(() => {
+            getPlaces();
             getRoles();
             getData();
             thisModal = new Modal(userModal.value);
@@ -296,6 +315,18 @@ export default {
                 user.value.password = data.password;
                 user.value.state = data.state;
                 user.value.indice = i;
+
+                let dataPlaces = data.places;
+
+                places.value.forEach(function(p) {
+                    var found = dataPlaces.some(function(pl) {
+                        return pl.id === p.id;
+                    });
+
+                    if (found) {
+                        p.selected = true;
+                    }
+                });
             }
         };
 
@@ -313,18 +344,33 @@ export default {
             user.value.state = 1;
             user.value.indice = null;
             user.value.change_password = false;
+            places.value.map(p => p.selected = false);
         };
 
         const getRoles = () => {
-                axios
-                    .get("/settings/roles/allDataEnable")
-                    .then((response) => {
-                        roles.value = response.data;
-                    }).catch((error) => {
-                        console.log(error);
-                        notyfError();
+            axios
+                .get("/settings/roles/allDataEnable")
+                .then((response) => {
+                    roles.value = response.data;
+                }).catch((error) => {
+                    console.log(error);
+                    notyfError();
+                });
+        }
+
+        const getPlaces = () => {
+            axios.get("/registers/places/get-data-enable")
+                .then((response) => {
+                    let array = response.data;
+                    array.forEach(obj => {
+                        obj.selected = false;
                     });
-            }
+                    places.value = array;
+                }).catch((error) => {
+                    console.log(error);
+                    notyfError();
+                });
+        }
 
         const getData = () => {
             const loader = loading(false, tableContainer.value);
@@ -344,6 +390,10 @@ export default {
                 });
         };
 
+        const selectedPlace = (i) => {
+            places.value[i].selected = !places.value[i].selected;
+        }
+
         const updatePagination = (res) => {
             let data = {
                 current_page: res.current_page,
@@ -359,6 +409,8 @@ export default {
 
         const store = () => {
             let data = user.value;
+            data.places = places.value;
+            
             const loader = loading(false, formContainer.value);
             axios
                 .post("/settings/users", data)
@@ -379,6 +431,8 @@ export default {
 
         const update = () => {
             let data = user.value;
+            data.places = places.value;
+
             const loader = loading(null, formContainer.value);
             axios
                 .put("/settings/users/" + data.id, data)
@@ -443,6 +497,7 @@ export default {
         return {
             roles,
             users,
+            places,
             user,
             searchData,
             pagination,
@@ -453,6 +508,7 @@ export default {
             condition,
             formContainer,
             tableContainer,
+            selectedPlace,
             notyfError,
             showModal,
             clear,
