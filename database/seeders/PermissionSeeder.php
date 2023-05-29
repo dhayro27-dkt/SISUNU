@@ -15,7 +15,7 @@ class PermissionSeeder extends Seeder
      */
     public function run(): void
     {
-        $role = Role::create(['name' => 'super-admin', 'description' => 'Super Administrador']);
+        $role = Role::create(['name' => 'superadmin', 'description' => 'Super Administrador']);
         $permissions = config('json.permissions');
 
         foreach($permissions as $permission){

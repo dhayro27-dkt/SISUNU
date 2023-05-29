@@ -17,8 +17,10 @@ use App\Models\ModalityPaymentType;
 use App\Models\Person;
 use App\Models\Petitioner;
 use App\Models\Process;
+use App\Models\School;
 use Illuminate\Http\Request;
 use Illuminate\Support\Arr;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\Validator;
@@ -38,55 +40,119 @@ class PostulantEnrollmentController extends Controller
         $process_id = $request->process_id;
         $search = $request->data;
 
-        $inscriptions = Enrollment::with('person',
-                                         'payment_type',
-                                         'other_modality',
-                                         'convocatory_modality.convocatory',
-                                         'convocatory_modality.modality',
-                                         'convocatory_modality_vacancy',
-                                         'convocatory_modality_vacancy.headquarter',
-                                         'convocatory_modality_vacancy.career',
-                                         'convocatory_modality_vacancy',
-                                         'convocatory_modality_place',
-                                         'convocatory_modality_place.place',
-                                         'convocatory_modality_place.exam_place',
-                                         'deposits',
-                                         'requirements'
-                                    )
-                                    ->whereRelation('convocatory_modality.convocatory.process', 'id', $process_id)
-                                    ->where(function ($query) use ($search) {
-                                        $query->where('id', 'LIKE', "%{$search}%")
-                                        ->orWhereHas('person', function ($query) use ($search) {
-                                            $query->where('document_number', 'LIKE', "%{$search}%")
-                                                ->orWhere(DB::raw("CONCAT(first_surname, ' ', second_surname, ' ', name)"), 'LIKE', "%{$search}%");
-                                        });
-                                    })
-                                    ->orderBy('id', 'desc')
-                                    ->paginate();
+        $user = Auth::user();
+
+        if($user->hasAnyRole(['admin', 'superadmin'])){
+            $inscriptions = Enrollment::with('person',
+                                            'payment_type',
+                                            'other_modality',
+                                            'convocatory_modality.convocatory',
+                                            'convocatory_modality.modality',
+                                            'convocatory_modality_vacancy',
+                                            'convocatory_modality_vacancy.headquarter',
+                                            'convocatory_modality_vacancy.career',
+                                            'convocatory_modality_vacancy',
+                                            'convocatory_modality_place',
+                                            'convocatory_modality_place.place',
+                                            'convocatory_modality_place.exam_place',
+                                            'deposits',
+                                            'requirements'
+                                        )
+                                        ->whereRelation('convocatory_modality.convocatory.process', 'id', $process_id)
+                                        ->where(function ($query) use ($search) {
+                                            $query->where('id', 'LIKE', "%{$search}%")
+                                            ->orWhereHas('person', function ($query) use ($search) {
+                                                $query->where('document_number', 'LIKE', "%{$search}%")
+                                                    ->orWhere(DB::raw("CONCAT(first_surname, ' ', second_surname, ' ', name)"), 'LIKE', "%{$search}%");
+                                            });
+                                        })
+                                        ->orderBy('id', 'desc')
+                                        ->paginate();
+        }else{
+            $places = $user->places;
+
+            $inscriptions = Enrollment::with('person',
+                                            'payment_type',
+                                            'other_modality',
+                                            'convocatory_modality.convocatory',
+                                            'convocatory_modality.modality',
+                                            'convocatory_modality_vacancy',
+                                            'convocatory_modality_vacancy.headquarter',
+                                            'convocatory_modality_vacancy.career',
+                                            'convocatory_modality_vacancy',
+                                            'convocatory_modality_place',
+                                            'convocatory_modality_place.place',
+                                            'convocatory_modality_place.exam_place',
+                                            'deposits',
+                                            'requirements'
+                                        )
+                                        ->whereRelation('convocatory_modality.convocatory.process', 'id', $process_id)
+                                        ->where(function ($query) use ($search) {
+                                            $query->where('id', 'LIKE', "%{$search}%")
+                                            ->orWhereHas('person', function ($query) use ($search) {
+                                                $query->where('document_number', 'LIKE', "%{$search}%")
+                                                    ->orWhere(DB::raw("CONCAT(first_surname, ' ', second_surname, ' ', name)"), 'LIKE', "%{$search}%");
+                                            });
+                                        })
+                                        ->whereHas('convocatory_modality_place', function ($query) use ($places) {
+                                            $query->whereIn('place_id', $places->pluck('id'));
+                                        })
+                                        ->orderBy('id', 'desc')
+                                        ->paginate();
+        }
+
         return new EnrollmentResourceCollection($inscriptions);
     }
 
     public function getDataInscriptions($process)
     {
-        $inscriptions = Enrollment::with('person',
-                                         'payment_type',
-                                         'other_modality',
-                                         'convocatory_modality.convocatory',
-                                         'convocatory_modality.modality',
-                                         'convocatory_modality_vacancy',
-                                         'convocatory_modality_vacancy.headquarter',
-                                         'convocatory_modality_vacancy.career',
-                                         'convocatory_modality_vacancy',
-                                         'convocatory_modality_place',
-                                         'convocatory_modality_place.place',
-                                         'convocatory_modality_place.exam_place',
-                                         'deposits',
-                                         'requirements'
-                                        )
-                                        ->whereRelation('convocatory_modality.convocatory.process', 'id', $process)
-                                        ->orderBy('id', 'desc')
-                                        ->paginate();
-        return new EnrollmentResourceCollection($inscriptions);
+        $user = Auth::user();
+
+        if($user->hasAnyRole(['admin', 'superadmin'])){
+            
+            $inscriptions = Enrollment::with('person',
+                                            'payment_type',
+                                            'other_modality',
+                                            'convocatory_modality.convocatory',
+                                            'convocatory_modality.modality',
+                                            'convocatory_modality_vacancy',
+                                            'convocatory_modality_vacancy.headquarter',
+                                            'convocatory_modality_vacancy.career',
+                                            'convocatory_modality_vacancy',
+                                            'convocatory_modality_place',
+                                            'convocatory_modality_place.place',
+                                            'convocatory_modality_place.exam_place',
+                                            'deposits',
+                                            'requirements'
+                                            )
+                                            ->whereRelation('convocatory_modality.convocatory.process', 'id', $process)
+                                            ->orderBy('id', 'desc')
+                                            ->paginate();
+        }else{
+             $places = $user->places;
+             $inscriptions = Enrollment::with('person',
+                                            'payment_type',
+                                            'other_modality',
+                                            'convocatory_modality.convocatory',
+                                            'convocatory_modality.modality',
+                                            'convocatory_modality_vacancy',
+                                            'convocatory_modality_vacancy.headquarter',
+                                            'convocatory_modality_vacancy.career',
+                                            'convocatory_modality_vacancy',
+                                            'convocatory_modality_place',
+                                            'convocatory_modality_place.place',
+                                            'convocatory_modality_place.exam_place',
+                                            'deposits',
+                                            'requirements'
+                                            )
+                                            ->whereRelation('convocatory_modality.convocatory.process', 'id', $process)
+                                            ->whereHas('convocatory_modality_place', function ($query) use ($places) {
+                                                $query->whereIn('place_id', $places->pluck('id'));
+                                            })
+                                            ->orderBy('id', 'desc')
+                                            ->paginate();
+        }
+            return new EnrollmentResourceCollection($inscriptions);
     }
 
     public function edit($id)
@@ -402,6 +468,7 @@ class PostulantEnrollmentController extends Controller
                 'graduation_year' => $request->graduation_year,
                 'country_school_id' => $request->country_school_id,
                 'school_id' => $request->school_id,
+                'school_type_id' => $request->school_type_id,
                 'school_name' => $request->school_name,
                 'post_unu' => $request->post_unu,
                 'post_others' => $request->post_others,
@@ -437,10 +504,10 @@ class PostulantEnrollmentController extends Controller
                 $name = md5($person->document_number);
                 $image = $request->file('photo_file');
 
-                $url = Storage::disk('archivos')->path($process_id. "/photos");
+                $url = Storage::disk('archivos')->path($process_id. "/fotos");
                 if(!file_exists($url)) mkdir($url, 0777, true);
                 
-                $photo_src = $process_id . "/photos/" . $name . ".jpg";
+                $photo_src = $process_id . "/fotos/" . $name . ".jpg";
                 $route = Storage::disk('archivos')->path($photo_src);
 
                 Image::make($image)->resize(240, 288)->encode('jpg', 75)->save($route);

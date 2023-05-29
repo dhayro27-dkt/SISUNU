@@ -23,6 +23,7 @@ class DepositController extends Controller
     public function getAllData()
     {
         $deposits = Deposit::with('payment_concept', 'account', 'account.paymentEntity')
+                            ->where('user_id', auth()->id())
                             ->orderBy('id', 'desc')
                             ->paginate(10);
         return response()->json($deposits, 200);

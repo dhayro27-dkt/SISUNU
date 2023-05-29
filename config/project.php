@@ -1,4 +1,7 @@
 <?php
+
+    use Illuminate\Support\Str;
+    
     $now = now();
     
 	return [
@@ -20,22 +23,22 @@
             // ['id' => 10, 'name' => 'TRASLADO INTERFILIAL', 'created_at' => $now, 'updated_at' => $now],
         ],
         'modalities' => [
-            ['id' => 1, 'code' => 'M1', 'name' => 'EXAMEN ORDINARIO', 'abbreviature' => 'EXAMEN ORDINARIO', 'type' => 'admission', 'description' => 'AA', 'created_at' => $now, 'updated_at' => $now],
-            ['id' => 2, 'code' => 'M2', 'name' => 'EXONERACIÓN - CEPREUNU', 'abbreviature' => 'EXONERACIÓN - CEPREUNU', 'type' => 'cepreunu', 'description' => 'AA', 'created_at' => $now, 'updated_at' => $now],
-            ['id' => 3, 'code' => 'M3', 'name' => 'EXONERACIÓN - PRIMER Y SEGUNDO PUESTO DE LAS INSTITUCIONES EDUCATIVAS DEL NIVEL SECUNDARIO', 'abbreviature' => 'EXONERACIÓN - 1ER Y 2DO PUESTOS DE COLEGIOS', 'type' => 'admission', 'description' => 'AA', 'created_at' => $now, 'updated_at' => $now],
-            ['id' => 4, 'code' => 'M4', 'name' => 'EXONERACIÓN - DEPORTISTAS DESTACADOS', 'abbreviature' => 'EXONERACIÓN - DEPORTISTAS DESTACADOS', 'type' => 'admission', 'description' => 'AA', 'created_at' => $now, 'updated_at' => $now],
-            ['id' => 5, 'code' => 'M5', 'name' => 'EXONERACIÓN - VICTIMA DE LA VIOLENCIA EN EL PERÚ', 'abbreviature' => 'EXONERACIÓN - VICTIMA DE LA VIOLENCIA EN EL PERÚ', 'type' => 'admission', 'description' => 'AA', 'created_at' => $now, 'updated_at' => $now],
-            ['id' => 6, 'code' => 'M6', 'name' => 'EXONERACIÓN - PERSONA CON DISCAPACIDAD', 'abbreviature' => 'EXONERACIÓN - PERSONA CON DISCAPACIDAD', 'type' => 'admission', 'description' => 'AA', 'created_at' => $now, 'updated_at' => $now],
-            ['id' => 7, 'code' => 'M7', 'name' => 'EXONERACIÓN - TITULADOS O GRADUADOS', 'abbreviature' => 'EXONERACIÓN - TITULADOS O GRADUADOS', 'type' => 'admission', 'description' => 'AA', 'created_at' => $now, 'updated_at' => $now],
-            ['id' => 8, 'code' => 'M8', 'name' => 'RESERVA - CEPREUNU', 'abbreviature' => 'RESERVA - CEPREUNU', 'type' => 'cepreunu', 'description' => 'AA', 'created_at' => $now, 'updated_at' => $now],
-            ['id' => 9, 'code' => 'M9', 'name' => 'RESERVA - EXAMEN DE ADMISIÓN', 'abbreviature' => 'RESERVA - EXAMEN DE ADMISIÓN', 'type' => 'admission', 'description' => 'AA', 'created_at' => $now, 'updated_at' => $now],
-            ['id' => 10, 'code' => 'M10', 'name' => 'CONVENIO - UNU - GOREU - CC.NN.', 'abbreviature' => 'CONVENIO - UNU - GOREU - CC.NN.', 'type' => 'admission', 'description' => 'AA', 'created_at' => $now, 'updated_at' => $now],
-            ['id' => 11, 'code' => 'M11', 'name' => 'CONVENIO - UNU - COLEGIO DE ALTO RENDIMIENTO', 'abbreviature' => 'CONVENIO - UNU - COAR', 'type' => 'admission', 'description' => 'AA', 'created_at' => $now, 'updated_at' => $now],
-            ['id' => 12, 'code' => 'M12', 'name' => 'PRONABEC - BECA 18', 'abbreviature' => 'PRONABEC - BECA 18', 'type' => 'admission', 'description' => 'AA', 'created_at' => $now, 'updated_at' => $now],
-            ['id' => 13, 'code' => 'M13', 'name' => 'TRASLADO - INTERNO', 'abbreviature' => 'TRASLADO - INTERNO', 'type' => 'admission', 'description' => 'AA', 'created_at' => $now, 'updated_at' => $now],
-            ['id' => 14, 'code' => 'M14', 'name' => 'TRASLADO - INTERFILIAL', 'abbreviature' => 'TRASLADO - INTERFILIAL', 'type' => 'admission', 'description' => 'AA', 'created_at' => $now, 'updated_at' => $now],
-            ['id' => 15, 'code' => 'M15', 'name' => 'TRASLADO - EXTERNO', 'abbreviature' => 'TRASLADO - EXTERNO', 'type' => 'admission', 'description' => 'AA', 'created_at' => $now, 'updated_at' => $now],
-            ['id' => 16, 'code' => 'M16', 'name' => 'TRASLADO - EXTERNO EXTRAORDINARIO', 'abbreviature' => 'TRASLADO - EXTERNO EXTRAORDINARIO', 'type' => 'admission', 'description' => 'AA', 'created_at' => $now, 'updated_at' => $now],
+            ['id' => 1, 'code' => 'M1', 'name' => 'EXAMEN ORDINARIO', 'slug' => Str::slug('EXAMEN ORDINARIO'), 'abbreviature' => 'EXAMEN ORDINARIO', 'type' => 'admission', 'description' => 'AA', 'created_at' => $now, 'updated_at' => $now],
+            ['id' => 2, 'code' => 'M2', 'name' => 'EXONERACIÓN - CEPREUNU', 'slug' => Str::slug('EXONERACIÓN - CEPREUNU'), 'abbreviature' => 'EXONERACIÓN - CEPREUNU', 'type' => 'cepreunu', 'description' => 'AA', 'created_at' => $now, 'updated_at' => $now],
+            ['id' => 3, 'code' => 'M3', 'name' => 'EXONERACIÓN - PRIMER Y SEGUNDO PUESTO DE LAS INSTITUCIONES EDUCATIVAS DEL NIVEL SECUNDARIO', 'slug' => Str::slug('EXONERACIÓN - PRIMER Y SEGUNDO PUESTO DE LAS INSTITUCIONES EDUCATIVAS DEL NIVEL SECUNDARIO'), 'abbreviature' => 'EXONERACIÓN - 1ER Y 2DO PUESTOS DE COLEGIOS', 'type' => 'admission', 'description' => 'AA', 'created_at' => $now, 'updated_at' => $now],
+            ['id' => 4, 'code' => 'M4', 'name' => 'EXONERACIÓN - DEPORTISTAS DESTACADOS', 'slug' => Str::slug('EXONERACIÓN - DEPORTISTAS DESTACADOS'), 'abbreviature' => 'EXONERACIÓN - DEPORTISTAS DESTACADOS', 'type' => 'admission', 'description' => 'AA', 'created_at' => $now, 'updated_at' => $now],
+            ['id' => 5, 'code' => 'M5', 'name' => 'EXONERACIÓN - VICTIMA DE LA VIOLENCIA EN EL PERÚ', 'slug' => Str::slug('EXONERACIÓN - VICTIMA DE LA VIOLENCIA EN EL PERÚ'), 'abbreviature' => 'EXONERACIÓN - VICTIMA DE LA VIOLENCIA EN EL PERÚ', 'type' => 'admission', 'description' => 'AA', 'created_at' => $now, 'updated_at' => $now],
+            ['id' => 6, 'code' => 'M6', 'name' => 'EXONERACIÓN - PERSONA CON DISCAPACIDAD', 'slug' => Str::slug('EXONERACIÓN - PERSONA CON DISCAPACIDAD'), 'abbreviature' => 'EXONERACIÓN - PERSONA CON DISCAPACIDAD', 'type' => 'admission', 'description' => 'AA', 'created_at' => $now, 'updated_at' => $now],
+            ['id' => 7, 'code' => 'M7', 'name' => 'EXONERACIÓN - TITULADOS O GRADUADOS', 'slug' => Str::slug('EXONERACIÓN - TITULADOS O GRADUADOS'), 'abbreviature' => 'EXONERACIÓN - TITULADOS O GRADUADOS', 'type' => 'admission', 'description' => 'AA', 'created_at' => $now, 'updated_at' => $now],
+            ['id' => 8, 'code' => 'M8', 'name' => 'RESERVA - CEPREUNU', 'slug' => Str::slug('RESERVA - CEPREUNU'), 'abbreviature' => 'RESERVA - CEPREUNU', 'type' => 'cepreunu', 'description' => 'AA', 'created_at' => $now, 'updated_at' => $now],
+            ['id' => 9, 'code' => 'M9', 'name' => 'RESERVA - EXAMEN DE ADMISIÓN', 'slug' => Str::slug('RESERVA - EXAMEN DE ADMISIÓN'), 'abbreviature' => 'RESERVA - EXAMEN DE ADMISIÓN', 'type' => 'admission', 'description' => 'AA', 'created_at' => $now, 'updated_at' => $now],
+            ['id' => 10, 'code' => 'M10', 'name' => 'CONVENIO - UNU - GOREU - CC.NN.', 'slug' => Str::slug('CONVENIO - UNU - GOREU - CC.NN.'), 'abbreviature' => 'CONVENIO - UNU - GOREU - CC.NN.', 'type' => 'admission', 'description' => 'AA', 'created_at' => $now, 'updated_at' => $now],
+            ['id' => 11, 'code' => 'M11', 'name' => 'CONVENIO - UNU - COLEGIO DE ALTO RENDIMIENTO', 'slug' => Str::slug('CONVENIO - UNU - COLEGIO DE ALTO RENDIMIENTO'), 'abbreviature' => 'CONVENIO - UNU - COAR', 'type' => 'admission', 'description' => 'AA', 'created_at' => $now, 'updated_at' => $now],
+            ['id' => 12, 'code' => 'M12', 'name' => 'PRONABEC - BECA 18', 'slug' => Str::slug('PRONABEC - BECA 18'), 'abbreviature' => 'PRONABEC - BECA 18', 'type' => 'admission', 'description' => 'AA', 'created_at' => $now, 'updated_at' => $now],
+            ['id' => 13, 'code' => 'M13', 'name' => 'TRASLADO - INTERNO', 'slug' => Str::slug('TRASLADO - INTERNO'), 'abbreviature' => 'TRASLADO - INTERNO', 'type' => 'admission', 'description' => 'AA', 'created_at' => $now, 'updated_at' => $now],
+            ['id' => 14, 'code' => 'M14', 'name' => 'TRASLADO - INTERFILIAL', 'slug' => Str::slug('TRASLADO - INTERFILIAL'), 'abbreviature' => 'TRASLADO - INTERFILIAL', 'type' => 'admission', 'description' => 'AA', 'created_at' => $now, 'updated_at' => $now],
+            ['id' => 15, 'code' => 'M15', 'name' => 'TRASLADO - EXTERNO', 'slug' => Str::slug('TRASLADO - EXTERNO'), 'abbreviature' => 'TRASLADO - EXTERNO', 'type' => 'admission', 'description' => 'AA', 'created_at' => $now, 'updated_at' => $now],
+            ['id' => 16, 'code' => 'M16', 'name' => 'TRASLADO - EXTERNO EXTRAORDINARIO', 'slug' => Str::slug('TRASLADO - EXTERNO EXTRAORDINARIO'), 'abbreviature' => 'TRASLADO - EXTERNO EXTRAORDINARIO', 'type' => 'admission', 'description' => 'AA', 'created_at' => $now, 'updated_at' => $now],
         ],
         // 'modality_payment_type' => [
         //     ['modality_id' => 1, 'payment_type_id' => 1, 'order' => 1, 'amount' => 225, 'exists_amount_by_registered' => 0, 'amount_by_registered' => 0, 'dbverify' => 0, 'created_at' => $now, 'updated_at' => $now],

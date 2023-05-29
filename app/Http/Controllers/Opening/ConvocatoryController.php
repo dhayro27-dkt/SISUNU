@@ -46,12 +46,15 @@ class ConvocatoryController extends Controller
     }
 
     public function getPdf(Convocatory $convocatory, $type){
-        if($type){
+        if($type == 'vacants'){
             $filename = $convocatory->path_resolution_vacants;
             $name = $convocatory->name_resolution_vacants;
-        }else{
+        }else if($type == 'cronogram'){
             $filename = $convocatory->path_resolution_cronogram;
             $name = $convocatory->name_resolution_cronogram;
+        }else if($type == 'prospect'){
+            $filename = $convocatory->path_resolution_prospect;
+            $name = $convocatory->name_resolution_prospect;
         }
 
         $path = Storage::disk('archivos')->path($filename);
@@ -93,6 +96,7 @@ class ConvocatoryController extends Controller
         // dd($request->all());
         $file_vacant = $request->file('file_vacant');
         $file_cronogram = $request->file('file_cronogram');
+        $file_prospect = $request->file('file_prospect');
 
         $convocatory = Convocatory::create([
             'name' => $request->name,
@@ -102,6 +106,8 @@ class ConvocatoryController extends Controller
             'path_resolution_vacants' => $file_vacant->store('convocatorias', 'archivos', ['recursive' => true]),
             'name_resolution_cronogram' => $request->name_resolution_cronogram,
             'path_resolution_cronogram' => $file_cronogram->store('convocatorias', 'archivos', ['recursive' => true]),
+            'name_resolution_prospect' => $request->name_resolution_prospect,
+            'path_resolution_prospect' => $file_prospect->store('convocatorias', 'archivos', ['recursive' => true]),
             'process_id' => $request->process_id,
             'convocatory_id' => $request->convocatory_id,
         ]);
@@ -141,6 +147,7 @@ class ConvocatoryController extends Controller
     {
         $file_vacant = $request->file('file_vacant');
         $file_cronogram = $request->file('file_cronogram');
+        $file_prospect = $request->file('file_prospect');
 
         $data = [
             'name' => $request->name,
@@ -152,11 +159,19 @@ class ConvocatoryController extends Controller
         if($request->change_file_vacant == 'true'){
             $data['name_resolution_vacants'] = $request->name_resolution_vacants;
             $data['path_resolution_vacants'] = $file_vacant->store('convocatorias', 'archivos', ['recursive' => true]);
+            Storage::disk('archivos')->delete($convocatory->path_resolution_vacants);
         }
 
         if($request->change_file_cronogram == 'true'){
             $data['name_resolution_cronogram'] = $request->name_resolution_cronogram;
             $data['path_resolution_cronogram'] = $file_cronogram->store('convocatorias', 'archivos', ['recursive' => true]);
+            Storage::disk('archivos')->delete($convocatory->path_resolution_vacants);
+        }
+
+        if($request->change_file_prospect == 'true'){
+            $data['name_resolution_prospect'] = $request->name_resolution_prospect;
+            $data['path_resolution_prospect'] = $file_prospect->store('convocatorias', 'archivos', ['recursive' => true]);
+            Storage::disk('archivos')->delete($convocatory->path_resolution_vacants);
         }
 
         $convocatory->update($data);

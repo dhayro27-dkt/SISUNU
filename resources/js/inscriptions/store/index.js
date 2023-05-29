@@ -91,6 +91,7 @@ const defaultState = () => {
             university: '',
             university_type: '',
             cycle: '',
+            studied_university: '',
             // age: '',
             // state: '',
             // description: '',

@@ -84,6 +84,8 @@ class ProcessController extends Controller
 
         $route = Storage::disk('archivos')->path($process->id);
         mkdir($route, 0777, true);
+        mkdir($route."/fotos", 0777, true);
+        mkdir($route."/fichas", 0777, true);
 
         return response()->json(['message' => 'Se guardó con éxito!'], 200);
     }

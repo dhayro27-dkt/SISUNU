@@ -43,6 +43,7 @@ return new class extends Migration
             $table->unsignedBigInteger('country_school_id');
             $table->foreign('country_school_id')->references('id')->on('countries');
             $table->foreignId('school_id')->nullable()->constrained();
+            $table->foreignId('school_type_id')->nullable()->constrained();
             $table->string('school_name');
 
             $table->integer('post_unu');

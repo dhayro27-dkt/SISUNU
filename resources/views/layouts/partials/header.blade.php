@@ -5,11 +5,11 @@
 
     <div class="navbar-collapse collapse">
         <ul class="navbar-nav navbar-align">
-            <li class="nav-item dropdown">
+            {{-- <li class="nav-item dropdown">
                 <a class="nav-icon" href="#" id="alertsDropdown">
                     <div class="position-relative">
                         <i class="align-middle" data-feather="bell"></i>
-                        {{-- <span class="indicator">4</span> --}}
+                        <span class="indicator">4</span>
                     </div>
                 </a>
             </li>
@@ -17,10 +17,10 @@
                 <a class="nav-icon " href="#" id="messagesDropdown">
                     <div class="position-relative">
                         <i class="align-middle" data-feather="message-square"></i>
-                        {{-- <span class="indicator">4</span> --}}
+                        <span class="indicator">4</span>
                     </div>
                 </a>
-            </li>
+            </li> --}}
             <li class="nav-item">
                 <a class="nav-icon d-none d-lg-block" href="#" onclick="fullscreen(event)">
                     <div class="position-relative">
@@ -33,10 +33,10 @@
                     <i class="align-middle me-1" data-feather="settings"></i>
                 </a>
                 <div class="dropdown-menu dropdown-menu-end">
-                    <a class="dropdown-item" href="pages-profile.html"><i class="align-middle me-1"
+                    <a class="dropdown-item" href="{{ route('user.profile') }}"><i class="align-middle me-1"
                             data-feather="user"></i> Perfil</a>
-                    <a class="dropdown-item" href="#"><i class="align-middle me-1" data-feather="pie-chart"></i>
-                        Estadistica</a>
+                    {{-- <a class="dropdown-item" href="#"><i class="align-middle me-1" data-feather="pie-chart"></i>
+                        Estadistica</a> --}}
                     <div class="dropdown-divider"></div>
                     <a class="dropdown-item"  href="{{ route('logout') }}" 
                             onclick="event.preventDefault(); document.getElementById('logout-form').submit();">

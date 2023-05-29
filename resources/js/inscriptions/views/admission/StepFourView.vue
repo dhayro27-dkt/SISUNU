@@ -57,6 +57,22 @@
                             <Field type="text" class="form-control" :class="{'is-invalid': errors.post_others}" v-model="data.post_others" name="post_others" id="post_others" placeholder="" />
                             <span class="invalid-feedback">{{ errors.post_others }}</span>
                         </div>
+                        <div class="mb-3 col-md-12">
+                            <label for="studied_university" class="form-label">Esta carrera profesional es su: <span class="isrequired">*</span></label>
+                            <Field as="select"
+                                    class="form-select"
+                                    :class="{'is-invalid': errors.studied_university}"
+                                    v-model="data.studied_university" id="studied_university"
+                                    name="studied_university"
+                            >
+                                <option value="1">PRIMERA CARRERA UNIVERSITARIA</option>
+                                <option value="2">SEGUNDA CARRERA UNIVERSITARIA</option>
+                                <option value="3">TERCERA CARRERA UNIVERSITARIA</option>
+                                <option value="4">CUARTA CARRERA UNIVERSITARIA</option>
+                                <option value="5">QUINTA CARRERA UNIVERSITARIA</option>
+                            </Field>
+                            <span class="invalid-feedback">{{ errors.preparation }}</span>
+                        </div>
                         <template v-if="university_origin == 1">
                             <div class="mb-3 col-md-12">
                                 <label for="university" class="form-label">Universidad de procedencia <span class="isrequired">*</span></label>
@@ -143,6 +159,7 @@ export default {
             university: '',
             university_type: '',
             cycle: '',
+            studied_university: '',
         });
 
         onMounted(() => {
@@ -152,14 +169,15 @@ export default {
 
         const schema = yup.object().shape({
             university_origin: yup.boolean(),
-            headquarter_id: yup.string().required('Seleccione una sede o filial'),
+            headquarter_id: yup.string().required('Seleccione una sede o filial.'),
             cmv_id: yup.string().required('Seleccione una carrera profesional.'),
-            preparation: yup.string().required('El nombre del colegio es obligatorio.'),
+            preparation: yup.string().required('Seleccione una opción.'),
+            studied_university: yup.string().required('Seleccione una opción.'),
             post_unu: yup.string().matches(/^[0-9]+$/, 'Ingrese un número valido.')
-                        .max(1, 'Ingrese un número valido')
+                        .max(1, 'Ingrese un número valido.')
                         .required('Veces que postuló a la UNU es obligatorio.'),
             post_others: yup.string().matches(/^[0-9]+$/, 'Ingrese un número valido.')
-                        .max(1, 'Ingrese un número valido')
+                        .max(1, 'Ingrese un número valido.')
                         .required('Veces que postuló a otras universidades es obligatorio.')
         });
 

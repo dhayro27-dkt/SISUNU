@@ -54,7 +54,11 @@ class InsertTableSeeder extends Seeder
     	PaymentType::insert(config('project.paymentTypes'));
     	PaymentConcept::insert(config('project.paymentConcepts'));
     	Requirement::insert(config('project.requirements'));
-    	Modality::insert(config('project.modalities'));
+
+		foreach(config('project.modalities') as $modality){
+			Modality::create($modality);
+		}
+    	// Modality::insert(config('project.modalities'));
 
 		PaymentEntity::insert(config('json.payment_entities'));
 		Account::insert(config('json.accounts'));

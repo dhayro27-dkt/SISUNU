@@ -29,8 +29,10 @@ class ConvocatoryRequest extends FormRequest
             'end_date' => 'required|date|after_or_equal:start_date',
             'name_resolution_vacants' => ($this->method() === 'PUT' ? ($this->change_file_vacant == 'true' ? 'required' : '') : 'required'),
             'name_resolution_cronogram' => ($this->method() === 'PUT' ? ($this->change_file_cronogram == 'true' ? 'required' : '') : 'required'),
+            'name_resolution_prospect' => ($this->method() === 'PUT' ? ($this->change_file_prospect == 'true' ? 'required' : '') : 'required'),
             'file_vacant' =>  ($this->method() === 'PUT' ? ($this->change_file_vacant == 'true' ? 'required|mimes:pdf|max:2000' : '') : 'required|mimes:pdf|max:2000'),
             'file_cronogram' =>  ($this->method() === 'PUT' ? ($this->change_file_cronogram == 'true' ? 'required|mimes:pdf|max:2000' : '') : 'required|mimes:pdf|max:2000'),
+            'file_prospect' =>  ($this->method() === 'PUT' ? ($this->change_file_prospect == 'true' ? 'required|mimes:pdf|max:2000' : '') : 'required|mimes:pdf|max:2000'),
             'process_id' => 'required',
         ];
     }
@@ -59,6 +61,10 @@ class ConvocatoryRequest extends FormRequest
             'file_cronogram.required' => 'El :attribute es obligatorio',
             'file_cronogram.mimes' => 'El :attribute debe tener extensión .pdf',
             'file_cronogram.max' => 'El :attribute debe pesar máximo 2MB',
+            'name_resolution_prospect.required' => 'El :attribute es obligatorio',
+            'file_prospect.required' => 'El :attribute es obligatorio',
+            'file_prospect.mimes' => 'El :attribute debe tener extensión .pdf',
+            'file_prospect.max' => 'El :attribute debe pesar máximo 2MB',
         ];
     }
 
@@ -78,6 +84,8 @@ class ConvocatoryRequest extends FormRequest
             'file_vacant' => 'archivo',
             'name_resolution_cronogram' => 'número de resolución del cronograma',
             'file_cronogram' => 'archivo',
+            'name_resolution_prospect' => 'número de resolución del prospecto',
+            'file_prospect' => 'archivo',
         ];
     }
 }

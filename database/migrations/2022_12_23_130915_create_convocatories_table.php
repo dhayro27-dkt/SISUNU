@@ -22,6 +22,8 @@ return new class extends Migration
             $table->string('path_resolution_vacants')->nullable();
             $table->string('name_resolution_cronogram', 50)->nullable();
             $table->string('path_resolution_cronogram')->nullable();
+            $table->string('name_resolution_prospect', 50)->nullable();
+            $table->string('path_resolution_prospect')->nullable();
             $table->foreignId('process_id')->constrained();
             $table->foreignId('convocatory_id')->nullable()->constrained(); //en caso de que los postulantes de convocatoria anterior paguen menos
             $table->timestamps();

@@ -10,7 +10,7 @@ class Enrollment extends Model
 {
     use HasFactory;
 
-    protected $fillable = ['code', 'convocatory_modality_id', 'convocatory_modality_place_id', 'convocatory_modality_vacancy_id', 'payment_type_id',
+    protected $fillable = ['code', 'exam_code', 'convocatory_modality_id', 'convocatory_modality_place_id', 'convocatory_modality_vacancy_id', 'payment_type_id',
         'other_modality_id', 'preparation', 'university', 'university_type', 'cycle', 'type', 'file', 'studied_university', 'updated_photo', 'state', 'description', 'person_id'
     ];
 

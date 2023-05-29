@@ -10,6 +10,7 @@
                     <h5 class="card-title mb-0">Estadistica</h5>
                 </div>
                 <div class="card-body">
+                    <div class="text-center">En mantenimiento...</div>
                 </div>
             </div>
         </div>

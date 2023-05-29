@@ -103,7 +103,7 @@ class PhotoController extends Controller
 
         $route = storage_path('app').'/convocatories/'. $convocatory_id;
         if(!file_exists($route)) mkdir($route, 0777, true);
-        $route .= '/photos';
+        $route .= '/fotos';
         if(!file_exists($route)) mkdir($route, 0777, true);
         $route .= '/cepreunu';
         if(!file_exists($route)) mkdir($route, 0777, true);

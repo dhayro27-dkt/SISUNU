@@ -48,6 +48,7 @@ import EnrollmentPostulantEditComponent from "./components/pages/enrollments/Pos
 import EnrollmentPhotosComponent from "./components/pages/enrollments/PhotosComponent.vue";
 import EnrollmentFilesComponent from "./components/pages/enrollments/FilesComponent.vue";
 
+import SettingProfileComponent from "./components/pages/settings/ProfileComponent.vue";
 import SettingUserComponent from "./components/pages/settings/UserComponent.vue";
 import SettingRoleComponent from "./components/pages/settings/RoleComponent.vue";
 // import ExamTypeComponent from "./components/pages/evaluation/ExamTypeComponent.vue";
@@ -103,6 +104,7 @@ app.component('enrollments-postulants-edit', EnrollmentPostulantEditComponent);
 app.component('enrollments-photos', EnrollmentPhotosComponent);
 app.component('enrollments-files', EnrollmentFilesComponent);
 
+app.component('settings-profile', SettingProfileComponent);
 app.component('settings-users', SettingUserComponent);
 app.component('settings-roles', SettingRoleComponent);
 

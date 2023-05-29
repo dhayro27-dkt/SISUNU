@@ -64,249 +64,257 @@ Route::get('/', function () {
 
 Auth::routes();
 
-Route::get('/home', [HomeController::class, 'index'])->name('home.index');
 
-Route::get('/admin', function () {
-    return view('layouts.admin');
+Route::group(['middleware' => ['auth']], function () {
+
+    Route::get('/home', [HomeController::class, 'index'])->name('home.index');
+
+    Route::get('/admin', function () {
+        return view('layouts.admin');
+    });
+
+    Route::get('/registers/places/get-data-enable', [PlaceController::class, 'getDataEnable']);
+    Route::get('/registers/places/alldata', [PlaceController::class, 'getAllData']);
+    Route::get('/registers/places/search', [PlaceController::class, 'search']);
+    Route::resource('/registers/places', PlaceController::class);
+
+    Route::get('/registers/countries/alldata', [CountryController::class, 'getAllData']);
+    Route::get('/registers/countries/allDataEnable', [CountryController::class, 'getDataEnable']);
+    Route::get('/registers/countries/search', [CountryController::class, 'search']);
+    Route::resource('/registers/countries', CountryController::class);
+
+    Route::get('/registers/nationalities/alldata', [NationalityController::class, 'getAllData']);
+    Route::get('/registers/nationalities/allDataEnable', [NationalityController::class, 'getDataEnable']);
+    Route::get('/registers/nationalities/search', [NationalityController::class, 'search']);
+    Route::resource('/registers/nationalities', NationalityController::class);
+
+    Route::get('/registers/foreign-languages/alldata', [ForeignLanguageController::class, 'getAllData']);
+    Route::get('/registers/foreign-languages/getDataEnable', [ForeignLanguageController::class, 'getDataEnable']);
+    Route::get('/registers/foreign-languages/search', [ForeignLanguageController::class, 'search']);
+    Route::resource('/registers/foreign-languages', ForeignLanguageController::class);
+
+    Route::get('/registers/native-languages/alldata', [NativeLanguageController::class, 'getAllData']);
+    Route::get('/registers/native-languages/getDataEnable', [NativeLanguageController::class, 'getDataEnable']);
+    Route::get('/registers/native-languages/search', [NativeLanguageController::class, 'search']);
+    Route::resource('/registers/native-languages', NativeLanguageController::class);
+
+    Route::get('/ubigeos/{typeubigeo}/relations', [UbigeoController::class, 'relations']);
+    Route::get('/registers/{typeubigeo}/ubigeos/alldata', [UbigeoController::class, 'getAllData']);
+    Route::post('/registers/{typeubigeo}/ubigeos/search', [UbigeoController::class, 'search']);
+    Route::resource('/registers/{typeubigeo}/ubigeos', UbigeoController::class);
+
+    Route::get('/registers/school-types/alldata', [SchoolTypeController::class, 'allData']);
+
+    Route::get('/registers/schools/alldata', [SchoolController::class, 'getAllData']);
+    Route::get('/registers/schools/allDataEnable', [SchoolController::class, 'getAllDataEnable']);
+    Route::post('/registers/schools/search', [SchoolController::class, 'search']);
+    Route::resource('/registers/schools', SchoolController::class);
+
+    Route::get('/registers/questions/alldata', [QuestionController::class, 'getAllData']);
+    Route::get('/registers/questions/all-data-for-production', [QuestionController::class, 'getAllDataforProduction']);
+    Route::get('/registers/questions/{question_id}/all-data-not-published', [QuestionController::class, 'getAllDataNotPublished']);
+    Route::post('/registers/questions/search', [QuestionController::class, 'search']);
+    Route::resource('/registers/questions', QuestionController::class);
+
+    Route::get('/registers/questions/{question}/alternatives', [AlternativeController::class, 'index']);
+    Route::post('/registers/questions/alternatives/store', [AlternativeController::class, 'store']);
+    Route::put('/registers/questions/alternatives/{alternative}/update', [AlternativeController::class, 'update']);
+    Route::delete('/registers/questions/alternatives/{alternative}/delete', [AlternativeController::class, 'destroy']);
+    Route::get('/registers/questions/{question_id}/alternatives/alldata', [AlternativeController::class, 'getAllData']);
+    Route::post('/registers/questions/alternatives/search', [AlternativeController::class, 'search']);
+
+    Route::get('/registers/requirements/alldata', [RequirementController::class, 'getAllData']);
+    Route::get('/registers/requirements/search', [RequirementController::class, 'search']);
+    Route::resource('/registers/requirements', RequirementController::class);
+
+    Route::get('/registers/payment-types/alldata', [PaymentTypeController::class, 'getAllData']);
+    Route::get('/registers/payment-types/search', [PaymentTypeController::class, 'search']);
+    Route::resource('/registers/payment-types', PaymentTypeController::class);
+
+    Route::get('/registers/modalities/alldata', [ModalityController::class, 'getAllData']);
+    Route::post('/registers/modalities/search', [ModalityController::class, 'search']);
+    Route::resource('/registers/modalities', ModalityController::class);
+
+    Route::get('/registers/modalities/{modality}/requirements', [ModalityRequirementController::class, 'index']);
+    Route::post('/registers/modalities/{modality}/requirements/store', [ModalityRequirementController::class, 'store']);
+    Route::put('/registers/modalities/{modality}/requirements/{requirement}/update', [ModalityRequirementController::class, 'update']);
+    Route::delete('/registers/modalities/{modality}/requirements/{requirement}/delete', [ModalityRequirementController::class, 'destroy']);
+    Route::get('/registers/modalities/{modality}/requirements/alldata', [ModalityRequirementController::class, 'getAllData']);
+    Route::get('/registers/modalities/{modality}/requirements/get-activated-requirements', [ModalityRequirementController::class, 'getActivedRequirements']);
+    Route::post('/registers/modalities/{modality}/requirements/search', [ModalityRequirementController::class, 'search']);
+
+    Route::get('/registers/modalities/{modality}/payment-types', [ModalityPaymentTypeController::class, 'index']);
+    Route::post('/registers/modalities/{modality}/payment-types/store', [ModalityPaymentTypeController::class, 'store']);
+    Route::put('/registers/modalities/{modality}/payment-types/{requirement}/update', [ModalityPaymentTypeController::class, 'update']);
+    Route::delete('/registers/modalities/{modality}/payment-types/{requirement}/delete', [ModalityPaymentTypeController::class, 'destroy']);
+    Route::get('/registers/modalities/{modality}/payment-types/alldata', [ModalityPaymentTypeController::class, 'getAllData']);
+    Route::get('/registers/modalities/{modality}/payment-types/alldataenabled', [ModalityPaymentTypeController::class, 'getAllDataEnabled']);
+    Route::get('/registers/modalities/{modality}/payment-types/get-activated-payment-types', [ModalityPaymentTypeController::class, 'getActivedPaymentTypes']);
+    Route::post('/registers/modalities/{modality}/payment-types/search', [ModalityPaymentTypeController::class, 'search']);
+
+    Route::get('/registers/areas/alldata', [AreaController::class, 'getAllData']);
+    Route::post('/registers/areas/search', [AreaController::class, 'search']);
+    Route::resource('/registers/areas', AreaController::class);
+
+    Route::get('/registers/areas/{area}/careers', [CareerController::class, 'index']);
+    Route::post('/registers/areas/careers/store', [CareerController::class, 'store']);
+    Route::put('/registers/areas/careers/{career}/update', [CareerController::class, 'update']);
+    Route::delete('/registers/areas/careers/{career}/delete', [CareerController::class, 'destroy']);
+    Route::get('/registers/areas/{area_id}/careers/alldata', [CareerController::class, 'getAllData']);
+    Route::post('/registers/areas/careers/search', [CareerController::class, 'search']);
+
+    Route::get('/registers/headquarters/alldata', [HeadquarterController::class, 'getAllData']);
+    Route::post('/registers/headquarters/search', [HeadquarterController::class, 'search']);
+    Route::get('/registers/headquarters', [HeadquarterController::class, 'index'])->name('headquarters.index');
+    Route::post('/registers/headquarters', [HeadquarterController::class, 'store']);
+    Route::get('/registers/headquarters/{headquarter}', [HeadquarterController::class, 'show']);
+    Route::put('/registers/headquarters/{headquarter}', [HeadquarterController::class, 'update']);
+    Route::delete('/registers/headquarters/{headquarter}', [HeadquarterController::class, 'destroy']);
+
+    Route::get('/registers/headquarters/{headquarter}/careers', [CareerHeadquarterController::class, 'index']);
+    Route::post('/registers/headquarters/{headquarter}/careers/store', [CareerHeadquarterController::class, 'store']);
+    Route::put('/registers/headquarters/{headquarter}/careers/{requirement}/update', [CareerHeadquarterController::class, 'update']);
+    Route::delete('/registers/headquarters/{headquarter}/careers/{requirement}/delete', [CareerHeadquarterController::class, 'destroy']);
+    Route::get('/registers/headquarters/{headquarter}/careers/alldata', [CareerHeadquarterController::class, 'getAllData']);
+    Route::get('/registers/headquarters/{headquarter}/careers/get-activated-careers', [CareerHeadquarterController::class, 'getActivedCareers']);
+    Route::post('/registers/headquarters/{headquarter}/careers/search', [CareerHeadquarterController::class, 'search']);
+
+    Route::get('/registers/document-types/getDataEnable', [DocumentTypeController::class, 'getDataEnable']);
+    Route::get('/registers/document-types/alldata', [DocumentTypeController::class, 'getAllData']);
+    Route::post('/registers/document-types/search', [DocumentTypeController::class, 'search']);
+    Route::resource('/registers/document-types', DocumentTypeController::class);
+
+    Route::get('/registers/disabilities/get-data-enable', [DisabilityController::class, 'getDataEnable']);
+    Route::get('/registers/disabilities/alldata', [DisabilityController::class, 'getAllData']);
+    Route::get('/registers/disabilities/search', [DisabilityController::class, 'search']);
+    Route::resource('/registers/disabilities', DisabilityController::class);
+
+    Route::get('/payments/payment-concepts/getDataEnable', [PaymentConceptController::class, 'getDataEnable']);
+    Route::get('/payments/payment-concepts/alldata', [PaymentConceptController::class, 'getAllData']);
+    Route::post('/payments/payment-concepts/search', [PaymentConceptController::class, 'search']);
+    Route::resource('/payments/payment-concepts', PaymentConceptController::class);
+
+    Route::get('/payments/payment-entities/get-accounts-actived', [PaymentEntityController::class, 'getPaymentEntitiesWithAccounts']);
+    Route::get('/payments/payment-entities/alldata', [PaymentEntityController::class, 'getAllData']);
+    Route::post('/payments/payment-entities/search', [PaymentEntityController::class, 'search']);
+    Route::resource('/payments/payment-entities', PaymentEntityController::class);
+
+    Route::get('/payments/payment-entities/{payment_entity}/accounts', [AccountController::class, 'index']);
+    Route::post('/payments/payment-entities/accounts/store', [AccountController::class, 'store']);
+    Route::put('/payments/payment-entities/accounts/{account}/update', [AccountController::class, 'update']);
+    Route::delete('/payments/payment-entities/accounts/{account}/delete', [AccountController::class, 'destroy']);
+    Route::get('/payments/payment-entities/{payment_entity_id}/accounts/alldata', [AccountController::class, 'getAllData']);
+    Route::post('/payments/payment-entities/accounts/search', [AccountController::class, 'search']);
+
+    Route::get('/payments/collections', [CollectionController::class, 'index'])->name('collections.index');
+    Route::post('/payments/collections/search', [CollectionController::class, 'search']);
+    Route::get('/payments/collections/alldata', [CollectionController::class, 'getAllData']);
+    Route::post('/payments/collections', [CollectionController::class, 'store']);
+    Route::get('/payments/collections/{collection}/getFile', [CollectionController::class, 'getFile']);
+    Route::delete('/payments/collections/{collection}', [CollectionController::class, 'destroy']);
+
+    Route::post('/payments/collections/collection-details/alldata', [CollectionDetailController::class, 'getAllData']);
+    Route::post('/payments/collections/collection-details/{collection_detail}/disable', [CollectionDetailController::class, 'disable']);
+
+    Route::get('/payments/deposits/alldata', [DepositController::class, 'getAllData']);
+    Route::post('/payments/deposits/search', [DepositController::class, 'search']);
+    Route::resource('/payments/deposits', DepositController::class);
+
+    Route::get('/opening/processes/alldata', [ProcessController::class, 'getAllData']);
+    Route::get('/opening/processes/getDataEnable', [ProcessController::class, 'getDataEnable']);
+    Route::post('/opening/processes/search', [ProcessController::class, 'search']);
+    Route::get('/opening/processes/vacants/{process}/pdf', [ProcessController::class, 'getVacantsPdf'])->name('process.pdf_vacants');
+    Route::resource('/opening/processes', ProcessController::class);
+
+    Route::get('/opening/processes/{id}/modalities', [ProcessVacancyController::class, 'getModalities']);
+    Route::get('/opening/processes/vacancies/export-format', [ProcessVacancyController::class, 'downloadExcel']);
+    Route::post('/opening/processes/{process}/vacancies/upload', [ProcessVacancyController::class, 'upload']);
+    Route::get('/opening/processes/{process}/vacancies', [ProcessVacancyController::class, 'index'])->name('process_vacancies.index');
+    Route::get('/opening/processes/{process}/vacancies/alldata', [ProcessVacancyController::class, 'vacancies']);
+    Route::post('/opening/processes/{process}/vacancies', [ProcessVacancyController::class, 'store']);
+    Route::delete('/opening/processes/{process}/vacancies', [ProcessVacancyController::class, 'destroy']);
+
+    Route::get('/opening/convocatories/getDataEnable', [ConvocatoryController::class, 'getDataEnable']);
+    Route::get('/opening/convocatories/{id}/settings', [ConvocatoryController::class, 'settings'])->name('convocatory.settings');
+    Route::get('/opening/convocatories/{convocatory}/pdf/{type}', [ConvocatoryController::class, 'getPdf'])->name('convocatory.pdf');
+    Route::get('/opening/convocatories/alldata', [ConvocatoryController::class, 'getAllData']);
+    Route::post('/opening/convocatories/search', [ConvocatoryController::class, 'search']);
+    Route::resource('/opening/convocatories', ConvocatoryController::class);
+
+    Route::post('/opening/convocatories/{id}/modalities/', [ConvocatoryModalityController::class, 'store'])->name('convocatory_modalities.store');
+    Route::get('/opening/convocatories/{id}/getmodalities', [ConvocatoryModalityController::class, 'getModality']);
+    Route::put('/opening/convocatories/modalities/{convocatory_modality}/', [ConvocatoryModalityController::class, 'update'])->name('convocatory_modalities.update');
+    Route::get('/opening/convocatories/{id}/modalities/alldata', [ConvocatoryModalityController::class, 'getAllData']);
+    Route::get('/opening/convocatories/{id}/modalities/alldataenable', [ConvocatoryModalityController::class, 'getAllDataEnable']);
+
+    Route::get('/opening/convocatories/modalities/{id}/places/alldata', [ConvocatoryModalityPlaceController::class, 'getAllData']);
+    Route::post('/opening/convocatories/modalities/places', [ConvocatoryModalityPlaceController::class, 'store']);
+    Route::put('/opening/convocatories/modalities/{convocatory_modality_place}/places', [ConvocatoryModalityPlaceController::class, 'update']);
+    Route::delete('/opening/convocatories/modalities/{convocatory_modality_place}/places', [ConvocatoryModalityPlaceController::class, 'destroy']);
+
+    Route::post('/opening/processes/modality/vacancies/getalldata', [ConvocatoryModalityVacancyController::class, 'vacanciesByModality']);
+    Route::post('/opening/convocatories/modalities/{convocatory_modality}/vacancies', [ConvocatoryModalityVacancyController::class, 'store']);
+
+    Route::get('/opening/convocatories/modalities/{convocatory_modality}/petitioners/alldata', [ConvocatoryModalityPetitionerController::class, 'getAllData']);
+    Route::post('/opening/convocatories/modalities/{id}/petitioners/search', [ConvocatoryModalityPetitionerController::class, 'search']);
+    Route::post('/opening/convocatories/modalities/petitioners/store', [ConvocatoryModalityPetitionerController::class, 'store']);
+    Route::put('/opening/convocatories/modalities/petitioners/{petitioner}/update', [ConvocatoryModalityPetitionerController::class, 'update']);
+    Route::delete('/opening/convocatories/modalities/petitioners/{petitioner}/destroy', [ConvocatoryModalityPetitionerController::class, 'destroy']);
+
+    Route::post('/opening/cepreunu/{convocatory_id}/store', [CepreunuEnrollmentController::class, 'store']);
+    Route::get('/opening/cepreunu/{convocatory_id}/export-format', [CepreunuEnrollmentController::class, 'downloadExcel']);
+    Route::get('/opening/cepreunu/convocatory', [CepreunuEnrollmentController::class, 'index'])->name('cepreunu.index');
+    Route::get('/opening/cepreunu/{convocatory_id}/getAllData', [CepreunuEnrollmentController::class, 'getAllData']);
+
+    Route::get('/opening/photos/{person}/show', [PhotoController::class, 'show'])->name('photos.show');
+    Route::get('/opening/photos/{name_img}/show-temporary', [PhotoController::class, 'showTemporary']);
+    Route::get('/opening/photos', [PhotoController::class, 'index'])->name('photos.index');
+    Route::get('/opening/photos/lists', [PhotoController::class, 'getPhotoList'])->name('photos.lists');
+    Route::post('/opening/photos/upload', [PhotoController::class, 'upload'])->name('photos.upload');
+    Route::post('/opening/photos/{convocatory_id}/store', [PhotoController::class, 'store'])->name('photos.store');
+
+    Route::get('/enrollments/postulants', [PostulantEnrollmentController::class, 'index'])->name('enrollments_postulants.index');
+    Route::post('/enrollments/postulants/searchdata', [PostulantEnrollmentController::class, 'search']);
+    Route::post('/enrollments/postulants/update-enrollment', [PostulantEnrollmentController::class, 'updateEnrollment']);
+    Route::post('/enrollments/postulants/update-career', [PostulantEnrollmentController::class, 'updateCareer']);
+    Route::post('/enrollments/postulants/deposit/delete', [PostulantEnrollmentController::class, 'deleteDeposit']);
+    Route::post('/enrollments/postulants/update-person', [PostulantEnrollmentController::class, 'updatePerson']);
+    Route::post('/enrollments/postulants/{enrollment_id}/store-deposits', [PostulantEnrollmentController::class, 'storeDeposit']);
+    Route::get('/enrollments/postulants/{enrollment_id}/edit', [PostulantEnrollmentController::class, 'edit'])->name('enrollments_postulants.edit');
+    Route::get('/enrollments/postulants/{enrollment_id}/view', [PostulantEnrollmentController::class, 'viewEnrollment']);
+    Route::get('/enrollments/postulants/{enrollment_id}/show', [PostulantEnrollmentController::class, 'show']);
+    Route::get('/enrollments/postulants/{enrollment_id}/show-career', [PostulantEnrollmentController::class, 'getDataCareer']);
+    Route::get('/enrollments/postulants/{enrollment_id}/show-enrollment', [PostulantEnrollmentController::class, 'getDataEnrollment']);
+    Route::get('/enrollments/postulants/{enrollment_id}/show-person', [PostulantEnrollmentController::class, 'getDataPerson']);
+    Route::get('/enrollments/postulants/{enrollment_id}/get-deposits', [PostulantEnrollmentController::class, 'getDataDeposits']);
+    Route::get('/enrollments/postulants/{process}/getalldata', [PostulantEnrollmentController::class, 'getDataInscriptions']);
+
+    Route::get('/enrollments/forms/postulants', [EnrollmentFormController::class, 'index'])->name('enrollment-form.index');
+    Route::get('/enrollments/forms/get-missing-file', [EnrollmentFormController::class, 'getMissingFile'])->name('enrollment-form.getmissing');
+    Route::post('/enrollments/forms/upload', [EnrollmentFormController::class, 'upload'])->name('enrollment-form.upload');
+    Route::delete('/enrollments/forms/{enrollment}/delete', [EnrollmentFormController::class, 'destroy'])->name('enrollment-form.delete');
+    Route::get('/enrollments/forms/{code}', [EnrollmentFormController::class, 'enrollment'])->name('enrollment.form');
+
+    Route::get('/settings/users/alldata', [UserController::class, 'getAllData']);
+    Route::post('/settings/users/search', [UserController::class, 'search']);
+    Route::get('/settings/users/profile', [UserController::class, 'profile'])->name('user.profile');
+    Route::put('/settings/users/profile/{user}/update', [UserController::class, 'updateProfile'])->name('user.profile.update');
+    Route::put('/settings/users/profile/{user}/update-password', [UserController::class, 'updatePassword']);
+    Route::resource('/settings/users', UserController::class);
+
+    Route::get('/settings/roles/alldata', [RoleController::class, 'getAllData']);
+    Route::get('/settings/roles/allDataEnable', [RoleController::class, 'getDataEnable']);
+    Route::post('/settings/roles/search', [RoleController::class, 'search']);
+    Route::resource('/settings/roles', RoleController::class);
+
+    Route::get('/settings/permissions/allDataEnable', [PermissionController::class, 'getDataEnable']);
+
+    /* ================ EVALUACIÓN ================ */
+    Route::get('/evaluation/exams-types', [ExamTypesController::class, 'index'])->name('exam-types.index');
+
+    Route::get('/evaluation/exams/settings', [ExamSettingsController::class, 'settings'])->name('exam.settings');
+
 });
-
-Route::get('/registers/places/get-data-enable', [PlaceController::class, 'getDataEnable']);
-Route::get('/registers/places/alldata', [PlaceController::class, 'getAllData']);
-Route::get('/registers/places/search', [PlaceController::class, 'search']);
-Route::resource('/registers/places', PlaceController::class);
-
-Route::get('/registers/countries/alldata', [CountryController::class, 'getAllData']);
-Route::get('/registers/countries/allDataEnable', [CountryController::class, 'getDataEnable']);
-Route::get('/registers/countries/search', [CountryController::class, 'search']);
-Route::resource('/registers/countries', CountryController::class);
-
-Route::get('/registers/nationalities/alldata', [NationalityController::class, 'getAllData']);
-Route::get('/registers/nationalities/allDataEnable', [NationalityController::class, 'getDataEnable']);
-Route::get('/registers/nationalities/search', [NationalityController::class, 'search']);
-Route::resource('/registers/nationalities', NationalityController::class);
-
-Route::get('/registers/foreign-languages/alldata', [ForeignLanguageController::class, 'getAllData']);
-Route::get('/registers/foreign-languages/getDataEnable', [ForeignLanguageController::class, 'getDataEnable']);
-Route::get('/registers/foreign-languages/search', [ForeignLanguageController::class, 'search']);
-Route::resource('/registers/foreign-languages', ForeignLanguageController::class);
-
-Route::get('/registers/native-languages/alldata', [NativeLanguageController::class, 'getAllData']);
-Route::get('/registers/native-languages/getDataEnable', [NativeLanguageController::class, 'getDataEnable']);
-Route::get('/registers/native-languages/search', [NativeLanguageController::class, 'search']);
-Route::resource('/registers/native-languages', NativeLanguageController::class);
-
-Route::get('/ubigeos/{typeubigeo}/relations', [UbigeoController::class, 'relations']);
-Route::get('/registers/{typeubigeo}/ubigeos/alldata', [UbigeoController::class, 'getAllData']);
-Route::post('/registers/{typeubigeo}/ubigeos/search', [UbigeoController::class, 'search']);
-Route::resource('/registers/{typeubigeo}/ubigeos', UbigeoController::class);
-
-Route::get('/registers/school-types/alldata', [SchoolTypeController::class, 'allData']);
-
-Route::get('/registers/schools/alldata', [SchoolController::class, 'getAllData']);
-Route::get('/registers/schools/allDataEnable', [SchoolController::class, 'getAllDataEnable']);
-Route::post('/registers/schools/search', [SchoolController::class, 'search']);
-Route::resource('/registers/schools', SchoolController::class);
-
-Route::get('/registers/questions/alldata', [QuestionController::class, 'getAllData']);
-Route::get('/registers/questions/all-data-for-production', [QuestionController::class, 'getAllDataforProduction']);
-Route::get('/registers/questions/{question_id}/all-data-not-published', [QuestionController::class, 'getAllDataNotPublished']);
-Route::post('/registers/questions/search', [QuestionController::class, 'search']);
-Route::resource('/registers/questions', QuestionController::class);
-
-Route::get('/registers/questions/{question}/alternatives', [AlternativeController::class, 'index']);
-Route::post('/registers/questions/alternatives/store', [AlternativeController::class, 'store']);
-Route::put('/registers/questions/alternatives/{alternative}/update', [AlternativeController::class, 'update']);
-Route::delete('/registers/questions/alternatives/{alternative}/delete', [AlternativeController::class, 'destroy']);
-Route::get('/registers/questions/{question_id}/alternatives/alldata', [AlternativeController::class, 'getAllData']);
-Route::post('/registers/questions/alternatives/search', [AlternativeController::class, 'search']);
-
-Route::get('/registers/requirements/alldata', [RequirementController::class, 'getAllData']);
-Route::get('/registers/requirements/search', [RequirementController::class, 'search']);
-Route::resource('/registers/requirements', RequirementController::class);
-
-Route::get('/registers/payment-types/alldata', [PaymentTypeController::class, 'getAllData']);
-Route::get('/registers/payment-types/search', [PaymentTypeController::class, 'search']);
-Route::resource('/registers/payment-types', PaymentTypeController::class);
-
-Route::get('/registers/modalities/alldata', [ModalityController::class, 'getAllData']);
-Route::post('/registers/modalities/search', [ModalityController::class, 'search']);
-Route::resource('/registers/modalities', ModalityController::class);
-
-Route::get('/registers/modalities/{modality}/requirements', [ModalityRequirementController::class, 'index']);
-Route::post('/registers/modalities/{modality}/requirements/store', [ModalityRequirementController::class, 'store']);
-Route::put('/registers/modalities/{modality}/requirements/{requirement}/update', [ModalityRequirementController::class, 'update']);
-Route::delete('/registers/modalities/{modality}/requirements/{requirement}/delete', [ModalityRequirementController::class, 'destroy']);
-Route::get('/registers/modalities/{modality}/requirements/alldata', [ModalityRequirementController::class, 'getAllData']);
-Route::get('/registers/modalities/{modality}/requirements/get-activated-requirements', [ModalityRequirementController::class, 'getActivedRequirements']);
-Route::post('/registers/modalities/{modality}/requirements/search', [ModalityRequirementController::class, 'search']);
-
-Route::get('/registers/modalities/{modality}/payment-types', [ModalityPaymentTypeController::class, 'index']);
-Route::post('/registers/modalities/{modality}/payment-types/store', [ModalityPaymentTypeController::class, 'store']);
-Route::put('/registers/modalities/{modality}/payment-types/{requirement}/update', [ModalityPaymentTypeController::class, 'update']);
-Route::delete('/registers/modalities/{modality}/payment-types/{requirement}/delete', [ModalityPaymentTypeController::class, 'destroy']);
-Route::get('/registers/modalities/{modality}/payment-types/alldata', [ModalityPaymentTypeController::class, 'getAllData']);
-Route::get('/registers/modalities/{modality}/payment-types/alldataenabled', [ModalityPaymentTypeController::class, 'getAllDataEnabled']);
-Route::get('/registers/modalities/{modality}/payment-types/get-activated-payment-types', [ModalityPaymentTypeController::class, 'getActivedPaymentTypes']);
-Route::post('/registers/modalities/{modality}/payment-types/search', [ModalityPaymentTypeController::class, 'search']);
-
-Route::get('/registers/areas/alldata', [AreaController::class, 'getAllData']);
-Route::post('/registers/areas/search', [AreaController::class, 'search']);
-Route::resource('/registers/areas', AreaController::class);
-
-Route::get('/registers/areas/{area}/careers', [CareerController::class, 'index']);
-Route::post('/registers/areas/careers/store', [CareerController::class, 'store']);
-Route::put('/registers/areas/careers/{career}/update', [CareerController::class, 'update']);
-Route::delete('/registers/areas/careers/{career}/delete', [CareerController::class, 'destroy']);
-Route::get('/registers/areas/{area_id}/careers/alldata', [CareerController::class, 'getAllData']);
-Route::post('/registers/areas/careers/search', [CareerController::class, 'search']);
-
-Route::get('/registers/headquarters/alldata', [HeadquarterController::class, 'getAllData']);
-Route::post('/registers/headquarters/search', [HeadquarterController::class, 'search']);
-Route::get('/registers/headquarters', [HeadquarterController::class, 'index'])->name('headquarters.index');
-Route::post('/registers/headquarters', [HeadquarterController::class, 'store']);
-Route::get('/registers/headquarters/{headquarter}', [HeadquarterController::class, 'show']);
-Route::put('/registers/headquarters/{headquarter}', [HeadquarterController::class, 'update']);
-Route::delete('/registers/headquarters/{headquarter}', [HeadquarterController::class, 'destroy']);
-
-Route::get('/registers/headquarters/{headquarter}/careers', [CareerHeadquarterController::class, 'index']);
-Route::post('/registers/headquarters/{headquarter}/careers/store', [CareerHeadquarterController::class, 'store']);
-Route::put('/registers/headquarters/{headquarter}/careers/{requirement}/update', [CareerHeadquarterController::class, 'update']);
-Route::delete('/registers/headquarters/{headquarter}/careers/{requirement}/delete', [CareerHeadquarterController::class, 'destroy']);
-Route::get('/registers/headquarters/{headquarter}/careers/alldata', [CareerHeadquarterController::class, 'getAllData']);
-Route::get('/registers/headquarters/{headquarter}/careers/get-activated-careers', [CareerHeadquarterController::class, 'getActivedCareers']);
-Route::post('/registers/headquarters/{headquarter}/careers/search', [CareerHeadquarterController::class, 'search']);
-
-Route::get('/registers/document-types/getDataEnable', [DocumentTypeController::class, 'getDataEnable']);
-Route::get('/registers/document-types/alldata', [DocumentTypeController::class, 'getAllData']);
-Route::post('/registers/document-types/search', [DocumentTypeController::class, 'search']);
-Route::resource('/registers/document-types', DocumentTypeController::class);
-
-Route::get('/registers/disabilities/get-data-enable', [DisabilityController::class, 'getDataEnable']);
-Route::get('/registers/disabilities/alldata', [DisabilityController::class, 'getAllData']);
-Route::get('/registers/disabilities/search', [DisabilityController::class, 'search']);
-Route::resource('/registers/disabilities', DisabilityController::class);
-
-Route::get('/payments/payment-concepts/getDataEnable', [PaymentConceptController::class, 'getDataEnable']);
-Route::get('/payments/payment-concepts/alldata', [PaymentConceptController::class, 'getAllData']);
-Route::post('/payments/payment-concepts/search', [PaymentConceptController::class, 'search']);
-Route::resource('/payments/payment-concepts', PaymentConceptController::class);
-
-Route::get('/payments/payment-entities/get-accounts-actived', [PaymentEntityController::class, 'getPaymentEntitiesWithAccounts']);
-Route::get('/payments/payment-entities/alldata', [PaymentEntityController::class, 'getAllData']);
-Route::post('/payments/payment-entities/search', [PaymentEntityController::class, 'search']);
-Route::resource('/payments/payment-entities', PaymentEntityController::class);
-
-Route::get('/payments/payment-entities/{payment_entity}/accounts', [AccountController::class, 'index']);
-Route::post('/payments/payment-entities/accounts/store', [AccountController::class, 'store']);
-Route::put('/payments/payment-entities/accounts/{account}/update', [AccountController::class, 'update']);
-Route::delete('/payments/payment-entities/accounts/{account}/delete', [AccountController::class, 'destroy']);
-Route::get('/payments/payment-entities/{payment_entity_id}/accounts/alldata', [AccountController::class, 'getAllData']);
-Route::post('/payments/payment-entities/accounts/search', [AccountController::class, 'search']);
-
-Route::get('/payments/collections', [CollectionController::class, 'index'])->name('collections.index');
-Route::post('/payments/collections/search', [CollectionController::class, 'search']);
-Route::get('/payments/collections/alldata', [CollectionController::class, 'getAllData']);
-Route::post('/payments/collections', [CollectionController::class, 'store']);
-Route::get('/payments/collections/{collection}/getFile', [CollectionController::class, 'getFile']);
-Route::delete('/payments/collections/{collection}', [CollectionController::class, 'destroy']);
-
-Route::post('/payments/collections/collection-details/alldata', [CollectionDetailController::class, 'getAllData']);
-Route::post('/payments/collections/collection-details/{collection_detail}/disable', [CollectionDetailController::class, 'disable']);
-
-Route::get('/payments/deposits/alldata', [DepositController::class, 'getAllData']);
-Route::post('/payments/deposits/search', [DepositController::class, 'search']);
-Route::resource('/payments/deposits', DepositController::class);
-
-Route::get('/opening/processes/alldata', [ProcessController::class, 'getAllData']);
-Route::get('/opening/processes/getDataEnable', [ProcessController::class, 'getDataEnable']);
-Route::post('/opening/processes/search', [ProcessController::class, 'search']);
-Route::get('/opening/processes/vacants/{process}/pdf', [ProcessController::class, 'getVacantsPdf'])->name('process.pdf_vacants');
-Route::resource('/opening/processes', ProcessController::class);
-
-Route::get('/opening/processes/{id}/modalities', [ProcessVacancyController::class, 'getModalities']);
-Route::get('/opening/processes/vacancies/export-format', [ProcessVacancyController::class, 'downloadExcel']);
-Route::post('/opening/processes/{process}/vacancies/upload', [ProcessVacancyController::class, 'upload']);
-Route::get('/opening/processes/{process}/vacancies', [ProcessVacancyController::class, 'index'])->name('process_vacancies.index');
-Route::get('/opening/processes/{process}/vacancies/alldata', [ProcessVacancyController::class, 'vacancies']);
-Route::post('/opening/processes/{process}/vacancies', [ProcessVacancyController::class, 'store']);
-Route::delete('/opening/processes/{process}/vacancies', [ProcessVacancyController::class, 'destroy']);
-
-Route::get('/opening/convocatories/getDataEnable', [ConvocatoryController::class, 'getDataEnable']);
-Route::get('/opening/convocatories/{id}/settings', [ConvocatoryController::class, 'settings'])->name('convocatory.settings');
-Route::get('/opening/convocatories/{convocatory}/pdf/{type}', [ConvocatoryController::class, 'getPdf'])->name('convocatory.pdf');
-Route::get('/opening/convocatories/alldata', [ConvocatoryController::class, 'getAllData']);
-Route::post('/opening/convocatories/search', [ConvocatoryController::class, 'search']);
-Route::resource('/opening/convocatories', ConvocatoryController::class);
-
-Route::post('/opening/convocatories/{id}/modalities/', [ConvocatoryModalityController::class, 'store'])->name('convocatory_modalities.store');
-Route::get('/opening/convocatories/{id}/getmodalities', [ConvocatoryModalityController::class, 'getModality']);
-Route::put('/opening/convocatories/modalities/{convocatory_modality}/', [ConvocatoryModalityController::class, 'update'])->name('convocatory_modalities.update');
-Route::get('/opening/convocatories/{id}/modalities/alldata', [ConvocatoryModalityController::class, 'getAllData']);
-Route::get('/opening/convocatories/{id}/modalities/alldataenable', [ConvocatoryModalityController::class, 'getAllDataEnable']);
-
-Route::get('/opening/convocatories/modalities/{id}/places/alldata', [ConvocatoryModalityPlaceController::class, 'getAllData']);
-Route::post('/opening/convocatories/modalities/places', [ConvocatoryModalityPlaceController::class, 'store']);
-Route::put('/opening/convocatories/modalities/{convocatory_modality_place}/places', [ConvocatoryModalityPlaceController::class, 'update']);
-Route::delete('/opening/convocatories/modalities/{convocatory_modality_place}/places', [ConvocatoryModalityPlaceController::class, 'destroy']);
-
-Route::post('/opening/processes/modality/vacancies/getalldata', [ConvocatoryModalityVacancyController::class, 'vacanciesByModality']);
-Route::post('/opening/convocatories/modalities/{convocatory_modality}/vacancies', [ConvocatoryModalityVacancyController::class, 'store']);
-
-Route::get('/opening/convocatories/modalities/{convocatory_modality}/petitioners/alldata', [ConvocatoryModalityPetitionerController::class, 'getAllData']);
-Route::post('/opening/convocatories/modalities/{id}/petitioners/search', [ConvocatoryModalityPetitionerController::class, 'search']);
-Route::post('/opening/convocatories/modalities/petitioners/store', [ConvocatoryModalityPetitionerController::class, 'store']);
-Route::put('/opening/convocatories/modalities/petitioners/{petitioner}/update', [ConvocatoryModalityPetitionerController::class, 'update']);
-Route::delete('/opening/convocatories/modalities/petitioners/{petitioner}/destroy', [ConvocatoryModalityPetitionerController::class, 'destroy']);
-
-Route::post('/opening/cepreunu/{convocatory_id}/store', [CepreunuEnrollmentController::class, 'store']);
-Route::get('/opening/cepreunu/{convocatory_id}/export-format', [CepreunuEnrollmentController::class, 'downloadExcel']);
-Route::get('/opening/cepreunu/convocatory', [CepreunuEnrollmentController::class, 'index'])->name('cepreunu.index');
-Route::get('/opening/cepreunu/{convocatory_id}/getAllData', [CepreunuEnrollmentController::class, 'getAllData']);
-
-Route::get('/opening/photos/{person}/show', [PhotoController::class, 'show'])->name('photos.show');
-Route::get('/opening/photos/{name_img}/show-temporary', [PhotoController::class, 'showTemporary']);
-Route::get('/opening/photos', [PhotoController::class, 'index'])->name('photos.index');
-Route::get('/opening/photos/lists', [PhotoController::class, 'getPhotoList'])->name('photos.lists');
-Route::post('/opening/photos/upload', [PhotoController::class, 'upload'])->name('photos.upload');
-Route::post('/opening/photos/{convocatory_id}/store', [PhotoController::class, 'store'])->name('photos.store');
-
-Route::get('/enrollments/postulants', [PostulantEnrollmentController::class, 'index'])->name('enrollments_postulants.index');
-Route::post('/enrollments/postulants/searchdata', [PostulantEnrollmentController::class, 'search']);
-Route::post('/enrollments/postulants/update-enrollment', [PostulantEnrollmentController::class, 'updateEnrollment']);
-Route::post('/enrollments/postulants/update-career', [PostulantEnrollmentController::class, 'updateCareer']);
-Route::post('/enrollments/postulants/deposit/delete', [PostulantEnrollmentController::class, 'deleteDeposit']);
-Route::post('/enrollments/postulants/update-person', [PostulantEnrollmentController::class, 'updatePerson']);
-Route::post('/enrollments/postulants/{enrollment_id}/store-deposits', [PostulantEnrollmentController::class, 'storeDeposit']);
-Route::get('/enrollments/postulants/{enrollment_id}/edit', [PostulantEnrollmentController::class, 'edit'])->name('enrollments_postulants.edit');
-Route::get('/enrollments/postulants/{enrollment_id}/view', [PostulantEnrollmentController::class, 'viewEnrollment']);
-Route::get('/enrollments/postulants/{enrollment_id}/show', [PostulantEnrollmentController::class, 'show']);
-Route::get('/enrollments/postulants/{enrollment_id}/show-career', [PostulantEnrollmentController::class, 'getDataCareer']);
-Route::get('/enrollments/postulants/{enrollment_id}/show-enrollment', [PostulantEnrollmentController::class, 'getDataEnrollment']);
-Route::get('/enrollments/postulants/{enrollment_id}/show-person', [PostulantEnrollmentController::class, 'getDataPerson']);
-Route::get('/enrollments/postulants/{enrollment_id}/get-deposits', [PostulantEnrollmentController::class, 'getDataDeposits']);
-Route::get('/enrollments/postulants/{process}/getalldata', [PostulantEnrollmentController::class, 'getDataInscriptions']);
-
-Route::get('/enrollments/forms/postulants', [EnrollmentFormController::class, 'index'])->name('enrollment-form.index');
-Route::get('/enrollments/forms/get-missing-file', [EnrollmentFormController::class, 'getMissingFile'])->name('enrollment-form.getmissing');
-Route::post('/enrollments/forms/upload', [EnrollmentFormController::class, 'upload'])->name('enrollment-form.upload');
-Route::delete('/enrollments/forms/{enrollment}/delete', [EnrollmentFormController::class, 'destroy'])->name('enrollment-form.delete');
-Route::get('/enrollments/forms/{code}', [EnrollmentFormController::class, 'enrollment'])->name('enrollment.form');
-
-Route::get('/settings/users/alldata', [UserController::class, 'getAllData']);
-Route::post('/settings/users/search', [UserController::class, 'search']);
-Route::resource('/settings/users', UserController::class);
-
-Route::get('/settings/roles/alldata', [RoleController::class, 'getAllData']);
-Route::get('/settings/roles/allDataEnable', [RoleController::class, 'getDataEnable']);
-Route::post('/settings/roles/search', [RoleController::class, 'search']);
-Route::resource('/settings/roles', RoleController::class);
-
-Route::get('/settings/permissions/allDataEnable', [PermissionController::class, 'getDataEnable']);
 
 /* ================ INSCRIPCIÓN =============== */
 Route::view('/inscription/{any?}', 'inscriptions.index')->where('any', '.*');
-
-/* ================ EVALUACIÓN ================ */
-Route::get('/evaluation/exams-types', [ExamTypesController::class, 'index'])->name('exam-types.index');
-
-Route::get('/evaluation/exams/settings', [ExamSettingsController::class, 'settings'])->name('exam.settings');

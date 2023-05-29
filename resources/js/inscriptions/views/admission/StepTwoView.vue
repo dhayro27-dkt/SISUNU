@@ -118,7 +118,7 @@
                             <span class="invalid-feedback">{{ errors.ethnic_identity }}</span>
                         </div>
                         <div class="mb-3 col-md-4">
-                            <label for="phone" class="form-label">Telefono</label>
+                            <label for="phone" class="form-label">Telefono <span class="isrequired">*</span></label>
                             <Field type="text" class="form-control" :class="{'is-invalid': errors.phone}" v-model="data.phone" name="phone" id="phone" placeholder="" />
                             <span class="invalid-feedback">{{ errors.phone }}</span>
                         </div>

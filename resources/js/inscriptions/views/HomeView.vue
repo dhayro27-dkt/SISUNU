@@ -15,7 +15,7 @@
         </div>
 
         <!-- INGRESANTE POR CEPREUNU -->
-        <div class="col-md-6 mb-3 p-3">
+        <!-- <div class="col-md-6 mb-3 p-3">
             <div class="card cepreunu h-100" @click="nextInscription(2)">
                 <div class="card-header">
                     <h3 class="titulo text-center">
@@ -24,14 +24,14 @@
                 </div>
                 <div class="card-body">
                     <div class="row">
-                        <!-- IMAGEN -->
+                        
                     </div>
                 </div>
             </div>
-        </div>
+        </div> -->
 
         <!-- PARTICIPANTE POR SIMULACRO -->
-        <div class="col-md-6 mb-3 p-3">
+        <!-- <div class="col-md-6 mb-3 p-3">
             <div class="card simulacro h-100">
                 <div class="card-header">
                     <h3 class="titulo text-center">
@@ -40,14 +40,14 @@
                 </div>
                 <div class="card-body">
                     <div class="row">
-                        <!-- IMAGEN -->
+                        
                     </div>
                 </div>
             </div>
-        </div>
+        </div> -->
 
         <!-- AGREGAR MAS -->
-        <div class="col-md-6 mb-3 p-3">
+        <!-- <div class="col-md-6 mb-3 p-3">
             <div class="card consulta h-100">
                 <div class="card-header">
                     <h3 class="titulo text-center">
@@ -56,11 +56,11 @@
                 </div>
                 <div class="card-body">
                     <div class="row">
-                        <!-- IMAGEN -->
+                        
                     </div>
                 </div>
             </div>
-        </div>
+        </div> -->
     </div>
 </template>
 

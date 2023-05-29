@@ -34,6 +34,7 @@ class Person extends Model
         'address',
         'graduation_year',
         'country_school_id',
+        'school_type_id',
         'school_id',
         'school_name',
         'post_unu',
@@ -68,6 +69,10 @@ class Person extends Model
         );
     }
 
+    public function enrollments(){  
+        return $this->hasMany(Enrollment::class);
+    }
+
     public function disability(){
         return $this->belongsTo(Disability::class);
     }
@@ -92,8 +97,16 @@ class Person extends Model
         return $this->belongsTo(Ubigeo::class, 'ubigeo_birth_id', 'id');
     }
 
+    public function country_school(){
+        return $this->belongsTo(Country::class, 'country_school_id', 'id');
+    }
+
     public function school(){
         return $this->belongsTo(School::class);
+    }
+
+    public function school_type(){  
+        return $this->belongsTo(SchoolType::class);
     }
 
     protected $casts = [

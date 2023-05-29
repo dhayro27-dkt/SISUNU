@@ -186,13 +186,17 @@
                                     <button type="submit" class="btn bg-green mt-3"><i class="fas fa-search"></i> Buscar</button>
                                 </div>
 
+                                <div class="mt-3 text-center" style="color: red" v-if="schools.length">
+                                    Haga click en el colegio para seleccionar
+                                </div>
+
                                 <div class="table-responsive mt-4">
-                                    <table class="table table-bordered">
+                                    <table class="table table-bordered table-sm" style="vertical-align: middle; font-size: 16px">
                                         <thead>
-                                            <tr class="text-center">
-                                                <td>Código Modular</td>
-                                                <td>Nombre del colegio</td>
-                                                <td>Ubicación Geográfica</td>
+                                            <tr class="text-center" style="vertical-align: middle;">
+                                                <th>CÓDIGO MODULAR</th>
+                                                <th>NOMBRE DEL COLEGIO</th>
+                                                <th>UBICACIÓN GEOGRÁFICA</th>
                                             </tr>
                                         </thead>
                                         <tbody>
@@ -255,6 +259,8 @@ export default {
         const school = ref({
             department_index: '',
             province_index: '',
+            department_code: '',
+            province_code: '',
             district_id: '',
             code: '',
             name: '',
@@ -294,7 +300,6 @@ export default {
         const years = computed(() => {
             let min_year = store.state.min_graduation;
             let max_year = store.state.max_graduation;
-            console.log(min_year, max_year);
             let actual_year = new Date().getFullYear();
             let process_year = store.state.convocatory.process_year;
 
@@ -307,7 +312,6 @@ export default {
                 else if(i == process_year) data.push({year: i, description: 'CURSANDO 5TO GRADO'});
                 else if(i == (process_year + 1)) data.push({year: i, description: 'CURSANDO 4TO GRADO'});
                 else console.log("error, consulte con la entidad");
-                console.log(data);
             }
 
             return data;
@@ -318,9 +322,13 @@ export default {
             school.value.name = '';
             school.value.department_index = '';
             school.value.province_index = '';
+            school.value.department_code = '';
+            school.value.province_code = '';
             school.value.district_id = '';
             school.value.school_type_id = data.value.school_type_id;
-            if(data.value.country_school_id == 1) thisModal.show();
+            schools.value = [];
+            if(data.value.country_school_id == 1 && data.value.school_type_id) thisModal.show();
+            else if(data.value.country_school_id == 1) notyfError("Seleccione tipo de pago");
         };
 
         const getDepartments = () => {
@@ -332,23 +340,40 @@ export default {
                 });
         };
 
+        const notyfError = (text) => {
+            notyf.error({
+                message: text,
+                position: {
+                    x: "right",
+                    y: "top",
+                },
+            });
+        };
+
         const getProvinces = () => {
-            let i = school.value.department_index;
+            let i = parseInt(school.value.department_index);
+            school.value.department_code = '';
+            school.value.province_code = '';
             school.value.province_index = '';
             school.value.district_id = '';
             provinces.value = [];
             districts.value = [];
-            if(i > -1){
+            if(i >= 0){
+                console.log("provinces: ", departments.value[i].code);
+                school.value.department_code = departments.value[i].code;
                 provinces.value = departments.value[i];
             }
         }
 
         const getDistricts = () => {
-            let i = school.value.department_index;
-            let j = school.value.province_index;
+            let i = parseInt(school.value.department_index);
+            let j = parseInt(school.value.province_index);
+            school.value.province_code = '';
             school.value.district_id = '';
             districts.value = [];
-            if(j > -1){
+            if(i >= 0 && j >= 0){
+                // console.log("districts: ", departments.value[i].provinces[j].code);
+                school.value.province_code = departments.value[i].provinces[j].code;
                 districts.value = departments.value[i].provinces[j];
             }
         }

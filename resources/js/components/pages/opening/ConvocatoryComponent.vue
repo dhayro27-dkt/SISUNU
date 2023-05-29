@@ -39,6 +39,7 @@
                                         <th colspan="2">Fecha</th>
                                         <th colspan="2">Cuadro General de Vacantes</th>
                                         <th colspan="2">Cronograma de admisión</th>
+                                        <th colspan="2">Prospecto de admisión</th>
                                         <th rowspan="2">Estado</th>
                                         <th rowspan="2">Configurar</th>
                                         <th rowspan="2">Acciones</th>
@@ -46,6 +47,8 @@
                                     <tr class="text-center" style="vertical-align: middle;">
                                         <th>Inicio</th>
                                         <th>Finalización</th>
+                                        <th>Número de resolución</th>
+                                        <th>Archivo</th>
                                         <th>Número de resolución</th>
                                         <th>Archivo</th>
                                         <th>Número de resolución</th>
@@ -65,6 +68,8 @@
                                         <td> <a :href="'javascript:window.open(\''+convocatory.url_resolution_vacants+'\',\'Resolución de vacantes\',\'width=600,height=700\'); void 0'"><i class="fa fa-file-pdf fa-2x" style="color: red"></i></a> </td>
                                         <td> {{ convocatory.name_resolution_cronogram }} </td>
                                         <td> <a :href="'javascript:window.open(\''+convocatory.url_resolution_cronogram+'\',\'Resolución de vacantes\',\'width=600,height=700\'); void 0'"><i class="fa fa-file-pdf fa-2x" style="color: red"></i></a> </td>
+                                        <td> {{ convocatory.name_resolution_prospect }} </td>
+                                        <td> <a :href="'javascript:window.open(\''+convocatory.url_resolution_prospect+'\',\'Resolución de vacantes\',\'width=600,height=700\'); void 0'"><i class="fa fa-file-pdf fa-2x" style="color: red"></i></a> </td>
                                         <td>
                                             <span class="badge badge-success-light" v-if="convocatory.state">ACTIVO</span>
                                             <span class="badge badge-danger-light" v-else>NO ACTIVO</span>
@@ -206,6 +211,26 @@
                                         {{ errors.file_cronogram[0] }}
                                     </div>
                                 </div>
+                                <div class="mb-3 col-md-12" v-if="condition">
+                                    <div class="form-check form-switch">
+										<input class="form-check-input" type="checkbox" id="change_file_prospect" value="1" v-model="convocatory.change_file_prospect">
+										<label class="form-check-label" for="change_file_prospect">Actualizar resolución del prospecto</label>
+									</div>
+                                </div>
+                                <div class="mb-3 col-md-6" v-if="convocatory.change_file_prospect">
+                                    <label for="name_resolution_prospect" class="form-label">N° de resolución de prospecto</label>
+                                    <input type="text" v-model="convocatory.name_resolution_prospect" class="form-control" id="name_resolution_prospect" :class="{ 'is-invalid': errors.name_resolution_prospect }"/>
+                                    <div class="invalid-feedback" v-if="errors.name_resolution_prospect">
+                                        {{ errors.name_resolution_prospect[0] }}
+                                    </div>
+                                </div>
+                                <div class="mb-3 col-md-6" v-if="convocatory.change_file_prospect">
+                                    <label for="file" class="form-label">Resolución de prospecto</label>
+                                    <input type="file" @change="fileChangedProspect" class="form-control" id="file" :class="{ 'is-invalid': errors.file_prospect }"/>
+                                    <div class="invalid-feedback" v-if="errors.file_prospect">
+                                        {{ errors.file_prospect[0] }}
+                                    </div>
+                                </div>
                                 <div class="mb-3 col-md-12">
                                     <div class="d-flex justify-content-between">
                                         <label class="form-label">Elige una convocatoria</label>
@@ -275,13 +300,18 @@ export default {
             name_resolution_cronogram: null,
             path_resolution_cronogram: null,
             url_resolution_cronogram: null,
+            name_resolution_prospect: null,
+            path_resolution_prospect: null,
+            url_resolution_prospect: null,
             process_id: null,
             convocatory_id: '',
             state: 1,
             file_vacant: null,
             file_cronogram: null,
+            file_prospect: null,
             change_file_vacant: false,
             change_file_cronogram: false,
+            change_file_prospect: false,
             indice: null,
         });
         const pagination = ref({
@@ -360,6 +390,7 @@ export default {
             }else{
                 convocatory.value.change_file_vacant = true;
                 convocatory.value.change_file_cronogram = true;
+                convocatory.value.change_file_prospect = true;
             }
         };
 
@@ -373,8 +404,12 @@ export default {
             convocatory.value.name_resolution_vacants = null;
             convocatory.value.path_resolution_vacants = null;
             convocatory.value.url_resolution_vacants = null;
+            convocatory.value.name_resolution_cronogram = null;
+            convocatory.value.path_resolution_cronogram = null;
+            convocatory.value.url_resolution_cronogram = null;
             convocatory.value.change_file_vacant = false;
             convocatory.value.change_file_cronogram = false;
+            convocatory.value.change_file_prospect = false;
             convocatory.value.convocatory_id = '';
             convocatory.value.state = 1;
             convocatory.value.indice = null;
@@ -427,6 +462,10 @@ export default {
 
         const fileChangedCronogram = (e) => {
             convocatory.value.file_cronogram = e.target.files[0];
+        };
+
+        const fileChangedProspect = (e) => {
+            convocatory.value.file_prospect = e.target.files[0];
         };
 
         const dateFormat = (date, format) => {
@@ -549,6 +588,7 @@ export default {
             getData,
             fileChangedVacant,
             fileChangedCronogram,
+            fileChangedProspect,
             store,
             update,
             search,

@@ -12,13 +12,14 @@ class Convocatory extends Model
     use HasFactory;
 
     protected $fillable = ['name', 'start_date', 'end_date', 'name_resolution_vacants', 'path_resolution_vacants',
-    'name_resolution_cronogram', 'path_resolution_cronogram', 'process_id', 'convocatory_id'];
+    'name_resolution_cronogram', 'path_resolution_cronogram', 'name_resolution_prospect', 'path_resolution_prospect',
+    'process_id', 'convocatory_id'];
 
-    protected $appends = ['url_resolution_vacants', 'url_resolution_cronogram', 'state'];
+    protected $appends = ['url_resolution_vacants', 'url_resolution_cronogram', 'url_resolution_prospect', 'state'];
 
     public function getUrlResolutionVacantsAttribute(){
         if(isset($this->attributes['path_resolution_vacants'])) {
-            $path = route('convocatory.pdf', [$this->attributes['id'], 1]);
+            $path = route('convocatory.pdf', [$this->attributes['id'], 'vacants']);
             return $path;
         }
         return '';
@@ -27,7 +28,16 @@ class Convocatory extends Model
     public function getUrlResolutionCronogramAttribute(){
 
         if(isset($this->attributes['path_resolution_cronogram'])) {
-            $path = route('convocatory.pdf', [$this->attributes['id'], 0]);
+            $path = route('convocatory.pdf', [$this->attributes['id'], 'cronogram']);
+            return $path;
+        }
+        return '';
+    }
+
+    public function getUrlResolutionProspectAttribute(){
+
+        if(isset($this->attributes['path_resolution_prospect'])) {
+            $path = route('convocatory.pdf', [$this->attributes['id'], 'prospect']);
             return $path;
         }
         return '';

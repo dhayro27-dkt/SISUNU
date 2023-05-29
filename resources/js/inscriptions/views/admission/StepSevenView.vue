@@ -148,6 +148,7 @@ export default {
                     address: step_two.value.address,
                     graduation_year: step_three.value.graduation_year,
                     country_school_id: step_three.value.country_school_id,
+                    school_type_id: step_three.value.school_type_id,
                     school_id: step_three.value.school_id,
                     school_name: step_three.value.school_name,
                     post_unu: step_four.value.post_unu,
@@ -169,6 +170,7 @@ export default {
                     university: step_four.value.university,
                     university_type: step_four.value.university_type,
                     cycle: step_four.value.cycle,
+                    studied_university: step_four.value.studied_university,
                     type: type_inscription[modeParam.value.mode],
                     person_id: null,
                 };

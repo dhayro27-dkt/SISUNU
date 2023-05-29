@@ -43,8 +43,8 @@ class SchoolController extends Controller
                                 ->where('code', 'like', '%'.$code.'%')
                                 ->where('name', 'like', '%'.$name.'%')
                                 ->whereHas('ubigeo', function($q) use ($department, $province, $district){
-                                    if($department && $province && $district) $q->where('id', $district);
-                                    else if($department && $province) $q->where('code', 'like', $province.'%');
+                                    if($district) $q->where('id', $district);
+                                    else if($province) $q->where('code', 'like', $province.'%');
                                     else $q->where('code', 'like', $department.'%');
                                 })
                                 ->orderBy('updated_at', 'desc')
@@ -57,17 +57,18 @@ class SchoolController extends Controller
     {
         $code = $request->code;
         $name = $request->name;
-        $department = $request->department_index;
-        $province = $request->province_index;
+        $department = $request->department_code;
+        $province = $request->province_code;
         $district = $request->district_id;
         $school_type_id = $request->school_type_id;
+        // return $request->all();
         $schools = School::with('ubigeo')
                                 ->where('school_type_id', $school_type_id)
                                 ->where('code', 'like', '%'.$code.'%')
                                 ->where('name', 'like', '%'.$name.'%')
                                 ->whereHas('ubigeo', function($q) use ($department, $province, $district){
-                                    if($department && $province && $district) $q->where('id', $district);
-                                    else if($department && $province) $q->where('code', 'like', $province.'%');
+                                    if($district) $q->where('id', $district);
+                                    else if($province) $q->where('code', 'like', $province.'%');
                                     else $q->where('code', 'like', $department.'%');
                                 })
                                 ->limit(10)

@@ -6,6 +6,9 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\UserRequest;
 use App\Models\User;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Validator;
 use Spatie\Permission\Models\Role;
 
 class UserController extends Controller
@@ -15,9 +18,20 @@ class UserController extends Controller
         return view('pages.settings.users.index');
     }
 
+    public function profile()
+    {
+        return view('pages.settings.users.profile');
+    }
+
     public function getAllData()
     {
-        $users = User::with('places')->where('id', '<>', auth()->id())->paginate();
+        $users = User::with('places')
+                ->whereDoesntHave('roles', function ($query) {
+                    $query->where('name', 'superadmin');
+                })
+                ->where('id', '<>', auth()->id())
+                ->paginate();
+
         return response()->json($users, 200);
     }
 
@@ -62,6 +76,7 @@ class UserController extends Controller
         $user->syncRoles([$role]);
         
         if($places) $user->places()->sync($places);
+        else $user->places()->detach();
 
         return response()->json(['data' => $user, 'message' => 'Se guardó con éxito!'], 200);
     }
@@ -72,9 +87,9 @@ class UserController extends Controller
      * @param  int  $id
      * @return \Illuminate\Http\Response
      */
-    public function show($id)
+    public function show(User $user)
     {
-        //
+        return response()->json(['data' => $user], 200);
     }
 
     /**
@@ -110,8 +125,48 @@ class UserController extends Controller
         }
         
         if($places) $user->places()->sync($places);
+        else $user->places()->detach();
 
         return response()->json(['data' => $user, 'message' => 'Se actualizó con éxito!'], 200);
+    }
+
+    public function updateProfile(Request $request, User $user)
+    {
+        $validator = Validator::make($request->all(), [
+            'dni' => 'required|string',
+            'fullname' => 'required|string',
+            'cellphone' => 'required|string',
+            'email' => 'required|email',
+        ], [
+            'dni.required' => 'El dni es obligatorio.',
+            'fullname.required' => 'El nombre completo es obligatorio.',
+            'edad.integer' => 'El campo edad debe ser un número entero.',
+            'cellphone.required' => 'El N° de celular es obligatorio.',
+            'email.required' => 'El campo email es obligatorio.',
+            'email.email' => 'El campo email debe ser una dirección de correo válida.',
+        ]);
+    
+        if ($validator->fails()) {
+            return response()->json(['errors' => $validator->errors()], 400);
+        }
+        
+        $user->update($request->only(['cellphone', 'email']));
+        return response()->json(['data' => $user, 'message' => 'Se actualizó con éxito!'], 200);
+    }
+
+    public function updatePassword(Request $request, User $user)
+    {
+    	$oldpass = $request->old_password;
+    	$newpass = $request->new_password;
+    	$repeatpass = $request->repeat_new_password;
+
+    	if(!Hash::check($oldpass, Auth::user()->password) || $newpass != $repeatpass){
+    		return response()->json(['message' => 'verifique que todos sus datos esten correctos'], 500);
+    	}
+
+    	$request->user()->fill(['password' => $newpass])->save();
+
+    	return response()->json(['message' => 'Se actualizó con éxito!'], 200);
     }
 
     /**

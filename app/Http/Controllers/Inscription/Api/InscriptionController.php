@@ -219,6 +219,9 @@ class InscriptionController extends Controller
         $mode = $request->mode;
         $type = $request->type;
 
+        $modes = ['presentially' => 1, 'virtual' => 2];
+        $modeId = $modes[$mode];
+
         $convocatory = Convocatory::orderBy('id', 'DESC')->first();
 
         if($mode == "private"){
@@ -231,8 +234,12 @@ class InscriptionController extends Controller
                 'modality.payment_types' => function($q){
                     $q->where('state', 1);
                 },
-                'modality.requirements' => function($q){
-                    $q->where('state', 1);
+                'modality.requirements' => function($q) use ($modeId){
+                    $q->where('state', 1)
+                    ->where(function($qu) use ($modeId){
+                        $qu->where('required_registration', $modeId)
+                        ->orWhere('required_registration', 3);
+                    });
                 },
                 'convocatory_modality_places' => function($q) use ($cmp){
                     $q->where('id', $cmp);
@@ -246,9 +253,6 @@ class InscriptionController extends Controller
             ->orderBy('modality_id')
             ->get();
         }else{
-
-            $modes = ['presentially' => 1, 'virtual' => 2];
-            $modeId = $modes[$mode];
             $currentDate = Carbon::now();
 
             $modalities = ConvocatoryModality::with([
@@ -258,8 +262,12 @@ class InscriptionController extends Controller
                                             'modality.payment_types' => function($q){
                                                 $q->where('state', 1);
                                             },
-                                            'modality.requirements' => function($q){
-                                                $q->where('state', 1);
+                                            'modality.requirements' => function($q) use ($modeId){
+                                                $q->where('state', 1)
+                                                ->where(function($qu) use ($modeId){
+                                                    $qu->where('required_registration', $modeId)
+                                                    ->orWhere('required_registration', 3);
+                                                });
                                             },
                                             'convocatory_modality_places' =>function($q) use ($currentDate, $modeId){
                                                 $q->where(function($qu) use ($modeId){
@@ -420,7 +428,8 @@ class InscriptionController extends Controller
 
             if($cmp->state_extemporaneous && $requireExtemporaneo) $amountRequired += $cmp->amount_extemporaneous;
 
-            $person = Person::where('document_type_id', $document_type_id)
+            $person = Person::with('enrollments', 'enrollments.convocatory_modality')
+                            ->where('document_type_id', $document_type_id)
                             ->where('document_number', $document_number)
                             ->first();
 
@@ -433,6 +442,15 @@ class InscriptionController extends Controller
                                                             'message_header' => 'Postulante sancionado!',
                                                             'message_body' => 'Usted se encuentra inhabilitado para poder postular'
                                                         ], 403);
+                
+                $enrollments = $person->enrollments;
+                foreach($enrollments as $enrollment){
+                    if($enrollment->convocatory_modality->convocatory_id == $cmp->convocatory_modality->convocatory_id) return response()->json([
+                        'state' => false,
+                        'message_header' => 'Postulante inscrito!',
+                        'message_body' => 'Usted ya se encuentra inscrito en esta convocatoria.'
+                    ], 403);
+                }
 
                 $dataPerson = array(
                     'document_type_id' => $person->document_type_id,

@@ -27,7 +27,7 @@
                     </div>
                     <div class="row" v-else>
                         <div class="pt-2 pb-4">
-                            <strong>Los documentos solicitados deben ser entregados en la Dirección de admisión.</strong>
+                            <strong>Los documentos solicitados deben ser entregados de manera presencial en la Dirección de admisión.</strong>
                         </div>
                     </div>
                     <div class="text-center" v-if="showError">
@@ -44,6 +44,7 @@
 </template>
 
 <script>
+
 import { ref, onMounted, computed } from "vue";
 import { useStore } from "vuex";
 import { useRoute, useRouter } from "vue-router";

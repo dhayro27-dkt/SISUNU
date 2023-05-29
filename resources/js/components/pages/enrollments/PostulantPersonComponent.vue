@@ -170,11 +170,20 @@
                             </div>
                             <div class="mb-3 col-md-4">
                                 <label class="form-label" for="country_school_id">Pais del colegio</label>
-                                <select class="form-select" id="country_school_id" v-model="data.country_school_id"  :class="{ 'is-invalid': errors.country_school_id }" @change="(() => {data.school_code = null; data.school_name = null; data.school_id = null;})">
+                                <select class="form-select" id="country_school_id" v-model="data.country_school_id"  :class="{ 'is-invalid': errors.country_school_id }" @change="(() => {data.school_code = null; data.school_name = null; data.school_id = null; data.school_type_id = null})">
                                     <option :value="c.id" v-for="(c, i) in countries" :key="i">{{ c.name }}</option>
                                 </select>
                                 <div class="invalid-feedback" v-if="errors.country_school_id">
                                     {{ errors.country_school_id[0] }}
+                                </div>
+                            </div>
+                            <div class="mb-3 col-md-4" v-if="data.country_school_id != 1">
+                                <label class="form-label" for="school_type_id">Tipo de colegio</label>
+                                <select class="form-select" id="school_type_id" v-model="data.school_type_id"  :class="{ 'is-invalid': errors.school_type_id }">
+                                    <option :value="s.id" v-for="(s, i) in school_types" :key="i">{{ s.name }}</option>
+                                </select>
+                                <div class="invalid-feedback" v-if="errors.school_type_id">
+                                    {{ errors.school_type_id[0] }}
                                 </div>
                             </div>
                             <div class="mb-3 col-md-4" v-if="data.country_school_id == 1">
@@ -359,6 +368,7 @@ export default {
         const schools = ref([]);
         const native_languages = ref([]);
         const foreign_languages = ref([]);
+        const school_types = ref([]);
         const loadingImage = ref(true);
 
         const imageSrc = computed(() => {
@@ -400,6 +410,7 @@ export default {
             disability_id: null,
             country_school_id: null,
             school_id: null,
+            school_type_id: null,
             school_code: null,
             school_name: null,
             graduation_year: null,
@@ -426,8 +437,9 @@ export default {
         let modalAddress = null;
 
         onMounted(async () => {
+            await getDepartmentsReniec();
             getDocumentType();
-            getDepartmentsReniec();
+            getSchoolType();
             getCountries();
             getNationalities();
             getDisabilities();
@@ -485,8 +497,18 @@ export default {
                 });
         }
 
-        const getDepartmentsReniec = () => {
-             axios.get("/ubigeos/reniec/relations")
+        const getSchoolType = () => {
+            axios.get("/registers/school-types/alldata")
+                .then((response) => {
+                    school_types.value = response.data;
+                }).catch((error) => {
+                    console.log(error);
+                    notyfError();
+                });
+        }
+
+        const getDepartmentsReniec = async () => {
+            await axios.get("/ubigeos/reniec/relations")
                 .then((response) => {
                     departmentsReniec.value = response.data;
                 }).catch((error) => {
@@ -582,7 +604,7 @@ export default {
 
         const showModalAddress = async (bool = 0) => {
             let districtId = data.value.ubigeo_address.id;
-            let address = findDistrictIndices(departmentsReniec.value, districtId);
+            let address = await findDistrictIndices(departmentsReniec.value, districtId);
             data.value.ubigeo_address.department_index = address.departmentIndex;
             data.value.ubigeo_address.province_index = address.provinceIndex;
             data.value.ubigeo_address.district_index = address.districtIndex;
@@ -592,7 +614,7 @@ export default {
             if(bool) modalAddress.show();
         }
 
-        const findDistrictIndices = (departments, districtId) => {
+        const findDistrictIndices = async (departments, districtId) => {
             const result = {
                 departmentIndex: -1,
                 provinceIndex: -1,
@@ -600,16 +622,16 @@ export default {
                 ubigeoFullname: ''
             };
 
-            departments.some((department, departmentIndex) => {
-                return department.provinces.some((province, provinceIndex) => {
-                const districtIndex = province.districts.findIndex(district => district.id === districtId);
-                if (districtIndex !== -1) {
-                    result.departmentIndex = departmentIndex;
-                    result.provinceIndex = provinceIndex;
-                    result.districtIndex = districtIndex;
-                    result.ubigeoFullname = department.name + " / " + province.name + " / " + province.districts[districtIndex].name;
-                    return true;
-                }
+            await departments.some((department, departmentIndex) => {
+                    return department.provinces.some((province, provinceIndex) => {
+                    const districtIndex = province.districts.findIndex(district => district.id === districtId);
+                    if (districtIndex !== -1) {
+                        result.departmentIndex = departmentIndex;
+                        result.provinceIndex = provinceIndex;
+                        result.districtIndex = districtIndex;
+                        result.ubigeoFullname = department.name + " / " + province.name + " / " + province.districts[districtIndex].name;
+                        return true;
+                    }
                 });
             });
 
@@ -643,10 +665,12 @@ export default {
             let school = schools.value.find(school => school.code == code);
             if(school){
                 data.value.school_id = school.id;
+                data.value.school_type_id = school.school_type_id;
                 data.value.school_name = null;
             }else{
                 data.value.school_id = null;
                 data.value.school_code = null;
+                data.value.school_type_id = null;
             }
         }
         
@@ -723,6 +747,7 @@ export default {
             disabilities,
             native_languages,
             foreign_languages,
+            school_types,
             errors,
             addressErrors,
             tableContainer,
