@@ -22,6 +22,6 @@ class PermissionSeeder extends Seeder
             Permission::create($permission)->assignRole($role);
         }
 
-        User::create(config('project.admin.user'))->assignRole('admin');
+        User::create(config('project.admin.user'))->assignRole('superadmin');
     }
 }
