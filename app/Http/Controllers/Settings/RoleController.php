@@ -2,9 +2,11 @@
 
 namespace App\Http\Controllers\Settings;
 
+use App\Events\RolePermissionsUpdated;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\RoleRequest;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cache;
 use Spatie\Permission\Models\Permission;
 use Spatie\Permission\Models\Role;
 use Illuminate\Support\Str;
@@ -125,16 +127,25 @@ class RoleController extends Controller
 
         if($permissionNames){
             $request['name'] = Str::slug($request->name);
+
             $role->update($request->all());
 
             $permissions = Permission::whereIn('name', $permissionNames)->get();
 
             $role->syncPermissions($permissions);
+
+            $this->clearRolePermissionsCache($role);
         }else{
             return response()->json(['errors' => ['permissions' => 'Seleccione al menos un permiso']], 422);
         }
 
         return response()->json(['data' => $role, 'message' => 'Se guardó con éxito!'], 200);
+    }
+
+    public function clearRolePermissionsCache(Role $role)
+    {
+        $userIds = $role->users()->pluck('id');
+        foreach ($userIds as $userId) Cache::forget('user_role_permissions_' . $userId);
     }
 
     /**

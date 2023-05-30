@@ -7,7 +7,9 @@ use App\Http\Requests\UserRequest;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Validator;
 use Spatie\Permission\Models\Role;
 
@@ -33,6 +35,19 @@ class UserController extends Controller
                 ->paginate();
 
         return response()->json($users, 200);
+    }
+
+    public function getPermissions()
+    {
+        $user = Auth::user();
+        $userId = $user->id;
+
+        $permissions = Cache::rememberForever('user_role_permissions_' . $userId, function () use ($user) {
+            Log::info('Solicito a base de datos');
+            return $user->roles->load('permissions')->pluck('permissions')->flatten()->pluck('name')->unique();
+        });
+
+        return response()->json($permissions);
     }
 
     public function search(Request $request)

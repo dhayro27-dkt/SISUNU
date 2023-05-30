@@ -8,7 +8,6 @@ import 'notyf/notyf.min.css';
 import vSelect from 'vue-select';
 import 'core-js/modules/es.parse-int.js';
 import '../css/dropzone.min.css';
-
 import { tooltip } from './components/directives/tooltip';
 
 import PaginationComponent from "./components/partials/PaginationComponent.vue";

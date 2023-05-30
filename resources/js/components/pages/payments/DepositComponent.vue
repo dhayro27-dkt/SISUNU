@@ -6,20 +6,26 @@
             </div>
 
             <div class="col-md-auto ms-auto text-end mt-n1">
-                <a
-                    href="#"
-                    class="btn btn-secondary me-2"
-                    @click.prevent="conditionDeposit(3)"
-                >
-                    <i class="fas fa-search"></i> Buscar</a
-                >
-                <a
-                    href="#"
-                    class="btn btn-primary"
-                    @click.prevent="conditionDeposit(2)"
-                >
-                    <i class="fas fa-plus"></i> Nuevo</a
-                >
+                <div class="d-inline-block" v-if="userPermissions.includes('search_deposits')">
+                    <a
+                        href="#"
+                        class="btn btn-secondary me-2"
+                        @click.prevent="conditionDeposit(3)"
+                    >
+                        <i class="fas fa-search"></i> Buscar</a
+                    >
+                </div>
+
+                <div class="d-inline-block" v-if="userPermissions.includes('create_deposits')">
+                    <a
+                        href="#"
+                        class="btn btn-primary"
+                        @click.prevent="conditionDeposit(2)"
+                    >
+                        <i class="fas fa-plus"></i> Nuevo</a
+                    >
+                </div>
+                    
             </div>
         </div>
 
@@ -28,19 +34,19 @@
                 <div class="card">
                     <div class="card-body" ref="tableContainer">
                         <div class="table-responsive">
-                            <table class="table table-hover table-bordered">
+                            <table class="table table-hover table-bordered text-center">
                                 <thead>
-                                    <tr style="vertical-align: middle;" class="text-center">
+                                    <tr style="vertical-align: middle;">
                                         <th></th>
-                                        <th class="text-center">Código</th>
+                                        <th class="">Código</th>
                                         <th>Núm. Ident.</th>
                                         <th>Concepto de pago</th>
                                         <th>N° de Cuenta</th>
-                                        <th class="text-center">N° Movimiento</th>
-                                        <th class="text-center">Fecha</th>
-                                        <th style="width: 110px" class="text-center">Monto</th>
-                                        <th class="text-center">Estado</th>
-                                        <th class="text-center">Acciones</th>
+                                        <th>N° Movimiento</th>
+                                        <th>Fecha</th>
+                                        <th style="width: 110px">Monto</th>
+                                        <th>Estado</th>
+                                        <th v-if="userPermissions.includes('update_deposits') || userPermissions.includes('delete_deposits')">Acciones</th>
                                     </tr>
                                 </thead>
                                 <tbody>
@@ -51,25 +57,25 @@
                                     >
                                         <td v-if="deposit.collection_detail_id" title="validado"> <i class="fas fa-check-circle check-validation"></i> </td>
                                         <td v-else></td>
-                                        <td class="text-center"> {{ deposit.id }} </td>
+                                        <td> {{ deposit.id }} </td>
                                         <td> {{ deposit.document_number }} </td>
                                         <td> {{ deposit.payment_concept.description }} </td>
                                         <td> {{ deposit.account.payment_entity.name }} ({{ deposit.account.value }}) </td>
-                                        <td class="text-center"> {{ deposit.movement_number }} </td>
-                                        <td class="text-center"> {{ dateFormat(deposit.payment_date, 'DD/MM/Y') }} </td>
-                                        <td class="text-center"> S/ {{ deposit.amount_deposited }}</td>
-                                        <td class="text-center">
+                                        <td> {{ deposit.movement_number }} </td>
+                                        <td> {{ dateFormat(deposit.payment_date, 'DD/MM/Y') }} </td>
+                                        <td> S/ {{ deposit.amount_deposited }}</td>
+                                        <td>
                                             <span class="badge badge-success-light" v-if="deposit.state">DISPONIBLE</span>
                                             <span class="badge badge-danger-light" v-else>EN USO</span>
                                         </td>
-                                        <td class="table-action text-center">
+                                        <td class="table-action" v-if="userPermissions.includes('update_deposits') || userPermissions.includes('delete_deposits')">
                                             <a
                                                 href="#"
                                                 title="Editar"
                                                 @click.prevent="
                                                     conditionDeposit(1, deposit, i)
                                                 "
-                                                v-if="deposit.state"
+                                                v-if="deposit.state && userPermissions.includes('update_deposits')"
                                             >
                                                 <vue-feather
                                                     type="edit-2"
@@ -82,7 +88,7 @@
                                                 @click.prevent="
                                                     deleteDeposit(deposit.id)
                                                 "
-                                                v-if="deposit.state"
+                                                v-if="deposit.state && userPermissions.includes('delete_deposits')"
                                             >
                                                 <vue-feather
                                                     type="trash"
@@ -105,7 +111,7 @@
                 </div>
             </div>
             <!-- Crear o actualizar Paises -->
-            <div class="col-md-6 col-xxl-4 d-none order-1 order-md-2" id="createId">
+            <div class="col-md-6 col-xxl-4 d-none order-1 order-md-2" id="createId" >
                 <div class="card">
                     <div class="card-header pb-0 mb-0">
                         <div class="row">
@@ -296,10 +302,14 @@ import { ref, onMounted } from "vue";
 import { useLoading } from "vue-loading-overlay";
 import { Modal } from "bootstrap";
 import moment from 'moment';
+import { usePermissions } from '../../modules/permissions';
 
 export default {
     name: "DepositComponent",
     setup() {
+        const userPermissions = ref([]);
+        const { fetchUserPermissions } = usePermissions();
+
         const deposits = ref([]);
         const collection_details = ref([]);
         const document_types = ref([]);
@@ -350,7 +360,9 @@ export default {
 
         let thisModal = null;
 
-        onMounted(() => {
+        onMounted(async () => {
+            userPermissions.value = await fetchUserPermissions();
+
             getDocumentTypes();
             getPaymentConcepts();
             getPaymentEntities();
@@ -405,6 +417,10 @@ export default {
         };
 
         const conditionDeposit = (c, data = null, i = null) => {
+            if(c === 1 && !userPermissions.value.includes('update_deposits')) return;
+            else if(c === 2 && !userPermissions.value.includes('create_deposits')) return;
+            else if(c === 3 && !userPermissions.value.includes('search_deposits')) return;
+
             clearDeposit();
             let table = document.getElementById("tableId");
             let create = document.getElementById("createId");
@@ -414,7 +430,7 @@ export default {
             create.classList.remove("d-none");
             create.classList.add("d-block");
 
-            condition.value = c;console.log(c);
+            condition.value = c;
 
             if (c === 1) {
                 deposit.value.id = data.id;
@@ -696,6 +712,7 @@ export default {
         };
 
         return {
+            userPermissions,
             deposits,
             deposit,
             document_types,

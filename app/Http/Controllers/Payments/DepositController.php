@@ -32,7 +32,7 @@ class DepositController extends Controller
     public function search(Request $request)
     {
         $deposits = Deposit::with('payment_concept', 'account', 'account.paymentEntity')
-                            ->where('document_type_id', $request->document_type_id)
+                            ->where('document_type_id', 'LIKE', '%' . $request->document_type_id . '%')
                             ->where('document_number', 'LIKE', '%' . $request->document_number . '%')
                             ->where('movement_number', 'LIKE', '%' . $request->movement_number . '%')
                             ->orderBy('id', 'desc')

@@ -297,6 +297,7 @@ Route::group(['middleware' => ['auth']], function () {
 
     Route::get('/settings/users/alldata', [UserController::class, 'getAllData']);
     Route::post('/settings/users/search', [UserController::class, 'search']);
+    Route::get('/settings/users/permissions', [UserController::class, 'getPermissions']);
     Route::get('/settings/users/profile', [UserController::class, 'profile'])->name('user.profile');
     Route::put('/settings/users/profile/{user}/update', [UserController::class, 'updateProfile'])->name('user.profile.update');
     Route::put('/settings/users/profile/{user}/update-password', [UserController::class, 'updatePassword']);
