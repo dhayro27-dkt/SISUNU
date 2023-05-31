@@ -21,6 +21,7 @@
         ['name' => 'download_file_collections', 'description' => 'Descargar archivo del recaudo'],
         ['name' => 'show_detail_collections', 'description' => 'Ver Detalles de recaudos'],
         ['name' => 'disable_detail_collections', 'description' => 'Inhabilitar detalles del recaudo'],
+        // ['name' => 'validate_collections', 'description' => 'validar recaudos'], //se realizará en automatico por tareas
 
         ['name' => 'view_postulants', 'description' => 'Ver postulantes'],
         ['name' => 'search_postulants', 'description' => 'Buscar postulantes'],

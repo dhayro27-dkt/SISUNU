@@ -24,6 +24,11 @@ class CollectionDetail extends Model
         );
     }
 
+    public function scopeAvailable($query) //disponibles
+    {
+        return $query->where('state', 1);
+    }
+
     public function account(){
         return $this->belongsTo(Account::class);
     }

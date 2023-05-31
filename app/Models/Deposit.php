@@ -29,6 +29,11 @@ class Deposit extends Model
         );
     }
 
+    public function scopeNotValidated($query)
+    {
+        return $query->whereNull('collection_detail_id');
+    }
+
     public function account(){
         return $this->belongsTo(Account::class);
     }

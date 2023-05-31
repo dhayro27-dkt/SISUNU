@@ -15,7 +15,7 @@ class Kernel extends ConsoleKernel
      */
     protected function schedule(Schedule $schedule)
     {
-        // $schedule->command('inspire')->hourly();
+        $schedule->command('app:validate-deposits-command')->everyMinute()      ; //todos los adías a la media noche ->cron('0 0 * * *');
     }
 
     /**
