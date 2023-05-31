@@ -206,19 +206,23 @@ Route::group(['middleware' => ['auth']], function () {
     Route::get('/payments/payment-entities/{payment_entity_id}/accounts/alldata', [AccountController::class, 'getAllData']);
     Route::post('/payments/payment-entities/accounts/search', [AccountController::class, 'search']);
 
-    Route::get('/payments/collections', [CollectionController::class, 'index'])->name('collections.index');
-    Route::post('/payments/collections/search', [CollectionController::class, 'search']);
-    Route::get('/payments/collections/alldata', [CollectionController::class, 'getAllData']);
-    Route::post('/payments/collections', [CollectionController::class, 'store']);
-    Route::get('/payments/collections/{collection}/getFile', [CollectionController::class, 'getFile']);
-    Route::delete('/payments/collections/{collection}', [CollectionController::class, 'destroy']);
+    Route::get('/payments/collections', [CollectionController::class, 'index'])->name('collections.index')->middleware('permission:view_collections');
+    Route::post('/payments/collections/search', [CollectionController::class, 'search'])->middleware('permission:search_collections');
+    Route::get('/payments/collections/alldata', [CollectionController::class, 'getAllData'])->middleware('permission:view_collections');
+    Route::post('/payments/collections', [CollectionController::class, 'store'])->middleware('permission:create_collections');
+    Route::get('/payments/collections/{collection}/getFile', [CollectionController::class, 'getFile'])->middleware('permission:download_file_collections'); //falta permiso
+    Route::delete('/payments/collections/{collection}', [CollectionController::class, 'destroy'])->middleware('permission:delete_collections');
 
-    Route::post('/payments/collections/collection-details/alldata', [CollectionDetailController::class, 'getAllData']);
-    Route::post('/payments/collections/collection-details/{collection_detail}/disable', [CollectionDetailController::class, 'disable']);
+    Route::post('/payments/collections/collection-details/alldata', [CollectionDetailController::class, 'getAllData'])->middleware('permission:show_detail_collections');
+    Route::post('/payments/collections/collection-details/{collection_detail}/disable', [CollectionDetailController::class, 'disable'])->middleware('permission:disable_detail_collections');
 
-    Route::get('/payments/deposits/alldata', [DepositController::class, 'getAllData']);
-    Route::post('/payments/deposits/search', [DepositController::class, 'search']);
-    Route::resource('/payments/deposits', DepositController::class);
+    Route::get('/payments/deposits/alldata', [DepositController::class, 'getAllData'])->middleware('permission:view_deposits');
+    Route::post('/payments/deposits/search', [DepositController::class, 'search'])->middleware('permission:search_deposits');
+    Route::post('/payments/deposits/search', [DepositController::class, 'search'])->middleware('permission:search_deposits');
+    Route::get('/payments/deposits', [DepositController::class, 'index'])->name('deposits.index')->middleware('permission:view_deposits');
+    Route::post('/payments/deposits', [DepositController::class, 'store'])->middleware('permission:create_deposits');
+    Route::put('/payments/deposits/{deposit}', [DepositController::class, 'update'])->middleware('permission:update_deposits');
+    Route::delete('/payments/deposits/{deposit}', [DepositController::class, 'destroy'])->middleware('permission:delete_deposits');
 
     Route::get('/opening/processes/alldata', [ProcessController::class, 'getAllData']);
     Route::get('/opening/processes/getDataEnable', [ProcessController::class, 'getDataEnable']);
@@ -268,25 +272,28 @@ Route::group(['middleware' => ['auth']], function () {
 
     Route::get('/opening/photos/{person}/show', [PhotoController::class, 'show'])->name('photos.show');
     Route::get('/opening/photos/{name_img}/show-temporary', [PhotoController::class, 'showTemporary']);
-    Route::get('/opening/photos', [PhotoController::class, 'index'])->name('photos.index');
+    Route::get('/opening/photos', [PhotoController::class, 'index'])->name('photos.index')->middleware('permission:upload_photos_temp');
     Route::get('/opening/photos/lists', [PhotoController::class, 'getPhotoList'])->name('photos.lists');
-    Route::post('/opening/photos/upload', [PhotoController::class, 'upload'])->name('photos.upload');
-    Route::post('/opening/photos/{convocatory_id}/store', [PhotoController::class, 'store'])->name('photos.store');
+    Route::post('/opening/photos/upload', [PhotoController::class, 'upload'])->name('photos.upload')->middleware('permission:upload_photos_temp');
+    Route::post('/opening/photos/{convocatory_id}/store', [PhotoController::class, 'store'])->name('photos.store'); //CEPREUNU
 
-    Route::get('/enrollments/postulants', [PostulantEnrollmentController::class, 'index'])->name('enrollments_postulants.index');
-    Route::post('/enrollments/postulants/searchdata', [PostulantEnrollmentController::class, 'search']);
-    Route::post('/enrollments/postulants/update-enrollment', [PostulantEnrollmentController::class, 'updateEnrollment']);
-    Route::post('/enrollments/postulants/update-career', [PostulantEnrollmentController::class, 'updateCareer']);
-    Route::post('/enrollments/postulants/deposit/delete', [PostulantEnrollmentController::class, 'deleteDeposit']);
-    Route::post('/enrollments/postulants/update-person', [PostulantEnrollmentController::class, 'updatePerson']);
-    Route::post('/enrollments/postulants/{enrollment_id}/store-deposits', [PostulantEnrollmentController::class, 'storeDeposit']);
-    Route::get('/enrollments/postulants/{enrollment_id}/edit', [PostulantEnrollmentController::class, 'edit'])->name('enrollments_postulants.edit');
+    Route::get('/enrollments/postulants', [PostulantEnrollmentController::class, 'index'])->name('enrollments_postulants.index')->middleware('permission:view_postulants');
+    Route::get('/enrollments/postulants/{enrollment_id}/edit', [PostulantEnrollmentController::class, 'edit'])->name('enrollments_postulants.edit')->middleware('permission:update_postulants|view_deposits_postulants|update_careers_postulants|update_enrollments_postulants');
+    Route::get('/enrollments/postulants/{enrollment_id}/get-deposits', [PostulantEnrollmentController::class, 'getDataDeposits'])->middleware('permission:view_deposits_postulants');
+    Route::post('/enrollments/postulants/searchdata', [PostulantEnrollmentController::class, 'search'])->middleware('permission:search_postulants');
+    Route::post('/enrollments/postulants/update-person', [PostulantEnrollmentController::class, 'updatePerson'])->middleware('permission:update_postulants');
+    Route::post('/enrollments/postulants/update-career', [PostulantEnrollmentController::class, 'updateCareer'])->middleware('permission:update_careers_postulants');
+    Route::post('/enrollments/postulants/delete', [PostulantEnrollmentController::class, 'destroy'])->middleware('permission:delete_enrollments_postulants');
+    Route::post('/enrollments/postulants/deposit/delete', [PostulantEnrollmentController::class, 'deleteDeposit'])->middleware('permission:delete_deposits_postulants');
+    Route::post('/enrollments/postulants/update-enrollment', [PostulantEnrollmentController::class, 'updateEnrollment'])->middleware('permission:update_enrollments_postulants');
+    Route::post('/enrollments/postulants/{enrollment_id}/store-deposits', [PostulantEnrollmentController::class, 'storeDeposit'])->middleware('permission:add_deposits_postulants');
+    
+    
     Route::get('/enrollments/postulants/{enrollment_id}/view', [PostulantEnrollmentController::class, 'viewEnrollment']);
     Route::get('/enrollments/postulants/{enrollment_id}/show', [PostulantEnrollmentController::class, 'show']);
     Route::get('/enrollments/postulants/{enrollment_id}/show-career', [PostulantEnrollmentController::class, 'getDataCareer']);
     Route::get('/enrollments/postulants/{enrollment_id}/show-enrollment', [PostulantEnrollmentController::class, 'getDataEnrollment']);
     Route::get('/enrollments/postulants/{enrollment_id}/show-person', [PostulantEnrollmentController::class, 'getDataPerson']);
-    Route::get('/enrollments/postulants/{enrollment_id}/get-deposits', [PostulantEnrollmentController::class, 'getDataDeposits']);
     Route::get('/enrollments/postulants/{process}/getalldata', [PostulantEnrollmentController::class, 'getDataInscriptions']);
 
     Route::get('/enrollments/forms/postulants', [EnrollmentFormController::class, 'index'])->name('enrollment-form.index');

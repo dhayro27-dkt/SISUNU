@@ -10,14 +10,14 @@
 
         <div class="row">
             <div class="col-5 col-md-6">
-                <button class="btn btn-primary mb-3" @click="showModal(0)">
+                <button class="btn btn-primary mb-3" @click="showModal(0)" v-if="userPermissions.includes('create_collections')">
                      <i class="fas fa-circle-plus"></i>
                      NUEVO
                 </button>
             </div>
 
             <div class="col-7 col-md-6">
-                <div class="input-group mb-3 d-flex justify-content-end">
+                <div class="input-group mb-3 d-flex justify-content-end" v-if="userPermissions.includes('search_collections')">
                     <div class="input-group">
                         <input type="text" class="form-control" placeholder="Buscar por N° Operación / DNI / Nombres" v-model="searchData" @keyup.enter="search()">
                         <button class="btn btn-primary" type="button" @click="search()">BUSCAR</button>
@@ -74,6 +74,7 @@
                                             @click.prevent="
                                                 showModal(1, collection, i, 1)
                                             "
+                                            v-if="userPermissions.includes('show_detail_collections')"
                                         >
                                             <vue-feather
                                                 type="list"
@@ -81,14 +82,13 @@
                                         </a>
                                     </td>
                                     <td class="table-action">
-                                        <a :href="'/payments/collections/'+collection.id+'/getFile'">
+                                        <a :href="'/payments/collections/'+collection.id+'/getFile'" v-if="userPermissions.includes('download_file_collections')">
                                             <vue-feather
                                                 type="file-text"
                                             ></vue-feather>
                                         </a>
                                     </td>
                                     <td class="table-action">
-
                                         <span aria-hidden="true">&nbsp;</span>
                                         <a
                                             href="#"
@@ -96,6 +96,7 @@
                                             @click.prevent="
                                                 destroy(collection.id)
                                             "
+                                            v-if="userPermissions.includes('delete_collections')"
                                         >
                                             <vue-feather
                                                 type="trash"
@@ -214,7 +215,7 @@
                                             <th class="text-center">Fecha pago</th>
                                             <th class="text-center">Monto</th>
                                             <th class="text-center">Estado</th>
-                                            <th class="text-center"></th>
+                                            <th class="text-center" v-if="userPermissions.includes('disable_detail_collections')"></th>
                                         </tr>
                                     </thead>
                                     <tbody class="text-center">
@@ -229,7 +230,7 @@
                                                 <span class="badge badge-secondary-light" v-else-if="detail.state == 3">INHABILITADO</span>
                                                 <span class="badge badge-warning-light" v-else-if="detail.state == 4">DUPLICADO</span>
                                             </td>
-                                            <td class="table-action" v-if="detail.state == 1">
+                                            <td class="table-action" v-if="detail.state == 1 && userPermissions.includes('disable_detail_collections')">
                                                 <a
                                                     href="#"
                                                     title="Inhabilitar"
@@ -280,10 +281,14 @@ import { ref, onMounted, computed } from "vue";
 import { useLoading } from "vue-loading-overlay";
 import { Modal } from "bootstrap";
 import moment from 'moment';
+import { usePermissions } from '../../modules/permissions';
 
 export default {
     name: "CollectionComponent",
     setup() {
+        const userPermissions = ref([]);
+        const { fetchUserPermissions } = usePermissions();
+
         const paymentEntities = ref({});
         const accounts = ref({});
         const collections = ref({});
@@ -337,7 +342,9 @@ export default {
         const pageActual = ref(1);
         const searchCollection = ref("");
 
-        onMounted(() => {
+        onMounted(async () => {
+            userPermissions.value = await fetchUserPermissions();
+
             getPaymentEntities();
             getData();
             thisModal = new Modal(collectionModal.value);
@@ -658,6 +665,7 @@ export default {
         };
 
         return {
+            userPermissions,
             table_data,
             accounts,
             paymentEntities,

@@ -4,10 +4,13 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\SoftDeletes;
 use Ramsey\Uuid\Uuid;
 
 class Enrollment extends Model
 {
+    use SoftDeletes;
+    
     use HasFactory;
 
     protected $fillable = ['code', 'exam_code', 'convocatory_modality_id', 'convocatory_modality_place_id', 'convocatory_modality_vacancy_id', 'payment_type_id',

@@ -131,7 +131,7 @@ export default {
 
         const loading = (fullpage, container = null) => {
             return $loading.show({
-                loader: "dots",
+                loader: "bars",
                 color: "#4965F1",
                 container: fullpage ? null : container,
                 height: 50,

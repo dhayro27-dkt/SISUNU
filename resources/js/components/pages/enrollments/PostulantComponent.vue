@@ -17,7 +17,7 @@
                                 <h5 class="card-title mb-0">Postulantes</h5>
                             </div>
                             <div class="col-md-6 mt-3 mt-md-0">
-                                <div class="card-actions d-flex justify-content-between align-items-center">
+                                <div class="card-actions d-flex justify-content-between align-items-center" v-if="userPermissions.includes('search_postulants')">
                                     <div class="input-group">
                                         <input type="text" class="form-control" placeholder="Buscar por Doc. Ident. o Nombres completos" v-model="searchData" @keyup.enter="search()">
                                         <button class="btn btn-primary" type="button" @click="search()">BUSCAR</button>
@@ -67,27 +67,27 @@
                                             <span class="badge bg-success" v-if="e.state == 1">ACTIVO</span>
                                             <span class="badge bg-danger" v-else>NO ACTIVO</span>
                                         </td>
-                                        <td class="table-action">
+                                        <td class="table-action text-center">
                                             <a :href="'/enrollments/postulants/' + e.id + '/view'">
                                                 <vue-feather
                                                     type="eye"
                                                 ></vue-feather>
                                             </a>
                                         </td>
-                                        <td class="table-action">
+                                        <td class="table-action text-center" v-if="userPermissions.includes('update_postulants') || userPermissions.includes('view_deposits_postulants') || userPermissions.includes('update_careers_postulants') || userPermissions.includes('update_enrollments_postulants') ">
                                             <a :href="'/enrollments/postulants/' + e.id + '/edit'">
                                                 <vue-feather
                                                     type="edit-2"
                                                 ></vue-feather>
                                             </a>
                                         </td>
-                                        <!-- <td class="table-action">
-                                            <a href="#">
+                                        <td class="table-action text-center" v-if="userPermissions.includes('delete_enrollments_postulants')">
+                                            <a href="#" @click.prevent="deleteEnrollment(e.id)">
                                                 <vue-feather
                                                     type="trash-2"
                                                 ></vue-feather>
                                             </a>
-                                        </td> -->
+                                        </td>
                                     </tr>
                                     <tr v-if="enrollments.length == 0" class="text-center">
                                         <td colspan="14">No se encontraron registros</td>
@@ -111,6 +111,7 @@
 import { ref, onMounted } from "vue";
 import { useLoading } from "vue-loading-overlay";
 import { Modal } from "bootstrap";
+import { usePermissions } from '../../modules/permissions';
 
 export default {
     name: "PostulantComponent",
@@ -118,6 +119,8 @@ export default {
         process: Object
     },
     setup(props) {
+        const userPermissions = ref([]);
+        const { fetchUserPermissions } = usePermissions();
 
         const enrollments = ref([]);
         const tableContainer = ref(null);
@@ -136,7 +139,8 @@ export default {
         let thisModal = null;
         const errors = ref({});
 
-        onMounted(() => {
+        onMounted(async () => {
+            userPermissions.value = await fetchUserPermissions();
             getData();
             thisModal = new Modal(tableContainer.value);
         });
@@ -253,13 +257,70 @@ export default {
                 });
         };
 
+        const deleteEnrollment = (enrollment_id) => {
+            Swal.fire({
+                icon: "warning",
+                title: "Seguro que desea eliminar la inscripción N° " + enrollment_id + "?",
+                text: "Ingresa el motivo de la eliminación",
+                input: 'text',
+                inputAttributes: {
+                    autocapitalize: 'off'
+                },
+                showCancelButton: true,
+                showLoaderOnConfirm: true,
+                cancelButtonColor: "#909497",
+                cancelButtonText: "Cancelar",
+                confirmButtonColor: "#E74C3C",
+                confirmButtonText: "Confirmar",
+                reverseButtons: true,
+                preConfirm: (reason) => {
+                    
+                    let data = {
+                        reason: reason,
+                        enrollment_id: enrollment_id,
+                    }
+
+                    return axios.post(`/enrollments/postulants/delete`, data)
+                    .then(response => {
+                        if (!response.data.ok) {
+                            throw new Error(response.statusText)
+                        }
+                        return response.data;
+                    })
+                    .catch(error => {
+                        if(error.response.status == 400){
+                            Swal.showValidationMessage(
+                            `Ingresa un motivo para continuar`);
+                        }else{
+                            Swal.showValidationMessage(
+                            `Sucedió un error`);
+                        }
+                    })
+                },
+                allowOutsideClick: () => !Swal.isLoading()
+            }).then((result) => {
+                console.log("result: " + result);
+                if (result.isConfirmed) {
+                    getData();
+                    Swal.fire({
+                        icon: 'success',
+                        title: 'Se eliminó correctamente.',
+                        showConfirmButton: false,
+                        timer: 1500
+                    })
+                }
+            })
+        }
+
         return {
+            userPermissions,
             enrollments,
             pagination,
             searchData,
             tableContainer,
             handleClick,
-            search
+            search,
+            deleteEnrollment
         };
     },
 };

@@ -1,16 +1,30 @@
 <template>
     <div>
         <div class="row">
-            <div class="col-md-12">
+            <div class="col-md-12" v-if="userPermissions.includes('update_careers_postulants')">
                 <PostulantChangeCareerComponent v-if="showCareer" 
                     :convocatory="convocatory"
                     :enrollment_id="enrollment_id"
                     :convocatory_modality_id="data.convocatory_modality_id"
                 ></PostulantChangeCareerComponent>
+                <div class="col-md-12" v-else>
+                    <div class="card">
+                        <div class="card-header pb-0">
+                            <h5 class="card-title mb-0">Carrera Profesional</h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="d-flex justify-content-center">
+                                <div class="spinner-border text-primary me-2" role="status">
+                                    <span class="visually-hidden">Loading...</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
             </div>
             <div class="col-md-12">
                 <div class="card" ref="tableContainer">
-                    <form @submit.prevent="update()">
+                    <form @submit.prevent="update()" v-if="userPermissions.includes('update_enrollments_postulants')">
                         <div class="card-header pb-0">
                             <h5 class="card-title mb-0">Inscripción</h5>
                         </div>
@@ -120,6 +134,7 @@ import { useLoading } from "vue-loading-overlay";
 import { Modal } from "bootstrap";
 import Decimal from 'decimal.js';
 import PostulantChangeCareerComponent from "./PostulantChangeCareerComponent.vue";
+import { usePermissions } from '../../modules/permissions';
 
 export default {
     name: "PostulantEnrollmentComponent",
@@ -131,6 +146,8 @@ export default {
         enrollment_id: Number
     },
     setup(props) {
+        const userPermissions = ref([]);
+        const { fetchUserPermissions } = usePermissions();
 
         const modalities = ref([]);
         const payment_types = ref([]);
@@ -158,6 +175,7 @@ export default {
 
         onMounted(async () => {
             const loader = loading(false, tableContainer.value);
+            userPermissions.value = await fetchUserPermissions();
             await getModalities();
             await getData();
             loader.hide();
@@ -230,6 +248,7 @@ export default {
             let enrollment = data.value;
 
             const loader = loading(false, tableContainer.value);
+            
             axios.post("/enrollments/postulants/update-enrollment", enrollment)
                 .then((response) => {
                     getData();
@@ -270,6 +289,7 @@ export default {
         };
 
         return {
+            userPermissions,
             data,
             modalities,
             payment_types,

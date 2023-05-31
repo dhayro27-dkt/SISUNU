@@ -152,13 +152,13 @@
                             <div class="row">
                                 <div class="mb-3 col-md-12">
                                     <p>Las fotos deben estar con el número de documento de identidad del postulante.</p>
-                                    <div class="alert alert-warning alert-dismissible" role="alert">
-                                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                                    <div class="alert alert-dismissible" :class="{'alert-success': upload_observation == 0, 'alert-warning': upload_observation > 0}" role="alert" v-if="upload_observation != null && upload_success != null">
+                                        <button type="button" class="btn-close" @click.prevent="(() => {upload_success = null; upload_observation = null})"></button>
                                         <div class="alert-icon">
                                             <i class="far fa-fw fa-bell"></i>
                                         </div>
                                         <div class="alert-message">
-                                            40 fotos fueron subidos correctamente y <a href="" title="Exportar a Excel" class="observation_photos"><strong>1000 tuvieron problemas</strong></a>
+                                            {{ upload_success }} fotos fueron subidos correctamente y <a href="" title="Exportar a Excel" class="observation_photos"><strong>{{ upload_observation }} fotos tuvieron problemas</strong></a>
                                         </div>
                                     </div>
                                     <label for="file" class="form-label">Seleccionar imagenes</label>
@@ -166,20 +166,11 @@
                                     <div class="invalid-feedback" v-if="errors.file">
                                         {{ errors.file[0] }}
                                     </div>
-                                    <!-- <DropzoneComponent url="/opening/photos/store" v-if="condition == 2"/> -->
-                                    <!-- <DropZone
-                                        :maxFiles="Number(10000000000)"
-                                        url="http://localhost:5000/item"
-                                        :uploadOnDrop="true"
-                                        :multipleUpload="true"
-                                        :parallelUpload="3"
-                                        :acceptedFiles="['jpg']"
-                                    /> -->
                                 </div>
                             </div>
                         </div>
                         <div class="modal-footer d-flex justify-content-between">
-                            <button type="button" class="btn btn-secondary" @click="clear">Cerrar</button>
+                            <button type="button" class="btn btn-secondary" @click="closeModalUploadPhotos()">Cerrar</button>
                             <button type="submit" class="btn btn-primary">Guardar</button>
                         </div>
                     </form>
@@ -254,6 +245,8 @@ export default {
         const table_data = ref({});
 
         const uploadfiles = ref(null);
+        const upload_success = ref(null);
+        const upload_observation = ref(null);
 
         let thisModal = null;
         let thisDetailModal = null;
@@ -301,8 +294,17 @@ export default {
             });
         };
 
+        const closeModalUploadPhotos = () => {
+            upload_success.value = null;
+            upload_observation.value = null;
+            thisUploadPhotoModal.hide();
+        }
+
         const uploadPhotos = () => {
             const loader = loading(false, photosContainer.value);
+
+            upload_success.value = null;
+            upload_observation.value = null;
 
             let formData = new FormData();
 
@@ -315,8 +317,8 @@ export default {
 
             axios.post("/opening/photos/"+props.convocatory.id+"/store", formData, {headers: {"Content-Type": "multipart/form-data"}})
             .then(function (response) {
-                // el.filenames = response.data;
-                // alert(el.filenames.length + " los archivos se han subido.");
+                upload_success.value = response.data.upload_count;
+                upload_observation.value = response.data.observation_count;
                 loader.hide();
             })
             .catch(function (error) {
@@ -412,9 +414,10 @@ export default {
             let data = {
                 file: enrollment.value.file
             };
+
             const loader = loading(false, formContainer.value);
             axios
-                .post("/opening/cepreunu/"+props.convocatory.id+"/store", data, {headers : {'content-type': 'multipart/form-data'}})
+                .post("/opening/cepreunu/" + props.convocatory.id + "/store", data, {headers : {'content-type': 'multipart/form-data'}})
                 .then((response) => {
                     pagination.value.current_page = 1;
                     getData();
@@ -560,6 +563,8 @@ export default {
             photosContainer,
             tableContainer,
             uploadfiles,
+            upload_success,
+            upload_observation,
             disable,
             dateFormat,
             getAccounts,
@@ -567,6 +572,7 @@ export default {
             uploadPhotos,
             notyfError,
             showModal,
+            closeModalUploadPhotos,
             clear,
             getData,
             store,

@@ -34,6 +34,7 @@ return new class extends Migration
             $table->string('description')->nullable();
             $table->string('file')->nullable();
             $table->foreignId('person_id')->constrained();
+            $table->softDeletes();
             $table->timestamps();
         });
     }

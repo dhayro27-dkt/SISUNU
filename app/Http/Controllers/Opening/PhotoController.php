@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Opening;
 
 use App\Http\Controllers\Controller;
+use App\Models\Convocatory;
 use App\Models\Person;
 use Exception;
 use Illuminate\Http\Request;
@@ -98,30 +99,42 @@ class PhotoController extends Controller
     }
 
     public function store(Request $request, $convocatory_id){
+
+        $convocatory = Convocatory::find($convocatory_id);
+
         $files = array();
         $count = 0;
 
-        $route = storage_path('app').'/convocatories/'. $convocatory_id;
-        if(!file_exists($route)) mkdir($route, 0777, true);
-        $route .= '/fotos';
-        if(!file_exists($route)) mkdir($route, 0777, true);
-        $route .= '/cepreunu';
-        if(!file_exists($route)) mkdir($route, 0777, true);
+        $images = $request->file('images');
+        
+        $lotes = array_chunk($images, 100);
 
-        foreach($request->file('images') as $image){
-            try{
-                $name = explode(".",$image->getClientOriginalName())[0];
-                $name = md5($name);
-                $path = $route . "/" . $name . ".jpg";
-                Image::make($image)->resize(240,288)->encode('jpg')->save($path);
-                $count++;
-            }catch(Exception $e){
-                $files[] = array(
-                    'file' => $image->getClientOriginalName()
-                );
+        foreach ($lotes as $lote) {
+            foreach ($lote as $image) {
+                try{
+                    $this->proccessImage($image, $convocatory->process_id."/cepreunu/");
+                    $count++;
+                }catch(Exception $e){
+                    $files[] = array(
+                        'file' => $image->getClientOriginalName()
+                    );
+                }
             }
         }
 
         return response()->json(['observation' => $files, 'upload_count' => $count, 'observation_count' => count($files)], 200);
+    }
+
+    function proccessImage($image, $route)
+    {
+        $name = explode(".",$image->getClientOriginalName())[0];
+        $name = md5($name) . ".jpg";
+        
+        $path = Storage::disk('archivos')->path($route . $name);
+
+        $img = Image::make($image);
+        $img->resize(240, 288);
+        $img->encode('jpg', 75);
+        $img->save($path);
     }
 }

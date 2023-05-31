@@ -602,7 +602,7 @@ class PostulantEnrollmentController extends Controller
             $de = DepositEnrollment::where('enrollment_id', $request->enrollment_id)
                                     ->where('deposit_id', $request->deposit_id)
                                     ->first();
-            $de->reasons = $request->reason;
+            $de->reason = $request->reason;
             $de->save();
 
             $deposit = Deposit::find($request->deposit_id);
@@ -610,6 +610,53 @@ class PostulantEnrollmentController extends Controller
             $deposit->save();
 
             $de->delete();
+
+            DB::commit();
+
+            return response()->json(["ok" => true, "message" => "Se eliminó con éxito"], 200);
+        
+        } catch (\Exception $e) {
+            DB::rollBack();
+            return response()->json([
+                'error' => $e->getMessage(),
+                'code' => $e->getCode()
+            ], 500);
+        }
+    }
+
+    public function destroy(Request $request)
+    {
+        $validator = Validator::make($request->all(), [
+            'reason' => 'required',
+        ]);
+
+        if ($validator->fails()) return response()->json(['errors' => $validator->errors()], 400);
+
+        DB::beginTransaction();
+
+        try {
+
+            $enrollment = Enrollment::find($request->enrollment_id);
+            $enrollment->description = 'Motivo de eliminación: ' . $request->reason;
+            $enrollment->save();
+
+            $deposits = $enrollment->deposits;
+
+            foreach($deposits as $d){
+                $deposit_enrollment = DepositEnrollment::where('deposit_id', $d->id)
+                                                        ->where('enrollment_id', $enrollment->id)
+                                                        ->first();
+                $deposit_enrollment->reason = $request->reason;
+                $deposit_enrollment->save();
+
+                $deposit = Deposit::find($d->id);
+                $deposit->state = 1;
+                $deposit->save();
+                
+                $deposit_enrollment->delete();
+            }
+
+            $enrollment->delete();
 
             DB::commit();
 

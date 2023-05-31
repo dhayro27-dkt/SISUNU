@@ -16,13 +16,13 @@
                     </div>
 
                     <div class="list-group list-group-flush" role="tablist">
-                        <a class="list-group-item list-group-item-action active" data-bs-toggle="list" href="#person" role="tab" @click="menu = 1">
+                        <a class="list-group-item list-group-item-action" :class="{'active': menu == 1}" data-bs-toggle="list" href="#person" role="tab" @click="menu = 1" v-if="userPermissions.includes('update_postulants')">
                             Datos del postulante
                         </a>
-                        <a class="list-group-item list-group-item-action" data-bs-toggle="list" href="#deposits" role="tab" @click="menu = 2">
+                        <a class="list-group-item list-group-item-action" :class="{'active': menu == 2}" data-bs-toggle="list" href="#deposits" role="tab" @click="menu = 2" v-if="userPermissions.includes('view_deposits_postulants')">
                             Pagos del postulante
                         </a>
-                        <a class="list-group-item list-group-item-action" data-bs-toggle="list" href="#enrollment" role="tab" @click="menu = 3">
+                        <a class="list-group-item list-group-item-action" :class="{'active': menu == 3}" data-bs-toggle="list" href="#enrollment" role="tab" @click="menu = 3" v-if="userPermissions.includes('update_enrollments_postulants') || userPermissions.includes('update_careers_postulants')">
                             Datos de la inscripción
                         </a>
                     </div>
@@ -37,13 +37,13 @@
 
             <div class="col-md-12 col-xl-9">
                 <div class="tab-content">
-                    <div class="tab-pane fade show active" id="person" role="tabpanel">
+                    <div class="tab-pane fade" :class="{'show active': menu == 1}" id="person" role="tabpanel" v-if="userPermissions.includes('update_postulants')">
                         <PostulantPersonComponent :convocatory="convocatory" :enrollment_id="enrollment_id" v-if="menu == 1"></PostulantPersonComponent>
                     </div>
-                    <div class="tab-pane fade show" id="deposits" role="tabpanel">
+                    <div class="tab-pane fade" :class="{'show active': menu == 2}" id="deposits" role="tabpanel" v-if="userPermissions.includes('view_deposits_postulants')">
                         <PostulantDepositsComponent :convocatory="convocatory" :enrollment_id="enrollment_id" v-if="menu == 2"></PostulantDepositsComponent>
                     </div>
-                    <div class="tab-pane fade" id="enrollment" role="tabpanel">
+                    <div class="tab-pane fade" :class="{'show active': menu == 3}" id="enrollment" role="tabpanel" v-if="userPermissions.includes('update_enrollments_postulants') || userPermissions.includes('update_careers_postulants')">
                         <PostulantEnrollmentComponent :convocatory="convocatory" :enrollment_id="enrollment_id" v-if="menu == 3"></PostulantEnrollmentComponent>
                     </div>
                 </div>
@@ -53,12 +53,14 @@
 </template>
 
 <script>
+
 import { ref, onMounted, computed } from "vue";
 import { useLoading } from "vue-loading-overlay";
 import { Modal } from "bootstrap";
 import PostulantPersonComponent from "./PostulantPersonComponent.vue";
 import PostulantDepositsComponent from "./PostulantDepositsComponent.vue";
 import PostulantEnrollmentComponent from "./PostulantEnrollmentComponent.vue";
+import { usePermissions } from '../../modules/permissions';
 
 export default {
     name: "PostulantComponent",
@@ -72,14 +74,22 @@ export default {
         enrollment_id: Number
     },
     setup(props) {
+        const userPermissions = ref([]);
+        const { fetchUserPermissions } = usePermissions();
+
         const menu = ref(1);
 
-        onMounted(() => {
+        onMounted(async () => {
+            userPermissions.value = await fetchUserPermissions();
+            if(userPermissions.value.includes('update_postulants')) menu.value = 1;
+            else if(userPermissions.value.includes('view_deposits_postulants')) menu.value = 2;
+            else menu.value = 3;
         });
 
         
         return {
             menu,
+            userPermissions
         };
     },
 };

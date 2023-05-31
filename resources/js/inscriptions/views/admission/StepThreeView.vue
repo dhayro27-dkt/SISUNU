@@ -332,7 +332,7 @@ export default {
         };
 
         const getDepartments = () => {
-            axios.get("/ubigeos/inei/relations")
+            axios.get("/api/ubigeos/inei/relations")
                 .then((response) => {
                     departments.value = response.data;
                 }).catch((error) => {

@@ -85,6 +85,8 @@ class EnrollmentFormController extends Controller
 
       // return $enrollment;
 
+      if(!$enrollment) abort(404);
+
       if($enrollment->file){
         // return $enrollment->file;
         return $this->showFilePDF($enrollment->file);

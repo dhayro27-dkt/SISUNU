@@ -41,13 +41,7 @@ class FormatCareers implements WithEvents, WithColumnWidths, FromView, WithTitle
                                         ->whereHas('modality', function (Builder $query) use ($convocatory) {
                                             $query->where('type', 'cepreunu');
                                         })
-                                        // ->whereHas([
-                                        //     'convocatory', function (Builder $query) use ($convocatory) {
-                                        //         $query->where('id', $convocatory->id);
-                                        //     },'modality', function (Builder $query) {
-                                        //         $query->where('type', 'cepreunu');
-                                        //     },
-                                        // ])
+                                        ->where('exam_date', '>=', now()->format('Y-m-d'))
                                         ->get()
                                         ->toArray();
 
@@ -59,7 +53,6 @@ class FormatCareers implements WithEvents, WithColumnWidths, FromView, WithTitle
             if($m['vacancies_count'] > $m['convocatory_modality_places_count']) $data[] = $this->getallData($m['modality'], $vacancies, $places, $m['vacancies_count']);
             else $data[] = $this->getallData($m, $places, $vacancies, $m['convocatory_modality_places_count']);
         }
-        // dd($data);
 
         return view('exports.cepreunu.upload.careers', [
             'modalities' => $data,
@@ -75,7 +68,7 @@ class FormatCareers implements WithEvents, WithColumnWidths, FromView, WithTitle
             'C' => 10,
             'D' => 30,
             'E' => 10,
-            'F' => 100,
+            'F' => 115,
         ];
     }
 
@@ -158,7 +151,7 @@ class FormatCareers implements WithEvents, WithColumnWidths, FromView, WithTitle
     public function getAllData($modality, $higher, $less, $count){
         $data = array();
         foreach($higher as $i => $h){
-            dd($i);
+            // dd($i);
             $data[$i] = array(
                 'count' => $i == 0 ? $count : false,
                 'modality_code' => $i == 0 ? $modality['id']: '',

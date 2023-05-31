@@ -21,7 +21,7 @@
                                     </div>
                                     <div class="mb-3 col-md-6">
                                         <label class="form-label" for="document_number">Número de Documento</label>
-                                        <input type="text" v-model="data.document_number" class="form-control" id="document_number" :class="{ 'is-invalid': errors.document_number }" :disabled="data.validated"/>
+                                        <input type="text" :value="data.document_number" class="form-control" id="document_number" :class="{ 'is-invalid': errors.document_number }" :disabled="true"/>
                                         <div class="invalid-feedback" v-if="errors.document_number" >
                                             {{ errors.document_number[0] }}
                                         </div>

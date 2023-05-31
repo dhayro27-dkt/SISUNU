@@ -4,7 +4,7 @@
             <div class="col-md-12">
                 <div class="card">
                     <div class="card-header pb-0">
-                        <div class="card-actions float-end" @click="showModalDeposit(1)" style="cursor: pointer;">
+                        <div class="card-actions float-end" @click="showModalDeposit(1)" style="cursor: pointer;" v-if="userPermissions.includes('add_deposits_postulants')">
                             <vue-feather
                                 type="plus-circle"
                             ></vue-feather>
@@ -25,11 +25,12 @@
                                 </thead>
                                 <tbody>
                                     <tr v-for="(d, i) in deposit_enrollment" :key="i">
-                                        <td class="table-action" @click="deleteDeposit(d.id)" style="cursor: pointer;">
+                                        <td class="table-action" @click="deleteDeposit(d.id)" style="cursor: pointer;" v-if="userPermissions.includes('delete_deposits_postulants')">
                                             <vue-feather
                                                 type="trash"
                                             ></vue-feather> 
                                         </td>
+                                        <td v-else></td>
                                         <td>{{ d.payment_concept.description }}</td>
                                         <td>{{ d.account.payment_entity.name + " - " + d.account.value }}</td>
                                         <td>{{ d.payment_date }}</td>
@@ -94,6 +95,7 @@ import { ref, onMounted, computed } from "vue";
 import { useLoading } from "vue-loading-overlay";
 import { Modal } from "bootstrap";
 import Decimal from 'decimal.js';
+import { usePermissions } from '../../modules/permissions';
 
 export default {
     name: "PostulantDepositsComponent",
@@ -102,6 +104,8 @@ export default {
         enrollment_id: Number
     },
     setup(props) {
+        const userPermissions = ref([]);
+        const { fetchUserPermissions } = usePermissions();
 
         const deposit_enrollment = ref([]);
         const payment_entities = ref([]);
@@ -133,7 +137,8 @@ export default {
         
         let modalDeposit = null;
 
-        onMounted(() => {
+        onMounted(async () => {
+            userPermissions.value = await fetchUserPermissions();
             getPaymentEntities();
             getData();
             modalDeposit = new Modal(depositModal.value);
@@ -290,6 +295,7 @@ export default {
         }
 
         return {
+            userPermissions,
             deposit_enrollment,
             payment_entities,
             accounts,

@@ -359,7 +359,7 @@ export default createStore({
         },
         async getDepartments({commit}){
             try {
-                await axios.get("/ubigeos/reniec/relations")
+                await axios.get("/api/ubigeos/reniec/relations")
                 .then((response) => {
                     commit('setDepartments', response.data);
                 }).catch((error) => {

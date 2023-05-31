@@ -201,7 +201,7 @@
                                 </div>
                                 <div class="mb-3 col-md-6">
                                     <label for="start_date_constancies" class="form-label">Fecha de Inicio</label>
-                                    <input type="datetime-local" v-model="dataModality.start_date_constancies" class="form-control" id="start_date_constancies" :class="{ 'is-invalid': errors.start_date_constancies }" :max="dataModality.end_date_constancies" step="1"/>
+                                    <input type="datetime-local" v-model="dataModality.start_date_constancies" class="form-control" id="start_date_constancies" :class="{ 'is-invalid': errors.start_date_constancies }" :min="dataModality.end_date_documents" :max="dataModality.end_date_constancies" step="1"/>
                                     <div class="invalid-feedback" v-if="errors.start_date_constancies">
                                         {{ errors.start_date_constancies[0] }}
                                     </div>
