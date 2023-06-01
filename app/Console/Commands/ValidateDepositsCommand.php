@@ -34,23 +34,20 @@ class ValidateDepositsCommand extends Command
 
         try {
             $deposits = Deposit::notValidated()->get();
-            $collections = CollectionDetail::available()->get()->toArray();
+            $collections = CollectionDetail::available()->get();
             
             foreach($deposits as $d)
             {
-                // $result = $collections->filter(function ($c) use ($d) {
-                //     return true;
-                // });
-                // break;
-                $result = $collections->filter(function ($c) use ($d) {
+                $result = $collections->first(function ($c) use ($d) {
                     return $this->normalizeString($c->movement_number) === $this->normalizeString($d->movement_number) && $c->account_id === $d->account_id && $c->payment_date === $d->payment_date && $c->amount_deposited === $d->amount_deposited;
                 });
 
                 if($result){
-                    $d->collection_detail_id = $result->id;
-                    $d->save();
+                    $deposit = Deposit::find($d->id);
+                    $deposit->collection_detail_id = $result->id;
+                    $deposit->save();
                 }else{
-                    $this->info('No se pudo validar: ' . $d);
+                    $this->info('No se pudo validar: [id => ' . $d->id . ', movement_number: ' . $d->movement_number) . ']';
                 }
             }
 

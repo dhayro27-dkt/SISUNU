@@ -56,7 +56,8 @@ class Enrollment extends Model
     }
 
     public function deposits(){
-        return $this->belongsToMany(Deposit::class);
+        return $this->belongsToMany(Deposit::class, 'deposit_enrollment')
+                    ->whereNull('deposit_enrollment.deleted_at');
     }
 
     public function requirements(){

@@ -7,7 +7,10 @@ use App\Models\Enrollment;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Elibyy\TCPDF\Facades\TCPDF;
+use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Storage;
+use Spatie\PdfToImage\Pdf;
+use Intervention\Image\Facades\Image;
 
 class EnrollmentFormController extends Controller
 {
@@ -26,22 +29,37 @@ class EnrollmentFormController extends Controller
 
     public function upload(Request $request)
     {
-      
-      $image = $request->file('file');
-      $enrollment_id = explode(".",$image->getClientOriginalName())[0];
+      $pdfFile = $request->file('file');
+      $enrollment_id = explode(".",$pdfFile->getClientOriginalName())[0];
       
       $enrollment = Enrollment::with('convocatory_modality', 'convocatory_modality.convocatory')->find($enrollment_id);
-      // return $enrollment;
       
-      if($enrollment){
-        $process_id = $enrollment->convocatory_modality->convocatory->process_id;
-      
-        $route = Storage::disk('archivos')->path($process_id . "/fichas");
-        if(!file_exists($route)) mkdir($route, 0777, true);
+      if($enrollment)
+      {
+        $path = $enrollment->convocatory_modality->convocatory->process_id . "/fichas/" . $enrollment->code . ".pdf";
 
-        $name = $enrollment->code . ".pdf";
+        $outputPdfPath = Storage::disk('archivos')->path($path);
+        $outputPath = Storage::disk('public')->path('temp/'.$enrollment->id);
 
-        $enrollment->file = $image->storeAs($process_id . "/fichas", $name, 'archivos');
+        if (!Storage::exists($outputPath)) Storage::makeDirectory($outputPath);
+
+        $pdfPath = $pdfFile->store('temp/'.$enrollment->id, 'public');
+        $pdfPath = Storage::disk('public')->path($pdfPath);
+
+        $pdf = new Pdf($pdfPath);
+        $pdf->saveAllPagesAsImages($outputPath);
+
+        // Obtener la lista de archivos de imagen
+        $imageFiles = glob($outputPath . '/*.jpg');
+
+        // Comprimir las imágenes
+        $this->compressImages($imageFiles);
+
+        $this->convertImagesToPdf($imageFiles, $outputPdfPath);
+
+        $this->deleteDirectory($outputPath);
+
+        $enrollment->file = $path;
         $enrollment->save();
 
         return response()->json(['status' => 'OK', 'message' => 'Se guardó con correctamente!']);
@@ -51,37 +69,74 @@ class EnrollmentFormController extends Controller
 
     }
 
+    public function compressImages($imageFiles)
+    {
+      foreach ($imageFiles as $imageFile) {
+        $image = Image::make($imageFile);
+        $image->save($imageFile, 40, 'jpg');
+      }
+    }
+
+    public function convertImagesToPdf($imageFiles, $outputPdfPath)
+    {
+      // Convertir las imágenes comprimidas en un nuevo PDF
+      $pdf = new \TCPDF(PDF_PAGE_ORIENTATION, PDF_UNIT, PDF_PAGE_FORMAT, true, 'UTF-8', false);
+      $pdf->SetAutoPageBreak(false, 0);
+
+      foreach ($imageFiles as $imageFile) {
+        $image = Image::make($imageFile);
+        $pdf->AddPage();
+        $pdf->Image($image->dirname . '/' . $image->basename, 0, 0, 210, 297, '', '', '', false, 300, '', false, false, 0, false, false, false);
+      }
+
+      // Guardar el nuevo PDF
+      $pdf->Output($outputPdfPath, 'F');
+    }
+
+    public function deleteDirectory($outputPath)
+    {
+      $archivos = Storage::files($outputPath);
+      foreach ($archivos as $archivo) {
+        Storage::delete($archivo);
+      }
+
+      File::deleteDirectory($outputPath);
+    }
+
     public function enrollment($code)
     {
-      $enrollment = Enrollment::with(
-        'person',
-        'person.ubigeo_birth',
-        'person.country_birth',
-        'person.nationality',
-        'person.ubigeo_address',
-        'person.school',
-        'person.school.schoolType',
-        'person.disability',
-        'payment_type',
-        'other_modality',
-        'convocatory_modality.convocatory',
-        'convocatory_modality.convocatory.process',
-        'convocatory_modality.modality',
-        'convocatory_modality_vacancy',
-        'convocatory_modality_vacancy.headquarter',
-        'convocatory_modality_vacancy.career',
-        'convocatory_modality_vacancy',
-        'convocatory_modality_place',
-        'convocatory_modality_place.place',
-        'convocatory_modality_place.exam_place',
-        'deposits',
-        'deposits.account',
-        'deposits.account.paymentEntity',
-        'deposits.payment_concept',
-        'requirements'
-      )
-      ->where('code', $code)
-      ->first();
+      $minutes = 60; //1 hora
+      $enrollment = cache()->remember('enrollment_' . $code, $minutes, function () use ($code) {
+        return Enrollment::with([
+          'person',
+          'person.ubigeo_birth',
+          'person.country_birth',
+          'person.nationality',
+          'person.ubigeo_address',
+          'person.school',
+          'person.school.schoolType',
+          'person.disability',
+          'payment_type',
+          'other_modality',
+          'convocatory_modality.convocatory',
+          'convocatory_modality.convocatory.process',
+          'convocatory_modality.modality',
+          'convocatory_modality_vacancy',
+          'convocatory_modality_vacancy.headquarter',
+          'convocatory_modality_vacancy.career',
+          'convocatory_modality_vacancy',
+          'convocatory_modality_place',
+          'convocatory_modality_place.place',
+          'convocatory_modality_place.exam_place',
+          'deposits',
+          'deposits.account',
+          'deposits.account.paymentEntity',
+          'deposits.payment_concept',
+          'requirements'
+        ])
+        ->where('code', $code)
+        ->first();
+      });
 
       // return $enrollment;
 

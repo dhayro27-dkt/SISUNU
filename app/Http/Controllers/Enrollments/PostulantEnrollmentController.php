@@ -304,6 +304,8 @@ class PostulantEnrollmentController extends Controller
         }
 
         if($ok){
+            $this->restartCacheEnrollment($enrollment);
+            
             $enrollment->update(['convocatory_modality_vacancy_id' => $request->convocatory_modality_vacancy_id]);
             $message = "Se actualizó correctamente";
             $code = 200;
@@ -418,6 +420,8 @@ class PostulantEnrollmentController extends Controller
         $enrollment->university = $request->university;
         $enrollment->save();
 
+        $this->restartCacheEnrollment($enrollment);
+
         return response()->json(['message' => 'Se actualizó correctamente.'], 200);
     }
 
@@ -498,8 +502,9 @@ class PostulantEnrollmentController extends Controller
 
             $person->update($data);
 
+            $enrollment = Enrollment::with(['convocatory_modality', 'convocatory_modality.convocatory'])->find($request->enrollment_id);
+
             if($request->photo_file){
-                $enrollment = Enrollment::with(['convocatory_modality', 'convocatory_modality.convocatory'])->find($request->enrollment_id);
                 $process_id = $enrollment->convocatory_modality->convocatory->process_id;
                 $name = md5($person->document_number);
                 $image = $request->file('photo_file');
@@ -517,6 +522,8 @@ class PostulantEnrollmentController extends Controller
             }
 
             DB::commit();
+
+            $this->restartCacheEnrollment($enrollment);
 
             return response()->json(["message" => "Se actualizó con éxito"], 200);
         
@@ -585,6 +592,8 @@ class PostulantEnrollmentController extends Controller
             $ok = 0;
         }
 
+        $this->restartCacheEnrollment($enrollment);
+
         return response()->json(['message' => $message, 'ok' => $ok], 200);
     }
 
@@ -612,6 +621,10 @@ class PostulantEnrollmentController extends Controller
             $de->delete();
 
             DB::commit();
+
+            $enrollment = Enrollment::find($request->enrollment_id);
+            
+            $this->restartCacheEnrollment($enrollment);
 
             return response()->json(["ok" => true, "message" => "Se eliminó con éxito"], 200);
         
@@ -669,5 +682,46 @@ class PostulantEnrollmentController extends Controller
                 'code' => $e->getCode()
             ], 500);
         }
+    }
+
+    public function restartCacheEnrollment($enrollment)
+    {
+        $code = $enrollment->code;
+
+        cache()->forget('enrollment_' . $code);
+
+        $minutes = 60; //1 hora
+
+        cache()->remember('enrollment_' . $code, $minutes, function () use ($code) {
+            return Enrollment::with([
+            'person',
+            'person.ubigeo_birth',
+            'person.country_birth',
+            'person.nationality',
+            'person.ubigeo_address',
+            'person.school',
+            'person.school.schoolType',
+            'person.disability',
+            'payment_type',
+            'other_modality',
+            'convocatory_modality.convocatory',
+            'convocatory_modality.convocatory.process',
+            'convocatory_modality.modality',
+            'convocatory_modality_vacancy',
+            'convocatory_modality_vacancy.headquarter',
+            'convocatory_modality_vacancy.career',
+            'convocatory_modality_vacancy',
+            'convocatory_modality_place',
+            'convocatory_modality_place.place',
+            'convocatory_modality_place.exam_place',
+            'deposits',
+            'deposits.account',
+            'deposits.account.paymentEntity',
+            'deposits.payment_concept',
+            'requirements'
+            ])
+            ->where('code', $code)
+            ->first();
+        });
     }
 }
