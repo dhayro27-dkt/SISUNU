@@ -583,43 +583,8 @@ class InscriptionController extends Controller
 
             DB::commit();
 
-            //almacenando cache por 1hora para evitar tiempos extras en la generación de la ficha de inscripción del postulante
-            $code = $enrollment->code;
-            $minutes = 60; //1 hora
-
-            cache()->remember('enrollment_' . $code, $minutes, function () use ($code) {
-                return Enrollment::with([
-                'person',
-                'person.ubigeo_birth',
-                'person.country_birth',
-                'person.nationality',
-                'person.ubigeo_address',
-                'person.school',
-                'person.school.schoolType',
-                'person.disability',
-                'payment_type',
-                'other_modality',
-                'convocatory_modality.convocatory',
-                'convocatory_modality.convocatory.process',
-                'convocatory_modality.modality',
-                'convocatory_modality_vacancy',
-                'convocatory_modality_vacancy.headquarter',
-                'convocatory_modality_vacancy.career',
-                'convocatory_modality_vacancy',
-                'convocatory_modality_place',
-                'convocatory_modality_place.place',
-                'convocatory_modality_place.exam_place',
-                'deposits',
-                'deposits.account',
-                'deposits.account.paymentEntity',
-                'deposits.payment_concept',
-                'requirements'
-                ])
-                ->where('code', $code)
-                ->first();
-            });
-
             return response()->json(['state' => true], 200);
+            
         } catch (\Exception $e) {
             DB::rollBack();
             return $e;

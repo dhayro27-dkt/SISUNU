@@ -109,7 +109,7 @@ export default {
                     //     imageData.value = URL.createObjectURL(file);
                     // }
                 }
-                if (file.xhr && file.xhr.status === 500) {
+                if (file.xhr && file.xhr.status === 500 || file.xhr && file.xhr.status === 422) {
                     const response = JSON.parse(file.xhr.response);
                     notyfError(response.message);
                 }

@@ -303,9 +303,7 @@ class PostulantEnrollmentController extends Controller
             }
         }
 
-        if($ok){
-            $this->restartCacheEnrollment($enrollment);
-            
+        if($ok){            
             $enrollment->update(['convocatory_modality_vacancy_id' => $request->convocatory_modality_vacancy_id]);
             $message = "Se actualizó correctamente";
             $code = 200;
@@ -420,8 +418,6 @@ class PostulantEnrollmentController extends Controller
         $enrollment->university = $request->university;
         $enrollment->save();
 
-        $this->restartCacheEnrollment($enrollment);
-
         return response()->json(['message' => 'Se actualizó correctamente.'], 200);
     }
 
@@ -523,8 +519,6 @@ class PostulantEnrollmentController extends Controller
 
             DB::commit();
 
-            $this->restartCacheEnrollment($enrollment);
-
             return response()->json(["message" => "Se actualizó con éxito"], 200);
         
         } catch (\Exception $e) {
@@ -592,8 +586,6 @@ class PostulantEnrollmentController extends Controller
             $ok = 0;
         }
 
-        $this->restartCacheEnrollment($enrollment);
-
         return response()->json(['message' => $message, 'ok' => $ok], 200);
     }
 
@@ -623,8 +615,6 @@ class PostulantEnrollmentController extends Controller
             DB::commit();
 
             $enrollment = Enrollment::find($request->enrollment_id);
-            
-            $this->restartCacheEnrollment($enrollment);
 
             return response()->json(["ok" => true, "message" => "Se eliminó con éxito"], 200);
         
@@ -684,44 +674,4 @@ class PostulantEnrollmentController extends Controller
         }
     }
 
-    public function restartCacheEnrollment($enrollment)
-    {
-        $code = $enrollment->code;
-
-        cache()->forget('enrollment_' . $code);
-
-        $minutes = 60; //1 hora
-
-        cache()->remember('enrollment_' . $code, $minutes, function () use ($code) {
-            return Enrollment::with([
-            'person',
-            'person.ubigeo_birth',
-            'person.country_birth',
-            'person.nationality',
-            'person.ubigeo_address',
-            'person.school',
-            'person.school.schoolType',
-            'person.disability',
-            'payment_type',
-            'other_modality',
-            'convocatory_modality.convocatory',
-            'convocatory_modality.convocatory.process',
-            'convocatory_modality.modality',
-            'convocatory_modality_vacancy',
-            'convocatory_modality_vacancy.headquarter',
-            'convocatory_modality_vacancy.career',
-            'convocatory_modality_vacancy',
-            'convocatory_modality_place',
-            'convocatory_modality_place.place',
-            'convocatory_modality_place.exam_place',
-            'deposits',
-            'deposits.account',
-            'deposits.account.paymentEntity',
-            'deposits.payment_concept',
-            'requirements'
-            ])
-            ->where('code', $code)
-            ->first();
-        });
-    }
 }

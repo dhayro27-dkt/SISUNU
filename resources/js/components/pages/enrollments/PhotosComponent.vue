@@ -90,6 +90,10 @@ export default {
                     //     imageData.value = URL.createObjectURL(file);
                     // }
                 }
+                if (file.xhr && file.xhr.status === 422) {
+                    const response = JSON.parse(file.xhr.response);
+                    notyfError(response.message);
+                }
             });
         });
 
@@ -115,9 +119,9 @@ export default {
             });
         }
 
-        const notyfError = () => {
+        const notyfError = (error = "Sucedió un error...") => {
             notyf.error({
-                message: "Sucedió un error...",
+                message: error,
                 position: {
                     x: "right",
                     y: "top",

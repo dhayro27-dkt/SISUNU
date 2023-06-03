@@ -10,6 +10,7 @@ use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Facades\Validator;
 use Intervention\Image\Facades\Image;
 
 class PhotoController extends Controller
@@ -21,6 +22,12 @@ class PhotoController extends Controller
 
     public function upload(Request $request)
     {
+        $validator = Validator::make($request->all(), [
+            'file' => 'required|max:10240|image|mimes:jpeg,png' // Tamaño máximo de 1M en kilobytes (1024 KB)
+        ]);
+
+        if ($validator->fails()) return response()->json(['message' => 'El archivo debe ser una imagen (JPG o PNG) con un tamaño máximo de 10MB'], 422);
+
         $image = $request->file('file');
 
         $route = Storage::disk('local')->path('temp');

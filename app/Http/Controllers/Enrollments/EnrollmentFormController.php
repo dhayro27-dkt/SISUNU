@@ -9,6 +9,7 @@ use Illuminate\Http\Request;
 use Elibyy\TCPDF\Facades\TCPDF;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Facades\Validator;
 use Spatie\PdfToImage\Pdf;
 use Intervention\Image\Facades\Image;
 
@@ -29,6 +30,12 @@ class EnrollmentFormController extends Controller
 
     public function upload(Request $request)
     {
+      $validator = Validator::make($request->all(), [
+        'file' => 'required|file|max:10|mimes:pdf' // Tamaño máximo de 2M en kilobytes (1024 KB)
+      ]);
+
+      if ($validator->fails()) return response()->json(['message' => 'El archivo debe ser un PDF con un tamaño máximo de 10MB'], 422);
+
       $pdfFile = $request->file('file');
       $enrollment_id = explode(".",$pdfFile->getClientOriginalName())[0];
       
@@ -62,9 +69,11 @@ class EnrollmentFormController extends Controller
         $enrollment->file = $path;
         $enrollment->save();
 
+        cache()->forget('enrollment_' . $enrollment->code);
+
         return response()->json(['status' => 'OK', 'message' => 'Se guardó con correctamente!']);
       }
-        
+
       return response()->json(['status' => 'fallido', 'message' => 'Código de ficha incorrecto'], 500);
 
     }
@@ -105,9 +114,7 @@ class EnrollmentFormController extends Controller
 
     public function enrollment($code)
     {
-      $minutes = 60; //1 hora
-      $enrollment = cache()->remember('enrollment_' . $code, $minutes, function () use ($code) {
-        return Enrollment::with([
+      $enrollment = Enrollment::with([
           'person',
           'person.ubigeo_birth',
           'person.country_birth',
@@ -136,7 +143,6 @@ class EnrollmentFormController extends Controller
         ])
         ->where('code', $code)
         ->first();
-      });
 
       // return $enrollment;
 
@@ -608,7 +614,7 @@ class EnrollmentFormController extends Controller
     }
 
     public function destroy(Enrollment $enrollment){
-      $file = Storage::disk('archivos')->delete($enrollment->file);
+      Storage::disk('archivos')->delete($enrollment->file);
       $enrollment->file = "";
       $enrollment->save();
       
