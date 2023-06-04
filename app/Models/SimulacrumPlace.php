@@ -2,10 +2,32 @@
 
 namespace App\Models;
 
+use App\Casts\CheckState;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
 class SimulacrumPlace extends Model
 {
     use HasFactory;
+
+    protected $fillable = ['simulacrum_id', 'place_id', 'exam_place_id', 'start_date', 'end_date', 'start_time', 'end_time', 'inscription_type', 'days'];
+
+    protected $appends = ['state_inscription', 'state_time_inscription'];
+
+    public function place(){
+        return $this->belongsTo(Place::class)->select('id', 'name');
+    }
+
+    public function simulacrum(){
+        return $this->belongsTo(Simulacrum::class);
+    }
+
+    public function exam_place(){
+        return $this->belongsTo(Place::class, 'exam_place_id')->select('id', 'name');
+    }
+
+    protected $casts = [
+        'state_inscription' => CheckState::class,
+        'state_time_inscription' => CheckStateTimeInscription::class,
+    ];
 }

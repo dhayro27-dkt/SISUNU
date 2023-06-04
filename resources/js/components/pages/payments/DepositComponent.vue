@@ -63,7 +63,7 @@
                                         <td> {{ deposit.account.payment_entity.name }} ({{ deposit.account.value }}) </td>
                                         <td> {{ deposit.movement_number }} </td>
                                         <td> {{ dateFormat(deposit.payment_date, 'DD/MM/Y') }} </td>
-                                        <td> S/ {{ deposit.amount_deposited }}</td>
+                                        <td> S/ {{ deposit.amount_deposited_format }}</td>
                                         <td>
                                             <span class="badge badge-success-light" v-if="deposit.state">DISPONIBLE</span>
                                             <span class="badge badge-danger-light" v-else>EN USO</span>

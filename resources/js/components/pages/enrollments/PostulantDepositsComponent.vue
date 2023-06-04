@@ -34,7 +34,7 @@
                                         <td>{{ d.payment_concept.description }}</td>
                                         <td>{{ d.account.payment_entity.name + " - " + d.account.value }}</td>
                                         <td>{{ d.payment_date }}</td>
-                                        <td class="text-end">S/ {{ d.amount_deposited }}</td>
+                                        <td class="text-end">S/ {{ d.amount_deposited_format }}</td>
                                     </tr>
                                     <tr>
                                         <th colspan="4" class="text-end">Total </th>

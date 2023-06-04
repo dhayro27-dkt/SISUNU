@@ -2,10 +2,42 @@
 
 namespace App\Models;
 
+use App\Casts\CheckStateSimulacrum;
+use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
 class Simulacrum extends Model
 {
     use HasFactory;
+
+    protected $fillable = ['description', 'exam_date', 'beneficiaries', 'amount', 'convocatory_id'];
+
+    protected $appends = ['state', 'amount_format'];
+
+    protected function amountFormat(): Attribute
+    {
+        return new Attribute(
+            get: fn ($value, $attributes) => number_format($attributes['amount'], 2),
+        );
+    }
+
+    public function convocatory()
+    {
+        return $this->belongsTo(Convocatory::class);
+    }
+
+    public function places()
+    {
+        return $this->belongsToMany(Place::class, 'simulacrum_places');
+    }
+
+    public function simulacrum_places()
+    {
+        return $this->hasMany(ConvocatoryModalityPlace::class);
+    }
+
+    protected $casts = [
+        'state' => CheckStateSimulacrum::class,
+    ];
 }

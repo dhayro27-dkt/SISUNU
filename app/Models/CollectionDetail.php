@@ -15,12 +15,12 @@ class CollectionDetail extends Model
         'value_type', 'input_channel', 'data_details', 'observation', 'state', 'account_id', 'collection_id'
     ];
 
-    //observe this model being deleted and delete the child shifts
+    protected $appends = ['amount_deposited_format'];
 
-    protected function amountDeposited(): Attribute
+    protected function amountDepositedFormat(): Attribute
     {
-        return Attribute::make(
-            get: fn ($value) => number_format($value, 2)
+        return new Attribute(
+            get: fn ($value, $attributes) => number_format($attributes['amount_deposited'], 2),
         );
     }
 

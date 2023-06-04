@@ -16,11 +16,8 @@ return new class extends Migration
         Schema::create('simulacrums', function (Blueprint $table) {
             $table->id();
             $table->string('description');
-            $table->date('start_date');
-            $table->date('end_date');
-            $table->time('start_time');
-            $table->time('end_time');
             $table->date('exam_date');
+            $table->integer('beneficiaries');
             $table->double('amount');
             $table->foreignId('convocatory_id')->constrained();
             $table->timestamps();

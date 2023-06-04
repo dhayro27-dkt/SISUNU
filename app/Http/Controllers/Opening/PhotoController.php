@@ -98,7 +98,7 @@ class PhotoController extends Controller
             // return $file;
             $doc = explode('/', $file);
             $doc = explode('.', $doc[1]);
-            $imageUrl = env('APP_URL').'/opening/photos/' . $doc[0] . '/show-temporary';
+            $imageUrl = '/opening/photos/' . $doc[0] . '/show-temporary';
             $imageUrls[] = $imageUrl;
         }
         

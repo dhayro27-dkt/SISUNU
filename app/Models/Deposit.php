@@ -14,7 +14,7 @@ class Deposit extends Model
     protected $fillable = ['document_type_id', 'document_number', 'movement_number', 'payment_date', 'amount_deposited',
                            'state', 'observation', 'payment_concept_id', 'account_id', 'collection_detail_id', 'user_id'];
 
-    protected $appends = ['payment_date_format'];
+    protected $appends = ['payment_date_format', 'amount_deposited_format'];
 
     public function getPaymentDateFormatAttribute()
     {
@@ -22,10 +22,10 @@ class Deposit extends Model
         return $date->format('d-m-Y');
     }
 
-    protected function amountDeposited(): Attribute
+    protected function amountDepositedFormat(): Attribute
     {
-        return Attribute::make(
-            get: fn ($value) => number_format($value, 2)
+        return new Attribute(
+            get: fn ($value, $attributes) => number_format($attributes['amount_deposited'], 2),
         );
     }
 

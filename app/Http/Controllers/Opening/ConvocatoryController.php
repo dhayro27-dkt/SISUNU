@@ -75,6 +75,11 @@ class ConvocatoryController extends Controller
         return view('pages.opening.convocatory_settings.index', compact('convocatory'));
     }
 
+    public function simulacrums($id){
+        $convocatory = Convocatory::with('process')->find($id);
+        return view('pages.opening.convocatory_simulacrums.index', compact('convocatory'));
+    }
+
     /**
      * Show the form for creating a new resource.
      *

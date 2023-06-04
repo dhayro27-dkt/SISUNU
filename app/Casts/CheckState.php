@@ -24,8 +24,11 @@ class CheckState implements CastsAttributes
         $startDate = Carbon::createFromFormat('Y-m-d H:i:s', $start_date);
         $endDate = Carbon::createFromFormat('Y-m-d H:i:s', $end_date);
         $checkDate = Carbon::now()->between($startDate, $endDate);
-        $state = false;
-        if($checkDate) $state = true;
+        $state = 2;
+        if($checkDate) $state = 1;
+        else if($startDate->isPast()){
+            $state = 0;
+        }
 
         return $state;
     }

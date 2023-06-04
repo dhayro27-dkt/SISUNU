@@ -47,7 +47,7 @@ class EnrollmentResource extends JsonResource
         return [
             'id' => $this->id,
             'updated_photo' => $this->updated_photo,
-            'photo_src' => $this->person->photo_src ? env('APP_URL').'/opening/photos/' . $this->person->id . '/show' : ($this->person->gender == 'M' ? env('APP_URL').'/img/man.png' : env('APP_URL').'/img/women.png'),
+            'photo_src' => $this->person->photo_src ? '/opening/photos/' . $this->person->id . '/show' : ($this->person->gender == 'M' ? '/img/man.png' : '/img/women.png'),
             'file_url' => '/enrollments/forms/' . $this->code,
             'identification_document' => $this->person->document_type->abbreviation . " N° " . $this->person->document_number,
             'fullname' => $this->person->first_surname . " " . $this->person->second_surname . " " . $this->person->name,

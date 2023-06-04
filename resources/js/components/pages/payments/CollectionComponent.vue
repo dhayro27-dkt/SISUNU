@@ -223,7 +223,7 @@
                                             <td style="text-align: justify;">{{ detail.references }}</td>
                                             <td>{{ detail.movement_number }}</td>
                                             <td>{{ dateFormat(detail.payment_date, 'DD/MM/Y') }}</td>
-                                            <td>S/ {{ detail.amount_deposited }}</td>
+                                            <td>S/ {{ detail.amount_deposited_format }}</td>
                                             <td>
                                                 <span class="badge badge-success-light" v-if="detail.state == 1">DISPONIBLE</span>
                                                 <span class="badge badge-danger-light" v-else-if="detail.state == 2">UTILIZADO</span>

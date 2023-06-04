@@ -41,6 +41,7 @@
                                         <th colspan="2">Cronograma de admisión</th>
                                         <th colspan="2">Prospecto de admisión</th>
                                         <th rowspan="2">Estado</th>
+                                        <th rowspan="2">Simulacro</th>
                                         <th rowspan="2">Configurar</th>
                                         <th rowspan="2">Acciones</th>
                                     </tr>
@@ -73,6 +74,13 @@
                                         <td>
                                             <span class="badge badge-success-light" v-if="convocatory.state">ACTIVO</span>
                                             <span class="badge badge-danger-light" v-else>NO ACTIVO</span>
+                                        </td>
+                                        <td class="table-action">
+                                            <a :href="'/opening/convocatories/'+convocatory.id+'/simulacrums'">
+                                                <vue-feather
+                                                    type="settings"
+                                                ></vue-feather>
+                                            </a>
                                         </td>
                                         <td class="table-action">
                                             <a :href="'/opening/convocatories/'+convocatory.id+'/settings'">

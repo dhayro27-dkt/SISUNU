@@ -14,6 +14,7 @@ use App\Http\Controllers\Opening\ConvocatoryModalityVacancyController;
 use App\Http\Controllers\Opening\PhotoController;
 use App\Http\Controllers\Opening\ProcessController;
 use App\Http\Controllers\Opening\ProcessVacancyController;
+use App\Http\Controllers\Opening\SimulacrumController;
 use App\Http\Controllers\Payments\AccountController;
 use App\Http\Controllers\Payments\CollectionController;
 use App\Http\Controllers\Payments\CollectionDetailController;
@@ -240,16 +241,25 @@ Route::group(['middleware' => ['auth']], function () {
 
     Route::get('/opening/convocatories/getDataEnable', [ConvocatoryController::class, 'getDataEnable']);
     Route::get('/opening/convocatories/{id}/settings', [ConvocatoryController::class, 'settings'])->name('convocatory.settings');
+    Route::get('/opening/convocatories/{id}/simulacrums', [ConvocatoryController::class, 'simulacrums'])->name('convocatory.simulacrums');
     Route::get('/opening/convocatories/{convocatory}/pdf/{type}', [ConvocatoryController::class, 'getPdf'])->name('convocatory.pdf');
     Route::get('/opening/convocatories/alldata', [ConvocatoryController::class, 'getAllData']);
     Route::post('/opening/convocatories/search', [ConvocatoryController::class, 'search']);
     Route::resource('/opening/convocatories', ConvocatoryController::class);
+
+    Route::post('/opening/convocatories/{id}/simulacrums/', [SimulacrumController::class, 'store'])->name('simulacrum.store');
+    Route::get('/opening/convocatories/{id}/getsimulacrums', [SimulacrumController::class, 'getSimulacrum']);
+    Route::put('/opening/convocatories/simulacrums/{simulacrum}/', [SimulacrumController::class, 'update'])->name('simulacrum.update');
+    Route::get('/opening/convocatories/{id}/simulacrums/alldata', [SimulacrumController::class, 'getAllData']);
+    Route::get('/opening/convocatories/{id}/simulacrums/alldataenable', [SimulacrumController::class, 'getAllDataEnable']);
+    Route::delete('/opening/convocatories/{simulacrum}/simulacrums/delete', [SimulacrumController::class, 'destroy']);
 
     Route::post('/opening/convocatories/{id}/modalities/', [ConvocatoryModalityController::class, 'store'])->name('convocatory_modalities.store');
     Route::get('/opening/convocatories/{id}/getmodalities', [ConvocatoryModalityController::class, 'getModality']);
     Route::put('/opening/convocatories/modalities/{convocatory_modality}/', [ConvocatoryModalityController::class, 'update'])->name('convocatory_modalities.update');
     Route::get('/opening/convocatories/{id}/modalities/alldata', [ConvocatoryModalityController::class, 'getAllData']);
     Route::get('/opening/convocatories/{id}/modalities/alldataenable', [ConvocatoryModalityController::class, 'getAllDataEnable']);
+    Route::delete('/opening/convocatories/{convocatory_modality}/modalities/delete', [ConvocatoryModalityController::class, 'destroy']);
 
     Route::get('/opening/convocatories/modalities/{id}/places/alldata', [ConvocatoryModalityPlaceController::class, 'getAllData']);
     Route::post('/opening/convocatories/modalities/places', [ConvocatoryModalityPlaceController::class, 'store']);

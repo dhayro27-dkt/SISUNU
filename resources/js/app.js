@@ -40,6 +40,7 @@ import ProcessComponent from "./components/pages/opening/ProcessComponent.vue";
 import ProcessVacancyComponent from "./components/pages/opening/ProcessVacancyComponent.vue";
 import ConvocatoryComponent from "./components/pages/opening/ConvocatoryComponent.vue";
 import ConvocatorySettingsComponent from "./components/pages/opening/ConvocatorySettingsComponent.vue";
+import SimulacrumSettingsComponent from "./components/pages/opening/SimulacrumSettingsComponent.vue";
 import CepreunuComponent from "./components/pages/opening/CepreunuComponent.vue";
 import EnrollmentPostulantComponent from "./components/pages/enrollments/PostulantComponent.vue";
 import EnrollmentPostulantShowComponent from "./components/pages/enrollments/PostulantShowComponent.vue";
@@ -96,6 +97,8 @@ app.component('opening-processes-vacancies', ProcessVacancyComponent);
 app.component('opening-convocatories', ConvocatoryComponent);
 app.component('opening-convocatory-settings', ConvocatorySettingsComponent);
 app.component('opening-cepreunu', CepreunuComponent);
+
+app.component('opening-simulacrum-settings', SimulacrumSettingsComponent);
 
 app.component('enrollments-postulants', EnrollmentPostulantComponent);
 app.component('enrollments-postulants-show', EnrollmentPostulantShowComponent);

@@ -125,10 +125,7 @@ class ConvocatoryModalityController extends Controller
         // return $modalities;
         foreach($modalities as $m){
             if($m->state[1]['value'] == true){
-                $places = array();
-                
-                foreach($m->places as $p) $places[] = $p->name;
-
+                $places = $m->places->pluck('name');
                 $data[] = array(
                     'convocatory_modality_id' => $m->id,
                     'modality_name' => $m->modality->name,
@@ -139,13 +136,21 @@ class ConvocatoryModalityController extends Controller
         return response()->json($data, 200);
     }
 
-    public function store(ConvocatoryModalityRequest $request){
+    public function store(ConvocatoryModalityRequest $request)
+    {
         $cm =ConvocatoryModality::create($request->all());
         return response()->json(['message' => 'Se guardó con éxito!'], 200);
     }
 
-    public function update(ConvocatoryModalityRequest $request, ConvocatoryModality $convocatory_modality){
+    public function update(ConvocatoryModalityRequest $request, ConvocatoryModality $convocatory_modality)
+    {
         $convocatory_modality->update($request->all());
         return response()->json(['message' => 'Se guardó con éxito!'], 200);
+    }
+
+    public function destroy(ConvocatoryModality $convocatory_modality)
+    {
+        $convocatory_modality->delete();
+        return response()->json(['message' => 'Se eliminó con éxito!'], 200);
     }
 }

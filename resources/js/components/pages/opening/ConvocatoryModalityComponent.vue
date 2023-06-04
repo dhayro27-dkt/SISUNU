@@ -521,7 +521,7 @@
                         const loader = loading(false, tableContainer.value);
                         axios({
                             method: 'DELETE',
-                            url: "/registers/modalities/"+props.convocatory.id+"/payment-types/" + id + "/delete",
+                            url: "/opening/convocatories/"+props.convocatory.id+"/modalities/delete",
                             data: {
                                 payment_type_id: id,
                             }
