@@ -32,6 +32,11 @@ class Simulacrum extends Model
         return $this->belongsToMany(Place::class, 'simulacrum_places');
     }
 
+    public function requirements()
+    {
+        return $this->belongsToMany(Requirement::class, 'simulacrum_requirements')->withPivot('mandatory', 'required_registration');
+    }
+
     public function simulacrum_places()
     {
         return $this->hasMany(ConvocatoryModalityPlace::class);

@@ -55,8 +55,8 @@ class AccountController extends Controller
      */
     public function store(AccountRequest $request)
     {
-        $paymentEntities =Account::create($request->all());
-        return response()->json(['data' => $paymentEntities, 'message' => 'Se guardó con éxito!'], 200);
+        $account =Account::create($request->all());
+        return response()->json(['data' => $account, 'message' => 'Se guardó con éxito!'], 200);
     }
 
     /**

@@ -72,7 +72,8 @@
                                         <td> {{ convocatory.name_resolution_prospect }} </td>
                                         <td> <a :href="'javascript:window.open(\''+convocatory.url_resolution_prospect+'\',\'Resolución de vacantes\',\'width=600,height=700\'); void 0'"><i class="fa fa-file-pdf fa-2x" style="color: red"></i></a> </td>
                                         <td>
-                                            <span class="badge badge-success-light" v-if="convocatory.state">ACTIVO</span>
+                                            <span class="badge badge-success-light" v-if="convocatory.state == 1">ACTIVO</span>
+                                            <span class="badge badge-warning-light" v-else-if="convocatory.state == 2">PENDIENTE</span>
                                             <span class="badge badge-danger-light" v-else>NO ACTIVO</span>
                                         </td>
                                         <td class="table-action">

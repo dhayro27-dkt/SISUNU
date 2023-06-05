@@ -19,6 +19,9 @@ class CheckState implements CastsAttributes
     public function get($model, string $key, $value, array $attributes){
         $start_date = $attributes['start_date'];
         $end_date = $attributes['end_date'];
+
+        if(isset($attributes['start_time'])) $start_date .= " " . $attributes['start_time'];
+        if(isset($attributes['end_time'])) $end_date .= " " . $attributes['end_time'];
         // dd($startDate);
         // dd($start_date);
         $startDate = Carbon::createFromFormat('Y-m-d H:i:s', $start_date);

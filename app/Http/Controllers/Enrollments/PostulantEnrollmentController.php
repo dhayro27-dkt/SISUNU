@@ -18,6 +18,7 @@ use App\Models\Person;
 use App\Models\Petitioner;
 use App\Models\Process;
 use App\Models\School;
+use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Auth;
@@ -31,7 +32,8 @@ class PostulantEnrollmentController extends Controller
 {
     public function index()
     {
-        $process = Process::orderBy('id', 'DESC')->first();
+        $date = Carbon::now()->format('Y-m-d');
+        $process = Process::where('start_date', '<=', $date)->where('end_date', '>=', $date)->orderBy('id', 'DESC')->first();
         return view('pages.enrollments.index', compact('process'));
     }
 

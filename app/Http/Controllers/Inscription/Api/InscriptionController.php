@@ -27,8 +27,14 @@ class InscriptionController extends Controller
     public function opening(Request $request){
 
         $mode = $request->code;
+        $date = Carbon::now()->format('Y-m-d');
 
-        $convocatory = Convocatory::with('process')->orderBy('id', 'DESC')->first();
+        $convocatory = Convocatory::with('process')
+                        ->where('start_date', '<=', $date)
+                        ->where('end_date', '>=', $date)
+                        ->orderBy('id', 'DESC')
+                        ->first();
+                        
         $currentDate = Carbon::now();
         $modes = ['presentially' => 1, 'virtual' => 2, 'private' => 3];
 
@@ -222,7 +228,12 @@ class InscriptionController extends Controller
         $modes = ['presentially' => 1, 'virtual' => 2];
         $modeId = $modes[$mode];
 
-        $convocatory = Convocatory::orderBy('id', 'DESC')->first();
+        $date = Carbon::now()->format('Y-m-d');
+
+        $convocatory = Convocatory::where('start_date', '<=', $date)
+                                    ->where('end_date', '>=', $date)
+                                    ->orderBy('id', 'DESC')
+                                    ->first();
 
         if($mode == "private"){
             $cmp = $request->cmp;

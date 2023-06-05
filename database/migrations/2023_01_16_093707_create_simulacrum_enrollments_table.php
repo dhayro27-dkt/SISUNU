@@ -15,12 +15,12 @@ return new class extends Migration
     {
         Schema::create('simulacrum_enrollments', function (Blueprint $table) {
             $table->id();
+            $table->char('exam_code', 8);
             $table->foreignId('career_id')->constrained();
-            $table->unsignedBigInteger('simulacrum_id');
-            $table->unsignedBigInteger('place_id');
-            $table->foreign(['simulacrum_id', 'place_id'], 'fk_psid')->references(['simulacrum_id', 'place_id'])->on('simulacrum_place');
+            $table->foreignId('simulacrum_place_id')->constrained();
             $table->boolean('state')->default(1);
             $table->string('description');
+            $table->softDeletes();
             $table->timestamps();
         });
     }

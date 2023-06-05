@@ -11,6 +11,8 @@ use App\Http\Controllers\Opening\ConvocatoryModalityController;
 use App\Http\Controllers\Opening\ConvocatoryModalityPetitionerController;
 use App\Http\Controllers\Opening\ConvocatoryModalityPlaceController;
 use App\Http\Controllers\Opening\ConvocatoryModalityVacancyController;
+use App\Http\Controllers\Opening\ConvocatorySimulacrumPlaceController;
+use App\Http\Controllers\Opening\ConvocatorySimulacrumRequirementController;
 use App\Http\Controllers\Opening\PhotoController;
 use App\Http\Controllers\Opening\ProcessController;
 use App\Http\Controllers\Opening\ProcessVacancyController;
@@ -265,6 +267,17 @@ Route::group(['middleware' => ['auth']], function () {
     Route::post('/opening/convocatories/modalities/places', [ConvocatoryModalityPlaceController::class, 'store']);
     Route::put('/opening/convocatories/modalities/{convocatory_modality_place}/places', [ConvocatoryModalityPlaceController::class, 'update']);
     Route::delete('/opening/convocatories/modalities/{convocatory_modality_place}/places', [ConvocatoryModalityPlaceController::class, 'destroy']);
+
+    Route::get('/opening/convocatories/simulacrums/{id}/places/alldata', [ConvocatorySimulacrumPlaceController::class, 'getAllData']);
+    Route::post('/opening/convocatories/simulacrums/places', [ConvocatorySimulacrumPlaceController::class, 'store']);
+    Route::put('/opening/convocatories/simulacrums/{simulacrum_place}/places', [ConvocatorySimulacrumPlaceController::class, 'update']);
+    Route::delete('/opening/convocatories/simulacrums/{simulacrum_place}/places', [ConvocatorySimulacrumPlaceController::class, 'destroy']);
+
+    Route::get('/opening/convocatories/simulacrums/{simulacrum}/requirements/alldata', [ConvocatorySimulacrumRequirementController::class, 'getAllData']);
+    Route::get('/opening/convocatories/simulacrums/{simulacrum}/requirements/get-activated-requirements', [ConvocatorySimulacrumRequirementController::class, 'getActivedRequirements']);
+    Route::post('/opening/convocatories/simulacrums/{simulacrum}/requirements/store', [ConvocatorySimulacrumRequirementController::class, 'store']);
+    Route::put('/opening/convocatories/simulacrums/{simulacrum}/requirements/{requirement}/update', [ConvocatorySimulacrumRequirementController::class, 'update']);
+    Route::delete('/opening/convocatories/simulacrums/{simulacrum}/requirements/{requirement}/delete', [ConvocatorySimulacrumRequirementController::class, 'destroy']);
 
     Route::post('/opening/processes/modality/vacancies/getalldata', [ConvocatoryModalityVacancyController::class, 'vacanciesByModality']);
     Route::post('/opening/convocatories/modalities/{convocatory_modality}/vacancies', [ConvocatoryModalityVacancyController::class, 'store']);

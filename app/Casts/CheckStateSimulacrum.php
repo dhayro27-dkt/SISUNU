@@ -56,26 +56,18 @@ class CheckStateSimulacrum implements CastsAttributes
         // return $maxEndDate;
         $date_exam = $attributes['exam_date'];
         $date_exam = Carbon::parse($date_exam . " 23:59:59");
-        $date_max_inscription = Carbon::parse($maxEndDate . " 00:00:01")->addDay();
+        $date_max_inscription = Carbon::parse($maxEndDate . " 00:00:01")->addDay(); //fecha maxima de lugares de inscripción
 
         if($inscription){
             $state[] = ['code' => 2, 'culminated' => false, 'description' => 'evaluation', 'value' => false ];
         }else if($culminated){
-            if($date_exam->greaterThan($date_max_inscription)){
-                if(Carbon::now()->between($date_max_inscription, $date_exam)){
-                    $state[] = [ 'code' => 2, 'culminated' => false, 'description' => 'evaluation', 'value' => true ];
-                }else{
-                    $state[] = ['code' => 2, 'culminated' => true, 'description' => 'evaluation', 'value' => false ];
-                }
+            if(Carbon::now()->between($date_max_inscription, $date_exam)){
+                $state[] = [ 'code' => 2, 'culminated' => false, 'description' => 'evaluation', 'value' => true ];
             }else{
                 $state[] = ['code' => 2, 'culminated' => true, 'description' => 'evaluation', 'value' => false ];
             }
         }else{
-            if($date_exam->greaterThan($date_max_inscription)){
-                $state[] = [ 'code' => 2, 'culminated' => false, 'description' => 'evaluation', 'value' => false ]; 
-            }else{
-                $state[] = ['code' => 2, 'culminated' => false, 'description' => 'evaluation', 'value' => true ];
-            }
+            $state[] = [ 'code' => 2, 'culminated' => false, 'description' => 'evaluation', 'value' => false ];
         }
         
         // ===================================== STATE DUE DATE ======================================

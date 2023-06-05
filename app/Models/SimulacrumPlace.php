@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Casts\CheckState;
+use App\Casts\CheckStateTimeInscription;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
@@ -10,7 +11,7 @@ class SimulacrumPlace extends Model
 {
     use HasFactory;
 
-    protected $fillable = ['simulacrum_id', 'place_id', 'exam_place_id', 'start_date', 'end_date', 'start_time', 'end_time', 'inscription_type', 'days'];
+    protected $fillable = ['start_date', 'end_date', 'start_time', 'end_time', 'inscription_type', 'days', 'simulacrum_id', 'place_id', 'exam_place_id'];
 
     protected $appends = ['state_inscription', 'state_time_inscription'];
 

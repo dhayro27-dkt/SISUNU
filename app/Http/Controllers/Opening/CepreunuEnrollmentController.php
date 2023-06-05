@@ -7,6 +7,7 @@ use App\Http\Controllers\Controller;
 use App\Imports\CepreunuEnrollmentImport;
 use App\Models\CepreunuEnrollment;
 use App\Models\Convocatory;
+use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Maatwebsite\Excel\Facades\Excel;
@@ -15,7 +16,12 @@ use Maatwebsite\Excel\Validators\ValidationException;
 class CepreunuEnrollmentController extends Controller
 {
     public function index(){
-        $convocatory = Convocatory::with('process')->orderBy('id', 'DESC')->first();
+        $date = Carbon::now()->format('Y-m-d');
+        $convocatory = Convocatory::with('process')
+                        ->where('start_date', '<=', $date)
+                        ->where('end_date', '>=', $date)
+                        ->orderBy('id', 'DESC')
+                        ->first();
         return view('pages.opening.cepreunu.index', compact('convocatory'));
     }
 

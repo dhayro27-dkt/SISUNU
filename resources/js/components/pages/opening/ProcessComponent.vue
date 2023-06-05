@@ -67,7 +67,8 @@
                                             </a>
                                         </td>
                                         <td>
-                                            <span class="badge badge-success-light" v-if="process.state">ACTIVO</span>
+                                            <span class="badge badge-success-light" v-if="process.state == 1">ACTIVO</span>
+                                            <span class="badge badge-warning-light" v-else-if="process.state == 2">PENDIENTE</span>
                                             <span class="badge badge-danger-light" v-else>NO ACTIVO</span>
                                         </td>
                                         <td class="table-action">

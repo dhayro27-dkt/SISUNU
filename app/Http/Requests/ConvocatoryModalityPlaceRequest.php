@@ -90,7 +90,7 @@ class ConvocatoryModalityPlaceRequest extends FormRequest
             'amount_extemporaneous' => 'monto adicional',
             'inscription_type' => 'tipo de inscripción',
             'access_type' => 'tipo de acceso',
-            'places' => 'lugar de examen',
+            'places' => 'lugar de inscripción',
             'exam_place_id' => 'lugar de examen',
             'days' => 'días disponibles para la inscripción',
         ];

@@ -124,9 +124,9 @@ class ModalityRequirementController extends Controller
      * @param  int  $id
      * @return \Illuminate\Http\Response
      */
-    public function destroy(Modality $modality, Request $request)
+    public function destroy(Modality $modality, $requirement)
     {
-        $modality->requirements()->detach($request->requirement_id);
+        $modality->requirements()->detach($requirement);
         return response()->json(['message' => 'Se eliminó con éxito!'], 200);
     }
 }
