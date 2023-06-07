@@ -1,7 +1,9 @@
 <?php
 
 use App\Http\Controllers\Enrollments\EnrollmentFormController;
+use App\Http\Controllers\Enrollments\ParticipantEnrollmentController;
 use App\Http\Controllers\Enrollments\PostulantEnrollmentController;
+use App\Http\Controllers\Enrollments\SimulacrumEnrollmentFormController;
 use App\Http\Controllers\Evaluation\ExamSettingsController;
 use App\Http\Controllers\Evaluation\ExamTypesController;
 use App\Http\Controllers\HomeController;
@@ -311,7 +313,30 @@ Route::group(['middleware' => ['auth']], function () {
     Route::post('/enrollments/postulants/update-enrollment', [PostulantEnrollmentController::class, 'updateEnrollment'])->middleware('permission:update_enrollments_postulants');
     Route::post('/enrollments/postulants/{enrollment_id}/store-deposits', [PostulantEnrollmentController::class, 'storeDeposit'])->middleware('permission:add_deposits_postulants');
     
-    
+    Route::get('/enrollments/participants', [ParticipantEnrollmentController::class, 'index'])->name('enrollments_participants.index')->middleware('permission:view_participants');
+    // Route::get('/enrollments/participants/{enrollment_id}/edit', [ParticipantEnrollmentController::class, 'edit'])->name('enrollments_participants.edit')->middleware('permission:update_participants|view_deposits_participants|update_careers_participants|update_enrollments_participants');
+    // Route::get('/enrollments/participants/{enrollment_id}/get-deposits', [ParticipantEnrollmentController::class, 'getDataDeposits'])->middleware('permission:view_deposits_participants');
+    // Route::post('/enrollments/participants/searchdata', [ParticipantEnrollmentController::class, 'search'])->middleware('permission:search_participants');
+    // Route::post('/enrollments/participants/update-person', [ParticipantEnrollmentController::class, 'updatePerson'])->middleware('permission:update_participants');
+    // Route::post('/enrollments/participants/update-career', [ParticipantEnrollmentController::class, 'updateCareer'])->middleware('permission:update_careers_participants');
+    // Route::post('/enrollments/participants/delete', [ParticipantEnrollmentController::class, 'destroy'])->middleware('permission:delete_enrollments_participants');
+    // Route::post('/enrollments/participants/deposit/delete', [ParticipantEnrollmentController::class, 'deleteDeposit'])->middleware('permission:delete_deposits_participants');
+    // Route::post('/enrollments/participants/update-enrollment', [ParticipantEnrollmentController::class, 'updateEnrollment'])->middleware('permission:update_enrollments_participants');
+    // Route::post('/enrollments/participants/{enrollment_id}/store-deposits', [ParticipantEnrollmentController::class, 'storeDeposit'])->middleware('permission:add_deposits_participants');
+
+    // Route::get('/enrollments/participants/{enrollment_id}/view', [ParticipantEnrollmentController::class, 'viewEnrollment']);
+    // Route::get('/enrollments/participants/{enrollment_id}/show', [ParticipantEnrollmentController::class, 'show']);
+    // Route::get('/enrollments/participants/{enrollment_id}/show-career', [ParticipantEnrollmentController::class, 'getDataCareer']);
+    // Route::get('/enrollments/participants/{enrollment_id}/show-enrollment', [ParticipantEnrollmentController::class, 'getDataEnrollment']);
+    // Route::get('/enrollments/participants/{enrollment_id}/show-person', [ParticipantEnrollmentController::class, 'getDataPerson']);
+    Route::get('/enrollments/participants/{process}/getalldata', [ParticipantEnrollmentController::class, 'getDataInscriptions']);
+
+    Route::get('/enrollments/forms/simulacrums', [SimulacrumEnrollmentFormController::class, 'index'])->name('enrollment-form.index');
+    Route::get('/enrollments/simulacrums/forms/get-missing-file', [SimulacrumEnrollmentFormController::class, 'getMissingFile'])->name('enrollment-form.getmissing');
+    Route::post('/enrollments/simulacrums/forms/upload', [SimulacrumEnrollmentFormController::class, 'upload'])->name('enrollment-form.upload');
+    Route::delete('/enrollments/simulacrums/forms/{enrollment}/delete', [SimulacrumEnrollmentFormController::class, 'destroy'])->name('enrollment-form.delete');
+    Route::get('/enrollments/simulacrums/forms/{code}', [SimulacrumEnrollmentFormController::class, 'enrollment'])->name('enrollment.form');
+
     Route::get('/enrollments/postulants/{enrollment_id}/view', [PostulantEnrollmentController::class, 'viewEnrollment']);
     Route::get('/enrollments/postulants/{enrollment_id}/show', [PostulantEnrollmentController::class, 'show']);
     Route::get('/enrollments/postulants/{enrollment_id}/show-career', [PostulantEnrollmentController::class, 'getDataCareer']);

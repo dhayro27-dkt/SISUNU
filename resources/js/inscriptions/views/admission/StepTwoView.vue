@@ -297,6 +297,7 @@ export default {
         });
 
         const data = ref({
+            person_id: null,
             only_one_surname: undefined,
             first_surname: '',
             second_surname: '',

@@ -171,7 +171,7 @@
     import moment from 'moment';
 
     export default {
-        name: "ConvocatoryModalityComponent",
+        name: "ConvocatorySimulacrumComponent",
         props: {
             convocatory: Object,
             stateConfig: Boolean,

@@ -17,13 +17,74 @@ use App\Models\Person;
 use App\Models\PersonAlternative;
 use App\Models\Petitioner;
 use App\Models\SanctionedPerson;
+use App\Models\Simulacrum;
 use Carbon\Carbon;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 
 class InscriptionController extends Controller
 {
+    public function getAllModeInscription(Request $request){
+        $mode = $request->mode;
+
+        $date = Carbon::now()->format('Y-m-d');
+
+        $convocatory = Convocatory::with('process')
+                        ->where('start_date', '<=', $date)
+                        ->where('end_date', '>=', $date)
+                        ->orderBy('id', 'DESC')
+                        ->first();
+                        
+        $modes = ['presentially' => 1, 'virtual' => 2, 'private' => 3];
+        $modeId = $modes[$mode];
+
+        $boolAdmission = true;
+        $boolCepreunu = true;
+        $modeInscription = ["admission" => false, "cepreunu" => false, "simulacrum" => false];
+
+        $convocatory_modality = ConvocatoryModality::with([
+                                                            'modality',
+                                                            'convocatory_modality_places' => function($q) use ($modeId){
+                                                                $q->where(function($qu) use ($modeId){
+                                                                    $qu->where('inscription_type', $modeId)
+                                                                    ->orWhere('inscription_type', 3);
+                                                                });
+                                                            },
+                                                    ])
+                                                    ->whereHas('convocatory_modality_places', function ($q) use ($modeId) {
+                                                        $q->where('inscription_type', $modeId)
+                                                            ->orWhere('inscription_type', 3);
+                                                    })
+                                                    ->where('convocatory_id', $convocatory->id)
+                                                    ->get();
+
+        foreach($convocatory_modality as $cm){
+            if($cm->state[0]['value'] && $cm->modality->type == 'admission' && $boolAdmission){
+                $modeInscription['admission'] = true;
+                $boolAdmission = false;
+            }
+            if($cm->state[0]['value'] && $cm->modality->type == 'cepreunu' && $boolCepreunu){
+                $modeInscription['cepreunu'] = true;
+                $boolCepreunu = false;
+            }
+        }
+        $simulacrums = Simulacrum::whereHas('simulacrum_places', function ($q) use ($modeId) {
+                                        $q->where('inscription_type', $modeId)
+                                            ->orWhere('inscription_type', 3);
+                                    })
+                                    ->where('convocatory_id', $convocatory->id)
+                                    ->get();
+        foreach($simulacrums as $s){
+            if($s->state[0]['value']) {
+                $modeInscription['simulacrum'] = true;
+                break;
+            };
+        }
+        return response()->json($modeInscription, 200);
+    }
+
     public function opening(Request $request){
 
         $mode = $request->code;
@@ -399,7 +460,7 @@ class InscriptionController extends Controller
                                             'convocatory_modality.convocatory'
                                         )->find($request->cmp_id);
 
-        if($cmp->state_inscription){
+        if($cmp->state_inscription == 1){
 
             $payment_type = ModalityPaymentType::with('modality')
                                                 ->where('modality_id', $cmp->convocatory_modality->modality_id)
@@ -463,7 +524,10 @@ class InscriptionController extends Controller
                     ], 403);
                 }
 
+                $ubigeo_birthplace = $person->country_birth_id == 1 ? " | " . $person->ubigeo_birth->department . " | " . $person->ubigeo_birth->province . " | " . $person->ubigeo_birth->district : "";
+
                 $dataPerson = array(
+                    'person_id' => $person->id,
                     'document_type_id' => $person->document_type_id,
                     'document_number' => $person->document_type_id,
                     'only_one_lastname' => $person->only_one_lastname,
@@ -472,8 +536,12 @@ class InscriptionController extends Controller
                     'name' => $person->name,
                     'gender' => $person->gender,
                     'country_birth_id' => $person->country_birth_id,
+                    'country_birth_name' => $person->country_birth->name,
                     'nationality_id' => $person->nationality_id,
+                    'nationality_name' => $person->nationality->name,
                     'ubigeo_birth_id' => $person->ubigeo_birth_id,
+                    'ubigeo_birth_code' => $person->ubigeo_birth->code,
+                    'birthplace' => $person->country_birth->name . " | " . $person->nationality->name . $ubigeo_birthplace,
                     'birthdate' => $person->birthdate,
                     'disabled' => $person->disabled,
                     'graduation_year' => $person->graduation_year,
@@ -485,6 +553,7 @@ class InscriptionController extends Controller
                     'mother_tongue' => $person->mother_tongue,
                     'native_language_id' => $person->native_language_id,
                     'foreign_language_id' => $person->foreign_language_id,
+                    'validated' => $person->validated
                 );
             }
 
@@ -528,8 +597,15 @@ class InscriptionController extends Controller
         DB::beginTransaction();
 
         try {
-            //Save Person
-            $person = Person::create($request->person);
+
+            $person_id = $request->person_id;
+            if($person_id){
+                $person = Person::find($person_id);
+                $person->update($request->person);
+            }else {
+                $person = Person::create($request->person);
+            }
+
             $alternatives = $request->person_alternatives;
 
             //Save Person_Alternatives

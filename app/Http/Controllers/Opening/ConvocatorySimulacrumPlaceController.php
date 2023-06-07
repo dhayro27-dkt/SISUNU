@@ -11,29 +11,23 @@ class ConvocatorySimulacrumPlaceController extends Controller
 {
     public function getAllData($id)
     {
-        $places = SimulacrumPlace::with('place', 'exam_place')->where('simulacrum_id', $id)->get();
+        $places = SimulacrumPlace::with('exam_place')->where('simulacrum_id', $id)->get();
         return response()->json($places, 200);
     }
 
     public function store(ConvocatorySimulacrumPlaceRequest $request){
-        $places = $request->places;
-        $data = array();
-
-        foreach($places as $p){
-            $data = array(
-                'start_date' => $request->start_date,
-                'end_date' => $request->end_date,
-                'start_time' => $request->start_time,
-                'end_time' => $request->end_time,
-                'inscription_type' => $request->inscription_type,
-                'days' => implode(',', $request->days),
-                'simulacrum_id' => $request->simulacrum_id,
-                'place_id' => $p['id'],
-                'exam_place_id' => $request->exam_place_id
-            );
-            
-            $sp = SimulacrumPlace::create($data);
-        }
+        $data = array(
+            'start_date' => $request->start_date,
+            'end_date' => $request->end_date,
+            'start_time' => $request->start_time,
+            'end_time' => $request->end_time,
+            'inscription_type' => $request->inscription_type,
+            'days' => implode(',', $request->days),
+            'simulacrum_id' => $request->simulacrum_id,
+            'exam_place_id' => $request->exam_place_id
+        );
+        
+        $sp = SimulacrumPlace::create($data);
         
         return response()->json(['message' => 'Se guardó con éxito!'], 200);
     }
@@ -46,7 +40,6 @@ class ConvocatorySimulacrumPlaceController extends Controller
             'end_time' => $request->end_time,
             'inscription_type' => $request->inscription_type,
             'days' => implode(',', $request->days),
-            'exam_place_id' => $request->exam_place_id,
         );
 
         $simulacrum_place->update($data);

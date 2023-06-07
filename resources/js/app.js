@@ -42,11 +42,18 @@ import ConvocatoryComponent from "./components/pages/opening/ConvocatoryComponen
 import ConvocatorySettingsComponent from "./components/pages/opening/ConvocatorySettingsComponent.vue";
 import SimulacrumSettingsComponent from "./components/pages/opening/SimulacrumSettingsComponent.vue";
 import CepreunuComponent from "./components/pages/opening/CepreunuComponent.vue";
+
 import EnrollmentPostulantComponent from "./components/pages/enrollments/PostulantComponent.vue";
 import EnrollmentPostulantShowComponent from "./components/pages/enrollments/PostulantShowComponent.vue";
 import EnrollmentPostulantEditComponent from "./components/pages/enrollments/PostulantEditComponent.vue";
 import EnrollmentPhotosComponent from "./components/pages/enrollments/PhotosComponent.vue";
 import EnrollmentFilesComponent from "./components/pages/enrollments/FilesComponent.vue";
+
+import EnrollmentParticipantComponent from "./components/pages/simulacrum_enrollments/ParticipantComponent.vue";
+// import EnrollmentPostulantShowComponent from "./components/pages/enrollments/PostulantShowComponent.vue";
+// import EnrollmentPostulantEditComponent from "./components/pages/enrollments/PostulantEditComponent.vue";
+// import EnrollmentPhotosComponent from "./components/pages/enrollments/PhotosComponent.vue";
+// import EnrollmentFilesComponent from "./components/pages/enrollments/FilesComponent.vue";
 
 import SettingProfileComponent from "./components/pages/settings/ProfileComponent.vue";
 import SettingUserComponent from "./components/pages/settings/UserComponent.vue";
@@ -105,6 +112,8 @@ app.component('enrollments-postulants-show', EnrollmentPostulantShowComponent);
 app.component('enrollments-postulants-edit', EnrollmentPostulantEditComponent);
 app.component('enrollments-photos', EnrollmentPhotosComponent);
 app.component('enrollments-files', EnrollmentFilesComponent);
+
+app.component('simulacrum-enrollments-participants', EnrollmentParticipantComponent);
 
 app.component('settings-profile', SettingProfileComponent);
 app.component('settings-users', SettingUserComponent);

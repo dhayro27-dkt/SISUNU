@@ -29,4 +29,12 @@ class Career extends Model
     public function area(){
         return $this->belongsTo(Area::class);
     }
+
+    public function headquarters() {
+        return $this->belongsToMany(Headquarter::class, 'career_headquarter');
+    }
+
+    public function process_vacancies(){
+        return $this->hasMany(ProcessVacancy::class);
+    }
 }

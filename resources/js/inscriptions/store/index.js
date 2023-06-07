@@ -15,6 +15,7 @@ const defaultState = () => {
         percentage: '0%',
         step_name: '',
         auth: null,
+        simulacrum_places: [],//simulacrum
         modalities: [],
         requirements: [],
         headquarters: [],
@@ -43,6 +44,7 @@ const defaultState = () => {
             cmp_id: ''
         },
         data_steptwo: {
+            person_id: null,
             only_one_lastname: undefined,
             first_surname: '',
             second_surname: '',
@@ -69,7 +71,6 @@ const defaultState = () => {
             ethnic_identity: '',
             native_language_id: '',
             foreign_language_id: '',
-
             department_index: '',
             province_index: '',
             // photo: '',
@@ -138,18 +139,23 @@ export default createStore({
             }
             state.deposits = payload.deposits;
             state.data_stepone = payload.data;
+            if(payload.simulacrum) state.requirements = payload.data.sp_requirements;
 
-            if(payload.person.length){
+            if(payload.person){
+                state.data_stepone.person_id = payload.person.person_id;
                 state.data_steptwo.only_one_lastname = payload.person.only_one_lastname;
                 state.data_steptwo.first_surname = payload.person.first_surname;
                 state.data_steptwo.second_surname = payload.person.second_surname;
                 state.data_steptwo.name = payload.person.name;
                 state.data_steptwo.gender = payload.person.gender;
                 state.data_steptwo.country_birth_id = payload.person.country_birth_id;
-                // state.data_steptwo.country_birth_name = payload.person.country_birth.name;
+                state.data_steptwo.country_birth_name = payload.person.country_birth_name;
                 state.data_steptwo.nationality_id = payload.person.nationality_id;
-                // state.data_steptwo.nationality_name = payload.person.nationality.name;
+                state.data_steptwo.nationality_name = payload.person.nationality_name;
                 state.data_steptwo.ubigeo_birth_id = payload.person.ubigeo_birth_id;
+                state.data_steptwo.ubigeo_birth_code = payload.person.ubigeo_birth_code;
+                state.data_steptwo.birthplace = payload.person.birthplace;
+                state.data_steptwo.birthdate = payload.person.birthdate;
                 state.data_steptwo.disabled = payload.person.disabled;
                 state.data_steptwo.graduation_year = payload.person.graduation_year;
                 state.data_steptwo.country_school_id = payload.person.country_school_id;
@@ -198,6 +204,9 @@ export default createStore({
         },
         setModalities(state, payload){
             state.modalities = payload;
+        },
+        setExamPlaceSimulacrum(state, payload){
+            state.places = payload;
         },
         setPaymentTypes(state, payload){
             state.payment_types = payload;
@@ -303,6 +312,14 @@ export default createStore({
                 }).catch((error) => {
                     console.log(error);
                 });
+        },
+        async getExamPlaceSimulacrum({commit}, params){   
+            await axios.post("/api/inscriptions/getExamPlaceSimulacrum", params)
+            .then((response) => {
+                commit('setExamPlaceSimulacrum', response.data)
+            }).catch((error) => {
+                console.log(error);
+            });
         },
         async getModalities({commit}, params) {
             await axios.post("/api/inscriptions/modalities", params)
@@ -436,6 +453,18 @@ export default createStore({
                 await axios.get("/api/modality/vacancies/" + params + "/getalldata")
                     .then((response) => {
                         commit('setHeadquarters', response.data);
+                    }).catch((error) => {
+                        console.log(error);
+                    });
+            } catch (error) {
+                console.log(error);
+            }
+        },
+        async getCareersForSimulacrum({commit, state}){
+            try {
+                await axios.get("/api/careers/" + state.convocatory.process_id + "/get-all-data-enabled")
+                    .then((response) => {
+                        commit('setCareers', response.data);
                     }).catch((error) => {
                         console.log(error);
                     });

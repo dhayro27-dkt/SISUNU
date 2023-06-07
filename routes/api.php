@@ -1,7 +1,10 @@
 <?php
 
 use App\Http\Controllers\Inscription\Api\InscriptionController;
+use App\Http\Controllers\Inscription\Api\InscriptionSimulacrumController;
 use App\Http\Controllers\Opening\ConvocatoryModalityVacancyController;
+use App\Http\Controllers\Opening\ProcessController;
+use App\Http\Controllers\Registers\CareerController;
 use App\Http\Controllers\Registers\CountryController;
 use App\Http\Controllers\Registers\DisabilityController;
 use App\Http\Controllers\Registers\DocumentTypeController;
@@ -45,6 +48,13 @@ Route::post('/inscriptions/opening', [InscriptionController::class, 'opening']);
 Route::post('/inscriptions/modalities', [InscriptionController::class, 'getModalities']);
 Route::get('/inscriptions/session', [InscriptionController::class, 'validate']);
 Route::post('/inscriptions/verify/payments', [InscriptionController::class, 'verifyPayments']);
+Route::post('/inscriptions/getAllModeInscription', [InscriptionController::class, 'getAllModeInscription']);
+
+Route::post('/inscriptions/getExamPlaceSimulacrum', [InscriptionSimulacrumController::class, 'getExamPlaceSimulacrum']);
+Route::post('/inscriptions/verify/payment-simulacrum', [InscriptionSimulacrumController::class, 'verifyPayments']);
+Route::post('/inscriptions/store-simulacrums', [InscriptionSimulacrumController::class, 'store']);
+
+Route::get('/careers/{process}/get-all-data-enabled', [ProcessController::class, 'getCareerForSimulacrum']);
 
 Route::get('/native-languages/getDataEnable', [NativeLanguageController::class, 'getDataEnable']);
 Route::get('/foreign-languages/getDataEnable', [ForeignLanguageController::class, 'getDataEnable']);

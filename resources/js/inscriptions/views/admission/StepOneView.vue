@@ -188,6 +188,7 @@ export default {
                             deposits: response.data.deposits,
                             person: response.data.person,
                             data: data.value,
+                            simulacrum: 0
                         };
                         store.dispatch('getNextStepTwo', stepOne);
                         router.push({ name: 'admission-step-two', params: { mode: modeParam.value.mode, type: modeParam.value.type } });

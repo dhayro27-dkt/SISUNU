@@ -1,0 +1,323 @@
+<template>
+    <div>
+        <div class="row mb-2 mb-xl-3">
+            <div class="col-md-auto">
+                <h3><strong>Proceso {{ process.name }} / Inscripciones al Simulacro</strong></h3>
+            </div>
+        </div>
+
+        <hr />
+
+        <div class="row">            
+            <div class="col-md-12">
+                <div class="card">
+                    <div class="card-header pb-0">
+                        <div class="row d-flex align-items-center">
+                            <div class="col-md-6">
+                                <h5 class="card-title mb-0">Postulantes</h5>
+                            </div>
+                            <div class="col-md-6 mt-3 mt-md-0">
+                                <div class="card-actions d-flex justify-content-between align-items-center" v-if="userPermissions.includes('search_participants')">
+                                    <div class="input-group">
+                                        <input type="text" class="form-control" placeholder="Buscar por Doc. Ident. o Nombres completos" v-model="searchData" @keyup.enter="search()">
+                                        <button class="btn btn-primary" type="button" @click="search()">BUSCAR</button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="card-body">
+                        <div class="table-responsive" ref="tableContainer">
+                            <table class="table table-striped table-bordered" style="width:100%">
+                                <thead>
+                                    <tr class="text-center align-middle">
+                                        <th class="text-center">FICHA</th>
+                                        <th>#</th>
+                                        <th>FOTO</th>
+                                        <th>DOC. IDENT.</th>
+                                        <th>NOMBRE COMPLETO</th>
+                                        <th>CONTACTO</th>
+                                        <th>CARRERA PROFESIONAL</th>
+                                        <th>LUGAR DE EXAMEN</th>
+                                        <th>ESTADO</th>
+                                        <th colspan="3">OPERACIÓN</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr class="align-middle" v-for="(e, i) in enrollments">
+                                        <td class="text-center" title="(CTRL + CLICK) para eliminar ficha escaneada">
+                                            <a :href="e.file_url" target="_blank" @click="event => handleClick(event, e.id)">
+                                                <i class="fas fa-file-pdf fa-2x" style="color: #DE3C21;"></i>
+                                            </a>
+                                        </td>
+                                        <td>{{ e.id }}</td>
+                                        <td>
+                                            <img :src="e.photo_src" width="32" height="32" class="rounded-circle my-n1" alt="Foto">
+                                        </td>
+                                        <td class="text-center">{{ e.identification_document }}</td>
+                                        <td>{{ e.fullname }}</td>
+                                        <td>{{ e.contact }}</td>
+                                        <td class="text-center">{{ e.career }}</td>
+                                        <td class="text-center">{{ e.exam_place }}</td>
+                                        <td class="text-center">
+                                            <span class="badge bg-success" v-if="e.state == 1">ACTIVO</span>
+                                            <span class="badge bg-danger" v-else>NO ACTIVO</span>
+                                        </td>
+                                        <td class="table-action text-center">
+                                            <a :href="'/enrollments/participants/' + e.id + '/view'">
+                                                <vue-feather
+                                                    type="eye"
+                                                ></vue-feather>
+                                            </a>
+                                        </td>
+                                        <td class="table-action text-center" v-if="userPermissions.includes('update_participants') || userPermissions.includes('view_deposits_participants') || userPermissions.includes('update_careers_participants') || userPermissions.includes('update_enrollments_participants') ">
+                                            <a :href="'/enrollments/participants/' + e.id + '/edit'">
+                                                <vue-feather
+                                                    type="edit-2"
+                                                ></vue-feather>
+                                            </a>
+                                        </td>
+                                        <td class="table-action text-center" v-if="userPermissions.includes('delete_enrollments_participants')">
+                                            <a href="#" @click.prevent="deleteEnrollment(e.id)">
+                                                <vue-feather
+                                                    type="trash-2"
+                                                ></vue-feather>
+                                            </a>
+                                        </td>
+                                    </tr>
+                                    <tr v-if="enrollments.length == 0" class="text-center">
+                                        <td colspan="14">No se encontraron registros</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                        <pagination
+                            :pagination="pagination"
+                            :offset="5"
+                            @paginate="query === '' ? getData() : search()"
+                        ></pagination>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</template>
+
+<script>
+import { ref, onMounted } from "vue";
+import { useLoading } from "vue-loading-overlay";
+import { Modal } from "bootstrap";
+import { usePermissions } from '../../modules/permissions';
+
+export default {
+    name: "PostulantComponent",
+    props: {
+        process: Object
+    },
+    setup(props) {
+        const userPermissions = ref([]);
+        const { fetchUserPermissions } = usePermissions();
+
+        const enrollments = ref([]);
+        const tableContainer = ref(null);
+
+        const searchData = ref(null);
+
+        const $loading = useLoading();
+        const pagination = ref({
+            current_page: null,
+            last_page: null,
+            path: null,
+            from: null,
+            to: null,
+            total: null,
+        });
+        let thisModal = null;
+        const errors = ref({});
+
+        onMounted(async () => {
+            userPermissions.value = await fetchUserPermissions();
+            getData();
+            thisModal = new Modal(tableContainer.value);
+        });
+
+        const handleClick = (event, id) => {
+            if (event.ctrlKey) {
+                event.preventDefault(); // Previene el comportamiento predeterminado del clic en el enlace
+                
+                Swal.fire({
+                    title: "Seguro que desea eliminar la ficha escaneada?",
+                    text: "No podrás revertir esto!",
+                    icon: "warning",
+                    showCancelButton: true,
+                    showConfirmButton: true,
+                    cancelButtonColor: "#909497",
+                    cancelButtonText: "Cancelar",
+                    confirmButtonColor: "#E74C3C",
+                    confirmButtonText: "Confirmar",
+                    reverseButtons: true,
+                }).then((result) => {
+                    if (result.value) {
+                        const loader = loading(false, tableContainer.value);
+                        axios
+                            .delete("/enrollments/forms/" + id + "/delete")
+                            .then((response) => {
+                                getData();
+                                notyfSuccess(response.data.message);
+                                loader.hide();
+                            })
+                            .catch((error) => {
+                                notyfError();
+                                loader.hide();
+                            });
+                    }
+                });
+            }
+        };
+
+        const loading = (fullpage, container = null) => {
+            return $loading.show({
+                loader: "dots",
+                color: "#4965F1",
+                container: fullpage ? null : container,
+                height: 50,
+                width: 50,
+                canCancel: false,
+            });
+        };
+
+        const notyfSuccess = (text) => {
+            notyf.success({
+                message: text,
+                position: {
+                    x: "right",
+                    y: "top",
+                },
+                type: "success",
+            });
+        }
+
+        const notyfError = () => {
+            notyf.error({
+                message: "Sucedió un error...",
+                position: {
+                    x: "right",
+                    y: "top",
+                },
+            });
+        };
+
+        const updatePagination = (res) => {
+            let data = {
+                current_page: res.current_page,
+                last_page: res.last_page,
+                path: res.path,
+                from: res.from,
+                to: res.to,
+                total: res.total,
+            };
+
+            pagination.value = data;
+        };
+        
+        const getData = () => {
+            const loader = loading(false, tableContainer.value);
+            axios
+                .get(
+                    "/enrollments/participants/" + props.process.id + "/getalldata?page=" +
+                        pagination.value.current_page
+                )
+                .then((response) => {
+                    enrollments.value = response.data.data;
+                    updatePagination(response.data);
+                    loader.hide();
+                }).catch((error) => {
+                    console.log(error);
+                    notyfError();
+                    loader.hide();
+                });
+        };
+
+        const search = () => {
+            const loader = loading(false, tableContainer.value);
+            axios.post("/enrollments/participants/searchdata?page=" + pagination.value.current_page, 
+                        {process_id: props.process.id, data: searchData.value}
+                )
+                .then((response) => {
+                    enrollments.value = response.data.data;
+                    updatePagination(response.data);
+                    loader.hide();
+                }).catch((error) => {
+                    notyfError();
+                    loader.hide();
+                });
+        };
+
+        const deleteEnrollment = (enrollment_id) => {
+            Swal.fire({
+                icon: "warning",
+                title: "Seguro que desea eliminar la inscripción N° " + enrollment_id + "?",
+                text: "Ingresa el motivo de la eliminación",
+                input: 'text',
+                inputAttributes: {
+                    autocapitalize: 'off'
+                },
+                showCancelButton: true,
+                showLoaderOnConfirm: true,
+                cancelButtonColor: "#909497",
+                cancelButtonText: "Cancelar",
+                confirmButtonColor: "#E74C3C",
+                confirmButtonText: "Confirmar",
+                reverseButtons: true,
+                preConfirm: (reason) => {
+                    
+                    let data = {
+                        reason: reason,
+                        enrollment_id: enrollment_id,
+                    }
+
+                    return axios.post(`/enrollments/participants/delete`, data)
+                    .then(response => {
+                        if (!response.data.ok) {
+                            throw new Error(response.statusText)
+                        }
+                        return response.data;
+                    })
+                    .catch(error => {
+                        if(error.response.status == 400){
+                            Swal.showValidationMessage(
+                            `Ingresa un motivo para continuar`);
+                        }else{
+                            Swal.showValidationMessage(
+                            `Sucedió un error`);
+                        }
+                    })
+                },
+                allowOutsideClick: () => !Swal.isLoading()
+            }).then((result) => {
+                console.log("result: " + result);
+                if (result.isConfirmed) {
+                    getData();
+                    Swal.fire({
+                        icon: 'success',
+                        title: 'Se eliminó correctamente.',
+                        showConfirmButton: false,
+                        timer: 1500
+                    })
+                }
+            })
+        }
+
+        return {
+            userPermissions,
+            enrollments,
+            pagination,
+            searchData,
+            tableContainer,
+            handleClick,
+            search,
+            deleteEnrollment
+        };
+    },
+};
+</script>

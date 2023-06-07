@@ -11,20 +11,16 @@ class SimulacrumPlace extends Model
 {
     use HasFactory;
 
-    protected $fillable = ['start_date', 'end_date', 'start_time', 'end_time', 'inscription_type', 'days', 'simulacrum_id', 'place_id', 'exam_place_id'];
+    protected $fillable = ['start_date', 'end_date', 'start_time', 'end_time', 'inscription_type', 'days', 'simulacrum_id', 'exam_place_id'];
 
     protected $appends = ['state_inscription', 'state_time_inscription'];
-
-    public function place(){
-        return $this->belongsTo(Place::class)->select('id', 'name');
-    }
 
     public function simulacrum(){
         return $this->belongsTo(Simulacrum::class);
     }
 
     public function exam_place(){
-        return $this->belongsTo(Place::class, 'exam_place_id')->select('id', 'name');
+        return $this->belongsTo(Place::class, 'exam_place_id', 'id')->select('id', 'name');
     }
 
     protected $casts = [

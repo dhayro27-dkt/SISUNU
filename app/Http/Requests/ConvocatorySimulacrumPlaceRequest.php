@@ -31,8 +31,7 @@ class ConvocatorySimulacrumPlaceRequest extends FormRequest
             'inscription_type' => 'required',
             'days' => 'required',
             'simulacrum_id' => ($this->method() === 'PUT' ? '' : 'required'),
-            'places' => ($this->method() === 'PUT' ? '' : 'required'),
-            'exam_place_id' => 'required',
+            'exam_place_id' => ($this->method() === 'PUT' ? '' : 'required'),
         ];
     }
 
@@ -57,7 +56,6 @@ class ConvocatorySimulacrumPlaceRequest extends FormRequest
             'inscription_type.required' => 'El :attribute es obligatorio',
             'days.required' => 'Los :attribute son obligatorios',
             'simulacrum_id.required' => 'El :attribute es obligatorio',
-            'places.required' => 'El :attribute es obligatorio',
             'exam_place_id.required' => 'El :attribute es obligatorio',
         ];
     }
@@ -77,7 +75,6 @@ class ConvocatorySimulacrumPlaceRequest extends FormRequest
             'inscription_type' => 'tipo de inscripción',
             'days' => 'días disponibles para la inscripción',
             'simulacrum_id' => 'código de simulacro',
-            'places' => 'lugar de inscripcion',
             'exam_place_id' => 'lugar de examen',
         ];
     }

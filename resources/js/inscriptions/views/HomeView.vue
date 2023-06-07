@@ -1,7 +1,7 @@
 <template>
     <div class="row p-5">
         <!-- POSTULANTE POR ADMISION -->
-        <div class="col-md-6 mb-3 p-3">
+        <div class="col-md-6 mb-3 p-3" v-if="mode_inscription.admission">
             <div class="card admision h-100" @click="nextInscription(1)">
                 <div class="card-header">
                     <h3 class="titulo text-center">
@@ -15,7 +15,7 @@
         </div>
 
         <!-- INGRESANTE POR CEPREUNU -->
-        <!-- <div class="col-md-6 mb-3 p-3">
+        <div class="col-md-6 mb-3 p-3" v-if="mode_inscription.cepreunu">
             <div class="card cepreunu h-100" @click="nextInscription(2)">
                 <div class="card-header">
                     <h3 class="titulo text-center">
@@ -28,11 +28,11 @@
                     </div>
                 </div>
             </div>
-        </div> -->
+        </div>
 
         <!-- PARTICIPANTE POR SIMULACRO -->
-        <!-- <div class="col-md-6 mb-3 p-3">
-            <div class="card simulacro h-100">
+        <div class="col-md-6 mb-3 p-3" v-if="mode_inscription.simulacrum">
+            <div class="card simulacro h-100" @click="nextInscription(3)">
                 <div class="card-header">
                     <h3 class="titulo text-center">
                         Participantes al simulacro
@@ -44,10 +44,10 @@
                     </div>
                 </div>
             </div>
-        </div> -->
+        </div>
 
         <!-- AGREGAR MAS -->
-        <!-- <div class="col-md-6 mb-3 p-3">
+        <div class="col-md-6 mb-3 p-3">
             <div class="card consulta h-100">
                 <div class="card-header">
                     <h3 class="titulo text-center">
@@ -60,7 +60,7 @@
                     </div>
                 </div>
             </div>
-        </div> -->
+        </div>
     </div>
 </template>
 
@@ -75,15 +75,36 @@ export default {
         const modeParam = ref(null);
         const route = useRoute();
         const router = useRouter();
+        const mode_inscription = ref([]);
+
+        const dayNames = {
+          'Monday': 'Lunes',
+          'Tuesday': 'Martes',
+          'Wednesday': 'Miércoles',
+          'Thursday': 'Jueves',
+          'Friday': 'Viernes',
+          'Saturday': 'Sábado',
+          'Sunday': 'Domingo'
+        };
         // const store = useStore();
 
         onMounted (() => {
-            modeParam.value = route.params;
-            if(modeParam.value.mode != 'virtual' && modeParam.value.mode != 'presentially'){
-                router.push({name: 'NotFound'});
-            }
-            sessionStorage.setItem("mode", modeParam.value.mode);
+          modeParam.value = route.params;
+          showModeInscription();
+          if(modeParam.value.mode != 'virtual' && modeParam.value.mode != 'presentially'){
+              router.push({name: 'NotFound'});
+          }
+          sessionStorage.setItem("mode", modeParam.value.mode);
         });
+
+        const showModeInscription = () => {
+          axios.post("/api/inscriptions/getAllModeInscription", {mode: modeParam.value.mode})
+            .then((response) => {
+                mode_inscription.value = response.data;
+            }).catch((error) => {
+                console.log(error);
+            });
+        }
 
         const nextInscription = (i) => {
             if(i == 1){
@@ -91,7 +112,7 @@ export default {
             }else if(i == 2){
                 router.push({ name: 'admission-step-one', params: { mode: modeParam.value.mode, type: 'cepreunu' } });
             }else if(i == 3){
-
+              router.push({ name: 'simulacrum-step-one', params: { mode: modeParam.value.mode, type: 'simulacrum' } });
             }else if(i == 4){
 
             }
@@ -99,6 +120,7 @@ export default {
 
         return {
             nextInscription,
+            mode_inscription,
         }
     }
 }

@@ -13,12 +13,12 @@ return new class extends Migration
      */
     public function up()
     {
-        Schema::create('deposit_simulacrum', function (Blueprint $table) {
-            $table->primary(['deposit_id', 'simulacrum_id']);
+        Schema::create('deposit_simulacrum_enrollments', function (Blueprint $table) {
+            $table->id();
             $table->foreignId('deposit_id')->constrained();
-            $table->foreignId('simulacrum_id')->constrained();
-            $table->boolean('state')->default(1);
-            $table->string('obvervation')->nullable();
+            $table->foreignId('simulacrum_enrollment_id')->constrained();
+            $table->string('reason')->nullable();
+            $table->softDeletes();
             $table->timestamps();
         });
     }
@@ -30,6 +30,6 @@ return new class extends Migration
      */
     public function down()
     {
-        Schema::dropIfExists('deposit_simulacrum');
+        Schema::dropIfExists('deposit_simulacrum_enrollments');
     }
 };

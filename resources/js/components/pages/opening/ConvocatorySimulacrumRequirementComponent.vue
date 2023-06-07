@@ -141,7 +141,7 @@ import { useLoading } from "vue-loading-overlay";
 import { Modal } from "bootstrap";
 
 export default {
-    name: "ModalityRequirementComponent",
+    name: "ConvocatorySimulacrumRequirementComponent",
     props: {
         simulacrum_id: Number
     },

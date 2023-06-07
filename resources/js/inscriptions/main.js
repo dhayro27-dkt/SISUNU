@@ -31,6 +31,21 @@ router.beforeEach((to, from, next) => {
         }else{
             next({name: "NotFound"});
         }
+    } else if (to.matched.some((record) => record.meta.requiresSimulacrumAuth)) {
+        if (store.state.auth) {
+            next();
+        }else if(sessionStorage.getItem("mode") && sessionStorage.getItem("type")){
+            next({name: "simulacrum-step-one", "params": {
+                                                        "mode": sessionStorage.getItem("mode"),
+                                                        "type": sessionStorage.getItem("type")}
+                                                    });
+        }else if(sessionStorage.getItem("mode")){
+            next({name: "home", "params": {
+                                            "mode": sessionStorage.getItem("mode")}
+                                        });
+        }else{
+            next({name: "NotFound"});
+        }
     } else {
         next();
     }

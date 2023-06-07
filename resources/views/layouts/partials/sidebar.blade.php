@@ -77,6 +77,15 @@
             </li>
             @endcan
 
+            @can('view_participants')
+            <li class="sidebar-item">
+                <a class="sidebar-link" href="{{ route('enrollments_participants.index') }}">
+                    <i class="align-middle" data-feather="users"></i>
+                    <span class="align-middle">Participantes</span>
+                </a>
+            </li>
+            @endcan
+
             @can('upload_photos_temp')
             <li class="sidebar-item">
                 <a class="sidebar-link" href="{{ route('photos.index') }}">

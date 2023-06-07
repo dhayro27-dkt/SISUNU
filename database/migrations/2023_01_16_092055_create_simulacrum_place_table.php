@@ -22,7 +22,6 @@ return new class extends Migration
             $table->integer('inscription_type')->nullable(); // 1: presencial, 2: virtual, 3: presencial y virtual
             $table->set('days', ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday']);
             $table->foreignId('simulacrum_id')->constrained();
-            $table->foreignId('place_id')->constrained();
             $table->unsignedBigInteger('exam_place_id');
             $table->foreign('exam_place_id')->references('id')->on('places');
             $table->timestamps();

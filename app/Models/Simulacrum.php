@@ -29,7 +29,7 @@ class Simulacrum extends Model
 
     public function places()
     {
-        return $this->belongsToMany(Place::class, 'simulacrum_places');
+        return $this->belongsToMany(Place::class, 'simulacrum_places', 'simulacrum_id', 'exam_place_id');
     }
 
     public function requirements()
@@ -39,7 +39,7 @@ class Simulacrum extends Model
 
     public function simulacrum_places()
     {
-        return $this->hasMany(ConvocatoryModalityPlace::class);
+        return $this->hasMany(SimulacrumPlace::class);
     }
 
     protected $casts = [

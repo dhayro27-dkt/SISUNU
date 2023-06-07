@@ -15,11 +15,14 @@ return new class extends Migration
     {
         Schema::create('simulacrum_enrollments', function (Blueprint $table) {
             $table->id();
+            $table->string('code')->unique();
             $table->char('exam_code', 8);
+            $table->foreignId('person_id')->constrained();
             $table->foreignId('career_id')->constrained();
             $table->foreignId('simulacrum_place_id')->constrained();
+            $table->integer('type_inscription');
             $table->boolean('state')->default(1);
-            $table->string('description');
+            $table->string('description')->nullable();
             $table->softDeletes();
             $table->timestamps();
         });

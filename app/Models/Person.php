@@ -44,6 +44,7 @@ class Person extends Model
         'native_language_id',
         'foreign_language_id',
         'photo_src',
+        'validated'
     ];
 
     protected $appends = ['state'];
@@ -71,6 +72,10 @@ class Person extends Model
 
     public function enrollments(){  
         return $this->hasMany(Enrollment::class);
+    }
+
+    public function simulacrum_enrollments(){  
+        return $this->hasMany(SimulacrumEnrollment::class);
     }
 
     public function disability(){

@@ -18,7 +18,6 @@
                         <thead>
                             <tr class="text-center" style="vertical-align: middle;">
                                 <th rowspan="2"></th>
-                                <th rowspan="2">Lugar de inscripción</th>
                                 <th rowspan="2">Lugar de Examen</th>
                                 <th colspan="2">Fecha de Inscripción</th>
                                 <th colspan="2">Horario de inscripción</th>
@@ -38,7 +37,6 @@
                                 <td class="table-action">
                                     <i class="fas fa-circle" :style="{color: stateColor[p.state_inscription]}"></i>
                                 </td>
-                                <td>{{ p.place.name }}</td>
                                 <td>{{ p.exam_place.name }}</td>
                                 <td>{{ dateFormat(p.start_date, 'DD/MM/YYYY') }}</td>
                                 <td>{{ dateFormat(p.end_date, 'DD/MM/YYYY') }}</td>
@@ -115,23 +113,16 @@
                         </div>
                         <div class="modal-body">
                             <div class="row">
-                                <div class="mb-3 col-md-12" v-if="!condition">
-                                    <label for="places" class="form-label">Lugares de inscripción</label>
-                                    <v-select multiple :options="cmPlaces" v-model="place.places" label="name" index="id" :class="{ 'is-invalid': errors.places }"></v-select>
-                                    <div class="invalid-feedback" v-if="errors.places">
-                                        {{ errors.places[0] }}
-                                    </div>
-                                </div>
-                                <div class="mb-3 col-md-6">
+                                <div class="mb-3 col-md-6" v-if="!condition">
                                     <label for="exam_place_id" class="form-label">Lugar de examen</label>
                                     <select class="form-select" v-model="place.exam_place_id"  :class="{ 'is-invalid': errors.exam_place_id }">
-                                        <option v-for="(p, i) in places" :value="p.id" :key="i">{{ p.name }}</option>
+                                        <option v-for="(p, i) in sPlaces" :value="p.id" :key="i">{{ p.name }}</option>
                                     </select>
                                     <div class="invalid-feedback" v-if="errors.exam_place_id">
                                         {{ errors.exam_place_id[0] }}
                                     </div>
                                 </div>
-                                <div class="mb-3 col-md-6">
+                                <div class="mb-3" :class="{'col-md-6': !condition, 'col-md-12': condition}">
                                     <label for="inscription_type" class="form-label">Tipo de Inscripción</label>
                                     <select class="form-select" v-model="place.inscription_type"  :class="{ 'is-invalid': errors.inscription_type }">
                                         <option value="1">Presencial</option>
@@ -208,7 +199,7 @@
     import moment from 'moment';
 
     export default {
-        name: "ConvocatoryModalityPlaceComponent",
+        name: "ConvocatorySimulacrumPlaceComponent",
         props: {
             simulacrum_id: Number
         },
@@ -226,7 +217,6 @@
                 inscription_type: null,
                 days: [],
                 simulacrum_id: props.simulacrum_id,
-                places: null,
                 exam_place_id: null,
                 created_at: null,
                 updated_at: null,
@@ -261,7 +251,7 @@
                 thisModal = new Modal(placeModal.value);
             });
 
-            const cmPlaces = computed(() => {
+            const sPlaces = computed(() => {
                 let p = places.value;
                 let d = data.value;
 
@@ -269,7 +259,7 @@
                 for(let el1 of p){
                     let bool = true;
                     for(let el2 of d){
-                        if(el1.id == el2.place_id){
+                        if(el1.id == el2.exam_place_id){
                             bool = false;
                             break;
                         }
@@ -327,7 +317,7 @@
                 thisModal.show();
                 if(c){
                     place.value.id = data.id;
-                    place.value.name = data.place.name;
+                    place.value.name = data.exam_place.name;
                     place.value.exam_place_id = data.exam_place_id;
                     place.value.places = data.places;
                     place.value.start_date = data.start_date;
@@ -353,7 +343,7 @@
                 place.value.inscription_type = null;
                 place.value.state_time_inscription = null;
                 place.value.state_inscription = null;
-                place.value.days = null;
+                place.value.days = [];
                 place.value.exam_place_id = null;
                 place.value.indice = null;
             };
@@ -460,7 +450,7 @@
                 dayNames,
                 data,
                 places,
-                cmPlaces,
+                sPlaces,
                 place,
                 query,
                 errors,

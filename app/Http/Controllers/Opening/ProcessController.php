@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Opening;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\ProcessRequest;
+use App\Models\Career;
 use App\Models\Process;
 use Carbon\Carbon;
 use Exception;
@@ -27,6 +28,22 @@ class ProcessController extends Controller
     {
         $processes = Process::paginate(5);
         return response()->json($processes, 200);
+    }
+
+    public function getCareerForSimulacrum(Process $process)
+    {
+        $process_id = $process->id;
+
+        $careers = Career::whereHas('process_vacancies', function ($query) use($process_id) {
+                    $query->where('total', '>', 0)
+                        ->where('process_id', $process_id);
+                })
+                ->select('id', 'name')
+                ->distinct()
+                ->orderBy('id')
+                ->get();
+
+        return response()->json($careers, 200);
     }
 
     public function getDataEnable()
