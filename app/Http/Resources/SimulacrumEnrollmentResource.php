@@ -17,27 +17,24 @@ class SimulacrumEnrollmentResource extends JsonResource
      */
     public function toArray(Request $request): array
     {
-        if($this->person->photo_src){
-            $name = md5($this->person->document_number);
-            $tempFilePath = Storage::disk('local')->path('temp/' . $name . '.jpg');
+        $name = md5($this->person->document_number);
+        $tempFilePath = Storage::disk('local')->path('temp/' . $name . '.jpg');
+        
+        if (File::exists($tempFilePath)) {
 
             $route = $this->simulacrum_place->simulacrum->convocatory->process_id . '/fotos';
             $file_photo =  $route . '/' . $name . '.jpg';
-
+    
             $photoFilePath = Storage::disk('archivos')->path($file_photo);
-            // dd($file_photo);
-            
-            if (File::exists($tempFilePath)) {
 
-                if($this->person->photo_src) {
-                    Storage::disk('archivos')->delete($this->person->photo_src);
-                }
-
-                $this->person->photo_src = $file_photo;
-                $this->person->save();
-
-                File::move($tempFilePath, $photoFilePath);
+            if($this->person->photo_src) {
+                Storage::disk('archivos')->delete($this->person->photo_src);
             }
+
+            $this->person->photo_src = $file_photo;
+            $this->person->save();
+
+            File::move($tempFilePath, $photoFilePath);
         }
 
         return [

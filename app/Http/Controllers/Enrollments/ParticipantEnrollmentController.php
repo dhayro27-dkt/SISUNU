@@ -100,7 +100,7 @@ class ParticipantEnrollmentController extends Controller
                                             });
                                         })
                                         ->whereHas('convocatory_modality_place', function ($query) use ($places) {
-                                            $query->whereIn('place_id', $places->pluck('id'));
+                                            $query->whereIn('exam_place_id', $places->pluck('id'));
                                         })
                                         ->orderBy('id', 'desc')
                                         ->paginate();
@@ -142,7 +142,7 @@ class ParticipantEnrollmentController extends Controller
                                             )
                                             ->whereRelation('simulacrum_place.simulacrum.convocatory.process', 'id', $process)
                                             ->whereHas('simulacrum_place', function ($query) use ($places) {
-                                                $query->whereIn('place_id', $places->pluck('id'));
+                                                $query->whereIn('exam_place_id', $places->pluck('id'));
                                             })
                                             ->orderBy('id', 'desc')
                                             ->paginate();

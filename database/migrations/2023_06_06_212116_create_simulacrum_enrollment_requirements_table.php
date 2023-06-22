@@ -12,7 +12,7 @@ return new class extends Migration
     public function up(): void
     {
         Schema::create('simulacrum_enrollment_requirements', function (Blueprint $table) {
-            $table->id( );
+            $table->id();
             $table->string('file');
             $table->boolean('checked')->default(0);
             $table->string('description')->nullable();

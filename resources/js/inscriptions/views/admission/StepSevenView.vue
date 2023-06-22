@@ -123,7 +123,7 @@ export default {
                 const loader = loading(false, loading_page.value);
                 // store.dispatch('getNextStepSeven', {data: data.value});
                 // router.push({ name: 'admission-step-seven', params: { mode: modeParam.value.mode, type: modeParam.value.type } });
-                let type_inscription = {presentially: 1, virtual: 2};
+                let inscription_type = {presentially: 1, virtual: 2, private: 1};
 
                 let person = {
                     document_type_id: step_one.value.document_type_id,
@@ -171,7 +171,7 @@ export default {
                     university_type: step_four.value.university_type,
                     cycle: step_four.value.cycle,
                     studied_university: step_four.value.studied_university,
-                    type_inscription: type_inscription[modeParam.value.mode],
+                    inscription_type: inscription_type[modeParam.value.mode],
                     person_id: null,
                 };
 

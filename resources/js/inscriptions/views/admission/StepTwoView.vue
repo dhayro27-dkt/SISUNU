@@ -344,7 +344,7 @@ export default {
             store.dispatch("getNativeLanguages");
             store.dispatch("getForeignLanguages");
             store.dispatch("getDisabilities");
-            store.dispatch("getQuestions");
+            store.dispatch("getQuestions", modeParam.value);
             store.dispatch("getSchoolTypes");
             store.dispatch("getHeadquarters", cm_id.value);
         });
@@ -375,16 +375,16 @@ export default {
         const schema = yup.object().shape({
             only_one_surname: yup.boolean(),
             first_surname: yup.string()
-                              .matches(/^[A-ZÑÜ ]+$/i, 'Ingrese sólo letras, no se aceptan caracteres especiales.')
+                            //   .matches(/^[A-ZÑÜ ]+$/i, 'Ingrese sólo letras, no se aceptan caracteres especiales.')
                               .required('El primer apellido es obligatorio.'),
             second_surname: yup.string()
-                               .matches(/^[A-ZÑÜ ]+$/i, 'Ingrese solo letras, no se aceptan caracteres especiales.')
+                            //    .matches(/^[A-ZÑÜ ]+$/i, 'Ingrese solo letras, no se aceptan caracteres especiales.')
                                .when('only_one_surname', {
                                     is: null || undefined,
                                     then: (schema) => schema.required('El segundo apellido es obligatorio.'),
                                 }),
             name: yup.string()
-                     .matches(/^[A-ZÑÜ ]+$/i, 'Ingrese solo letras, no se aceptan caracteres especiales.')
+                    //  .matches(/^[A-ZÑÜ ]+$/i, 'Ingrese solo letras, no se aceptan caracteres especiales.')
                      .required('El nombre es obligatorio.'),
             civil_status: yup.string().required('El estado civil es obligatorio.'),
             birthdate: yup.date().max(new Date(convocatory.value.process_year - 13, 0, 0), 'Ingrese correctamente su fecha de cumpleaños.').required('La fecha de cumpleaños es obligatorio.'),
@@ -399,6 +399,7 @@ export default {
                           .typeError('Ingrese un número válido.'),
             cellphone: yup.string()
                           .matches(/^[0-9]+$/, 'Ingrese un número valido.')
+                          .matches(/^\d{9}$/, 'El campo debe contener exactamente 9 dígitos')
                           .min(9, 'El número de celular no debe ser menor que 9.')
                           .required('El número de celular es obligatorio.')
                           .typeError('Ingrese un número válido.'),

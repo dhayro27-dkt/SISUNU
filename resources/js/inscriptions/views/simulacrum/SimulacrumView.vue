@@ -129,7 +129,7 @@ export default {
 	  		}).then((result) => {
 	  		  	if (result.value){
                     store.dispatch("resetState");
-                    router.push({ name: 'admission-step-one', params: { mode: modeParam.value.mode, type: modeParam.value.type } });
+                    router.push({ name: 'simulacrum-step-one', params: { mode: modeParam.value.mode } });
                 }
 			})
         };

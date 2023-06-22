@@ -45,10 +45,11 @@ class QuestionRequest extends FormRequest
     {
         return [
             'ask' => 'required',
-            'orientation' => 'required',
+            'orientation' => $this->type ? '' : 'required',
             'type' => 'required',
-            'type_alternative' => 'required',
-            // 'state' =>  'required|statusQuestion:'.$this->id,
+            'type_alternative' => $this->type ? '' : 'required',
+            'mode' => 'required',
+            'inscription_type' => 'required',
             'state' =>  'required',
         ];
     }
@@ -65,8 +66,9 @@ class QuestionRequest extends FormRequest
             'orientation.required' => 'La :attribute es obligatorio',
             'type.required' => 'La :attribute es obligatorio',
             'type_alternative.required' => 'El :attribute es obligatorio',
+            'mode.required' => 'Seleccione al menos una opción',
+            'inscription_type.required' => 'El :attribute es obligatorio',
             'state.required' => 'El :attribute es obligatorio',
-            // 'status_question' => 'La pregunta no debe estar relacionado con una alternativa',
         ];
     }
 
@@ -82,6 +84,8 @@ class QuestionRequest extends FormRequest
             'orientation' => 'orientación de las alternativas',
             'type' => 'tipo de pregunta',
             'type_alternative' => 'tipo de alternativa',
+            'mode' => 'modo de inscripción',
+            'inscription_type' => 'tipo de inscripción',
             'state' => 'estado',
         ];
     }

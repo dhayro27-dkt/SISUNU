@@ -19,7 +19,7 @@ return new class extends Migration
             $table->date('end_date');
             $table->time('start_time');
             $table->time('end_time');
-            $table->integer('inscription_type')->nullable(); // 1: presencial, 2: virtual, 3: presencial y virtual
+            $table->integer('inscription_type'); // 1: presencial, 2: virtual, 3: presencial y virtual
             $table->set('days', ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday']);
             $table->foreignId('simulacrum_id')->constrained();
             $table->unsignedBigInteger('exam_place_id');

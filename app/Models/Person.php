@@ -70,6 +70,17 @@ class Person extends Model
         );
     }
 
+    public function questions()
+    {
+        return $this->belongsToMany(Question::class, 'alternative_person')
+            ->withPivot('alternative_id', 'answer_description', 'answer_type')
+            ->withTimestamps();
+    }
+
+    public function alternatives(){
+        return $this->belongsToMany(Alternative::class)->withPivot('question_id', 'answer_description');
+    }
+
     public function enrollments(){  
         return $this->hasMany(Enrollment::class);
     }

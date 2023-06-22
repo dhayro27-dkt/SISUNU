@@ -34,6 +34,7 @@ class AlternativeRequest extends FormRequest
 
         return [
             'choice' => ['required', $rule],
+            'mode' => ['required'],
             'state' => $this->method() === 'PUT' ?  'required' : '',
         ];
     }
@@ -48,6 +49,7 @@ class AlternativeRequest extends FormRequest
         return [
             'choice.required' => 'La :attribute es obligatoria',
             'choice.unique' => 'La :attribute debe ser única',
+            'mode.required' => 'Selecciona al menos una :attribute',
             'state.required' => 'El :attribute es obligatorio',
         ];
     }
@@ -61,6 +63,7 @@ class AlternativeRequest extends FormRequest
     {
         return [
             'choice' => 'alternativa',
+            'mode' => 'opcion',
             'state' => 'estado'
         ];
     }

@@ -17,6 +17,7 @@ use App\Models\ModalityPaymentType;
 use App\Models\Person;
 use App\Models\Petitioner;
 use App\Models\Process;
+use App\Models\Question;
 use App\Models\School;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
@@ -104,6 +105,47 @@ class PostulantEnrollmentController extends Controller
         }
 
         return new EnrollmentResourceCollection($inscriptions);
+    }
+
+    public function getPersonAnswers($person_id, $answer_type)
+    {
+        $person = Person::with(['questions', 'questions.alternatives'])->findOrFail($person_id);
+
+        $data = [];
+
+        $uniqueQuestions = Question::whereHas('people', function ($query) use ($person_id, $answer_type) {
+                            $query->where('person_id', $person_id)
+                                ->where('answer_type', $answer_type);
+                        })
+                        ->with(['people' => function ($query) use ($person_id, $answer_type) {
+                            $query->where('person_id', $person_id)
+                                ->where('answer_type', $answer_type);
+                        }])
+                        ->get()
+                        ->unique();
+
+        foreach ($uniqueQuestions as $question) {
+            $questionData = [
+                'question_id' => $question->id,
+                'ask' => $question->ask,
+                'answers' => []
+            ];
+    
+            foreach ($question->people as $personQuestion) {
+                if ($personQuestion->pivot->answer_type === $answer_type) {
+                    $answerData = [
+                        'alternative_id' => $personQuestion->pivot->alternative_id,
+                        'answer_description' => ($personQuestion->pivot->alternative_id !== null) ? $personQuestion->alternatives->find($personQuestion->pivot->alternative_id)->choice : $personQuestion->pivot->answer_description
+                    ];
+        
+                    $questionData['answers'][] = $answerData;
+                }
+            }
+    
+            $data[] = $questionData;
+        }
+
+        return $data;
     }
 
     public function getDataInscriptions($process)
@@ -438,7 +480,6 @@ class PostulantEnrollmentController extends Controller
         
         return response()->json($data, 200);
     }
-
 
     public function updatePerson (Request $request){
 

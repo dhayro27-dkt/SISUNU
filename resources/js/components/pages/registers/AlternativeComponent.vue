@@ -35,7 +35,7 @@
                                 <tr class="text-center">
                                     <th># Orden</th>
                                     <th style="text-align: justify">Alternativa</th>
-                                    <th v-if="question.state == 4">Siguiente Pregunta</th>
+                                    <th>Siguiente Pregunta</th>
                                     <th>Estado</th>
                                     <th>Acciones</th>
                                 </tr>
@@ -47,7 +47,7 @@
                                 >
                                     <td> {{ alternative.order }} </td>
                                     <td style="text-align: justify"> {{ alternative.choice }} </td>
-                                    <td v-if="question.state == 4"> {{ alternative.exist_other_question ? alternative.other_question.ask.toLowerCase() : ''}} </td>
+                                    <td> {{ alternative.exist_other_question ? alternative.other_question.ask.toLowerCase() : ''}} </td>
                                     <td>
                                         <span class="badge badge-success-light" v-if="alternative.state">ACTIVO</span>
                                         <span class="badge badge-danger-light" v-else>NO ACTIVO</span>
@@ -118,7 +118,7 @@
                                         {{ errors.choice[0] }}
                                     </div>
                                 </div>
-                                <div class="mb-3 col-md-12" v-if="question.state == 4">
+                                <div class="mb-3 col-md-12">
                                     <label for="other_question_id" class="form-label">Siguiente Pregunta:</label>
                                     <select class="form-select" v-model="alternative.other_question_id"  :class="{ 'is-invalid': errors.other_question_id }">
                                         <option value="0">Ninguna</option>
@@ -145,6 +145,33 @@
                                         {{ errors.state[0] }}
                                     </div>
                                 </div>
+
+                                <div class="col-md-12">
+                                    <label for="inscription_type" class="form-label">Mostrar las preguntas en la inscripción de:</label>
+                                    <div class="row">
+                                        <div class="col-md-4">
+                                            <div class="form-check">
+                                                <input class="form-check-input" type="checkbox" id="mode_1" value="admission" v-model="alternative.mode">
+                                                <label class="form-check-label" for="mode_1">Admisión</label>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-4">
+                                            <div class="form-check">
+                                                <input class="form-check-input" type="checkbox" id="mode_2" value="cepreunu" v-model="alternative.mode">
+                                                <label class="form-check-label" for="mode_2">Cepreunu</label>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-4">
+                                            <div class="form-check">
+                                                <input class="form-check-input" type="checkbox" id="mode_3" value="simulacrum" v-model="alternative.mode">
+                                                <label class="form-check-label" for="mode_3">Simulacro</label>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="mt-2" style="color: #DD4045; font-size: 11.5px" v-if="errors.mode">
+                                        {{ errors.mode[0] }}
+                                    </div>
+                                </div>
                             </div>
                         </div>
                         <div class="modal-footer">
@@ -164,10 +191,10 @@
 import { ref, onMounted } from "vue";
 import { useLoading } from "vue-loading-overlay";
 import { Modal } from "bootstrap";
-
 export default {
     name: "AlternativeComponent",
     props: {
+        mode: String,
         question: Object
     },
     setup(props) {
@@ -181,6 +208,7 @@ export default {
             id: null,
             choice: null,
             order: null,
+            mode: [],
             other_question_id: 0,
             question_id: props.question.id,
             state: 1,
@@ -201,15 +229,12 @@ export default {
         const tableContainer = ref(null);
         const $loading = useLoading();
         const alternativeModal = ref(null);
-
         let thisModal = null;
-
         onMounted(() => {
             getData();
             getQuestions();
             thisModal = new Modal(alternativeModal.value);
         });
-
         const notyfSuccess = (text) => {
             notyf.success({
                 message: text,
@@ -220,7 +245,6 @@ export default {
                 type: "success",
             });
         }
-
         const notyfError = () => {
             notyf.error({
                 message: "Sucedió un error...",
@@ -230,7 +254,6 @@ export default {
                 },
             });
         };
-
         const loading = (fullpage, container = null) => {
             return $loading.show({
                 loader: "dots",
@@ -241,7 +264,6 @@ export default {
                 canCancel: false,
             });
         };
-
         const showModal = (c, data = null, i = null) => {
             clear();
             condition.value = c;
@@ -251,11 +273,11 @@ export default {
                 alternative.value.choice = data.choice;
                 alternative.value.order = data.order;
                 alternative.value.other_question_id = data.other_question_id > 0 ? data.other_question_id : 0;
+                alternative.value.mode = data.mode;
                 alternative.value.state = data.state;
                 alternative.value.indice = i;
             }
         };
-
         const clear = () => {
             condition.value = null;
             errors.value = {};
@@ -263,14 +285,13 @@ export default {
             alternative.value.choice = null;
             alternative.value.order = null;
             alternative.value.other_question_id = 0;
+            alternative.value.mode = [];
             alternative.value.state = 1;
             alternative.value.indice = null;
         };
-
-
         const getQuestions = () => {
             axios
-                .get("/registers/questions/"+props.question.id+"/all-data-not-published")
+                .get("/registers/" + props.mode + "/questions/"+props.question.id+"/all-data-not-published")
                 .then((response) => {
                     questions.value = response.data;
                 }).catch((error) => {
@@ -278,12 +299,11 @@ export default {
                     notyfError();
                 });
         }
-
         const getData = () => {
             const loader = loading(false, tableContainer.value);
             axios
                 .get(
-                    "/registers/questions/"+props.question.id+"/alternatives/alldata?page=" +
+                    "/registers/" + props.mode + "/questions/"+props.question.id+"/alternatives/alldata?page=" +
                         pagination.value.current_page
                 )
                 .then((response) => {
@@ -296,7 +316,6 @@ export default {
                     loader.hide();
                 });
         };
-
         const updatePagination = (res) => {
             let data = {
                 current_page: res.current_page,
@@ -306,10 +325,8 @@ export default {
                 to: res.to,
                 total: res.total,
             };
-
             pagination.value = data;
         };
-
         const store = () => {
             let data = alternative.value;
             const loader = loading(false, formContainer.value);
@@ -329,7 +346,6 @@ export default {
                     loader.hide();
                 });
         };
-
         const update = () => {
             let data = alternative.value;
             const loader = loading(null, formContainer.value);
@@ -348,10 +364,9 @@ export default {
                     loader.hide();
                 });
         };
-
         const search = () => {
             const loader = loading(false, tableContainer.value);
-            axios.post("/registers/questions/alternatives/search", {choice: searchData.value.choice, question_id: searchData.value.question_id})
+            axios.post("/registers/" + props.mode + "/questions/alternatives/search", {choice: searchData.value.choice, question_id: searchData.value.question_id})
                 .then((response) => {
                     alternatives.value = response.data.data;
                     updatePagination(response.data);
@@ -361,7 +376,6 @@ export default {
                     loader.hide();
                 });
         };
-
         const destroy = (id) => {
             Swal.fire({
                 title: "Seguro que desea eliminar?",
@@ -392,7 +406,6 @@ export default {
                 }
             });
         };
-
         return {
             questions,
             alternatives,
@@ -418,5 +431,3 @@ export default {
     },
 };
 </script>
-
-

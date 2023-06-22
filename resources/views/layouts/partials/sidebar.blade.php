@@ -136,7 +136,7 @@
                         <a class="sidebar-link" href="{{ route('requirements.index') }}">Requisitos</a>
                     </li>
                     <li class="sidebar-item">
-                        <a class="sidebar-link" href="{{ route('questions.index') }}">Cuestionario</a>
+                        <a class="sidebar-link" href="{{ route('questions.index', 'admission') }}">Cuestionario</a>
                     </li>
                     <li class="sidebar-item">
                         <a class="sidebar-link" href="{{ route('schools.index') }}">Colegios</a>

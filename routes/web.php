@@ -115,18 +115,19 @@ Route::group(['middleware' => ['auth']], function () {
     Route::post('/registers/schools/search', [SchoolController::class, 'search']);
     Route::resource('/registers/schools', SchoolController::class);
 
-    Route::get('/registers/questions/alldata', [QuestionController::class, 'getAllData']);
-    Route::get('/registers/questions/all-data-for-production', [QuestionController::class, 'getAllDataforProduction']);
-    Route::get('/registers/questions/{question_id}/all-data-not-published', [QuestionController::class, 'getAllDataNotPublished']);
-    Route::post('/registers/questions/search', [QuestionController::class, 'search']);
-    Route::resource('/registers/questions', QuestionController::class);
+    Route::get('/registers/{mode}/questions/alldata', [QuestionController::class, 'getAllData']);
+    Route::get('/registers/{mode}/questions/{inscription_type}/all-data-question-with-alternatives', [QuestionController::class, 'getAllQuestionWithAlternatives']);
+    Route::get('/registers/{mode}/questions/all-data-for-production', [QuestionController::class, 'getAllDataforProduction']);
+    Route::get('/registers/{mode}/questions/{question_id}/all-data-not-published', [QuestionController::class, 'getAllDataNotPublished']);
+    Route::post('/registers/{mode}/questions/search', [QuestionController::class, 'search']);
+    Route::resource('/registers/{mode}/questions', QuestionController::class);
 
-    Route::get('/registers/questions/{question}/alternatives', [AlternativeController::class, 'index']);
+    Route::get('/registers/{mode}/questions/{question}/alternatives', [AlternativeController::class, 'index']);
+    Route::get('/registers/{mode}/questions/{question_id}/alternatives/alldata', [AlternativeController::class, 'getAllData']);
+    Route::post('/registers/{mode}/questions/alternatives/search', [AlternativeController::class, 'search']);
     Route::post('/registers/questions/alternatives/store', [AlternativeController::class, 'store']);
     Route::put('/registers/questions/alternatives/{alternative}/update', [AlternativeController::class, 'update']);
     Route::delete('/registers/questions/alternatives/{alternative}/delete', [AlternativeController::class, 'destroy']);
-    Route::get('/registers/questions/{question_id}/alternatives/alldata', [AlternativeController::class, 'getAllData']);
-    Route::post('/registers/questions/alternatives/search', [AlternativeController::class, 'search']);
 
     Route::get('/registers/requirements/alldata', [RequirementController::class, 'getAllData']);
     Route::get('/registers/requirements/search', [RequirementController::class, 'search']);
@@ -303,6 +304,7 @@ Route::group(['middleware' => ['auth']], function () {
     Route::post('/opening/photos/{convocatory_id}/store', [PhotoController::class, 'store'])->name('photos.store'); //CEPREUNU
 
     Route::get('/enrollments/postulants', [PostulantEnrollmentController::class, 'index'])->name('enrollments_postulants.index')->middleware('permission:view_postulants');
+    Route::get('/enrollments/postulants/{person_id}/{answer_type}/alternatives', [PostulantEnrollmentController::class, 'getPersonAnswers'])->middleware('permission:view_postulants');
     Route::get('/enrollments/postulants/{enrollment_id}/edit', [PostulantEnrollmentController::class, 'edit'])->name('enrollments_postulants.edit')->middleware('permission:update_postulants|view_deposits_postulants|update_careers_postulants|update_enrollments_postulants');
     Route::get('/enrollments/postulants/{enrollment_id}/get-deposits', [PostulantEnrollmentController::class, 'getDataDeposits'])->middleware('permission:view_deposits_postulants');
     Route::post('/enrollments/postulants/searchdata', [PostulantEnrollmentController::class, 'search'])->middleware('permission:search_postulants');

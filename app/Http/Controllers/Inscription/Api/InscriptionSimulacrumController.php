@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Inscription\Api;
 
 use App\Http\Controllers\Controller;
+use App\Models\AlternativePerson;
 use App\Models\Deposit;
 use App\Models\DepositSimulacrumEnrollment;
 use App\Models\Person;
@@ -11,6 +12,7 @@ use App\Models\Simulacrum;
 use App\Models\SimulacrumEnrollment;
 use App\Models\SimulacrumPlace;
 use App\Models\SimulacrumEnrollmentRequirement;
+use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
@@ -109,7 +111,7 @@ class InscriptionSimulacrumController extends Controller
                 // Verificando si el postulante ha sido sancionado
                 if(!$person->state) return response()->json([
                                                             'state' => false,
-                                                            'message_header' => 'Postulante sancionado!',
+                                                            'message_header' => 'Participante sancionado!',
                                                             'message_body' => 'Usted se encuentra inhabilitado para poder postular'
                                                         ], 403);
                 
@@ -117,8 +119,8 @@ class InscriptionSimulacrumController extends Controller
                 foreach($enrollments as $enrollment){
                     if($enrollment->simulacrum_place->simulacrum->convocatory_id == $sp->simulacrum->convocatory_id) return response()->json([
                         'state' => false,
-                        'message_header' => 'Postulante inscrito!',
-                        'message_body' => 'Usted ya se encuentra inscrito en esta convocatoria.'
+                        'message_header' => 'Participante inscrito!',
+                        'message_body' => 'Usted ya se encuentra inscrito en el simulacro de admisión.'
                     ], 403);
                 }
 
@@ -222,35 +224,54 @@ class InscriptionSimulacrumController extends Controller
                 $person = Person::create($request->person);
             }
 
-            $alternatives = $request->person_alternatives;
+            $questions = $request->person_alternatives;
+            $now_date = Carbon::now();
 
             //Save Person_Alternatives
-            $dataAlternatives = array();
-            foreach($alternatives as $a){
-                if($a['type']) {
-                    $dataAlternatives[] = array(
-                            'answer' => $a['answer_description'],
+            $dataAnswers = array();
+            foreach($questions as $q){
+                if($q['active']){
+                    if($q['type']) {
+                        $dataAnswers[] = array(
+                            'answer_description' => $q['answer_description'],
+                            'answer_type' => 'simulacrum',
+                            'question_id' => $q['id'],
                             'alternative_id' => null,
                             'person_id' => $person->id,
+                            'created_at' => $now_date,
+                            'updated_at' => $now_date,
                         );
-                }else if($a['type_alternative']){
-                    foreach($a['alternatives'] as $al){
-                        $dataAlternatives[] = array(
-                            'answer' => null,
-                            'alternative_id' => $al['id'],
+                    }else if($q['type_alternative']){
+                        foreach($q['alternatives'] as $a){
+                            $dataAnswers[] = array(
+                                'answer_description' => null,
+                                'answer_type' => 'simulacrum',
+                                'question_id' => $q['id'],
+                                'alternative_id' => $a['id'],
+                                'person_id' => $person->id,
+                                'created_at' => $now_date,
+                                'updated_at' => $now_date,
+                            );
+                        }
+                    }else{
+                        $dataAnswers[] = array(
+                            'answer_description' => null,
+                            'answer_type' => 'simulacrum',
+                            'question_id' => $q['id'],
+                            'alternative_id' => $q['answer_id'],
                             'person_id' => $person->id,
+                            'created_at' => $now_date,
+                            'updated_at' => $now_date,
                         );
                     }
-                }else{
-                    $dataAlternatives[] = array(
-                        'answer' => null,
-                        'alternative_id' => $a['answer_id'],
-                        'person_id' => $person->id,
-                    );
                 }
             }
+            
+            AlternativePerson::where('person_id', $person->id)
+            ->where('answer_type', 'simulacrum')
+            ->delete();
 
-            PersonAlternative::insert($dataAlternatives);
+            AlternativePerson::insert($dataAnswers);
             
             //Save Enrollment
             $dataEnrollment = $request->enrollment;

@@ -210,7 +210,7 @@ export default {
             country_school_id: yup.string().required('Seleccione país del colegio.'),
             school_type_id: yup.string().required('Seleccione tipo del colegio.'),
             school_name: yup.string().required('El nombre del colegio es obligatorio.'),
-            graduation_year: yup.string().matches(/^[0-9]+$/, 'Ingrese un número valido.').required('El año de graduación es obligatorio.'),
+            graduation_year: yup.string().matches(/^[0-9]{4}$/, 'Ingrese un año valido.').required('El año de graduación es obligatorio.'),
         });
 
         const showModal = () => {

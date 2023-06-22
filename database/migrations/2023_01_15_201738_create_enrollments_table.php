@@ -28,7 +28,7 @@ return new class extends Migration
             $table->string('university', 100)->nullable();
             $table->string('university_type', 100)->nullable();
             $table->string('cycle')->nullable();
-            $table->integer('type_inscription'); //1->presencial / 2->virtual
+            $table->integer('inscription_type'); //1->presencial / 2->virtual
             $table->boolean('updated_photo')->default(0);
             $table->boolean('state')->default(1);
             $table->string('description')->nullable();

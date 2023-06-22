@@ -15,27 +15,29 @@ class AlternativeController extends Controller
      *
      * @return \Illuminate\Http\Response
      */
-    public function index(Question $question)
+    public function index($mode, Question $question)
     {
-        return view('pages.registers.alternatives.index', compact('question'));
+        return view('pages.registers.alternatives.index', compact('question', 'mode'));
     }
 
     public function getAllData(Request $request)
     {
         $alternatives = Alternative::with('otherQuestion')
+                                    ->where('mode', 'LIKE', '%' . $request->mode . '%')
                                     ->where('question_id', $request->question_id)
                                     ->orderBy('order', 'asc')
-                                    ->paginate(5);
+                                    ->paginate(10);
         return response()->json($alternatives, 200);
     }
 
     public function search(Request $request)
     {
         $alternatives = Alternative::with('otherQuestion')
+                                ->where('mode', 'LIKE', '%' . $request->mode . '%')
                                 ->where('question_id', $request->question_id)
                                 ->where('choice', 'LIKE', '%' . $request->choice . '%')
                                 ->orderBy('order', 'asc')
-                                ->paginate(5);
+                                ->paginate(10);
         return response()->json($alternatives, 200);
     }
 
@@ -95,6 +97,7 @@ class AlternativeController extends Controller
         $alternative->update([
             'order' => $request->order,
             'choice' => $request->choice,
+            'mode' => $request->mode,
             'other_question_id' => $request->other_question_id ? $request->other_question_id : null,
             'state' => $request->state,
         ]);

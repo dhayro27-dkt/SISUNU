@@ -17,9 +17,11 @@ return new class extends Migration
             $table->id();
             $table->integer('order');
             $table->text('ask');
-            $table->boolean('orientation'); //orientation of alternative
+            $table->boolean('orientation')->nullable(); //orientation of alternative
             $table->boolean('type'); //type of question
-            $table->boolean('type_alternative'); //type of alternative
+            $table->boolean('type_alternative')->nullable(); //type of alternative
+            $table->integer('inscription_type')->nullable(); // 1: presencial, 2: virtual, 3: presencial y virtual
+            $table->set('mode', ['admission', 'cepreunu', 'simulacrum']);
             $table->integer('state');
             $table->timestamps();
         });

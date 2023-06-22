@@ -11,7 +11,7 @@ class Alternative extends Model
     use HasFactory;
 
     protected $fillable = [
-        'choice', 'order', 'state', 'other_question_id', 'question_id'
+        'choice', 'mode', 'order', 'mode', 'state', 'other_question_id', 'question_id'
     ];
 
     protected $appends = ['exist_other_question'];
@@ -22,6 +22,7 @@ class Alternative extends Model
         $question = static::query()->create([
         	'choice' => $attributes['choice'],
     		'order' => $order,
+    		'mode' => $attributes['mode'],
     		'other_question_id' => $attributes['other_question_id'] ? $attributes['other_question_id'] : null,
     		'question_id' => $question_id,
         ]);
@@ -38,6 +39,14 @@ class Alternative extends Model
     {
         return Attribute::make(
             set: fn ($value) => mb_strtoupper($value),
+        );
+    }
+
+    protected function mode(): Attribute
+    {
+        return Attribute::make(
+            set: fn ($value) => implode(',', $value),
+            get: fn ($value) => explode(',', $value),
         );
     }
 

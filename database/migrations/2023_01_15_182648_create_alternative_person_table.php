@@ -13,9 +13,11 @@ return new class extends Migration
      */
     public function up()
     {
-        Schema::create('person_alternatives', function (Blueprint $table) {
+        Schema::create('alternative_person', function (Blueprint $table) {
             $table->id();
-            $table->string('answer')->nullable();
+            $table->enum('answer_type', ['admission', 'simulacrum'])->default('admission');
+            $table->string('answer_description')->nullable();
+            $table->foreignId('question_id')->constrained();
             $table->foreignId('alternative_id')->nullable()->constrained();
             $table->foreignId('person_id')->constrained();
             $table->timestamps();
@@ -29,6 +31,6 @@ return new class extends Migration
      */
     public function down()
     {
-        Schema::dropIfExists('person_alternatives');
+        Schema::dropIfExists('alternative_person');
     }
 };

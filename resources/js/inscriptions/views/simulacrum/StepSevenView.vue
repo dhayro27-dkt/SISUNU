@@ -120,7 +120,7 @@ export default {
 
                 const loader = loading(false, loading_page.value);
                 
-                let type_inscription = {presentially: 1, virtual: 2};
+                let inscription_type = {presentially: 1, virtual: 2};
 
                 let person = {
                     document_type_id: step_one.value.document_type_id,
@@ -162,7 +162,7 @@ export default {
                     exam_code: null,
                     career_id: step_four.value.career_id,
                     simulacrum_place_id: step_one.value.sp_id,
-                    type_inscription: type_inscription[modeParam.value.mode],
+                    inscription_type: inscription_type[modeParam.value.mode],
                     person_id: null,
                 };
 

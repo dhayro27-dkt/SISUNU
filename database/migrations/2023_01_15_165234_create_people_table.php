@@ -46,8 +46,8 @@ return new class extends Migration
             $table->foreignId('school_type_id')->nullable()->constrained();
             $table->string('school_name');
 
-            $table->integer('post_unu');
-            $table->integer('post_others');
+            $table->integer('post_unu')->nullable();
+            $table->integer('post_others')->nullable();
 
             $table->string('mother_tongue');
             $table->string('ethnic_identity')->nullable();

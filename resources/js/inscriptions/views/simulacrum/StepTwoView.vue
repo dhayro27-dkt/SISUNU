@@ -270,7 +270,7 @@ export default {
 
         const modeParam = ref({
             mode: route.params.mode,
-            type: route.params.type
+            type: 'simulacrum'
         });
 
         const cm_id = computed(() => store.state.convocatory_modality_id);
@@ -344,7 +344,7 @@ export default {
             store.dispatch("getNativeLanguages");
             store.dispatch("getForeignLanguages");
             store.dispatch("getDisabilities");
-            store.dispatch("getQuestions");
+            store.dispatch("getQuestions", modeParam.value);
             store.dispatch("getSchoolTypes");
             store.dispatch("getCareersForSimulacrum");
         });
@@ -399,6 +399,7 @@ export default {
                           .typeError('Ingrese un número válido.'),
             cellphone: yup.string()
                           .matches(/^[0-9]+$/, 'Ingrese un número valido.')
+                          .matches(/^\d{9}$/, 'El campo debe contener exactamente 9 dígitos')
                           .min(9, 'El número de celular no debe ser menor que 9.')
                           .required('El número de celular es obligatorio.')
                           .typeError('Ingrese un número válido.'),

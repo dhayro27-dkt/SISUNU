@@ -4,36 +4,41 @@
         <div class="card">
             <div class="card-body">
                 <div class="row">
-                    <div class="col-md-12 form-group mb-3" v-for="(q, i) in data" :key="i">
-                        <label for="">
-                            {{ i + 1 }}.- {{ q.ask }}  <span class="isrequired"> {{ q.type_alternative ? '' : '*' }} </span>
-                        </label>
-                        <div class="ms-3">
-                            <template v-if="q.type == 1">
-                                <input type="text" class="form-control my-2" v-model="q.answer_description" id="answer_description" name="answer_description"/>
-                            </template>
-                            <template v-else-if="q.type_alternative == 0">
-                            <div class="mt-2 form-check" :class="{'form-check-inline': q.orientation}" v-for="(a, j) in q.alternatives" :key="j">
-                                <input class="form-check-input mouse_pointer" v-model="q.answer_id" type="radio" :name="'radio'+i" :id="'radio'+a.id" :value="a.id">
-                                <label class="form-check-label mouse_pointer" :for="'radio'+a.id">
-                                    {{ a.choice }}
-                                </label>
+                    <div class="col-md-12 form-group mb-3"  v-if="questions.length !== 0">
+                        <div class="col-md-12 form-group mb-3" v-for="(q, i) in dataQuestions" :key="i">
+                            <label for="">
+                                {{ i + 1 }}.- {{ q.ask }}  <span class="isrequired"> {{ q.type_alternative ? '' : '*' }} </span>
+                            </label>
+                            <div class="ms-3">
+                                <div v-if="q.type == 1">
+                                    <input type="text" class="form-control my-2" v-model="q.answer_description" id="answer_description" name="answer_description"/>
+                                </div>
+                                <div v-else-if="q.type_alternative == 0">
+                                <div class="mt-2 form-check" :class="{'form-check-inline': q.orientation}" v-for="(a, j) in q.alternatives" :key="j">
+                                    <input class="form-check-input mouse_pointer" v-model="q.answer_id" type="radio" :name="'radio'+i" :id="'radio'+a.id" :value="a.id" @change="getOtherQuestion(q.id, q.type_alternative)">
+                                    <label class="form-check-label mouse_pointer" :for="'radio'+a.id">
+                                        {{ a.choice }}
+                                    </label>
+                                </div>
+                                </div>
+                                <div v-else>
+                                <div class="mt-2 form-check" :class="{'form-check-inline': q.orientation}" v-for="(a, j) in q.alternatives" :key="j">
+                                    <input class="form-check-input mouse_pointer" v-model="a.checked" type="checkbox" :name="'check'+a.id" :id="'check'+a.id" value="false" @change="getOtherQuestion(q.id, q.type_alternative)">
+                                    <label class="form-check-label mouse_pointer" :for="'check'+a.id">
+                                        {{ a.choice }}
+                                    </label>
+                                </div>
+                                </div>
                             </div>
-                            </template>
-                            <template v-else>
-                            <div class="mt-2 form-check" :class="{'form-check-inline': q.orientation}" v-for="(a, j) in q.alternatives" :key="j">
-                                <input class="form-check-input mouse_pointer" v-model="a.checked" type="checkbox" :name="'check'+a.id" :id="'check'+a.id" value="false">
-                                <label class="form-check-label mouse_pointer" :for="'check'+a.id">
-                                    {{ a.choice }}
-                                </label>
-                            </div>
-                            </template>
                         </div>
+                    </div>
+                    <div v-else class="d-flex justify-content-center pt-3 pb-2">
+                        <p>No se encontraron datos complementarios</p>
                     </div>
                 </div>
 
                 <div class="text-center" v-if="showError">
-                    <p style="color: red;">Ingresa todos los datos solicitados</p>
+                    <p style="color: red;">Ingrese todos los datos solicitados</p>
                 </div>
 
                 <div class="d-flex justify-content-between">
@@ -58,46 +63,109 @@ export default {
         const router = useRouter();
 
         const modeParam = ref({
-            mode: route.params.mode
+            mode: route.params.mode,
+            type: 'simulacrum'
         });
 
         const data_stepfive = computed(() => store.state.data_stepfive);
-        const data = ref([]);
+        const questions = ref([]);
         const showError = ref(false);
 
         onMounted(() => {
             store.dispatch("getStepNow", 5);
             let data_step_five = data_stepfive.value;
-            if(data_step_five.length) data.value = data_step_five;
-            else data.value = store.state.questions;
+            if(data_step_five.length) questions.value = data_step_five;
+            else questions.value = store.state.questions;
         });
 
+        const dataQuestions = computed(() => {
+            const activeQuestions = questions.value.filter(item => item.active === true);
+            return activeQuestions;
+        });
+
+        const getOtherQuestion = (question_id, type_alternative) => {
+            if(type_alternative){
+                const question = questions.value.find(item => item.id === question_id);
+                const alternatives = question.alternatives;
+
+                alternatives.forEach(item => {
+                    if(item.checked === false && item.other_question_id){
+                        const questionA = questions.value.find(q => q.id === item.other_question_id);
+                        questionA.active = false;
+                        questionA.answer_id = null;
+                        questionA.answer_description = null;
+                        getOtherQuestion(questionA.id, questionA.type_alternative);
+                    }
+                });
+
+                alternatives.forEach(item => {
+                    if(item.checked === true && item.other_question_id){
+                        const questionA = questions.value.find(q => q.id === item.other_question_id);
+                        questionA.active = true;
+                        getOtherQuestion(questionA.id, questionA.type_alternative);
+                    }
+                });
+            }else{
+                const question = questions.value.find(item => item.id === question_id);
+                const alternatives = question.alternatives;
+
+                alternatives.forEach(item => {
+                    if(item.id !== question.answer_id && item.other_question_id){
+                        const questionA = questions.value.find(q => q.id === item.other_question_id);
+                        questionA.active = false;
+                        questionA.answer_id = null;
+                        questionA.answer_description = null;
+                        getOtherQuestion(questionA.id, questionA.type_alternative);
+                    }
+                });
+
+                alternatives.forEach(item => {
+                    if(item.id === question.answer_id && item.other_question_id){
+                        const questionA = questions.value.find(q => q.id === item.other_question_id);
+                        questionA.active = true;
+                        getOtherQuestion(questionA.id, questionA.type_alternative);
+                    }
+                });
+
+                console.log(questions.value);
+            }
+        }
+    
+        const getInputType = (typeAlternative) => {
+            return typeAlternative === 'multiple' ? 'checkbox' : 'radio';
+        };
+
         const onSubmit = () => {
-            let quest = data.value;
+            let quest = questions.value;
             showError.value = false;
 
             for(let i in quest){
-                if(quest[i].type && !quest[i].answer_description) {
-                    showError.value = true;
-                    break;
-                }
+                if(quest[i].active){
+                    if(quest[i].type && !quest[i].answer_description) {
+                        showError.value = true;
+                        break;
+                    }
 
-                if(!quest[i].type && !quest[i].type_alternative && !quest[i].answer_id) {
-                    showError.value = true;
-                    break;
+                    if(!quest[i].type && !quest[i].type_alternative && !quest[i].answer_id) {
+                        showError.value = true;
+                        break;
+                    }
                 }
             }
 
             if(!showError.value){
-                store.dispatch('getNextStepSix', {data: data.value});
+                store.dispatch('getNextStepSix', {data: questions.value});
                 router.push({ name: 'simulacrum-step-six', params: { mode: modeParam.value.mode } });
             }
         }
 
         return {
-            data,
+            questions,
             showError,
+            dataQuestions,
             onSubmit,
+            getInputType,
+            getOtherQuestion,
         };
     }
 }

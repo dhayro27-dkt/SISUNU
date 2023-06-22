@@ -17,6 +17,7 @@ return new class extends Migration
             $table->id();
             $table->string('choice');
             $table->integer('order');
+            $table->set('mode', ['admission', 'cepreunu', 'simulacrum']);
             $table->boolean('state')->default(1);
             $table->bigInteger('other_question_id')->unsigned()->nullable();
             $table->foreign('other_question_id')->references('id')->on('questions');

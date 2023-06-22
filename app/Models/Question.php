@@ -10,7 +10,7 @@ class Question extends Model
 {
     use HasFactory;
 
-    protected $fillable = ['ask', 'order', 'orientation', 'type', 'type_alternative', 'state'];
+    protected $fillable = ['ask', 'order', 'orientation', 'type', 'type_alternative', 'mode', 'inscription_type', 'state'];
 
     public static function create(array $attributes = []){
     	$order = static::query()->count() + 1;
@@ -20,6 +20,8 @@ class Question extends Model
     		'order' => $order,
     		'type' => $attributes['type'],
     		'type_alternative' => $attributes['type_alternative'],
+    		'inscription_type' => $attributes['inscription_type'],
+    		'mode' => $attributes['mode'],
     		'state' => $attributes['state'],
         ]);
         return $question;
@@ -38,8 +40,23 @@ class Question extends Model
         );
     }
 
+    protected function mode(): Attribute
+    {
+        return Attribute::make(
+            set: fn ($value) => implode(',', $value),
+            get: fn ($value) => explode(',', $value),
+        );
+    }
+
     public function alternatives(){
-        return $this->hasMany(Alternative::class);
+        return $this->hasMany(Alternative::class)->orderBy('order');
+    }
+
+    public function people()
+    {
+        return $this->belongsToMany(Person::class, 'alternative_person')
+            ->withPivot('alternative_id', 'answer_description', 'answer_type')
+            ->withTimestamps();
     }
 
 }

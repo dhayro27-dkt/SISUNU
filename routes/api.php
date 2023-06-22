@@ -64,3 +64,5 @@ Route::get('/disabilities/getDataEnable', [DisabilityController::class, 'getData
 Route::get('/modality/vacancies/{cm_id}/getalldata', [ConvocatoryModalityVacancyController::class, 'vacanciesByModalityForInscription']);
 
 Route::get('/questions/all-data-for-production', [QuestionController::class, 'getAllDataforProduction']);
+Route::get('/questions/{mode}/{inscription_type}/all-data-question-with-alternatives', [QuestionController::class, 'getAllQuestionWithAlternatives']);
+

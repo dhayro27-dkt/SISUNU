@@ -14,7 +14,7 @@ use App\Models\Modality;
 use App\Models\ModalityPaymentType;
 use App\Models\PaymentType;
 use App\Models\Person;
-use App\Models\PersonAlternative;
+use App\Models\AlternativePerson;
 use App\Models\Petitioner;
 use App\Models\SanctionedPerson;
 use App\Models\Simulacrum;
@@ -605,35 +605,55 @@ class InscriptionController extends Controller
             }else {
                 $person = Person::create($request->person);
             }
-
-            $alternatives = $request->person_alternatives;
+            
+            $questions = $request->person_alternatives;
+            $now_date = Carbon::now();
 
             //Save Person_Alternatives
-            $dataAlternatives = array();
-            foreach($alternatives as $a){
-                if($a['type']) {
-                    $dataAlternatives[] = array(
-                            'answer' => $a['answer_description'],
+            $dataAnswers = array();
+            foreach($questions as $q){
+                if($q['active']){
+                    if($q['type']) {
+                        $dataAnswers[] = array(
+                            'answer_description' => $q['answer_description'],
+                            'answer_type' => 'admission',
+                            'question_id' => $q['id'],
                             'alternative_id' => null,
                             'person_id' => $person->id,
+                            'created_at' => $now_date,
+                            'updated_at' => $now_date,
                         );
-                }else if($a['type_alternative']){
-                    foreach($a['alternatives'] as $al){
-                        $dataAlternatives[] = array(
-                            'answer' => null,
-                            'alternative_id' => $al['id'],
+                    }else if($q['type_alternative']){
+                        foreach($q['alternatives'] as $a){
+                            $dataAnswers[] = array(
+                                'answer_description' => null,
+                                'answer_type' => 'admission',
+                                'question_id' => $q['id'],
+                                'alternative_id' => $a['id'],
+                                'person_id' => $person->id,
+                                'created_at' => $now_date,
+                                'updated_at' => $now_date,
+                            );
+                        }
+                    }else{
+                        $dataAnswers[] = array(
+                            'answer_description' => null,
+                            'answer_type' => 'admission',
+                            'question_id' => $q['id'],
+                            'alternative_id' => $q['answer_id'],
                             'person_id' => $person->id,
+                            'created_at' => $now_date,
+                            'updated_at' => $now_date,
                         );
                     }
-                }else{
-                    $dataAlternatives[] = array(
-                        'answer' => null,
-                        'alternative_id' => $a['answer_id'],
-                        'person_id' => $person->id,
-                    );
                 }
             }
-            PersonAlternative::insert($dataAlternatives);
+
+            AlternativePerson::where('person_id', $person->id)
+            ->where('answer_type', 'admission')
+            ->delete();
+
+            AlternativePerson::insert($dataAnswers);
 
             //Save Enrollment
             $dataEnrollment = $request->enrollment;

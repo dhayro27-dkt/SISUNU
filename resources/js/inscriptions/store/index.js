@@ -479,9 +479,9 @@ export default createStore({
                 console.log(error);
             }
         },
-        async getQuestions({commit}){
+        async getQuestions({commit}, params){
             try {
-                await axios.get("/api/questions/all-data-for-production")
+                await axios.get("/api/questions/" + params.mode + "/" + params.type + "/all-data-question-with-alternatives")
                     .then((response) => {
                         commit('setQuestions', response.data);
                     }).catch((error) => {

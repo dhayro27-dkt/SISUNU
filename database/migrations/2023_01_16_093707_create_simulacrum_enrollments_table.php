@@ -20,7 +20,7 @@ return new class extends Migration
             $table->foreignId('person_id')->constrained();
             $table->foreignId('career_id')->constrained();
             $table->foreignId('simulacrum_place_id')->constrained();
-            $table->integer('type_inscription');
+            $table->integer('inscription_type'); // 1: presencial, 2: virtual
             $table->boolean('state')->default(1);
             $table->string('description')->nullable();
             $table->softDeletes();
