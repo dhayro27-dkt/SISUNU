@@ -46,6 +46,7 @@ use App\Http\Controllers\Registers\RequirementController;
 use App\Http\Controllers\Registers\SchoolController;
 use App\Http\Controllers\Registers\SchoolTypeController;
 use App\Http\Controllers\Registers\UbigeoController;
+use App\Http\Controllers\Service\PersonController;
 use App\Http\Controllers\Settings\PermissionController;
 use App\Http\Controllers\Settings\RoleController;
 use App\Http\Controllers\Settings\UserController;
@@ -376,3 +377,8 @@ Route::group(['middleware' => ['auth']], function () {
 
 /* ================ INSCRIPCIÓN =============== */
 Route::view('/inscription/{any?}', 'inscriptions.index')->where('any', '.*');
+
+// Route::get('/person/{dni}/getdata', [PersonController::class, 'getPersonByDni']);
+
+/* ============== FICHA DE INSCRIPCIÓN DEL POSTULANTE POR CODIGO QR ============ */
+Route::view('/report/enrollments/form/{code}', 'inscriptions.form');

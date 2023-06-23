@@ -40,7 +40,12 @@
                         </div>
                     </div>
                     <div class="d-flex" :class="{'justify-content-between': modeParam.mode != 'private', 'justify-content-end': modeParam.mode == 'private'}">
-                        <router-link class="btn btn-secondary" :to="{name: 'home', params: {mode: $route.params.mode}}" v-if="modeParam.mode != 'private'"><i class="fas fa-arrow-circle-left"></i> Anterior</router-link>
+                        <template v-if="!btnLoading">
+                            <router-link class="btn btn-secondary" :to="{name: 'home', params: {mode: $route.params.mode}}" v-if="modeParam.mode != 'private'">
+                                <i class="fas fa-arrow-circle-left"></i> Anterior
+                            </router-link>
+                        </template>
+                        <div v-else></div>
                         <button class="btn btn-success" type="button" v-if="btnLoading" disabled>
                             <span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span>
                             Cargando...

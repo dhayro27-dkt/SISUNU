@@ -18,6 +18,7 @@ use App\Models\AlternativePerson;
 use App\Models\Petitioner;
 use App\Models\SanctionedPerson;
 use App\Models\Simulacrum;
+use App\Services\DniService;
 use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
@@ -505,7 +506,36 @@ class InscriptionController extends Controller
                             ->where('document_number', $document_number)
                             ->first();
 
-            $dataPerson = array();
+            $dataPerson = array(
+                'person_id' => '',
+                'document_type_id' => '',
+                'document_number' => '',
+                'only_one_lastname' => false,
+                'first_surname' => '',
+                'second_surname' => '',
+                'name' => '',
+                'gender' => '',
+                'country_birth_id' => '',
+                'country_birth_name' => '',
+                'nationality_id' => '',
+                'nationality_name' => '',
+                'ubigeo_birth_id' => '',
+                'ubigeo_birth_code' => '',
+                'birthplace' => '',
+                'birthdate' => '',
+                'disabled' => '',
+                'graduation_year' => '',
+                'country_school_id' => '',
+                'school_id' => '',
+                'school_name' => '',
+                'post_unu' => '',
+                'post_others' => '',
+                'mother_tongue' => '',
+                'native_language_id' => '',
+                'foreign_language_id' => '',
+                'validated' => false
+            );;
+            $exist_person = array();
 
             if($person){
                 // Verificando si el postulante ha sido sancionado
@@ -570,6 +600,17 @@ class InscriptionController extends Controller
             }
 
             if($amountPostulant >= $amountRequired){
+                if(!$person){
+                    $res = new DniService;
+                    $response = $res->getPersonByDni($document_number);
+                    $statusCode = $response->getStatusCode();
+                    if($statusCode == 200) {
+                        $dataPerson['first_surname'] = $response->getData()->apellidoPaterno;
+                        $dataPerson['second_surname'] = $response->getData()->apellidoMaterno;
+                        $dataPerson['name'] = $response->getData()->nombres;
+                    }
+                }
+
                 return response()->json([
                     'state' => true,
                     'person' => $dataPerson,

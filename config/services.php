@@ -31,4 +31,9 @@ return [
         'region' => env('AWS_DEFAULT_REGION', 'us-east-1'),
     ],
 
+    'apis' => [
+        'base_uri' => env('APIS_BASE_URI'),
+        'secret' => env('APIS_SECRET'),
+    ],
+
 ];
