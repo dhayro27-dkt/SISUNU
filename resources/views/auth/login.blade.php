@@ -32,7 +32,7 @@
                 </div>
                 <div>
                     <label class="form-check">
-                        <input class="form-check-input" type="checkbox" value="remember-me" name="remember-me" {{ old('remember') ? 'checked' : '' }}>
+                        <input class="form-check-input" type="checkbox" value="true" name="remember" {{ old('remember') ? 'checked' : '' }}>
                         <span class="form-check-label">
                             Recordarme
                         </span>
@@ -47,4 +47,13 @@
     </div>
 </div>
 
+@endsection
+
+@section('script')
+    <script>
+        window.addEventListener('DOMContentLoaded', function() {
+            var input = document.getElementById('username');
+            input.focus();
+        });
+    </script>
 @endsection

@@ -3,6 +3,7 @@
 namespace App\Exceptions;
 
 use Illuminate\Foundation\Exceptions\Handler as ExceptionHandler;
+use Illuminate\Session\TokenMismatchException;
 use Throwable;
 
 class Handler extends ExceptionHandler
@@ -46,5 +47,20 @@ class Handler extends ExceptionHandler
         $this->reportable(function (Throwable $e) {
             //
         });
+    }
+
+    public function render($request, Throwable $exception)
+    {
+        if ($exception instanceof TokenMismatchException) {
+            if ($request->expectsJson()) {
+                return response()->json(['error' => 'Token mismatch'], 419);
+            }
+            
+            return redirect()->route('login')
+                            ->withErrors(['username' => 'La sesión ha expirado. Por favor, inicia sesión nuevamente.'])
+                            ->withInput();
+        }
+
+        return parent::render($request, $exception);
     }
 }
