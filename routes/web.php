@@ -334,11 +334,11 @@ Route::group(['middleware' => ['auth']], function () {
     // Route::get('/enrollments/participants/{enrollment_id}/show-person', [ParticipantEnrollmentController::class, 'getDataPerson']);
     Route::get('/enrollments/participants/{process}/getalldata', [ParticipantEnrollmentController::class, 'getDataInscriptions']);
 
-    Route::get('/enrollments/forms/simulacrums', [SimulacrumEnrollmentFormController::class, 'index'])->name('enrollment-form.index');
-    Route::get('/enrollments/simulacrums/forms/get-missing-file', [SimulacrumEnrollmentFormController::class, 'getMissingFile'])->name('enrollment-form.getmissing');
-    Route::post('/enrollments/simulacrums/forms/upload', [SimulacrumEnrollmentFormController::class, 'upload'])->name('enrollment-form.upload');
-    Route::delete('/enrollments/simulacrums/forms/{enrollment}/delete', [SimulacrumEnrollmentFormController::class, 'destroy'])->name('enrollment-form.delete');
-    Route::get('/enrollments/simulacrums/forms/{code}', [SimulacrumEnrollmentFormController::class, 'enrollment'])->name('enrollment.form');
+    Route::get('/enrollments/forms/simulacrums', [SimulacrumEnrollmentFormController::class, 'index'])->name('simulacrum-form.index');
+    Route::get('/enrollments/simulacrums/forms/get-missing-file', [SimulacrumEnrollmentFormController::class, 'getMissingFile'])->name('simulacrum-form.getmissing');
+    Route::post('/enrollments/simulacrums/forms/upload', [SimulacrumEnrollmentFormController::class, 'upload'])->name('simulacrum-form.upload');
+    Route::delete('/enrollments/simulacrums/forms/{enrollment}/delete', [SimulacrumEnrollmentFormController::class, 'destroy'])->name('simulacrum-form.delete');
+    Route::get('/enrollments/simulacrums/forms/{code}', [SimulacrumEnrollmentFormController::class, 'enrollment'])->name('simulacrum.form');
 
     Route::get('/enrollments/postulants/{enrollment_id}/view', [PostulantEnrollmentController::class, 'viewEnrollment']);
     Route::get('/enrollments/postulants/{enrollment_id}/show', [PostulantEnrollmentController::class, 'show']);
