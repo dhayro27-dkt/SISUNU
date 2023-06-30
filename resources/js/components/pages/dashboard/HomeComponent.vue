@@ -8,7 +8,7 @@
         </h1>
 
         <div class="row">
-            <div class="col-md-6 col-xl-4">
+            <div class="col-12 col-xl-4">
                 <div class="card flex-fill w-100">
                     <div class="card-header">
                         <h5 class="card-title">Postulantes</h5>
@@ -33,7 +33,7 @@
                     </div>
                 </div>
             </div>
-            <div class="col-md-6 col-xl-4">
+            <div class="col-12 col-xl-4">
                 <div class="card flex-fill w-100">
                     <div class="card-header">
                         <h5 class="card-title">Postulantes</h5>
@@ -58,7 +58,7 @@
                     </div>
                 </div>
             </div>
-            <div class="col-md-12 col-xl-4">
+            <div class="col-12 col-xl-4">
                 <div class="card flex-fill w-100">
                     <div class="card-header">
                         <h5 class="card-title">Postulantes</h5>
