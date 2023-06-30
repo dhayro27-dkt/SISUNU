@@ -166,6 +166,7 @@ export default {
         const paymentConcept = ref({
             id: null,
             description: null,
+            type: null,
             state: 1,
             indice: null,
         });
@@ -231,6 +232,7 @@ export default {
             thisModal.show();
             if(c){
                 paymentConcept.value.id = data.id;
+                paymentConcept.value.type = data.type;
                 paymentConcept.value.description = data.description;
                 paymentConcept.value.state = data.state;
                 paymentConcept.value.indice = i;
@@ -241,6 +243,7 @@ export default {
             condition.value = null;
             errors.value = {};
             paymentConcept.value.id = null;
+            paymentConcept.value.type = null;
             paymentConcept.value.description = null;
             paymentConcept.value.state = 1;
             paymentConcept.value.indice = null;

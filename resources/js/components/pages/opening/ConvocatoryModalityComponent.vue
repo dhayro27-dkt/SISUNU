@@ -28,6 +28,7 @@
                             <tr class="text-center" style="vertical-align: middle;">
                                 <th></th>
                                 <th>Modalidad</th>
+                                <th>Meta de postulantes</th>
                                 <th>Lugares de Inscripción</th>
                                 <!-- <th>Fecha de Examen</th> -->
                                 <th colspan="2">Año de graduación</th>
@@ -54,6 +55,7 @@
                                     </template>
                                 </td>
                                 <td>{{ m.modality.name }}</td>
+                                <td>{{ m.goal }}</td>
                                 <td>
                                     <span v-for="(p, j) in m.places" :key="j" class="badge ms-1" :class="bgBadge[j]">{{ p.name }}</span>
                                 </td>
@@ -158,11 +160,18 @@
                                         {{ errors.modality_id[0] }}
                                     </div>
                                 </div>
-                                <div class="mb-3 col-md-12">
+                                <div class="mb-3 col-md-6">
                                     <label for="exam_date" class="form-label">Fecha de Examen</label>
                                     <input type="date" v-model="dataModality.exam_date" class="form-control" id="exam_date" :class="{ 'is-invalid': errors.exam_date }"/>
                                     <div class="invalid-feedback" v-if="errors.exam_date">
                                         {{ errors.exam_date[0] }}
+                                    </div>
+                                </div>
+                                <div class="mb-3 col-md-6">
+                                    <label for="goal" class="form-label">Meta de postulantes</label>
+                                    <input type="text" v-model="dataModality.goal" class="form-control" id="goal" :class="{ 'is-invalid': errors.goal }"/>
+                                    <div class="invalid-feedback" v-if="errors.goal">
+                                        {{ errors.goal[0] }}
                                     </div>
                                 </div>
                                 <div class="mb-3 col-md-6">
@@ -273,6 +282,7 @@
                 id: null,
                 name: null,
                 exam_date: null,
+                goal: null,
                 start_date_documents: null,
                 end_date_documents: null,
                 start_date_constancies: null,
@@ -362,6 +372,7 @@
                 if(c == 1 || c == 2){
                     dataModality.value.id = data.id;
                     dataModality.value.name = data.modality.abbreviature;
+                    dataModality.value.goal = data.goal;
                     dataModality.value.start_date_documents = data.start_date_documents;
                     dataModality.value.end_date_documents = data.end_date_documents;
                     dataModality.value.exam_date = data.exam_date;
@@ -386,6 +397,7 @@
                 errors.value = {};
                 dataModality.value.id = null;
                 dataModality.value.name = null;
+                dataModality.value.goal = null;
                 dataModality.value.start_date_documents = null;
                 dataModality.value.end_date_documents = null;
                 dataModality.value.exam_date = null;

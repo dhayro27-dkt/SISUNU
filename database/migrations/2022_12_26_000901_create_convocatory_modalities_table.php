@@ -16,6 +16,7 @@ return new class extends Migration
         Schema::create('convocatory_modalities', function (Blueprint $table) {
             $table->id();
             $table->date('exam_date'); //fecha de examen
+            $table->integer('goal'); //meta trazada
             $table->integer('min_year_graduation'); // fecha de regularización de documentos
             $table->integer('max_year_graduation'); // fecha de regularización de documentos
             $table->datetime('start_date_documents'); // fecha de regularización de documentos

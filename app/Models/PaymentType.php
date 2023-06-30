@@ -25,4 +25,9 @@ class PaymentType extends Model
             set: fn ($value) => mb_strtoupper($value),
         );
     }
+
+    public function enrollments()
+    {
+        return $this->hasMany(Enrollment::class);
+    }
 }

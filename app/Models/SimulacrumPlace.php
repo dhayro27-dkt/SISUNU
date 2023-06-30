@@ -19,6 +19,10 @@ class SimulacrumPlace extends Model
         return $this->belongsTo(Simulacrum::class);
     }
 
+    public function simulacrum_enrollments(){
+        return $this->hasMany(SimulacrumEnrollment::class);
+    }
+
     public function exam_place(){
         return $this->belongsTo(Place::class, 'exam_place_id', 'id')->select('id', 'name');
     }

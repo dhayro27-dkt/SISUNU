@@ -46,6 +46,7 @@ use App\Http\Controllers\Registers\RequirementController;
 use App\Http\Controllers\Registers\SchoolController;
 use App\Http\Controllers\Registers\SchoolTypeController;
 use App\Http\Controllers\Registers\UbigeoController;
+use App\Http\Controllers\Reports\EstatisticsController;
 use App\Http\Controllers\Service\PersonController;
 use App\Http\Controllers\Settings\PermissionController;
 use App\Http\Controllers\Settings\RoleController;
@@ -368,6 +369,18 @@ Route::group(['middleware' => ['auth']], function () {
 
     Route::get('/settings/permissions/allDataEnable', [PermissionController::class, 'getDataEnable']);
 
+    /**
+     * Reporte de estadistica de postulantes
+     *   */
+
+    Route::get('/reports/estatistics/{convocatory_id}/total-postulants-by-modalities', [EstatisticsController::class, 'postulantsByModalities']);
+    Route::get('/reports/estatistics/{convocatory_id}/total-postulants-by-month', [EstatisticsController::class, 'postulantsByMonth']);
+    Route::get('/reports/estatistics/{convocatory_id}/{type}/total-postulants-by-payment-types', [EstatisticsController::class, 'postulantsByPaymentTypes']);
+
+    Route::get('/reports/estatistics/{convocatory_id}/total-participants-by-exam-places', [EstatisticsController::class, 'participantsByExamPlaces']);
+    Route::get('/reports/estatistics/{convocatory_id}/total-participants-by-month', [EstatisticsController::class, 'participantsByMonth']);
+    Route::get('/reports/estatistics/{convocatory_id}/{type}/total-participants-deposits-by-exam-places', [EstatisticsController::class, 'participantDepositsByExamPlaces']);
+    
     /* ================ EVALUACIÓN ================ */
     Route::get('/evaluation/exams-types', [ExamTypesController::class, 'index'])->name('exam-types.index');
 

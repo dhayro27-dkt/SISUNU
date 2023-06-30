@@ -10,7 +10,7 @@ class ConvocatoryModality extends Model
 {
     use HasFactory;
 
-    protected $fillable = ['min_year_graduation', 'max_year_graduation', 'exam_date', 'start_date_documents', 'end_date_documents',
+    protected $fillable = ['min_year_graduation', 'max_year_graduation', 'exam_date', 'goal', 'start_date_documents', 'end_date_documents',
     'start_date_constancies', 'end_date_constancies', 'order', 'convocatory_id', 'modality_id'];
 
     protected $appends = ['state'];
@@ -22,6 +22,7 @@ class ConvocatoryModality extends Model
     	$order = static::query()->where('convocatory_id', $convocatory_id)->where('modality_id', $modality_id)->count() + 1;
         $paymentEntity = static::query()->create([
         	'exam_date' => $attributes['exam_date'],
+        	'goal' => $attributes['goal'],
         	'start_date_documents' => $attributes['start_date_documents'],
         	'end_date_documents' => $attributes['end_date_documents'],
         	'start_date_constancies' => $attributes['start_date_constancies'],
@@ -41,6 +42,11 @@ class ConvocatoryModality extends Model
 
     public function convocatory(){
         return $this->belongsTo(Convocatory::class);
+    }
+
+    public function enrollments()
+    {
+        return $this->hasMany(Enrollment::class);
     }
 
     public function places(){

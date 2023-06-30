@@ -17,23 +17,29 @@ class CheckState implements CastsAttributes
      * @return mixed
      */
     public function get($model, string $key, $value, array $attributes){
-        $start_date = $attributes['start_date'];
-        $end_date = $attributes['end_date'];
 
-        if(isset($attributes['start_time'])) $start_date .= " " . $attributes['start_time'];
-        if(isset($attributes['end_time'])) $end_date .= " " . $attributes['end_time'];
-        // dd($startDate);
-        // dd($start_date);
-        $startDate = Carbon::createFromFormat('Y-m-d H:i:s', $start_date);
-        $endDate = Carbon::createFromFormat('Y-m-d H:i:s', $end_date);
-        $checkDate = Carbon::now()->between($startDate, $endDate);
-        $state = 2;
-        if($checkDate) $state = 1;
-        else if($startDate->isPast()){
-            $state = 0;
+        if(isset($attributes['start_date']) && isset($attributes['end_date'])){
+
+            $start_date = $attributes['start_date'];
+            $end_date = $attributes['end_date'];
+
+            if(isset($attributes['start_time'])) $start_date .= " " . $attributes['start_time'];
+            if(isset($attributes['end_time'])) $end_date .= " " . $attributes['end_time'];
+            // dd($startDate);
+            // dd($start_date);
+            $startDate = Carbon::createFromFormat('Y-m-d H:i:s', $start_date);
+            $endDate = Carbon::createFromFormat('Y-m-d H:i:s', $end_date);
+            $checkDate = Carbon::now()->between($startDate, $endDate);
+            $state = 2;
+            if($checkDate) $state = 1;
+            else if($startDate->isPast()){
+                $state = 0;
+            }
+            
+            return $state;
         }
 
-        return $state;
+        return null;
     }
 
     /**

@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Convocatory;
 use Illuminate\Http\Request;
 
 class HomeController extends Controller
@@ -23,6 +24,16 @@ class HomeController extends Controller
      */
     public function index()
     {
-        return view('pages.dashboard.index');
+        $convocatory = Convocatory::select('id', 'name', 'process_id')
+                                    ->with([
+                                        'process' => function ($query) {
+                                            $query->select('id', 'name');
+                                        }
+                                    ])
+                                    ->withExists('simulacrums')
+                                    ->orderBy('id', 'desc')
+                                    ->first();
+
+        return view('pages.dashboard.index', compact('convocatory'));
     }
 }

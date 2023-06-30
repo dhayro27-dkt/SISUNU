@@ -25,6 +25,11 @@ class Modality extends Model
         );
     }
 
+    public function convocatory_modalities()
+    {
+        return $this->hasMany(ConvocatoryModality::class);
+    }
+
     public function requirements(){
     	return $this->belongsToMany(Requirement::class)->withPivot('order', 'mandatory', 'required_registration', 'state')->orderByPivot('order');
     }

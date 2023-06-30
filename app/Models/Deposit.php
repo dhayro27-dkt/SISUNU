@@ -41,4 +41,10 @@ class Deposit extends Model
     public function payment_concept(){
         return $this->belongsTo(PaymentConcept::class);
     }
+
+    public function enrollments()
+    {
+        return $this->belongsToMany(Deposit::class, 'deposit_enrollment')
+                    ->whereNull('deposit_enrollment.deleted_at');
+    }
 }

@@ -68,6 +68,10 @@ class Convocatory extends Model
         return $this->belongsTo(Process::class);
     }
 
+    public function simulacrums(){
+        return $this->hasMany(Simulacrum::class);
+    }
+
     protected $casts = [
         'state' => CheckState::class
     ];

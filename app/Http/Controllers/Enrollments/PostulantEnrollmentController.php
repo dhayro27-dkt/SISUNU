@@ -684,6 +684,7 @@ class PostulantEnrollmentController extends Controller
 
             $enrollment = Enrollment::find($request->enrollment_id);
             $enrollment->description = 'Motivo de eliminación: ' . $request->reason;
+            $enrollment->state = 0;
             $enrollment->save();
 
             $deposits = $enrollment->deposits;

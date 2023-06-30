@@ -11,6 +11,8 @@ import '../css/dropzone.min.css';
 import { tooltip } from './components/directives/tooltip';
 
 import PaginationComponent from "./components/partials/PaginationComponent.vue";
+import HomeComponent from "./components/pages/dashboard/HomeComponent.vue";
+
 import PlaceComponent from "./components/pages/registers/PlaceComponent.vue";
 import DocumentTypeComponent from "./components/pages/registers/DocumentTypeComponent.vue";
 import CountryComponent from "./components/pages/registers/CountryComponent.vue";
@@ -72,6 +74,7 @@ app.component('v-select', vSelect);
 app.component(VueFeather.name, VueFeather);
 app.component('pagination', PaginationComponent);
 // app.component('DataTable', DataTable);
+app.component('dashboard-home', HomeComponent);
 app.component('registers-document-types', DocumentTypeComponent);
 app.component('registers-places', PlaceComponent);
 app.component('registers-countries', CountryComponent);

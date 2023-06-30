@@ -38,7 +38,7 @@
                                     <th>Fecha</th>
                                     <th>Proceso de pagos</th>
                                     <th>Detalles</th>
-                                    <th>Archivo</th>
+                                    <th v-if="userPermissions.includes('download_file_collections')">Archivo</th>
                                     <th>Acciones</th>
                                 </tr>
                             </thead>
@@ -81,8 +81,8 @@
                                             ></vue-feather>
                                         </a>
                                     </td>
-                                    <td class="table-action">
-                                        <a :href="'/payments/collections/'+collection.id+'/getFile'" v-if="userPermissions.includes('download_file_collections')">
+                                    <td class="table-action" v-if="userPermissions.includes('download_file_collections')">
+                                        <a :href="'/payments/collections/'+collection.id+'/getFile'">
                                             <vue-feather
                                                 type="file-text"
                                             ></vue-feather>
