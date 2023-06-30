@@ -6,8 +6,6 @@
             </div>
         </div>
 
-        <hr />
-
         <div class="row">
             <div class="col-5 col-md-6">
                 <button class="btn btn-primary mb-3" @click="showModal(0)" v-if="userPermissions.includes('create_collections')">

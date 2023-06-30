@@ -6,8 +6,6 @@
             </div>
         </div>
 
-        <hr />
-
         <div class="row">
             <div :class="{'d-block col-md-3 col-xl-2': stateConfig, 'd-none': !stateConfig}">
 

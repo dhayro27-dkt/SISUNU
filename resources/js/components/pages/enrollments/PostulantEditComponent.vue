@@ -6,8 +6,6 @@
             </div>
         </div>
 
-        <hr />
-
         <div class="row">
             <div class="col-md-12 col-xl-3">
                 <div class="card order-2">

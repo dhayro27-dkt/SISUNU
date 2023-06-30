@@ -25,13 +25,15 @@
                         <i class="fas fa-plus"></i> Nuevo</a
                     >
                 </div>
-                    
             </div>
         </div>
 
         <div class="row">
             <div class="col-12 order-2 order-md-1" id="tableId">
                 <div class="card">
+                    <!-- <div class="card-header pb-0 mb-0">
+                        <div class="card-title mb-0">Registros</div>
+                    </div> -->
                     <div class="card-body" ref="tableContainer">
                         <div class="table-responsive">
                             <table class="table table-hover table-bordered text-center">

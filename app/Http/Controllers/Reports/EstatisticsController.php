@@ -9,10 +9,6 @@ use App\Models\PaymentType;
 use App\Models\Place;
 use App\Models\SimulacrumEnrollment;
 use App\Models\SimulacrumPlace;
-use Illuminate\Database\Eloquent\Builder;
-use Illuminate\Database\Eloquent\Relations\HasMany;
-use Illuminate\Database\Eloquent\Relations\HasManyThrough;
-use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
 class EstatisticsController extends Controller
@@ -23,7 +19,21 @@ class EstatisticsController extends Controller
 
         $modalitiesWithTotal->transform(function ($item) {
             $item->goal_total = intval($item->goal_total);
-            $item->percentage = intval($item->total) / intval($item->goal_total) * 100;
+
+            $item->percentage = 0;
+
+            if ($item->goal_total > 0) {
+                $item->percentage = intval($item->total) / $item->goal_total * 100;
+            } else {
+                // Manejo cuando la meta es cero
+                $item->state = 'Meta cero';
+                $item->color = 'bg-gray'; // Color específico para meta cero
+                $item->progressbar = 'bg-gray-light';
+                // Opcional: asignar un valor predeterminado para el porcentaje
+                $item->percentage = '-'; // Puedes utilizar cualquier valor que indique "meta cero"
+                return $item;
+            }
+
             $item->percentage = floatval($this->formatPercentage($item->percentage));
 
             // Definir el rango de colores
@@ -40,6 +50,7 @@ class EstatisticsController extends Controller
                 $item->color = 'bg-danger'; // Por debajo de la meta (menos de 75%)
                 $item->progressbar = 'bg-danger-light';
             }
+
             return $item;
         });
 

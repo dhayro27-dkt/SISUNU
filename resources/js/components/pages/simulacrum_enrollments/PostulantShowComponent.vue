@@ -6,7 +6,6 @@
             </div>
         </div>
 
-        <hr />
         <div class="row">
             <div class="col-md-4 col-xl-3">
                 <div class="card mb-3" ref="tableContainer">

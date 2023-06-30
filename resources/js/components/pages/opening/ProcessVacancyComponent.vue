@@ -6,8 +6,6 @@
             </div>
         </div>
 
-        <hr />
-
         <div class="row d-flex align-items-center">
             <div class="col d-flex align-items-center justify-content-between">
                 <div data-bs-toggle="popover" data-bs-content="Descargar formato Excel" data-bs-placement="top" class="d-inline-block me-2">
