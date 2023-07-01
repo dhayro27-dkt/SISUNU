@@ -66,13 +66,14 @@ class CareerHeadquarterController extends Controller
         $career_id = $request->career_id;
         $headquarter_id = $request->headquarter_id;
         $code = $request->code;
+        $minimum_score = $request->minimum_score;
 
         $headquarter = Headquarter::find($headquarter_id);
         $career = Career::find($career_id);
 
         $quantity = $headquarter->careers()->count() + 1;
 
-        $headquarter_career = $headquarter->careers()->save($career, ['code' => $code, 'order' => $quantity, 'state' => 1]);
+        $headquarter_career = $headquarter->careers()->save($career, ['code' => $code, 'order' => $quantity, 'minimum_score' => $minimum_score, 'state' => 1]);
 
         return response()->json(['data' => $headquarter_career, 'message' => 'Se guardó con éxito!'], 200);
     }
@@ -112,8 +113,9 @@ class CareerHeadquarterController extends Controller
         $order = $request->order;
         $state = $request->state;
         $code = $request->code;
+        $minimum_score = $request->minimum_score;
 
-        $career = $headquarter->careers()->updateExistingPivot($career_id, ['code' => $code, 'order' => $order, 'state' => $state]);
+        $career = $headquarter->careers()->updateExistingPivot($career_id, ['code' => $code, 'order' => $order, 'minimum_score' => $minimum_score, 'state' => $state]);
         return response()->json(['data' => $career, 'message' => 'Se guardó con éxito!'], 200);
     }
 

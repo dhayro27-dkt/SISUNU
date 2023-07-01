@@ -34,6 +34,7 @@
                                     <th># Orden</th>
                                     <th>Código</th>
                                     <th style="text-align: left;">Carrera profesional</th>
+                                    <th>Puntaje minimo</th>
                                     <th>Estado</th>
                                     <th>Acciones</th>
                                 </tr>
@@ -46,6 +47,7 @@
                                     <td> {{ req.pivot.order }} </td>
                                     <td> {{ req.pivot.code }} </td>
                                     <td style="text-align: justify"> {{ req.name }} </td>
+                                    <td> {{ req.pivot.minimum_score }} </td>
                                     <td>
                                         <span class="badge badge-success-light" v-if="req.pivot.state">ACTIVO</span>
                                         <span class="badge badge-danger-light" v-else>NO ACTIVO</span>
@@ -125,6 +127,13 @@
                                         {{ errors.career_id[0] }}
                                     </div>
                                 </div>
+                                <div class="mb-3 col-md-12">
+                                    <label for="minimum_score" class="form-label">Puntaje mínimo</label>
+                                    <input type="text" v-model="requirement.pivot.minimum_score" class="form-control" id="minimum_score" :class="{ 'is-invalid': errors.minimum_score }"/>
+                                    <div class="invalid-feedback" v-if="errors.minimum_score">
+                                        {{ errors.minimum_score[0] }}
+                                    </div>
+                                </div>
                                 <div class="mb-3 col-md-6" v-if="condition">
                                     <label for="order" class="form-label">N° de Orden</label>
                                     <input type="text" v-model="requirement.pivot.order" class="form-control" id="order" :class="{ 'is-invalid': errors.order }"/>
@@ -180,6 +189,7 @@ export default {
                 headquarter_id: props.headquarter.id,
                 career_id: null,
                 order: null,
+                minimum_score: null,
                 code: null,
                 state: 1,
             },
@@ -251,6 +261,7 @@ export default {
                 requirement.value.name = data.name;
                 requirement.value.pivot.career_id = data.pivot.career_id;
                 requirement.value.pivot.code = data.pivot.code;
+                requirement.value.pivot.minimum_score = data.pivot.minimum_score;
                 requirement.value.pivot.order = data.pivot.order;
                 requirement.value.pivot.state = data.pivot.state;
                 requirement.value.indice = i;
@@ -262,6 +273,7 @@ export default {
             errors.value = {};
             requirement.value.name = "";
             requirement.value.pivot.code = null;
+            requirement.value.pivot.minimum_score = null;
             requirement.value.pivot.career_id = null;
             requirement.value.pivot.order = null;
             requirement.value.pivot.state = 1;
@@ -314,6 +326,7 @@ export default {
             let data = {
                 headquarter_id: props.headquarter.id,
                 career_id: requirement.value.pivot.career_id,
+                minimum_score: requirement.value.pivot.minimum_score,
                 code: requirement.value.pivot.code,
             }
 
@@ -342,6 +355,7 @@ export default {
                 career_id: requirement.value.pivot.career_id,
                 code: requirement.value.pivot.code,
                 order: requirement.value.pivot.order,
+                minimum_score: requirement.value.pivot.minimum_score,
                 state: requirement.value.pivot.state,
             }
             const loader = loading(null, formContainer.value);

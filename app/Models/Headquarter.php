@@ -26,6 +26,6 @@ class Headquarter extends Model
     }
 
     public function careers(){
-    	return $this->belongsToMany(Career::class)->withPivot('code', 'order', 'state');
+    	return $this->belongsToMany(Career::class)->withPivot('code', 'order', 'minimum_score', 'state');
     }
 }

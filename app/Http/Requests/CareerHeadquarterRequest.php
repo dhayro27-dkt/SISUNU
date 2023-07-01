@@ -37,6 +37,7 @@ class CareerHeadquarterRequest extends FormRequest
         return [
             'code' => 'required',
             'career_id' => ['required', $rule],
+            'minimum_score' => 'required',
             'order' => ($this->method() === 'PUT' ?  'required' : ''),
             'state' => ($this->method() === 'PUT' ?  'required' : ''),
         ];
@@ -46,6 +47,7 @@ class CareerHeadquarterRequest extends FormRequest
     {
         return [
             'code.required' => 'El :attribute es obligatoria',
+            'minimum_score.required' => 'El :attribute es obligatorio',
             'career_id.required' => 'El :attribute es obligatorio',
             'career_id.unique' => 'Este :attribute ya existe',
             'order.required' => 'El :attribute es obligatorio.',
@@ -57,6 +59,7 @@ class CareerHeadquarterRequest extends FormRequest
     {
         return [
             'code' => 'código',
+            'minimum_score' => 'puntaje mínimo',
             'career_id' => 'requisito',
             'order' => 'número de orden',
             'state' => 'estado'

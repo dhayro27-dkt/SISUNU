@@ -19,6 +19,7 @@ return new class extends Migration
             $table->foreignId('headquarter_id')->constrained();
             $table->string('code',10);
             $table->integer('order');
+            $table->integer('minimum_score'); //puntaje minimo
             $table->boolean('state');
             $table->timestamps();
         });
