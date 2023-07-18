@@ -11,11 +11,14 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::create('exam_types', function (Blueprint $table) {
+        Schema::create('bulk_uploads', function (Blueprint $table) {
             $table->id();
-            $table->integer('report_type');
+            $table->string('file_path');
+            $table->integer('total_data');
+            $table->integer('total_errors');
+            $table->integer('state'); //2: procesando archivo / 1: subido correctamente / 0: presenta errores
             $table->foreignId('convocatory_id')->constrained();
-            $table->boolean('state');
+            $table->foreignId('user_id')->constrained();
             $table->timestamps();
         });
     }
@@ -25,6 +28,6 @@ return new class extends Migration
      */
     public function down(): void
     {
-        Schema::dropIfExists('exam_types');
+        Schema::dropIfExists('bulk_uploads');
     }
 };

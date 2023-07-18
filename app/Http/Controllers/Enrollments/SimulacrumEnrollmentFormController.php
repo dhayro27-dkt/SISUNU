@@ -158,6 +158,8 @@ class SimulacrumEnrollmentFormController extends Controller
         $fechai = explode(' ', Date('Y-m-d'));
         $fechaii = explode('-', $fechai[0]);
 
+        $dateExam = explode('-', $enrollment->simulacrum_place->simulacrum->exam_date);
+
         $pdf = new TCPDF();
 
         $arial = TCPDF_FONTS::addTTFfont(public_path('fonts/').'arial.ttf');
@@ -165,11 +167,54 @@ class SimulacrumEnrollmentFormController extends Controller
         
         $pdf::AddPage();
         $line = 0;
-        $alti = 37; //+10
+        $alti = 27;
 
-        $pdf::ln(10);
+        $pdf::SetFont('helvetica', 'B', 14);
+        $pdf::Cell(0,5,'UNIVERSIDAD NACIONAL DE UCAYALI', 0, 1, 'C');
+        $pdf::SetFont('helvetica', '', 11);
+        $pdf::Cell(0,5,'OFICINA GENERAL DE ADMISIÓN', 0, 1, 'C');
+        $pdf::SetFont('helvetica', '', 10);
+        $pdf::Cell(0,5,'COMISIÓN CENTRAL DE ADMISIÓN', 0, 1, 'C');
+        $pdf::ln(3);
+        $pdf::SetFont('helvetica', 'B', 13);
+        $pdf::Cell(0,5,'CONSTANCIA DE INSCRIPCIÓN', 0, 1, 'C');
+
+        $pdf::setDrawColor(104,104,104);
+        $pdf::Line(18,$alti,200,$alti);
+
+        $pdf::setFillColor(255,255,255);
+        $pdf::Rect(171.1, 8, 23.6, 28, 'FD');
+        $pdf::Image($imageFullPath,172,9.25,22,26);
+
+        $pdf::SetFont('helvetica', 'B', 10);
+        $pdf::Cell(0,7,'AL '.$process_name . " " . $convocatory_name, 0, 1, 'C');
+
+        $pdf::SetFont('helvetica', '', 10);
+        $pdf::ln(2);
+        $pdf::SetLeftMargin(19);
+        $html = 'La comisión Central de Admisión, hace constar que <b>'.$person->first_surname.' '.$person->second_surname.', '.$person->name.'</b> Identificado(a) con '.$person->document_type->abbreviation.' N° <b>'.$person->document_number.'</b> queda inscrito al examen de SIMULACRO en la carrera profesional de <b>'.$enrollment->career->name.'</b>, para rendir su examen en la localidad de <b>'.$enrollment->simulacrum_place->exam_place->name.'</b>.';
+
+        $pdf::writeHTML($html, true, false, true, false, 'J');
+        $pdf::ln(3);
+        $pdf::SetFont('helvetica', 'BU', 10);
+        $pdf::writeHTML('NOTA INFORMATIVA', true, false, true, false, 'J');
+        $pdf::ln(3);
+        $pdf::SetFont('helvetica', '', 10);
+        $html = 'El día del Examen de Simulacro <b>('.$dateExam[2].' de '.$month[$dateExam[1]-1].' de '.$dateExam[0].')</b> no se permitirá el ingreso portando celulares, relojes, carteras, mochilas, vinchas anchas, papeles, pulseras, calculadoras, llaveros, lentes de sol, billeteras, gorras, canguros, y otros elementos similares. LA OFICINA GENERAL DE ADMISIÓN no recibirá en custodia ninguno de los objetos señalados, siendo de entera responsabilidad del postulante ver dónde los deja. <br><b>La hora de ingreso se estará comunicando por la Página y Facebook de la Universidad, así como tambien por el Facebook de Admisión UNU</b>.';
+        $pdf::writeHTML($html, true, false, true, false, 'J');
+
+        $pdf::ln(4);
         
-        // $alti = 151.8;
+        $pdf::Cell(0,8,'Pucallpa, '.$fechaii[2].' de '.$month[$fechaii[1]-1].' de '.$fechaii[0], 0, 1, 'R');
+
+        $pdf::Cell(0,7,'Atentamente,', 0, 1);
+        $pdf::Cell(0,7,'Comisión Central de Admisión', 0, 1);
+
+        $pdf::setDrawColor(191,191,191);
+        $pdf::Line(0,132.5,210,132.5);
+        
+        $pdf::setY(135);
+        $alti = 151.8;
 
         $pdf::SetFont('helvetica', 'B', 14);
         $pdf::Cell(0,5,'UNIVERSIDAD NACIONAL DE UCAYALI', 0, 1, 'C');
@@ -185,14 +230,14 @@ class SimulacrumEnrollmentFormController extends Controller
 
         $pdf::Cell(0,5,'FICHA DE INSCRIPCIÓN', 0, 1, 'C');
         $pdf::Cell(0,5,"SIMULACRO DE ADMISIÓN / " . $process_name . " " . $convocatory_name, 0, 1, 'C');
-        // $pdf::Cell(0,5,"SIMULACRO DE ADMISIÓN DE LA " . $convocatory_name . " DEL PROCESO DE ADMISIÓN " . $process_name, 0, 1, 'C');
 
         $pdf::setDrawColor(104,104,104);
         $pdf::Line(18,$alti + 11,200,$alti + 11);
 
         $pdf::setFillColor(255,255,255);
-        $pdf::Rect(171.1, 18, 23.6, 28, 'FD');
-        $pdf::Image($imageFullPath,171.7,19.25,22,26);
+        // $pdf::Rect(171.1, 18, 23.6, 28, 'FD');
+        $pdf::Rect(174.1, 138, 23.6, 28, 'FD');
+        $pdf::Image($imageFullPath,174.8,139.25,22,26);
 
         $pdf::ln(3);
 
@@ -218,7 +263,7 @@ class SimulacrumEnrollmentFormController extends Controller
 
         $pdf::Cell(45,6,'Discapacidad: ', $line, 0, 'R');
         $pdf::SetFont('helvetica', 'B', 9);
-        $pdf::Cell(100,6,$person->disability, $line, 1, 'L');
+        $pdf::Cell(100,6,$person->disability == '' ? 'NINGUNO' : $person->disability, $line, 1, 'L');
         $pdf::SetFont('helvetica', '', 9);
 
         $pdf::Cell(45,6,'Nombre Colegio: ', $line, 0, 'R');
@@ -238,18 +283,18 @@ class SimulacrumEnrollmentFormController extends Controller
         $dateNow = Carbon::now()->locale('es');
         $pdf::Cell(0,8,'Pucallpa, ' . $dateNow->format('d \d\e F \d\e Y'), 0, 1, 'R');
 
-        $pdf::ln(25);
+        $pdf::ln(15);
 
         $pdf::Cell(0,2,'.............................................................................', 0, 1, 'C');
         $pdf::Cell(0,2,$person->first_surname.' '.$person->second_surname.', '.$person->name, 0, 1, 'C');
         $pdf::Cell(0,2,$person->document_type->abbreviation.' N° '.$person->document_number, 0, 1, 'C');
 
         $pdf::setDrawColor(0,0,0);
-        $pdf::Rect(170, 138.5, 25, 28);
+        $pdf::Rect(170, 248.5, 25, 28);
 
         $pdf::SetTextColor(104,104,104);
-        $pdf::Text(172.3,159,'Huella Digital');
-        $pdf::Text(171,162,'Indice Derecho');
+        $pdf::Text(172.3,269,'Huella Digital');
+        $pdf::Text(171,272,'Indice Derecho');
 
         $pdf::Output('example_002.pdf', 'I');
         // return $pdf::Output($enrollment->person->document_number . ' - Ficha de Inscripción.pdf', 'I');

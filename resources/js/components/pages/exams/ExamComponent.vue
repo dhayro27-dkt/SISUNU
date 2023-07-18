@@ -2,11 +2,9 @@
     <div>
         <div class="row mb-2 mb-xl-3">
             <div class="col-md-auto">
-                <h3><strong>Tipos de Examenes</strong></h3>
+                <h3><strong>Examenes</strong></h3>
             </div>
         </div>
-
-        <hr />
 
         <div class="row">
             <div class="col-5 col-md-6">
@@ -31,19 +29,27 @@
                 <div class="card">
                     <div class="card-body" ref="tableContainer">
                         <div class="table-responsive">
-                            <table class="table table-hover table-bordered">
-                                <thead>
-                                    <tr class="text-center" style="vertical-align: middle;">
-                                        <th>Proceso</th>
-                                        <th>Convocatoria</th>
-                                        <th>Modalidades</th>
-                                        <th>Fecha examen</th>
-                                        <th>Estado</th>
-                                        <th>Evaluar</th>
-                                        <th>Acciones</th>
+                            <table class="table table-hover table-bordered text-center">
+                                <thead style="vertical-align: middle;">
+                                    <tr>
+                                        <th rowspan="2">Proceso de admisión</th>
+                                        <th rowspan="2">Nombre</th>
+                                        <th rowspan="2">Lugar</th>
+                                        <th rowspan="2">Tipo de examen</th>
+                                        <th rowspan="2">Horario de ingreso</th>
+                                        <th colspan="3">Puntaje de preguntas</th>
+                                        <th colspan="2">Asistencia</th>
+                                        <th rowspan="2">Acciones</th>
+                                    </tr>
+                                    <tr>
+                                        <th>Correctas</th>
+                                        <th>Incorrectas</th>
+                                        <th>En blanco</th>
+                                        <th>Archivo</th>
+                                        <th>Detalles</th>
                                     </tr>
                                 </thead>
-                                <tbody class="text-center">
+                                <tbody style="vertical-align: middle;">
                                     <tr
                                         v-for="(examType, i) in examTypes"
                                         :key="i"
@@ -118,18 +124,50 @@
                         ref="formContainer"
                     >
                         <div class="modal-header">
-                            <h5 class="modal-title" id="examTypeModalLabel">{{ condition ? 'Modificar' : 'Nuevo' }} tipo de examen</h5>
+                            <h5 class="modal-title" id="examTypeModalLabel">{{ condition ? 'Modificar' : 'Nuevo' }} examen</h5>
                             <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                         </div>
                         <div class="modal-body">
                             <div class="row">
+                                <div class="mb-3 col-md-6">
+                                    <label for="name" class="form-label">Nombre del examen</label>
+                                    <input type="text" v-model="examType.name" class="form-control" id="name" :class="{ 'is-invalid': errors.name }"/>
+                                    <div class="invalid-feedback" v-if="errors.name">
+                                        {{ errors.name[0] }}
+                                    </div>
+                                </div>
+                                <div class="mb-3 col-md-6">
+                                    <label class="form-label">Tipo de examen</label>
+                                    <select class="form-select" v-model="examType.exam_type"  :class="{ 'is-invalid': errors.exam_type }">
+                                        <option value="admission">Admisión</option>
+                                        <option value="cepreunu">Cepreunu</option>
+                                        <option value="simulacro">Simulacro</option>
+                                    </select>
+                                    <div class="invalid-feedback" v-if="errors.exam_type">
+                                        {{ errors.exam_type[0] }}
+                                    </div>
+                                </div>
                                 <div class="mb-3 col-md-12">
-                                    <label class="form-label">Convocatoria de Admisión</label>
+                                    <label for="exam_date" class="form-label">Fecha de examen</label>
+                                    <input type="date" v-model="examType.exam_date" class="form-control" id="exam_date" :class="{ 'is-invalid': errors.exam_date }"/>
+                                    <div class="invalid-feedback" v-if="errors.exam_date">
+                                        {{ errors.exam_date[0] }}
+                                    </div>
+                                </div>
+                                <div class="mb-3 col-md-6">
+                                    <label class="form-label">Lugar de examen</label>
                                     <select class="form-select" v-model="examType.convocatory_id"  :class="{ 'is-invalid': errors.convocatory_id }" @change="getConvocatoryModalities">
                                         <option :value="c.id" v-for="(c, i) in convocatories" :key="i">{{ c.fullname }}</option>
                                     </select>
                                     <div class="invalid-feedback" v-if="errors.convocatory_id">
                                         {{ errors.convocatory_id[0] }}
+                                    </div>
+                                </div>
+                                <div class="mb-3 col-md-6">
+                                    <label for="exact_location" class="form-label">Ubicación exacta del examen</label>
+                                    <input type="text" v-model="examType.exact_location" class="form-control" id="exact_location" :class="{ 'is-invalid': errors.exact_location }"/>
+                                    <div class="invalid-feedback" v-if="errors.exact_location">
+                                        {{ errors.exact_location[0] }}
                                     </div>
                                 </div>
                                 <div class="mb-3 col-md-12">
@@ -141,13 +179,48 @@
                                         {{ errors.exam_type_modalities[0] }}
                                     </div>
                                 </div>
-                                <div class="mb-3 col-md-12">
-                                    <label class="form-label">Tipo de Reporte</label>
-                                    <select class="form-select" v-model="examType.report_type"  :class="{ 'is-invalid': errors.report_type }">
-                                        <option :value="r.id" v-for="(r, i) in report_types" :key="i">{{ r.type }}</option>
-                                    </select>
-                                    <div class="invalid-feedback" v-if="errors.report_type">
-                                        {{ errors.report_type[0] }}
+
+                                <div class="mb-2 col-md-12">
+                                    <strong>Horario de ingreso</strong>
+                                </div>
+                                <div class="mb-3 col-md-6">
+                                    <label for="entry_start_time" class="form-label">Hora de inicio</label>
+                                    <input type="time" v-model="examType.entry_start_time" class="form-control" id="entry_start_time" :class="{ 'is-invalid': errors.entry_start_time }"/>
+                                    <div class="invalid-feedback" v-if="errors.entry_start_time">
+                                        {{ errors.entry_start_time[0] }}
+                                    </div>
+                                </div>
+                                <div class="mb-3 col-md-6">
+                                    <label for="entry_end_time" class="form-label">Hora de finalización</label>
+                                    <input type="time" v-model="examType.entry_end_time" class="form-control" id="entry_end_time" :class="{ 'is-invalid': errors.entry_end_time }"/>
+                                    <div class="invalid-feedback" v-if="errors.entry_end_time">
+                                        {{ errors.entry_end_time[0] }}
+                                    </div>
+                                </div>
+
+                                <div class="mb-2 col-md-12">
+                                    <strong>Puntaje de preguntas</strong>
+                                </div>
+
+                                <div class="mb-3 col-md-4">
+                                    <label for="correct_score" class="form-label">Pregunta correcta</label>
+                                    <input type="number" v-model="examType.correct_score" class="form-control" id="correct_score" :class="{ 'is-invalid': errors.correct_score }"/>
+                                    <div class="invalid-feedback" v-if="errors.correct_score">
+                                        {{ errors.correct_score[0] }}
+                                    </div>
+                                </div>
+                                <div class="mb-3 col-md-4">
+                                    <label for="incorrect_score" class="form-label">Pregunta incorrecta</label>
+                                    <input type="number" v-model="examType.incorrect_score" class="form-control" id="incorrect_score" :class="{ 'is-invalid': errors.incorrect_score }"/>
+                                    <div class="invalid-feedback" v-if="errors.incorrect_score">
+                                        {{ errors.incorrect_score[0] }}
+                                    </div>
+                                </div>
+                                <div class="mb-3 col-md-4">
+                                    <label for="blank_score" class="form-label">Pregunta en blanco</label>
+                                    <input type="number" v-model="examType.blank_score" class="form-control" id="blank_score" :class="{ 'is-invalid': errors.blank_score }"/>
+                                    <div class="invalid-feedback" v-if="errors.blank_score">
+                                        {{ errors.blank_score[0] }}
                                     </div>
                                 </div>
                             </div>

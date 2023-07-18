@@ -31,7 +31,7 @@
 			<th>IDENTIDAD_ETNICA</th>
 			<th>LENGUA_NATIVA</th>
 			<th>LENGUA_EXTRANJERA</th>
-			<th>CODIGO_LUGAR_EXAMEN</th>
+			<th>CODIGO_LUGAR_INSCRIPCION</th>
 			<th>CODIGO_CARRERA</th>
 			<th>OBSERVACION</th>
 		</tr>

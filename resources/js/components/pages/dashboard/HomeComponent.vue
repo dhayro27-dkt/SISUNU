@@ -86,7 +86,7 @@
             <div class="col-md-12">
                 <div class="card flex-fill">
                     <div class="card-header">
-                        <h5 class="card-title mb-0">Metas de postulantes</h5>
+                        <h5 class="card-title mb-0">Metas de inscripciones</h5>
                     </div>
                     <div class="card-body">
                         <div class="d-flex justify-content-center align-items-center" v-if="loadingModalities">
@@ -100,8 +100,8 @@
                                     <tr style="vertical-align: middle;">
                                         <th>#</th>
                                         <th>Modalidad de Admisión</th>
-                                        <th>Total de postulantes</th>
-                                        <th>Meta de postulantes</th>
+                                        <th>Total de inscripciones</th>
+                                        <th>Meta de inscripciones</th>
                                         <!-- <th>Estado</th> -->
                                         <th>Progreso</th>
                                     </tr>

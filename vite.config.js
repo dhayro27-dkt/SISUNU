@@ -31,6 +31,7 @@ export default defineConfig({
         },
     },
     optimizeDeps: {
+        include: ['@ckeditor/ckeditor5-vue'],
         esbuildOptions: {
           define: {
             global: 'globalThis'

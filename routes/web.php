@@ -1,11 +1,12 @@
 <?php
 
+use App\Http\Controllers\cepreunu\BulkUploadController;
 use App\Http\Controllers\Enrollments\EnrollmentFormController;
 use App\Http\Controllers\Enrollments\ParticipantEnrollmentController;
 use App\Http\Controllers\Enrollments\PostulantEnrollmentController;
 use App\Http\Controllers\Enrollments\SimulacrumEnrollmentFormController;
 use App\Http\Controllers\Evaluation\ExamSettingsController;
-use App\Http\Controllers\Evaluation\ExamTypesController;
+use App\Http\Controllers\Evaluation\ExamController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\Opening\CepreunuEnrollmentController;
 use App\Http\Controllers\Opening\ConvocatoryController;
@@ -32,6 +33,7 @@ use App\Http\Controllers\Registers\CareerHeadquarterController;
 use App\Http\Controllers\Registers\CountryController;
 use App\Http\Controllers\Registers\DisabilityController;
 use App\Http\Controllers\Registers\DocumentTypeController;
+use App\Http\Controllers\Registers\EvaluationFormulaController;
 use App\Http\Controllers\Registers\ForeignLanguageController;
 use App\Http\Controllers\Registers\HeadquarterController;
 use App\Http\Controllers\Registers\ModalityController;
@@ -197,6 +199,11 @@ Route::group(['middleware' => ['auth']], function () {
     Route::get('/registers/disabilities/search', [DisabilityController::class, 'search']);
     Route::resource('/registers/disabilities', DisabilityController::class);
 
+    Route::get('/registers/evaluation-formulas/alldata', [EvaluationFormulaController::class, 'getAllData']);
+    Route::get('/registers/evaluation-formulas/get-data-enable', [EvaluationFormulaController::class, 'getDataEnable']);
+    Route::post('/registers/evaluation-formulas/search', [EvaluationFormulaController::class, 'search']);
+    Route::resource('/registers/evaluation-formulas', EvaluationFormulaController::class);
+
     Route::get('/payments/payment-concepts/getDataEnable', [PaymentConceptController::class, 'getDataEnable']);
     Route::get('/payments/payment-concepts/alldata', [PaymentConceptController::class, 'getAllData']);
     Route::post('/payments/payment-concepts/search', [PaymentConceptController::class, 'search']);
@@ -293,17 +300,18 @@ Route::group(['middleware' => ['auth']], function () {
     Route::put('/opening/convocatories/modalities/petitioners/{petitioner}/update', [ConvocatoryModalityPetitionerController::class, 'update']);
     Route::delete('/opening/convocatories/modalities/petitioners/{petitioner}/destroy', [ConvocatoryModalityPetitionerController::class, 'destroy']);
 
-    Route::post('/opening/cepreunu/{convocatory_id}/store', [CepreunuEnrollmentController::class, 'store']);
-    Route::get('/opening/cepreunu/{convocatory_id}/export-format', [CepreunuEnrollmentController::class, 'downloadExcel']);
-    Route::get('/opening/cepreunu/convocatory', [CepreunuEnrollmentController::class, 'index'])->name('cepreunu.index');
-    Route::get('/opening/cepreunu/{convocatory_id}/getAllData', [CepreunuEnrollmentController::class, 'getAllData']);
-
     Route::get('/opening/photos/{person}/show', [PhotoController::class, 'show'])->name('photos.show');
     Route::get('/opening/photos/{name_img}/show-temporary', [PhotoController::class, 'showTemporary']);
     Route::get('/opening/photos', [PhotoController::class, 'index'])->name('photos.index')->middleware('permission:upload_photos_temp');
     Route::get('/opening/photos/lists', [PhotoController::class, 'getPhotoList'])->name('photos.lists');
     Route::post('/opening/photos/upload', [PhotoController::class, 'upload'])->name('photos.upload')->middleware('permission:upload_photos_temp');
+    
     Route::post('/opening/photos/{convocatory_id}/store', [PhotoController::class, 'store'])->name('photos.store'); //CEPREUNU
+
+    Route::get('/cepreunu/bulk-uploads', [BulkUploadController::class, 'index'])->name('bulk-uploads.index');
+    Route::post('/cepreunu/bulk-uploads/{convocatory_id}/store', [BulkUploadController::class, 'store']);
+    Route::get('/cepreunu/bulk-uploads/{convocatory_id}/export-format', [BulkUploadController::class, 'downloadExcel']);
+    Route::get('/cepreunu/bulk-uploads/{convocatory_id}/getAllData', [BulkUploadController::class, 'getAllData']);
 
     Route::get('/enrollments/postulants', [PostulantEnrollmentController::class, 'index'])->name('enrollments_postulants.index')->middleware('permission:view_postulants');
     Route::get('/enrollments/postulants/{person_id}/{answer_type}/alternatives', [PostulantEnrollmentController::class, 'getPersonAnswers'])->middleware('permission:view_postulants');
@@ -382,16 +390,32 @@ Route::group(['middleware' => ['auth']], function () {
     Route::get('/reports/estatistics/{convocatory_id}/{type}/total-participants-deposits-by-exam-places', [EstatisticsController::class, 'participantDepositsByExamPlaces']);
     
     /* ================ EVALUACIÓN ================ */
-    Route::get('/evaluation/exams-types', [ExamTypesController::class, 'index'])->name('exam-types.index');
+    Route::get('/exams/get-places/{convocatory_id}', [ConvocatoryModalityController::class, 'getPlacesForExams']);
+
+    Route::get('/exams', [ExamController::class, 'index'])->name('exams.index');
 
     Route::get('/evaluation/exams/settings', [ExamSettingsController::class, 'settings'])->name('exam.settings');
+
+    Route::get('/person/{dni}/getdata', [PersonController::class, 'getPersonByDni']);
 
 });
 
 /* ================ INSCRIPCIÓN =============== */
 Route::view('/inscription/{any?}', 'inscriptions.index')->where('any', '.*');
 
-// Route::get('/person/{dni}/getdata', [PersonController::class, 'getPersonByDni']);
-
 /* ============== FICHA DE INSCRIPCIÓN DEL POSTULANTE POR CODIGO QR ============ */
 Route::view('/report/enrollments/form/{code}', 'inscriptions.form');
+
+Route::get('prueba', function () {
+    $formula = 'ECD + EP + EFTT + EAAC';
+
+    // Utiliza expresiones regulares para encontrar los nombres de las variables
+    preg_match_all('/\b([a-zA-Z_][a-zA-Z0-9_]*)\b/', $formula, $matches);
+
+    $variables = $matches[1]; // Obtén los nombres de las variables
+
+    // Imprime los nombres de las variables
+    foreach ($variables as $variable) {
+        echo $variable . "<br/>";
+    }
+});

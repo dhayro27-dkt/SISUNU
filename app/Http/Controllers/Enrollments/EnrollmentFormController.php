@@ -358,7 +358,7 @@ class EnrollmentFormController extends Controller
 
       $pdf::Cell(45,$my,'Discapacidad: ', $line, 0, 'R');
       $pdf::SetFont('helvetica', 'B', 9);
-      $pdf::Cell(100,$my,$enrollment->person->disabling_condition ? $enrollment->person->disability->description : "", $line, 1, 'L');
+      $pdf::Cell(100,$my,$enrollment->person->disabling_condition ? $enrollment->person->disability->description : "NINGUNO", $line, 1, 'L');
       $pdf::SetFont('helvetica', '', 9);
 
       $pdf::Cell(45,$my,'País del Colegio: ', $line, 0, 'R');

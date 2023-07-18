@@ -20,7 +20,7 @@ class ConvocatoryModalityController extends Controller
 
     public function getAllData($id)
     {
-        $modalities = ConvocatoryModality::with('modality', 'places')->where('convocatory_id', $id)->get();
+        $modalities = ConvocatoryModality::with('modality', 'places', 'evaluation_formula')->where('convocatory_id', $id)->get();
         // return $modalities;
         // $data = ConvocatoryModalityResource::collection($modalities);
         return response()->json($modalities, 200);
@@ -120,7 +120,7 @@ class ConvocatoryModalityController extends Controller
 
     public function getAllDataEnable($id)
     {
-        $modalities = ConvocatoryModality::with('modality')->where('convocatory_id', $id)->get();
+        $modalities = ConvocatoryModality::with('modality', 'evaluation_formula')->where('convocatory_id', $id)->get();
         $data = array();
         // return $modalities;
         foreach($modalities as $m){
@@ -134,6 +134,29 @@ class ConvocatoryModalityController extends Controller
             }
         }
         return response()->json($data, 200);
+    }
+
+    public function getPlacesForExams($convocatory_id)
+    {
+        $convocatory_modalities = ConvocatoryModality::with('modality', 'convocatory_modality_places', 'convocatory_modality_places.exam_place')
+                                ->where('convocatory_id', $convocatory_id)
+                                ->get();
+
+        $data = $convocatory_modalities->filter(function ($cm){
+            return $cm->state[1]['value'] === true;
+        });
+
+        return $data;
+        
+        // $filteredPlaces = $convocatory_modalities->flatMap(function ($convocatoryModality) {
+        //     return $convocatoryModality->convocatory_modality_places->filter(function ($place) use ($convocatoryModality) {
+        //         return $convocatoryModality->state[1]['value'] === true;
+        //     });
+        // });
+        
+        // $uniquePlaces = $filteredPlaces->pluck('exam_place')->unique('id')->values();
+        
+        // return $uniquePlaces;
     }
 
     public function store(ConvocatoryModalityRequest $request)

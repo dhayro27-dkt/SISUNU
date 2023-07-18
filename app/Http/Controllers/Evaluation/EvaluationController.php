@@ -8,7 +8,7 @@ use App\Models\Convocatory;
 use Exception;
 use Illuminate\Http\Request;
 
-class ExamTypesController extends Controller
+class EvaluationController extends Controller
 {
     /**
      * Display a listing of the resource.

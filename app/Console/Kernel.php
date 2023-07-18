@@ -16,6 +16,7 @@ class Kernel extends ConsoleKernel
     protected function schedule(Schedule $schedule)
     {
         $schedule->command('app:validate-deposits-command')->timezone('America/Lima')->daily(); //todos los adías a la media noche ->cron('0 0 * * *');
+        $schedule->command('queue:work')->timezone('America/Lima')->everyMinute();
     }
 
     /**

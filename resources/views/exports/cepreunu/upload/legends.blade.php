@@ -190,8 +190,8 @@
         </tr>
 		<tr>
             <th>31</th>
-			<th>CODIGO_LUGAR_EXAMEN</th>
-            <th>Indicar el código del lugar del examen del postulante</th>
+			<th>CODIGO_LUGAR_INSCRIPCION</th>
+            <th>Indicar el código del lugar de inscripción del postulante</th>
             <th>- Es obligatorio, los datos se encuentran en la hoja CARRERAS PROFESIONALES</th>
         </tr>
 		<tr>

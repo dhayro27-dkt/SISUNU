@@ -10,11 +10,11 @@
             <div class="d-flex justify-content-center">
                 <div class="flex-shrink-0">
                     <img src="{{ asset('img/avatars/avatar.jpg') }}" class="avatar img-fluid rounded me-1"
-                        alt="Jose Polo" />
+                        alt="Administrador" />
                 </div>
                 <div class="flex-grow-1 ps-2">
                     <a class="sidebar-user-title dropdown-toggle" href="#" data-bs-toggle="dropdown">
-                        Jose Polo
+                        Administrador
                     </a>
                     <div class="dropdown-menu dropdown-menu-start">
                         <a class="dropdown-item" href="pages-profile.html"><i class="align-middle me-1"
@@ -106,7 +106,7 @@
 
             @role(['superadmin', 'admin'])
             <li class="sidebar-header">
-                MANTENIMIENTO
+                GESTIÓN
             </li>
 
             <li class="sidebar-item {{ active('') }}">
@@ -166,6 +166,9 @@
                     <li class="sidebar-item">
                         <a class="sidebar-link" href="{{ route('document-types.index') }}">Tipos de documentos</a>
                     </li>
+                    <li class="sidebar-item">
+                        <a class="sidebar-link" href="{{ route('evaluation-formulas.index') }}">Formulas de evaluación</a>
+                    </li>
                 </ul>
             </li>
             
@@ -181,8 +184,22 @@
                     <li class="sidebar-item">
                         <a class="sidebar-link" href="{{ route('convocatories.index') }}">Convocatorias</a>
                     </li>
+                </ul>
+            </li>
+
+            <li class="sidebar-item {{ active('') }}">
+                <a href="#cepreunu" data-bs-toggle="collapse" class="sidebar-link collapsed">
+                    <i class="align-middle" data-feather="file"></i> <span class="align-middle">Cepreunu</span>
+                </a>
+                <ul id="cepreunu" class="sidebar-dropdown list-unstyled collapse" data-bs-parent="#sidebar"> {{--show--}}
                     <li class="sidebar-item">
-                        <a class="sidebar-link" href="{{ route('cepreunu.index') }}">CepreUNU</a>
+                        <a class="sidebar-link" href="{{ route('bulk-uploads.index') }}">Carga masíva</a>
+                    </li>
+                    <li class="sidebar-item">
+                        <a class="sidebar-link" href="">Postulantes</a>
+                    </li>
+                    <li class="sidebar-item">
+                        <a class="sidebar-link" href="">Estadistica</a>
                     </li>
                 </ul>
             </li>
@@ -192,7 +209,7 @@
             </li>
 
             <li class="sidebar-item">
-                <a class="sidebar-link" href="{{ route('exam-types.index') }}">
+                <a class="sidebar-link" href="{{ route('exams.index') }}">
                     <i class="align-middle" data-feather="inbox"></i> 
                     <span class="align-middle">Examenes</span>
                 </a>

@@ -35,7 +35,7 @@ class FormatLegends implements WithEvents, WithColumnWidths, FromView, WithTitle
     {
         return [
             BeforeExport::class  => function(BeforeExport $event) {
-                $event->writer->setCreator('Ing. Jose Polo');
+                $event->writer->setCreator('Indessoft');
             },
             AfterSheet::class    => function(AfterSheet $event) {
                 $event->sheet->getDelegate()->getStyle('A1:D1')->getAlignment()->setVertical(Alignment::VERTICAL_CENTER)

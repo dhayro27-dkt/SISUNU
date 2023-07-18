@@ -27,11 +27,11 @@
                         <thead>
                             <tr class="text-center" style="vertical-align: middle;">
                                 <th></th>
-                                <th>Modalidad</th>
-                                <th>Meta de postulantes</th>
+                                <th style="width: 500px;">Modalidad</th>
+                                <th>Meta de inscripciones</th>
                                 <th>Lugares de Inscripción</th>
                                 <!-- <th>Fecha de Examen</th> -->
-                                <th colspan="2">Año de graduación</th>
+                                <th>Año de graduación</th>
                                 <th>Detalles</th>
                                 <!-- <th colspan="2">Fecha de regularización de documentos</th>
                                 <th colspan="2">Fecha de entrega de constancia de ingreso</th> -->
@@ -60,8 +60,7 @@
                                     <span v-for="(p, j) in m.places" :key="j" class="badge ms-1" :class="bgBadge[j]">{{ p.name }}</span>
                                 </td>
                                 <!-- <td>{{ dateFormat(m.exam_date, 'DD/MM/YYYY') }}</td> -->
-                                <td>{{ m.min_year_graduation }}</td>
-                                <td>{{ m.max_year_graduation }}</td>
+                                <td>[{{ m.min_year_graduation }} , {{ m.max_year_graduation }}]</td>
                                 <td class="table-action">
                                     <a href="#" title="Editar" @click.prevent="showModal(2, m, i)">
                                         <vue-feather
@@ -188,6 +187,17 @@
                                         {{ errors.max_year_graduation[0] }}
                                     </div>
                                 </div>
+                                <div class="mb-3 col-md-12">
+                                    <label for="evaluation_formula_id" class="form-label">Formula de evaluación:</label>
+                                    <select class="form-select" v-model="dataModality.evaluation_formula_id"  :class="{ 'is-invalid': errors.evaluation_formula_id }">
+                                        <option v-for="(ef, i) in evaluationFormulas" :value="ef.id" :key="i">
+                                            PTE = {{ ef.formula }} / (en caso de empate {{ ef.tie_variable ? ' utilizar ' + ef.tie_variable : 'ambos ingresan' }}).
+                                        </option>
+                                    </select>
+                                    <div class="invalid-feedback" v-if="errors.evaluation_formula_id">
+                                        {{ errors.evaluation_formula_id[0] }}
+                                    </div>
+                                </div>
                                 <div class="col-md-12 mt-2" style="font-weight: bold;">
                                     <label for="document_regularization_date w-100" class="form-label">REGULARIZACIÓN DE DOCUMENTOS</label>
                                 </div>
@@ -273,6 +283,7 @@
             const data = ref({});
             const bgBadge = ref(['badge-primary-light', 'badge-success-light', 'badge-info-light', 'badge-secondary-light', 'badge-warning-light', 'badge-dark-light']);
             const modalities = ref([]);
+            const evaluationFormulas = ref([]);
             const places = ref([]);
             const searchData = ref({
                 name: null,
@@ -293,6 +304,7 @@
                 modality_name: null,
                 min_year_graduation: null,
                 max_year_graduation: null,
+                evaluation_formula_id: null,
                 places: null,
                 state: null,
                 created_at: null,
@@ -325,6 +337,7 @@
                 getData();
                 getmodalities();
                 getplaces();
+                getEvaluationFormulas();
                 thisModal = new Modal(modalityModal.value);
                 showCronogramModal = new Modal(cronogramModal.value);
             });
@@ -382,6 +395,7 @@
                     dataModality.value.modality_id = data.modality_id;
                     dataModality.value.min_year_graduation = data.min_year_graduation;
                     dataModality.value.max_year_graduation = data.max_year_graduation;
+                    dataModality.value.evaluation_formula_id = data.evaluation_formula_id;
                     dataModality.value.state = data.state;
                     dataModality.value.indice = i;
                     dataModality.value.places = data.places;
@@ -406,6 +420,7 @@
                 dataModality.value.modality_id = null;
                 dataModality.value.min_year_graduation = null;
                 dataModality.value.max_year_graduation = null;
+                dataModality.value.evaluation_formula_id = null;
                 dataModality.value.state = null;
                 dataModality.value.indice = null;
             };
@@ -435,6 +450,17 @@
                     .get("/opening/processes/"+props.convocatory.process.id+"/modalities")
                     .then((response) => {
                         modalities.value = response.data;
+                    }).catch((error) => {
+                        console.log(error);
+                        notyfError();
+                    });
+            }
+
+            const getEvaluationFormulas = () => {
+                axios
+                    .get("/registers/evaluation-formulas/get-data-enable")
+                    .then((response) => {
+                        evaluationFormulas.value = response.data;
                     }).catch((error) => {
                         console.log(error);
                         notyfError();
@@ -571,6 +597,7 @@
                 config,
                 cmId,
                 bgBadge,
+                evaluationFormulas,
                 changeStateConfigFn,
                 notyfError,
                 showModal,

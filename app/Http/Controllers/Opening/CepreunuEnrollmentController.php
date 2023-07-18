@@ -71,6 +71,7 @@ class CepreunuEnrollmentController extends Controller
         DB::beginTransaction();
 
         try{
+            
             Excel::import(new CepreunuEnrollmentImport, $request->file('file'));
             DB::commit();
             return response()->json('state', 200);
@@ -78,7 +79,7 @@ class CepreunuEnrollmentController extends Controller
         } catch (ValidationException $e) {
 
             DB::rollback();
-
+            return $e->failures();
             $failures = $e->failures();
             $errors = [];
             foreach($failures as $failure){

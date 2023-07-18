@@ -41,7 +41,7 @@ class FormatHelp implements WithEvents, WithColumnWidths, FromView, WithTitle
 
         return [
             BeforeExport::class  => function(BeforeExport $event) {
-                $event->writer->setCreator('Ing. Jose Polo');
+                $event->writer->setCreator('Indessoft');
             },
             AfterSheet::class    => function(AfterSheet $event) use ($document_types_count, $disabilities_count){
 

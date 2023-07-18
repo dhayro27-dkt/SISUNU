@@ -68,6 +68,10 @@ class Convocatory extends Model
         return $this->belongsTo(Process::class);
     }
 
+    public function convocatory_modalities(){
+        return $this->hasMany(ConvocatoryModality::class);
+    }
+
     public function simulacrums(){
         return $this->hasMany(Simulacrum::class);
     }

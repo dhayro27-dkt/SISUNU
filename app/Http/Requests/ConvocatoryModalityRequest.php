@@ -33,6 +33,7 @@ class ConvocatoryModalityRequest extends FormRequest
             'modality_id' => 'required',
             'min_year_graduation' => 'required',
             'max_year_graduation' => 'required',
+            'evaluation_formula_id' => 'required',
             'convocatory_id' => 'required',
         ];
     }
@@ -63,6 +64,7 @@ class ConvocatoryModalityRequest extends FormRequest
             'modality_id.required' => 'La :attribute es obligatorio',
             'min_year_graduation.required' => 'El :attribute es obligatorio',
             'max_year_graduation.required' => 'El :attribute es obligatorio',
+            'evaluation_formula_id.required' => 'La :attribute es obligatorio',
             'convocatory_id.required' => 'La :attribute es obligatorio',
         ];
     }
@@ -85,6 +87,7 @@ class ConvocatoryModalityRequest extends FormRequest
             'modality_id' => 'modalidad',
             'min_year_graduation' => 'minimo año de egreso',
             'max_year_graduation' => 'máximo año de egreso',
+            'evaluation_formula_id' => 'formula de evalaución',
         ];
     }
 }

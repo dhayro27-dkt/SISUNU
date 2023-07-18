@@ -287,7 +287,7 @@ class InscriptionController extends Controller
         $mode = $request->mode;
         $type = $request->type;
 
-        $modes = ['presentially' => 1, 'virtual' => 2];
+        $modes = ['presentially' => 1, 'virtual' => 2, 'private' => 1];
         $modeId = $modes[$mode];
 
         $date = Carbon::now()->format('Y-m-d');
@@ -592,11 +592,11 @@ class InscriptionController extends Controller
                 //verificar
 
                 // mensaje de error
-                return response()->json([
-                    'state' => false,
-                    'message_header' => '¡Modalidad Incorrecta!',
-                    'message_body' => 'Lo sentimos, usted no pertenece a esta modalidad'
-                ], 403);
+                // return response()->json([
+                //     'state' => false,
+                //     'message_header' => '¡Modalidad Incorrecta!',
+                //     'message_body' => 'Lo sentimos, usted no pertenece a esta modalidad'
+                // ], 403);
             }
 
             if($amountPostulant >= $amountRequired){

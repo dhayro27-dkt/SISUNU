@@ -9,6 +9,7 @@ import vSelect from 'vue-select';
 import 'core-js/modules/es.parse-int.js';
 import '../css/dropzone.min.css';
 import { tooltip } from './components/directives/tooltip';
+import CKEditor from '@ckeditor/ckeditor5-vue';
 
 import PaginationComponent from "./components/partials/PaginationComponent.vue";
 import HomeComponent from "./components/pages/dashboard/HomeComponent.vue";
@@ -33,17 +34,21 @@ import AreaComponent from "./components/pages/registers/AreaComponent.vue";
 import CareerComponent from "./components/pages/registers/CareerComponent.vue";
 import HeadquarterComponent from "./components/pages/registers/HeadquarterComponent.vue";
 import CareerHeadquarterComponent from "./components/pages/registers/CareerHeadquarterComponent.vue";
+import EvaluationFormulaComponent from "./components/pages/registers/EvaluationFormulaComponent.vue";
+
 import PaymentConceptComponent from "./components/pages/payments/PaymentConceptComponent.vue";
 import PaymentEntityComponent from "./components/pages/payments/PaymentEntityComponent.vue";
 import AccountComponent from "./components/pages/payments/AccountComponent.vue";
 import CollectionComponent from "./components/pages/payments/CollectionComponent.vue";
 import DepositComponent from "./components/pages/payments/DepositComponent.vue";
+
 import ProcessComponent from "./components/pages/opening/ProcessComponent.vue";
 import ProcessVacancyComponent from "./components/pages/opening/ProcessVacancyComponent.vue";
 import ConvocatoryComponent from "./components/pages/opening/ConvocatoryComponent.vue";
 import ConvocatorySettingsComponent from "./components/pages/opening/ConvocatorySettingsComponent.vue";
 import SimulacrumSettingsComponent from "./components/pages/opening/SimulacrumSettingsComponent.vue";
 import CepreunuComponent from "./components/pages/opening/CepreunuComponent.vue";
+import CepreunuBulkUploadComponent from "./components/pages/cepreunu/BulkUploadComponent.vue";
 
 import EnrollmentPostulantComponent from "./components/pages/enrollments/PostulantComponent.vue";
 import EnrollmentPostulantShowComponent from "./components/pages/enrollments/PostulantShowComponent.vue";
@@ -60,7 +65,8 @@ import EnrollmentParticipantComponent from "./components/pages/simulacrum_enroll
 import SettingProfileComponent from "./components/pages/settings/ProfileComponent.vue";
 import SettingUserComponent from "./components/pages/settings/UserComponent.vue";
 import SettingRoleComponent from "./components/pages/settings/RoleComponent.vue";
-// import ExamTypeComponent from "./components/pages/evaluation/ExamTypeComponent.vue";
+
+import ExamComponent from "./components/pages/exams/ExamComponent.vue";
 // import ExamSettingsComponent from "./components/pages/evaluation/ExamSettingsComponent.vue";
 
 const app = createApp({});
@@ -68,6 +74,7 @@ window.Swal = swal;
 window.notyf = new Notyf();
 
 app.directive('tooltip', tooltip)
+app.use(CKEditor);
 // app.use(DropZone);
 
 app.component('v-select', vSelect);
@@ -95,6 +102,7 @@ app.component('registers-areas', AreaComponent);
 app.component('registers-careers', CareerComponent);
 app.component('registers-headquarters', HeadquarterComponent);
 app.component('registers-careers-headquarters', CareerHeadquarterComponent);
+app.component('registers-evaluation-formulas', EvaluationFormulaComponent);
 
 app.component('payments-payment-concepts', PaymentConceptComponent);
 app.component('payments-payment-entities', PaymentEntityComponent);
@@ -107,6 +115,8 @@ app.component('opening-processes-vacancies', ProcessVacancyComponent);
 app.component('opening-convocatories', ConvocatoryComponent);
 app.component('opening-convocatory-settings', ConvocatorySettingsComponent);
 app.component('opening-cepreunu', CepreunuComponent);
+
+app.component('cepreunu-bulk-upload', CepreunuBulkUploadComponent);
 
 app.component('opening-simulacrum-settings', SimulacrumSettingsComponent);
 
@@ -122,7 +132,7 @@ app.component('settings-profile', SettingProfileComponent);
 app.component('settings-users', SettingUserComponent);
 app.component('settings-roles', SettingRoleComponent);
 
-// app.component('evaluation-exam-types', ExamTypeComponent);
+app.component('exams-index', ExamComponent);
 // app.component('evaluation-exam-settings', ExamSettingsComponent);
 
 app.mount('#app');

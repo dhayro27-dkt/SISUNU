@@ -11,10 +11,12 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::create('exam_type_modalities', function (Blueprint $table) {
+        Schema::create('evaluation_formulas', function (Blueprint $table) {
             $table->id();
-            $table->foreignId('convocatory_modality_id')->constrained();
-            $table->foreignId('exam_type_id')->constrained();
+            $table->string('formula', 100);
+            $table->string('tie_variable', 10)->nullable();
+            $table->text('description');
+            $table->boolean('state')->default(1);
             $table->timestamps();
         });
     }
@@ -24,6 +26,6 @@ return new class extends Migration
      */
     public function down(): void
     {
-        Schema::dropIfExists('exam_type_modalities');
+        Schema::dropIfExists('evaluation_formulas');
     }
 };
