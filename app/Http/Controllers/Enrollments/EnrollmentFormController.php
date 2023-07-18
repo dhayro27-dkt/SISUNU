@@ -181,8 +181,10 @@ class EnrollmentFormController extends Controller
           'module_width' => 1, // width of a single module in points
           'module_height' => 1 // height of a single module in points
         );
+
+        $url = env('APP_URL') . '/enrollments/forms/' . $enrollment->code;
   
-        $pdf::write2DBarcode(route('enrollment.form', $enrollment->code), 'QRCODE,Q', 160, 100, 37, 37, $style, 'N');
+        $pdf::write2DBarcode($url, 'QRCODE,Q', 160, 100, 37, 37, $style, 'N');
 
         $this->swornDeclaration($pdf, $enrollment, $imageFullPath);
 
