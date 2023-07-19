@@ -81,6 +81,18 @@ class PhotoController extends Controller
         }
     }
 
+    public function removeTemporary($name_img){
+        $directory = 'temp';
+        $imagePath = $directory . '/' . $name_img . '.jpg';
+
+        if (Storage::disk('local')->exists($imagePath)) {
+            Storage::disk('local')->delete($imagePath);
+            return response()->json(['message' => 'Se eliminó con éxito!'], 200);
+        } else {
+            return response()->json(['message' => 'Imagen no enontrada'], 404);
+        }
+    }
+
     public function getPhotoList()
     {
         $directory = 'temp';
@@ -99,7 +111,10 @@ class PhotoController extends Controller
             $doc = explode('/', $file);
             $doc = explode('.', $doc[1]);
             $imageUrl = '/opening/photos/' . $doc[0] . '/show-temporary';
-            $imageUrls[] = $imageUrl;
+            $imageUrls[] = array(
+                'name' => $doc[0],
+                'url' => $imageUrl
+            );
         }
         
         return response()->json(['imageUrls' => $imageUrls]);

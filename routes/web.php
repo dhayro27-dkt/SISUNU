@@ -302,6 +302,7 @@ Route::group(['middleware' => ['auth']], function () {
 
     Route::get('/opening/photos/{person}/show', [PhotoController::class, 'show'])->name('photos.show');
     Route::get('/opening/photos/{name_img}/show-temporary', [PhotoController::class, 'showTemporary']);
+    Route::delete('/opening/photos/{name_img}/remove-temporary', [PhotoController::class, 'removeTemporary']);
     Route::get('/opening/photos', [PhotoController::class, 'index'])->name('photos.index')->middleware('permission:upload_photos_temp');
     Route::get('/opening/photos/lists', [PhotoController::class, 'getPhotoList'])->name('photos.lists');
     Route::post('/opening/photos/upload', [PhotoController::class, 'upload'])->name('photos.upload')->middleware('permission:upload_photos_temp');
