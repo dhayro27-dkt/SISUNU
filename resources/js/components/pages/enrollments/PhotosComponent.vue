@@ -192,7 +192,7 @@
     };
 </script>
 
-<style>
+<style scoped>
 .image-container {
   position: relative;
   display: inline-block;
