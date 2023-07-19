@@ -132,15 +132,7 @@
                 ruta = ruta.split('/');
                 ruta_text.value = ruta[2] == 'presentially' ? 'PRESENCIAL' : (ruta[2] == 'virtual' ? 'VIRTUAL' : '');
 
-                rutas.value.code = ruta[2];
-
-                if(ruta[2] == 'private'){
-                    rutas.value.cmp_id = ruta[5];
-                    rutas.value.m_slug = ruta[6];
-                }
-                
-                
-                store.dispatch('getOpeningConvocatory', rutas.value);
+                store.dispatch('getOpeningConvocatory');
             });
 
             const getDayNames = (days) => {

@@ -286,10 +286,24 @@ export default createStore({
         async getNextStepSeven({commit}, params){
             try { commit('setNextStepSeven', params); } catch (error) { console.log(error); }
         },
-        async getOpeningConvocatory({commit}, params) {
+        async getOpeningConvocatory({commit}) {
+            let ruta = window.location.pathname;
+            ruta = ruta.split('/');
+
+            let rutas = {
+                code: ruta[2],
+                cmp_id: null,
+                m_slug: null
+            };
+            
+            if(ruta[2] == 'private'){
+                rutas.cmp_id = ruta[5];
+                rutas.m_slug = ruta[6];
+            }
+
             try {
                 commit('setLoading', true);
-                axios.post("/api/inscriptions/opening", params)
+                axios.post("/api/inscriptions/opening", rutas)
                 .then((response) => {
                     commit('setOpening', response.data.date);
                     commit('setConvocatory', response.data.convocatory);
