@@ -31,7 +31,7 @@
                         <table class="table table-hover">
                             <thead>
                                 <tr class="text-center">
-                                    <th>#</th>
+                                    <th># Orden</th>
                                     <th style="text-align: justify">Descripción</th>
                                     <th>Tipo de concepto</th>
                                     <th>Estado</th>
@@ -43,7 +43,7 @@
                                     v-for="(paymentConcept, i) in paymentConcepts"
                                     :key="i"
                                 >
-                                    <td> {{ i + 1 }} </td>
+                                    <td> {{ paymentConcept.order }} </td>
                                     <td style="text-align: justify"> {{ paymentConcept.description }} </td>
                                     <td> {{ paymentConcept.type == 1 ? 'Inscripción' : ( paymentConcept.type == 2 ? 'Simulacro' : 'Otros') }} </td>
                                     <td>
@@ -109,6 +109,13 @@
                         </div>
                         <div class="modal-body">
                             <div class="row">
+                                <div class="mb-3 col-md-12" v-if="condition">
+                                    <label for="order" class="form-label">N° de Orden</label>
+                                    <input type="text" v-model="paymentConcept.order" class="form-control" id="order" :class="{ 'is-invalid': errors.order }"/>
+                                    <div class="invalid-feedback" v-if="errors.order">
+                                        {{ errors.order[0] }}
+                                    </div>
+                                </div>
                                 <div class="mb-3 col-md-12">
                                     <label for="description" class="form-label">Descripción</label>
                                     <input type="text" v-model="paymentConcept.description" class="form-control" id="description" :class="{ 'is-invalid': errors.description }"/>
@@ -163,6 +170,7 @@ export default {
         const paymentConcepts = ref({});
         const paymentConcept = ref({
             id: null,
+            order: null,
             description: null,
             type: null,
             state: 1,
@@ -230,6 +238,7 @@ export default {
             thisModal.show();
             if(c){
                 paymentConcept.value.id = data.id;
+                paymentConcept.value.order = data.order;
                 paymentConcept.value.type = data.type;
                 paymentConcept.value.description = data.description;
                 paymentConcept.value.state = data.state;
@@ -241,6 +250,7 @@ export default {
             condition.value = null;
             errors.value = {};
             paymentConcept.value.id = null;
+            paymentConcept.value.order = null;
             paymentConcept.value.type = null;
             paymentConcept.value.description = null;
             paymentConcept.value.state = 1;

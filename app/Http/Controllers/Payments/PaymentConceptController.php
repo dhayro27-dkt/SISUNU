@@ -21,13 +21,16 @@ class PaymentConceptController extends Controller
 
     public function getAllData()
     {
-        $payment_concepts = PaymentConcept::paginate(5);
+        $payment_concepts = PaymentConcept::orderBy('order')->paginate(20);
         return response()->json($payment_concepts, 200);
     }
 
     public function search(Request $request)
     {
-        $payment_concepts = PaymentConcept::where('description', 'LIKE', '%' . $request->description . '%')->paginate(5);
+        $payment_concepts = PaymentConcept::where('description', 'LIKE', '%' . $request->description . '%')
+                            ->orderBy('order')
+                            ->paginate(20);
+
         return response()->json($payment_concepts, 200);
     }
 

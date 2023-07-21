@@ -24,6 +24,7 @@ class PaymentConceptRequest extends FormRequest
     public function rules()
     {
         return [
+            'order' => ($this->method() === 'PUT' ?  'required' : ''),
             'description' => 'required',
             'type' => 'required',
             'state' => 'required'
@@ -38,6 +39,7 @@ class PaymentConceptRequest extends FormRequest
     public function messages()
     {
         return [
+            'order.required' => 'El :attribute es obligatorio.',
             'description.required' => 'El :attribute es obligatorio',
             'type.required' => 'El :attribute es obligatorio',
             'state.required' => 'El :attribute es obligatorio',
@@ -52,6 +54,7 @@ class PaymentConceptRequest extends FormRequest
     public function attributes()
     {
         return [
+            'order' => 'número de orden',
             'description' => 'descripción',
             'type' => 'tipo',
             'state' => 'estado',

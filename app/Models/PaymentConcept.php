@@ -10,7 +10,18 @@ class PaymentConcept extends Model
 {
     use HasFactory;
 
-    protected $fillable = ['description', 'type', 'state'];
+    protected $fillable = ['order', 'description', 'type', 'state'];
+
+    public static function create(array $attributes = []){
+    	$order = static::query()->count() + 1;
+        $question = static::query()->create([
+    		'order' => $order,
+        	'description' => $attributes['description'],
+    		'type' => $attributes['type'],
+    		'state' => 1,
+        ]);
+        return $question;
+    }
 
     /**
      * Interact with the .
