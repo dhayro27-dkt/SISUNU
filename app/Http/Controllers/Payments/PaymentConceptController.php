@@ -36,7 +36,7 @@ class PaymentConceptController extends Controller
 
     public function getDataEnable()
     {
-        $payment_concepts = PaymentConcept::where('state', 1)->get();
+        $payment_concepts = PaymentConcept::where('state', 1)->orderBy('order')->get();
         return response()->json($payment_concepts, 200);
     }
 
