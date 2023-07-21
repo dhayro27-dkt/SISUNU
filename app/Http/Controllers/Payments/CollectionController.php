@@ -21,7 +21,7 @@ class CollectionController extends Controller
     }
 
     public function getAllData(){
-        $collections = Collection::with('collection_details')->orderBy('date_process', 'DESC')->paginate(10);
+        $collections = Collection::with('collection_details')->orderBy('date_process', 'DESC')->paginate();
         return response()->json($collections, 200);
     }
 
@@ -41,7 +41,7 @@ class CollectionController extends Controller
                                     ->orWhere('references', 'LIKE', '%'.$description.'%');
                                 })
                                 ->orderBy('date_process', 'DESC')
-                                ->paginate(10);
+                                ->paginate();
         // dd($collections);
         return response()->json($collections, 200);
     }

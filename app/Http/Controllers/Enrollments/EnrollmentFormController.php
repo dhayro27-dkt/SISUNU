@@ -82,7 +82,7 @@ class EnrollmentFormController extends Controller
     {
       foreach ($imageFiles as $imageFile) {
         $image = Image::make($imageFile);
-        $image->save($imageFile, 40, 'jpg');
+        $image->save($imageFile, 70, 'jpg');
       }
     }
 

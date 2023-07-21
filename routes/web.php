@@ -398,6 +398,7 @@ Route::group(['middleware' => ['auth']], function () {
     Route::get('/evaluation/exams/settings', [ExamSettingsController::class, 'settings'])->name('exam.settings');
 
     Route::get('/person/{dni}/getdata', [PersonController::class, 'getPersonByDni']);
+    Route::post('/person/getdatabydni', [PersonController::class, 'getDataPersonByDni']);
 
 });
 

@@ -129,7 +129,7 @@
                     <div class="card-body">
                         <form @submit.prevent=" condition === 1 ? updateDeposit() : condition === 2 ? storeDeposit() : searchDeposit()" ref="formContainer">
                             <div class="row" >
-                                <div class="col-md-6">
+                                <div class="mb-3 col-md-5">
                                     <label class="form-label">Tipo de Documento</label>
                                     <select class="form-select" v-model="deposit.document_type_id" :class="{ 'is-invalid': errors.document_type_id }">
                                         <option :value="dt.id" v-for="(dt, i) in document_types" :key="i">{{ dt.abbreviation }}</option>
@@ -139,15 +139,51 @@
                                     </div>
                                 </div>
 
-                                <div class="mb-3 col-md-6">
+                                <div class="mb-3 col-md-7">
                                     <label class="form-label">N° de Documento</label>
-                                    <input type="text" class="form-control" v-model="deposit.document_number" :class="{ 'is-invalid': errors.document_number }">
+                                    <div class="input-group" v-if="deposit.document_type_id == 1 && condition === 2">
+                                        <input type="text" class="form-control" v-model="deposit.document_number" :class="{ 'is-invalid': errors.document_number }" @input="clearPerson()" @keydown.enter.prevent="getDataPerson()">
+                                        
+                                        <span class="input-group-text text-white bg-success" v-if="verifyPersonBool">
+                                            <i class="fas fa-check" > </i>
+                                        </span>
+
+                                        <button class="btn btn-secondary" type="button" @click.prevent="getDataPerson()" v-else>
+                                            <i class="fas fa-search" > </i>
+                                        </button>
+                                    </div>
+                                    <input type="text" class="form-control" v-model="deposit.document_number" :class="{ 'is-invalid': errors.document_number }" v-else>
                                     <div class="invalid-feedback" v-if="errors.document_number">
                                         {{ errors.document_number[0] }}
                                     </div>
                                 </div>
 
                                 <template v-if="condition != 3">
+                                    <div class="mb-3 col-md-12" v-if="boolQuery">
+                                        <label class="form-label">Nombres completos</label>
+                                        <input type="text" v-model="deposit.fullname" class="form-control" :disabled="true"/>
+                                    </div>
+                                    <!-- <div class="mb-3 col-md-4" v-if="boolQuery">
+                                        <label class="form-label">Apellido paterno</label>
+                                        <input type="text" v-model="deposit.first_surname" class="form-control" :class="{ 'is-invalid': errors.first_surname }" :disabled="true"/>
+                                        <div class="invalid-feedback" v-if="errors.first_surname">
+                                            {{ errors.first_surname[0] }}
+                                        </div>
+                                    </div>
+                                    <div class="mb-3 col-md-4" v-if="boolQuery">
+                                        <label class="form-label">Apellido materno</label>
+                                        <input type="text" v-model="deposit.second_surname" class="form-control" :class="{ 'is-invalid': errors.second_surname }" :disabled="true"/>
+                                        <div class="invalid-feedback" v-if="errors.second_surname">
+                                            {{ errors.second_surname[0] }}
+                                        </div>
+                                    </div>
+                                    <div class="mb-3 col-md-4" v-if="boolQuery">
+                                        <label class="form-label">Nombres</label>
+                                        <input type="text" v-model="deposit.name" class="form-control" :class="{ 'is-invalid': errors.name }" :disabled="true"/>
+                                        <div class="invalid-feedback" v-if="errors.name">
+                                            {{ errors.name[0] }}
+                                        </div>
+                                    </div> -->
                                     <div class="mb-3">
                                         <label class="form-label">Concepto de pago</label>
                                         <select class="form-select" v-model="deposit.payment_concept_id"  :class="{ 'is-invalid': errors.payment_concept_id }">
@@ -223,14 +259,11 @@
                                 <button type="button" class="btn btn-light me-2" @click="clearDeposit">
                                     Cancelar
                                 </button>
-                                <button class="btn btn-success" type="submit">
-                                    {{
-                                        condition === 1
-                                            ? "Modificar"
-                                            : condition === 2
-                                            ? "Guardar"
-                                            : "Buscar"
-                                    }}
+                                <button class="btn btn-success" type="submit" v-if="condition != 2 || deposit.document_type_id != 1 || verifyPersonBool">
+                                    {{ condition === 1 ? "Modificar" : condition === 2 ? "Guardar" : "Buscar" }}
+                                </button>
+                                <button class="btn btn-success" type="button" v-else disabled>
+                                    Guardar
                                 </button>
                             </div>
                         </form>
@@ -323,6 +356,10 @@ export default {
             document_type_id: null,
             document_type: null,
             document_number: null,
+            fullname: null,
+            first_surname: null,
+            second_surname: null,
+            name: null,
             payment_date: null,
             movement_number: null,
             amount_deposited: null,
@@ -341,6 +378,10 @@ export default {
             updated_at: null,
             indice: null,
         });
+
+        const boolQuery = ref(false);
+        const verifyPersonBool = ref(false);
+
         const pagination = ref({
             current_page: null,
             last_page: null,
@@ -405,6 +446,53 @@ export default {
             });
         };
 
+        const getDataPerson = () => {
+            let data = {
+                document_type_id: deposit.value.document_type_id,
+                document_number: deposit.value.document_number,
+            };
+
+            boolQuery.value = false;
+
+            const loader = loading(false, formContainer.value);
+            axios.post("/person/getdatabydni", data)
+                .then((response) => {
+                    if(response.data.exists){
+                        deposit.value.fullname = response.data.person.apellidoPaterno + " " + response.data.person.apellidoMaterno + ", " + response.data.person.nombres;
+                        boolQuery.value = true;
+                    }else{
+                        notyf.open({
+                            type: 'warning',
+                            message: "No se encontró registros...",
+                            position: {
+                                x: "right",
+                                y: "top",
+                            },
+                        });
+                    }
+
+                    verifyPersonBool.value = true;
+
+                    loader.hide();
+                })
+                .catch((error) => {
+                    console.log(error);
+                    if (error.response.status === 422) errors.value = error.response.data.errors;
+                    else notyfError();
+                    loader.hide();
+
+                    verifyPersonBool.value = true;
+                });
+        }
+
+        const clearPerson = () => {
+            verifyPersonBool.value = false;
+            boolQuery.value = false;
+            deposit.value.first_surname = "";
+            deposit.value.second_surname = "";
+            deposit.value.name = "";
+        }
+
         const showModal = () => {
             const myModal = document.getElementById('collectionDetailIdModal')
             const myInput = document.getElementById('searchCollectionDetails')
@@ -419,6 +507,7 @@ export default {
         };
 
         const conditionDeposit = (c, data = null, i = null) => {
+            clearPerson();
             if(c === 1 && !userPermissions.value.includes('update_deposits')) return;
             else if(c === 2 && !userPermissions.value.includes('create_deposits')) return;
             else if(c === 3 && !userPermissions.value.includes('search_deposits')) return;
@@ -583,6 +672,10 @@ export default {
         };
 
         const addCollectionDetail = (data) => {
+            let reference = data.references;
+            let document_number_collection = reference.substring(3, 11);
+
+            deposit.value.document_number = document_number_collection;
             deposit.value.payment_date = data.payment_date;
             deposit.value.movement_number = data.movement_number;
             deposit.value.amount_deposited = data.amount_deposited;
@@ -604,7 +697,8 @@ export default {
             });
         }
 
-        const storeDeposit = () => {
+        const storeDeposit = async () => {
+
             let data = {
                 document_type_id: deposit.value.document_type_id,
                 document_number: deposit.value.document_number,
@@ -618,9 +712,10 @@ export default {
                 collection_detail_id: deposit.value.collection_detail_id,
                 state: 1
             };
+
             const loader = loading(false, formContainer.value);
-            axios
-                .post("/payments/deposits", data)
+
+            axios.post("/payments/deposits", data)
                 .then((response) => {
                     pagination.value.current_page = 1;
                     getData();
@@ -634,6 +729,7 @@ export default {
                     else notyfError();
                     loader.hide();
                 });
+
         };
 
         const updateDeposit = () => {
@@ -732,6 +828,10 @@ export default {
             formContainer,
             tableContainer,
             tableDetailContainer,
+            boolQuery,
+            verifyPersonBool,
+            getDataPerson,
+            clearPerson,
             notyfError,
             conditionDeposit,
             clearDeposit,
@@ -782,5 +882,31 @@ export default {
 
     .color-validated{
         background: #fff;
+    }
+</style>
+<style>
+    @keyframes spin {
+        0% {
+            transform: rotate(0deg);
+        }
+        100% {
+            transform: rotate(360deg);
+        }
+    }
+
+    .loading-container {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        height: 100%;
+    }
+
+    .loading-spinner {
+        border: 4px solid rgba(0, 0, 0, 0.3);
+        border-top: 4px solid #3498db;
+        border-radius: 50%;
+        width: 50px;
+        height: 50px;
+        animation: spin 2s linear infinite;
     }
 </style>
