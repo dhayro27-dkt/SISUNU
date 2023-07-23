@@ -370,6 +370,7 @@ class PostulantEnrollmentController extends Controller
 
         $data = [
             'id' => $enrollment->id,
+            'modality_id' => $enrollment->convocatory_modality->modality->id,
             'university_origin' => $enrollment->convocatory_modality->modality->university_origin,
             'cycle' => $enrollment->cycle,
             'university_type' => $enrollment->university_type,
@@ -394,27 +395,23 @@ class PostulantEnrollmentController extends Controller
                                         'deposits.payment_concept'
                                 )->find($request->id);
 
-        // return $enrollment;
-        $vacancy = [];
+        // dd($enrollment);
+
+        //VERIFICAR SI HAY VACANTE PARA LA MODALIDAD QUE HA CAMBIADO
         if($request->convocatory_modality_id != $enrollment->convocatory_modality_id){
             $vacancy = ConvocatoryModalityVacancy::where('convocatory_modality_id', $request->convocatory_modality_id)
                                                 ->where('headquarter_id', $enrollment->convocatory_modality_vacancy->headquarter_id)
                                                 ->where('career_id', $enrollment->convocatory_modality_vacancy->career_id)
                                                 ->first();
-            if($vacancy){
-                //actualizando la modalidad sin cambiar la carrera profesional
-                $enrollment->convocatory_modality_vacancy_id = $vacancy->id;
-            }else{
-                return response()->json(['message' => 'No existe vacante en esta modalidad'], 500);
-            }
+            if($vacancy) $enrollment->convocatory_modality_vacancy_id = $vacancy->id;
+            else return response()->json(['message' => 'No existe vacante en esta modalidad'], 500);
         }
-
+        
+        //VERIFICANDO EL TIPO DE PAGO QUE HA CAMBIADO
         if($request->payment_type_id != $enrollment->payment_type_id){
-
-            $convocatory_modality = ConvocatoryModality::find($request->convocatory_modality_id);
                                         
             $payment_type = ModalityPaymentType::with('modality')
-                                                ->where('modality_id', $convocatory_modality->modality_id)
+                                                ->where('modality_id', $request->modality_id)
                                                 ->where('payment_type_id', $request->payment_type_id)
                                                 ->first();
 
@@ -454,6 +451,7 @@ class PostulantEnrollmentController extends Controller
         }
 
         // $enrollment->code = Uuid::uuid4()->toString();
+        $enrollment->convocatory_modality_id = $request->convocatory_modality_id;
         $enrollment->convocatory_modality_place_id = $request->convocatory_modality_place_id;
         $enrollment->preparation = $request->preparation;
         $enrollment->description = $request->description;

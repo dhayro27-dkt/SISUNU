@@ -394,8 +394,8 @@ class InscriptionController extends Controller
                         if($cmp->state_inscription && $cmp->state_time_inscription){
                             $places[] = [
                                 'cmp_id' => $cmp->id,
-                                'p_id' => $cmp->place_id,
-                                'name' => $cmp->place->name
+                                'p_id' => $cmp->exam_place_id,
+                                'name' => $cmp->exam_place->name
                             ];
                             $bool = false;
                         }

@@ -144,9 +144,9 @@ class EnrollmentFormController extends Controller
         ->where('code', $code)
         ->first();
 
-      // return $enrollment;
-
       if(!$enrollment) abort(404);
+      // return $enrollment;
+      if(!$this->verifyData($enrollment)) abort(500);
 
       if($enrollment->file){
         // return $enrollment->file;
@@ -192,6 +192,19 @@ class EnrollmentFormController extends Controller
         
         return $pdf::Output($enrollment->person->document_number . ' - Ficha de Inscripción.pdf', 'I');
       }
+    }
+
+    function verifyData($enrollment)
+    {
+      if($enrollment->convocatory_modality_id != $enrollment->convocatory_modality_place->convocatory_modality_id){
+        return false;
+      }
+
+      if($enrollment->convocatory_modality_id != $enrollment->convocatory_modality_vacancy->convocatory_modality_id){
+        return false;
+      }
+
+      return true;
     }
 
     /**

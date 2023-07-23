@@ -65,8 +65,13 @@ class ConvocatoryModalityController extends Controller
                     foreach($m->convocatory_modality_places as $cmp){
                         $places[] = [
                             'cmp_id' => $cmp->id,
+                            'p_exam_id' => $cmp->exam_place_id,
+                            'p_exam_name' => $cmp->exam_place->name,
                             'p_id' => $cmp->place_id,
-                            'name' => $cmp->place->name
+                            'p_name' => $cmp->place->name,
+                            'cm_id' => $m->id,
+                            'min_graduation' => $m->min_year_graduation,
+                            'max_graduation' => $m->max_year_graduation,
                         ];
                         $bool = false;
                     }
@@ -98,9 +103,6 @@ class ConvocatoryModalityController extends Controller
 
 
                     $data[$m->modality_id] = [
-                        'cm_id' => $m->id,
-                        'min_graduation' => $m->min_year_graduation,
-                        'max_graduation' => $m->max_year_graduation,
                         'm_id' => $m->modality->id,
                         'name' => $m->modality->name,
                         'university_origin' => $m->modality->university_origin,

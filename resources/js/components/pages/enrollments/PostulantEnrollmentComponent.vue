@@ -1,27 +1,6 @@
 <template>
     <div>
         <div class="row">
-            <div class="col-md-12" v-if="userPermissions.includes('update_careers_postulants')">
-                <PostulantChangeCareerComponent v-if="showCareer" 
-                    :convocatory="convocatory"
-                    :enrollment_id="enrollment_id"
-                    :convocatory_modality_id="data.convocatory_modality_id"
-                ></PostulantChangeCareerComponent>
-                <div class="col-md-12" v-else>
-                    <div class="card">
-                        <div class="card-header pb-0">
-                            <h5 class="card-title mb-0">Carrera Profesional</h5>
-                        </div>
-                        <div class="card-body">
-                            <div class="d-flex justify-content-center">
-                                <div class="spinner-border text-primary me-2" role="status">
-                                    <span class="visually-hidden">Loading...</span>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
             <div class="col-md-12">
                 <div class="card" ref="tableContainer">
                     <form @submit.prevent="update()" v-if="userPermissions.includes('update_enrollments_postulants')">
@@ -31,12 +10,12 @@
                         <div class="card-body">
                             <div class="row">
                                 <div class="mt-3 col-md-4">
-                                    <label class="form-label" for="convocatory_modality_id">Modalidad</label>
-                                    <select class="form-select" v-model="data.convocatory_modality_id" :class="{ 'is-invalid': errors.convocatory_modality_id }" @change="getPaymentTypesAndPlaces(1)"> <!--@change="getPaymentTypesAndPlaces(1)"-->
-                                        <option v-for="(m, i) in modalities" :key="i" :value="m.cm_id">{{ m.name }}</option>
+                                    <label class="form-label" for="modality_id">Modalidad</label>
+                                    <select class="form-select" v-model="data.modality_id" :class="{ 'is-invalid': errors.modality_id }" @change="getPaymentTypesAndPlaces(1)"> <!--@change="getPaymentTypesAndPlaces(1)"-->
+                                        <option v-for="(m, i) in modalities" :key="i" :value="m.m_id">{{ m.name }}</option>
                                     </select>
-                                    <div class="invalid-feedback" v-if="errors.convocatory_modality_id">
-                                        {{ errors.convocatory_modality_id[0] }}
+                                    <div class="invalid-feedback" v-if="errors.modality_id">
+                                        {{ errors.modality_id[0] }}
                                     </div>
                                 </div>
                                 <div class="mt-3 col-md-4">
@@ -50,8 +29,12 @@
                                 </div>
                                 <div class="mt-3 col-md-4">
                                     <label class="form-label" for="convocatory_modality_place_id">Lugar de Examen</label>
-                                    <select class="form-select" v-model="data.convocatory_modality_place_id" :class="{ 'is-invalid': errors.convocatory_modality_place_id }">
-                                        <option v-for="(p, i) in places" :key="i" :value="p.cmp_id">{{ p.name }}</option>
+                                    <select class="form-select" v-model="data.convocatory_modality_place_id" :class="{ 'is-invalid': errors.convocatory_modality_place_id }" @change="changeConvocatoryModality()">
+                                        <template v-for="(p, i) in places">
+                                            <optgroup :label="'Lugar de Inscripción: ' + p.p_name">
+                                                <option :value="p.cmp_id">{{ p.p_exam_name }}</option>
+                                            </optgroup>
+                                        </template>
                                     </select>
                                     <div class="invalid-feedback" v-if="errors.convocatory_modality_place_id">
                                         {{ errors.convocatory_modality_place_id[0] }}
@@ -124,6 +107,27 @@
                     </form>
                 </div>
             </div>
+            <div class="col-md-12" v-if="userPermissions.includes('update_careers_postulants')">
+                <PostulantChangeCareerComponent v-if="showCareer" 
+                    :convocatory="convocatory"
+                    :enrollment_id="enrollment_id"
+                    :convocatory_modality_id="data.convocatory_modality_id"
+                ></PostulantChangeCareerComponent>
+                <div class="col-md-12" v-else>
+                    <div class="card">
+                        <div class="card-header pb-0">
+                            <h5 class="card-title mb-0">Carrera Profesional</h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="d-flex justify-content-center">
+                                <div class="spinner-border text-primary me-2" role="status">
+                                    <span class="visually-hidden">Loading...</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
         </div>
     </div>
 </template>
@@ -154,6 +158,7 @@ export default {
         const places = ref([]);
 
         const data = ref({
+            modality_id: null,
             university_origin: 0,
             cycle: null,
             university_type: null,
@@ -231,8 +236,9 @@ export default {
                 data.value.convocatory_modality_vacancy_id = null;
             }
             
-            let cm_id = data.value.convocatory_modality_id;
-            let modality = modalities.value.find(m => m.cm_id == cm_id);
+            let m_id = data.value.modality_id;
+            let modality = modalities.value.find((m) => m.m_id === m_id);
+            
             data.value.university_origin = modality.university_origin;
             payment_types.value = modality.payment_types;
             places.value = modality.places;
@@ -242,6 +248,16 @@ export default {
                 data.value.cycle = null;
                 data.value.university = null;
             }
+        }
+
+        const changeConvocatoryModality = () => {
+            let m_id = data.value.modality_id;
+            let cmp_id = data.value.convocatory_modality_place_id;
+            
+            let modality = modalities.value.find((m) => m.m_id === m_id);
+            let place = modality.places.find((p) => p.cmp_id === cmp_id);
+            // console.log(place);
+            data.value.convocatory_modality_id = place.cm_id;
         }
 
         const update = () => {
@@ -298,6 +314,7 @@ export default {
             tableContainer,
             showCareer,
             getPaymentTypesAndPlaces,
+            changeConvocatoryModality,
             update
         };
     },

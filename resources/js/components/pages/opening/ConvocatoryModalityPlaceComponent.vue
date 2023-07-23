@@ -141,7 +141,7 @@
                                 </div>
                                 <div class="mb-3 col-md-12">
                                     <label for="exam_place_id" class="form-label">Lugar de examen</label>
-                                    <select class="form-select" v-model="place.exam_place_id"  :class="{ 'is-invalid': errors.exam_place_id }">
+                                    <select class="form-select" v-model="place.exam_place_id"  :class="{ 'is-invalid': errors.exam_place_id }" @change="showAccessType()">
                                         <option v-for="(p, i) in places" :value="p.id" :key="i">{{ p.name }}</option>
                                     </select>
                                     <div class="invalid-feedback" v-if="errors.exam_place_id">
@@ -151,8 +151,7 @@
                                 <div class="mb-3" :class="{'col-md-12': (!place.access_type || place.access_type == 2), 'col-md-6': place.access_type == 1}">
                                     <label for="access_type" class="form-label">Tipo de Acceso</label>
                                     <select class="form-select" v-model="place.access_type"  :class="{ 'is-invalid': errors.access_type }" @change="place.inscription_type = null">
-                                        <option value="1">Público</option>
-                                        <option value="2">Privado</option>
+                                        <option v-for="(at, i) in accessTypes" :value="at.id" :key="i">{{ at.name }}</option>
                                     </select>
                                     <div class="invalid-feedback" v-if="errors.access_type">
                                         {{ errors.access_type[0] }}
@@ -303,6 +302,8 @@
                 total: null,
             });
 
+            const accessTypes = ref({});
+
             const dayNames = {
                 'Monday': 'Lunes',
                 'Tuesday': 'Martes',
@@ -398,6 +399,7 @@
                 condition.value = c;
                 thisModal.show();
                 if(c){
+                    showAccessType();
                     place.value.id = data.id;
                     place.value.name = data.place.name;
                     place.value.exam_place_id = data.exam_place_id;
@@ -423,6 +425,7 @@
                 condition.value = null;
                 errors.value = {};
                 place.value.name = null;
+                place.value.exam_place_id = null;
                 place.value.start_date = null;
                 place.value.end_date = null;
                 place.value.start_time = '07:00:00';
@@ -437,7 +440,7 @@
                 place.value.access_type = null;
                 place.value.state_time_inscription = null;
                 place.value.state_inscription = null;
-                place.value.days = null;
+                place.value.days = [];
                 place.value.indice = null;
             };
 
@@ -450,6 +453,23 @@
             const dateFormat = (date, format) => {
                 return moment(date).format(format);
             };
+
+            const showAccessType = () => {
+                let ep_id = place.value.exam_place_id;
+                let exists;
+
+                if(condition.value){
+                    let cmp_id = place.value.id;
+                    exists = data.value.some((p) => p.exam_place_id == ep_id && p.id != cmp_id);
+                }else{
+                    exists = data.value.some((p) => p.exam_place_id == ep_id);
+                }
+
+                if(exists) accessTypes.value = [{id: 2, name: 'Privado'}];
+                else  accessTypes.value = [{id: 1, name: 'Público'}, {id: 2, name: 'Privado'}];
+
+                place.value.access_type = null;
+            }
 
             const getData = () => {
                 const loader = loading(false, tableContainer.value);
@@ -575,6 +595,8 @@
                 config,
                 mcId,
                 bgBadge,
+                accessTypes,
+                showAccessType,
                 getDayNames,
                 notyfError,
                 showModal,
