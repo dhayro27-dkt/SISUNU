@@ -7,6 +7,7 @@ use App\Models\ConvocatoryModality;
 use App\Models\ConvocatoryModalityVacancy;
 use App\Models\ProcessVacancy;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 
 class ConvocatoryModalityVacancyController extends Controller
 {
@@ -28,8 +29,10 @@ class ConvocatoryModalityVacancyController extends Controller
             if($v->available) {
                 if($headquarter_id == $v->headquarter_id){
                     $data[$headquarter_id]['careers'][$v->career_id] = array(
+                        'id' => null,
                         'max' => $v->available,
                         'total' => 0,
+                        'edit' => false,
                         'process_id' => $v->process_id,
                         'modality_id' => $v->modality_id,
                         'headquarter_id' => $headquarter_id,
@@ -52,8 +55,10 @@ class ConvocatoryModalityVacancyController extends Controller
                     );
 
                     $data[$headquarter_id]['careers'][$v->career_id] = array(
+                        'id' => null,
                         'max' => $v->available,
                         'total' => 0,
+                        'edit' => false,
                         'process_id' => $v->process_id,
                         'modality_id' => $v->modality_id,
                         'headquarter_id' => $headquarter_id,
@@ -67,6 +72,8 @@ class ConvocatoryModalityVacancyController extends Controller
         }
 
         foreach($cmv as $v){
+            $data[$v->headquarter_id]['careers'][$v->career_id]['id'] = $v->id;
+            $data[$v->headquarter_id]['careers'][$v->career_id]['edit'] = true;
             $data[$v->headquarter_id]['careers'][$v->career_id]['total'] = $v->total;
         }
 
@@ -97,31 +104,39 @@ class ConvocatoryModalityVacancyController extends Controller
 
     public function store(Request $request, ConvocatoryModality $convocatory_modality){
         $vacants = $request->vacants;
-    	$data = array();
-        $bool = false;
 
-        //eliminando todas las vacantes que existian
-    	$convocatory_modality->vacancies()->delete();
+        DB::beginTransaction();
 
-    	foreach ($vacants as $careers) {
-	    	foreach ($careers['careers'] as $c) {
-                if($c['total']){
-                    $data[] = array(
-                        'total' => $c['total'],
-                        'available' => $c['total'],
-                        'convocatory_modality_id' => $convocatory_modality->id,
-                        'headquarter_id' => $c['headquarter_id'],
-                        'career_id' => $c['career_id'],
-                        'created_at' => now(),
-                        'updated_at' => now(),
-                    );
+        try {
+
+            foreach ($vacants as $careers) {
+                foreach ($careers['careers'] as $c) {
+                    if($c['edit']){
+                        $cmv = ConvocatoryModalityVacancy::find($c['id']);
+
+                        if($c['total']) {
+                            $cmv->total = $c['total'];
+                            $cmv->save();
+                        }else $cmv->delete();
+                    }else{
+                        ConvocatoryModalityVacancy::create([
+                            'total' => $c['total'],
+                            'available' => $c['total'],
+                            'convocatory_modality_id' => $convocatory_modality->id,
+                            'headquarter_id' => $c['headquarter_id'],
+                            'career_id' => $c['career_id'],
+                        ]);
+                    }                    
                 }
-                if($c['total']) $bool = true;
-	    	}
-	    }
+            }
 
-        if($bool) $convocatory_modality->vacancies()->insert($data);
+            DB::commit();
 
-    	return response()->json(['message' => 'Se guardó con éxito!'], 200);
+    	    return response()->json(['message' => 'Se guardó con éxito!'], 200);
+
+        } catch (\Exception $e) {
+            DB::rollBack();
+            return response()->json(['message' => 'Ingrese correctamente las vacantes'], 500);
+        }
     }
 }

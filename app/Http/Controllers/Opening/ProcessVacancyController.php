@@ -63,32 +63,55 @@ class ProcessVacancyController extends Controller
         $vacants = $request->vacants;
         $modalities = $request->modalities;
         $headquarters = $request->headquarters;
-    	$data = array();
-        $bool = false;
+    	
+        DB::beginTransaction();
 
-    	$process->vacancies()->delete();
+        try {
 
-    	foreach ($vacants as $v => $careers) {
-	    	foreach ($careers as $ic => $c) {
-	    		foreach ($c['modalities'] as $k => $m) {
-                    if($modalities[$k]['active'] && $headquarters[$v][$ic]['active']){
-                        $data[] = array(
-                            'total' => $m['total'],
-                            'available' => $m['total'],
-                            'process_id' => $process->id,
-                            'headquarter_id' => $c['headquarter_id'],
-                            'career_id' => $c['career_id'],
-                            'modality_id' => $m['id']
-                        );
+            foreach ($vacants as $v => $careers) {
+                foreach ($careers as $ic => $c) {
+                    foreach ($c['modalities'] as $k => $m) {
+                        // if($modalities[$k]['active'] && $headquarters[$v][$ic]['active'])
+                        if($m['edit']){
+                            $vacancy = ProcessVacancy::find($m['vacancy_id']);
+                            if($m['total']){
+
+                                $totalCovered = $vacancy->total - $vacancy->available;
+                                $newAvailable = intval($m['total']) - $totalCovered;
+
+                                if($newAvailable < 0) {
+                                    $message = 'Ingresó incorrectamente la vacante de la carrera profesional de ' . $headquarters[$v][$ic]['career_name'] . ' modalidad ' . $modalities[$k]['abbreviature'];
+                                    return response()->json(['message' => $message], 500);
+                                }
+
+                                $vacancy->total = $m['total'];
+                                $vacancy->available = $newAvailable;
+                                $vacancy->save();
+                            }else{
+                                $vacancy->delete();
+                            }
+                        }else{
+                            $process->vacancies()->create([
+                                'total' => $m['total'],
+                                'available' => $m['total'],
+                                'process_id' => $process->id,
+                                'headquarter_id' => $c['headquarter_id'],
+                                'career_id' => $c['career_id'],
+                                'modality_id' => $m['id']
+                            ]);
+                        }
                     }
-                    if($m['total']) $bool = true;
-	    		}
-	    	}
-	    }
+                }
+            }
 
-        if($bool) $process->vacancies()->insert($data);
+            DB::commit();
 
-    	return response()->json('Se guardó con éxito!', 200);
+    	    return response()->json('Se guardó con éxito!', 200);
+        
+        } catch (\Exception $e) {
+            DB::rollBack();
+            return response()->json(['message' => 'Sucedió un error en el servidor'], 500);
+        }
     }
 
     public function upload(Request $request, $id){
@@ -131,6 +154,8 @@ class ProcessVacancyController extends Controller
                 'abbreviature' => $m->abbreviature,
                 'active' => true,
                 'total' => 0,
+                'edit' => false,
+                'vacancy_id' => null,
             );
             if(count($vacancies)) $codeModalities[$m->id] = $m->id;
         }
@@ -162,6 +187,8 @@ class ProcessVacancyController extends Controller
 
         if(count($vacancies)){
             foreach ($vacancies as $v) {
+                $vacants[$v->headquarter_id][$v->career_id]['modalities'][$v->modality_id]['vacancy_id'] = $v->id;
+                $vacants[$v->headquarter_id][$v->career_id]['modalities'][$v->modality_id]['edit'] = true;
                 $vacants[$v->headquarter_id][$v->career_id]['modalities'][$v->modality_id]['total'] = $v->total;
                 $codeModalitiesVacancy[$v->modality_id] = $v->modality_id;
                 $codeCareersVacancy[$v->headquarter_id.$v->career_id] = $v->headquarter_id.','.$v->career_id;

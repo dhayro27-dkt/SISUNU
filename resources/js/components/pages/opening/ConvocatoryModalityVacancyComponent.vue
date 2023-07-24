@@ -43,7 +43,7 @@
                             <tr v-for="(career, j) in headquarter.careers" :key="j">
                                 <td style="text-align: right">{{ career.career_name }}</td>
                                 <td>
-                                    <input type="text" v-model="career.total" class="form-control input text-center" :class="{'form-control-red': career.required, 'form-control-green': (!career.required && career.total > 0)}" @keyup="controlField(i, j)" @click="controlField(i, j)" @blur="controlField(i, j, 1)" @keydown="eventKeyDown">
+                                    <input type="text" v-model="career.total" class="form-control input text-center" :class="{'form-control-red': career.required, 'form-control-green': (!career.required && career.total > 0)}" @keypress.enter="store()" @keyup="controlField(i, j)" @click="controlField(i, j)" @blur="controlField(i, j, 1)" @keydown="eventKeyDown">
                                 </td>
                             </tr>
                         </template>
@@ -90,8 +90,6 @@
             const formContainer = ref(null);
             const tableContainer = ref(null);
             const $loading = useLoading();
-
-            let thisModal = null;
 
             onMounted(() => {
                 getData();
@@ -156,9 +154,9 @@
                 });
             }
 
-            const notyfError = () => {
+            const notyfError = (text = "Sucedió un error...") => {
                 notyf.error({
-                    message: "Sucedió un error...",
+                    message: text,
                     position: {
                         x: "right",
                         y: "top",
@@ -197,11 +195,10 @@
                     getData();
                     notyfSuccess(response.data.message);
                     loader.hide();
-                    thisModal.hide();
                 })
                 .catch((error) => {
                     if (error.response.status === 422) errors.value = error.response.data.errors;
-                    else notyfError();
+                    else notyfError(error.response.data.message);
                     loader.hide();
                 });
             };
@@ -215,7 +212,6 @@
                         getData();
                         notyfSuccess(response.data.message);
                         loader.hide();
-                        thisModal.hide();
                     })
                     .catch((error) => {
                         if (error.response.status === 422) errors.value = error.response.data.errors;
@@ -259,7 +255,6 @@
                 pagination,
                 query,
                 errors,
-                thisModal,
                 formContainer,
                 tableContainer,
                 notyfError,

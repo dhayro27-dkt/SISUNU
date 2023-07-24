@@ -18,10 +18,10 @@
                 </div>
             </div>
             <div class="col d-flex justify-content-end">
-                <button class="btn btn-danger" :disabled="loading" @click="destroy()">
+                <!-- <button class="btn btn-danger" :disabled="loading" @click="destroy()">
                     <i class="fas fa-remove"></i>
                     &nbsp;ELIMINAR
-                </button>
+                </button> -->
                 &nbsp;&nbsp;
                 <button class="btn btn-primary" :disabled="loading" @click="store()">
                     <i class="fas fa-save"></i>
@@ -76,7 +76,7 @@
                                             :class="{'form-control-green': (!modalities[ind].active || modality.total || !vacant.active), 'form-control-red': (modalities[ind].active && !modality.total && vacant.active)}"
                                             :disabled="!modalities[ind].active || !vacant.active" @keyup="controlField(ih, index, ind)"
                                             @click="controlField(ih, index, ind)" @blur="controlField(ih, index, ind, 1)" @keydown="eventKeyDown"
-                                            data-bs-trigger="click" data-bs-toggle="popover" :data-bs-title="vacant.careers_name"
+                                            @keypress.enter="store()" data-bs-trigger="click" data-bs-toggle="popover" :data-bs-title="vacant.careers_name"
                                             :data-bs-content="modality.name" data-bs-placement="top">
                                     </td>
                                 </template>
@@ -180,9 +180,9 @@ export default {
             });
         }
 
-        const notyfError = () => {
+        const notyfError = (error = "Sucedió un error...") => {
             notyf.error({
-                message: "Sucedió un error...",
+                message: error,
                 position: {
                     x: "right",
                     y: "top",
@@ -296,7 +296,7 @@ export default {
 						loading.value = 0;
 					})
 					.catch(function (error) {
-						notyfError();
+						notyfError(error.response.data.message);
 						loading.value = 0;
 					});
 				}
