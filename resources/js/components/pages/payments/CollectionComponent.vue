@@ -27,86 +27,88 @@
         <div class="row">
             <div class="col-12 order-2 order-sm-1" id="tableId">
                 <div class="card">
-                    <div class="card-body" ref="tableContainer">
-                        <table class="table table-hover table-sm">
-                            <thead>
-                                <tr class="text-center">
-                                    <th>#</th>
-                                    <th style="text-align: justify">Descripción</th>
-                                    <th>Fecha</th>
-                                    <th>Proceso de pagos</th>
-                                    <th>Detalles</th>
-                                    <th v-if="userPermissions.includes('download_file_collections')">Archivo</th>
-                                    <th>Acciones</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                <tr class="text-center"
-                                    v-for="(collection, i) in collections"
-                                    :key="i"
-                                >
-                                    <td> {{ i + 1 }} </td>
-                                    <td style="text-align: justify"> {{ collection.description }} </td>
-                                    <td> {{ dateFormat(collection.date_process, 'DD/MM/Y') }} </td>
-                                    <td>
-                                        <div class="progress bg-danger-light" v-if="collection.percentage < 36">
-                                            <div class="progress-bar bg-danger" role="progressbar" :style="{width: collection.percentage + '%'}" :aria-valuenow="collection.percentage" aria-valuemin="0" aria-valuemax="100">
-                                                {{ collection.percentage + '%' }}
+                    <div class="card-body">
+                        <div class="table-responsive" ref="tableContainer">
+                            <table class="table table-hover table-sm">
+                                <thead>
+                                    <tr class="text-center">
+                                        <th>#</th>
+                                        <th style="text-align: justify">Descripción</th>
+                                        <th>Fecha</th>
+                                        <th>Proceso de pagos</th>
+                                        <th>Detalles</th>
+                                        <th v-if="userPermissions.includes('download_file_collections')">Archivo</th>
+                                        <th>Acciones</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr class="text-center"
+                                        v-for="(collection, i) in collections"
+                                        :key="i"
+                                    >
+                                        <td> {{ i + 1 }} </td>
+                                        <td style="text-align: justify"> {{ collection.description }} </td>
+                                        <td> {{ dateFormat(collection.date_process, 'DD/MM/Y') }} </td>
+                                        <td>
+                                            <div class="progress bg-danger-light" v-if="collection.percentage < 36">
+                                                <div class="progress-bar bg-danger" role="progressbar" :style="{width: collection.percentage + '%'}" :aria-valuenow="collection.percentage" aria-valuemin="0" aria-valuemax="100">
+                                                    {{ collection.percentage + '%' }}
+                                                </div>
                                             </div>
-                                        </div>
-                                        <div class="progress bg-warning-light" v-else-if="collection.percentage >= 36 && collection.percentage < 71">
-                                            <div class="progress-bar bg-warning" role="progressbar" :style="{width: collection.percentage + '%'}" :aria-valuenow="collection.percentage" aria-valuemin="0" aria-valuemax="100">
-                                                {{ collection.percentage + '%' }}
+                                            <div class="progress bg-warning-light" v-else-if="collection.percentage >= 36 && collection.percentage < 71">
+                                                <div class="progress-bar bg-warning" role="progressbar" :style="{width: collection.percentage + '%'}" :aria-valuenow="collection.percentage" aria-valuemin="0" aria-valuemax="100">
+                                                    {{ collection.percentage + '%' }}
+                                                </div>
                                             </div>
-                                        </div>
-                                        <div class="progress bg-success-light" v-else>
-                                            <div class="progress-bar bg-success" role="progressbar" :style="{width: collection.percentage + '%'}" :aria-valuenow="collection.percentage" aria-valuemin="0" aria-valuemax="100">
-                                                {{ collection.percentage + '%' }}
+                                            <div class="progress bg-success-light" v-else>
+                                                <div class="progress-bar bg-success" role="progressbar" :style="{width: collection.percentage + '%'}" :aria-valuenow="collection.percentage" aria-valuemin="0" aria-valuemax="100">
+                                                    {{ collection.percentage + '%' }}
+                                                </div>
                                             </div>
-                                        </div>
-                                    </td>
-                                    <td class="table-action">
-                                        <a
-                                            href="#"
-                                            title="Editar"
-                                            @click.prevent="
-                                                showModal(1, collection, i, 1)
-                                            "
-                                            v-if="userPermissions.includes('show_detail_collections')"
-                                        >
-                                            <vue-feather
-                                                type="list"
-                                            ></vue-feather>
-                                        </a>
-                                    </td>
-                                    <td class="table-action" v-if="userPermissions.includes('download_file_collections')">
-                                        <a :href="'/payments/collections/'+collection.id+'/getFile'">
-                                            <vue-feather
-                                                type="file-text"
-                                            ></vue-feather>
-                                        </a>
-                                    </td>
-                                    <td class="table-action">
-                                        <span aria-hidden="true">&nbsp;</span>
-                                        <a
-                                            href="#"
-                                            title="Eliminar"
-                                            @click.prevent="
-                                                destroy(collection.id)
-                                            "
-                                            v-if="userPermissions.includes('delete_collections')"
-                                        >
-                                            <vue-feather
-                                                type="trash"
-                                            ></vue-feather>
-                                        </a>
-                                    </td>
-                                </tr>
-                                <tr v-if="collections.length == 0">
-                                    <td colspan="7" class="text-center">No se encontró ningún registro...</td>
-                                </tr>
-                            </tbody>
-                        </table>
+                                        </td>
+                                        <td class="table-action">
+                                            <a
+                                                href="#"
+                                                title="Editar"
+                                                @click.prevent="
+                                                    showModal(1, collection, i, 1)
+                                                "
+                                                v-if="userPermissions.includes('show_detail_collections')"
+                                            >
+                                                <vue-feather
+                                                    type="list"
+                                                ></vue-feather>
+                                            </a>
+                                        </td>
+                                        <td class="table-action" v-if="userPermissions.includes('download_file_collections')">
+                                            <a :href="'/payments/collections/'+collection.id+'/getFile'">
+                                                <vue-feather
+                                                    type="file-text"
+                                                ></vue-feather>
+                                            </a>
+                                        </td>
+                                        <td class="table-action">
+                                            <span aria-hidden="true">&nbsp;</span>
+                                            <a
+                                                href="#"
+                                                title="Eliminar"
+                                                @click.prevent="
+                                                    destroy(collection.id)
+                                                "
+                                                v-if="userPermissions.includes('delete_collections')"
+                                            >
+                                                <vue-feather
+                                                    type="trash"
+                                                ></vue-feather>
+                                            </a>
+                                        </td>
+                                    </tr>
+                                    <tr v-if="collections.length == 0">
+                                        <td colspan="7" class="text-center">No se encontró ningún registro...</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
                         <pagination
                             :pagination="pagination"
                             :offset="5"

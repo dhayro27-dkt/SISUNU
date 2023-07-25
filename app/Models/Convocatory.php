@@ -6,10 +6,12 @@ use App\Casts\CheckState;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use OwenIt\Auditing\Contracts\Auditable;
 
-class Convocatory extends Model
+class Convocatory extends Model implements Auditable
 {
     use HasFactory;
+    use \OwenIt\Auditing\Auditable;
 
     protected $fillable = ['name', 'start_date', 'end_date', 'name_resolution_vacants', 'path_resolution_vacants',
     'name_resolution_cronogram', 'path_resolution_cronogram', 'name_resolution_prospect', 'path_resolution_prospect',

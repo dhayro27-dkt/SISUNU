@@ -13,61 +13,62 @@
                         </button>
                     </div>
                 </div>
-
-                <table class="table table-hover">
-                    <thead>
-                        <tr class="text-center">
-                            <th>#</th>
-                            <th style="text-align: left;">Requisito</th>
-                            <th>Solicitar en inscripción:</th>
-                            <th>Es obligatorio?</th>
-                            <th>Acciones</th>
-                        </tr>
-                    </thead>
-                    <tbody class="text-center">
-                        <tr
-                            v-for="(req, i) in data"
-                            :key="i"
-                        >
-                            <td> {{ i + 1 }} </td>
-                            <td style="text-align: justify"> {{ req.name }} </td>
-                            <td>
-                                <template v-if="req.pivot.required_registration == 1">PRESENCIAL</template>
-                                <template v-else-if="req.pivot.required_registration == 2">VIRTUAL</template>
-                                <template v-else-if="req.pivot.required_registration == 3">PRESENCIAL Y VIRTUAL</template>
-                            </td>
-                            <td> {{ req.pivot.mandatory ? 'SI' : 'NO'}} </td>
-                            <td class="table-action">
-                                <a
-                                    href="#"
-                                    title="Editar"
-                                    @click.prevent="
-                                        showModal(1, req, i)
-                                    "
-                                >
-                                    <vue-feather
-                                        type="edit-2"
-                                    ></vue-feather>
-                                </a>
-                                <span aria-hidden="true">&nbsp;</span>
-                                <a
-                                    href="#"
-                                    title="Eliminar"
-                                    @click.prevent="
-                                        destroy(req.pivot.requirement_id)
-                                    "
-                                >
-                                    <vue-feather
-                                        type="trash"
-                                    ></vue-feather>
-                                </a>
-                            </td>
-                        </tr>
-                        <tr v-if="data.length == 0">
-                            <td colspan="5" class="text-center">No se encontró ningún registro...</td>
-                        </tr>
-                    </tbody>
-                </table>
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead>
+                            <tr class="text-center">
+                                <th>#</th>
+                                <th style="text-align: left;">Requisito</th>
+                                <th>Solicitar en inscripción:</th>
+                                <th>Es obligatorio?</th>
+                                <th>Acciones</th>
+                            </tr>
+                        </thead>
+                        <tbody class="text-center">
+                            <tr
+                                v-for="(req, i) in data"
+                                :key="i"
+                            >
+                                <td> {{ i + 1 }} </td>
+                                <td style="text-align: justify"> {{ req.name }} </td>
+                                <td>
+                                    <template v-if="req.pivot.required_registration == 1">PRESENCIAL</template>
+                                    <template v-else-if="req.pivot.required_registration == 2">VIRTUAL</template>
+                                    <template v-else-if="req.pivot.required_registration == 3">PRESENCIAL Y VIRTUAL</template>
+                                </td>
+                                <td> {{ req.pivot.mandatory ? 'SI' : 'NO'}} </td>
+                                <td class="table-action">
+                                    <a
+                                        href="#"
+                                        title="Editar"
+                                        @click.prevent="
+                                            showModal(1, req, i)
+                                        "
+                                    >
+                                        <vue-feather
+                                            type="edit-2"
+                                        ></vue-feather>
+                                    </a>
+                                    <span aria-hidden="true">&nbsp;</span>
+                                    <a
+                                        href="#"
+                                        title="Eliminar"
+                                        @click.prevent="
+                                            destroy(req.pivot.requirement_id)
+                                        "
+                                    >
+                                        <vue-feather
+                                            type="trash"
+                                        ></vue-feather>
+                                    </a>
+                                </td>
+                            </tr>
+                            <tr v-if="data.length == 0">
+                                <td colspan="5" class="text-center">No se encontró ningún registro...</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
                 <pagination
                     :pagination="pagination"
                     :offset="5"

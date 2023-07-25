@@ -27,68 +27,70 @@
         <div class="row">
             <div class="col-12 order-2 order-sm-1" id="tableId">
                 <div class="card">
-                    <div class="card-body" ref="tableContainer">
-                        <table class="table table-hover">
-                            <thead>
-                                <tr class="text-center">
-                                    <th>#</th>
-                                    <th style="text-align: justify">Nombre de área</th>
-                                    <th style="text-align: justify">Denominación</th>
-                                    <th>Estado</th>
-                                    <th>Carreras profesionales</th>
-                                    <th>Acciones</th>
-                                </tr>
-                            </thead>
-                            <tbody class="text-center">
-                                <tr
-                                    v-for="(area, i) in areas"
-                                    :key="i"
-                                >
-                                    <td> {{ i + 1 }} </td>
-                                    <td style="text-align: justify"> {{ area.name }} </td>
-                                    <td style="text-align: justify"> {{ area.denomination }} </td>
-                                    <td>
-                                        <span class="badge badge-success-light" v-if="area.state">ACTIVO</span>
-                                        <span class="badge badge-danger-light" v-else>NO ACTIVO</span>
-                                    </td>
-                                    <td class="table-action">
-                                        <a :href="'/registers/areas/'+area.id+'/careers'">
-                                            <vue-feather
-                                                type="list"
-                                            ></vue-feather>
-                                        </a>
-                                    </td>
-                                    <td class="table-action">
-                                        <a
-                                            href="#"
-                                            title="Editar"
-                                            @click.prevent="
-                                                showModal(1, area, i)
-                                            "
-                                        >
-                                            <vue-feather
-                                                type="edit-2"
-                                            ></vue-feather>
-                                        </a>
-                                        <span aria-hidden="true">&nbsp;</span>
-                                        <a
-                                            href="#"
-                                            title="Eliminar"
-                                            @click.prevent="
-                                                destroy(area.id)
-                                            "
-                                        >
-                                            <vue-feather
-                                                type="trash"
-                                            ></vue-feather>
-                                        </a>
-                                    </td>
-                                </tr>
-                                <tr v-if="areas.length == 0">
-                                    <td colspan="7" class="text-center">No se encontró ningún registro...</td>
-                                </tr>
-                            </tbody>
-                        </table>
+                    <div class="card-body">
+                        <div class="table-responsive" ref="tableContainer">
+                            <table class="table table-hover">
+                                <thead>
+                                    <tr class="text-center">
+                                        <th>#</th>
+                                        <th style="text-align: justify">Nombre de área</th>
+                                        <th style="text-align: justify">Denominación</th>
+                                        <th>Estado</th>
+                                        <th>Carreras profesionales</th>
+                                        <th>Acciones</th>
+                                    </tr>
+                                </thead>
+                                <tbody class="text-center">
+                                    <tr
+                                        v-for="(area, i) in areas"
+                                        :key="i"
+                                    >
+                                        <td> {{ i + 1 }} </td>
+                                        <td style="text-align: justify"> {{ area.name }} </td>
+                                        <td style="text-align: justify"> {{ area.denomination }} </td>
+                                        <td>
+                                            <span class="badge badge-success-light" v-if="area.state">ACTIVO</span>
+                                            <span class="badge badge-danger-light" v-else>NO ACTIVO</span>
+                                        </td>
+                                        <td class="table-action">
+                                            <a :href="'/registers/areas/'+area.id+'/careers'">
+                                                <vue-feather
+                                                    type="list"
+                                                ></vue-feather>
+                                            </a>
+                                        </td>
+                                        <td class="table-action">
+                                            <a
+                                                href="#"
+                                                title="Editar"
+                                                @click.prevent="
+                                                    showModal(1, area, i)
+                                                "
+                                            >
+                                                <vue-feather
+                                                    type="edit-2"
+                                                ></vue-feather>
+                                            </a>
+                                            <span aria-hidden="true">&nbsp;</span>
+                                            <a
+                                                href="#"
+                                                title="Eliminar"
+                                                @click.prevent="
+                                                    destroy(area.id)
+                                                "
+                                            >
+                                                <vue-feather
+                                                    type="trash"
+                                                ></vue-feather>
+                                            </a>
+                                        </td>
+                                    </tr>
+                                    <tr v-if="areas.length == 0">
+                                        <td colspan="7" class="text-center">No se encontró ningún registro...</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
                         <pagination
                             :pagination="pagination"
                             :offset="5"

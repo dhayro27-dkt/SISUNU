@@ -7,10 +7,12 @@ use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Arr;
+use OwenIt\Auditing\Contracts\Auditable;
 
-class School extends Model
+class School extends Model implements Auditable
 {
     use HasFactory;
+    use \OwenIt\Auditing\Auditable;
 
     protected $fillable = ['code', 'name', 'level', 'state', 'latitude', 'longitude', 'school_type_id', 'ubigeo_id'];
     protected $dates = ['created_at', 'updated_at'];

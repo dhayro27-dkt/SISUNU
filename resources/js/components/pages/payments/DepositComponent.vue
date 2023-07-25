@@ -34,8 +34,8 @@
                     <!-- <div class="card-header pb-0 mb-0">
                         <div class="card-title mb-0">Registros</div>
                     </div> -->
-                    <div class="card-body" ref="tableContainer">
-                        <div class="table-responsive">
+                    <div class="card-body">
+                        <div class="table-responsive" ref="tableContainer">
                             <table class="table table-hover table-bordered text-center">
                                 <thead>
                                     <tr style="vertical-align: middle;">

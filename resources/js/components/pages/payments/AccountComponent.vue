@@ -28,59 +28,61 @@
             <div class="col-12 order-2 order-sm-1" id="tableId">
                 <div class="card">
                     <div class="card-body" ref="tableContainer">
-                        <table class="table table-hover">
-                            <thead>
-                                <tr class="text-center">
-                                    <th># Orden</th>
-                                    <th style="text-align: justify">Número de cuenta</th>
-                                    <th>Tipo de Archivo</th>
-                                    <th>Estado</th>
-                                    <th>Acciones</th>
-                                </tr>
-                            </thead>
-                            <tbody class="text-center">
-                                <tr
-                                    v-for="(account, i) in accounts"
-                                    :key="i"
-                                >
-                                    <td> {{ account.order }} </td>
-                                    <td style="text-align: justify"> {{ account.value }} </td>
-                                    <td>{{ account.type_file == 1 ? 'RECAUDO BBVA' : account.type_file == 2 ? 'CSV' : '' }}</td>
-                                    <td>
-                                        <span class="badge badge-success-light" v-if="account.state">ACTIVO</span>
-                                        <span class="badge badge-danger-light" v-else>NO ACTIVO</span>
-                                    </td>
-                                    <td class="table-action">
-                                        <a
-                                            href="#"
-                                            title="Editar"
-                                            @click.prevent="
-                                                showModal(1, account, i)
-                                            "
-                                        >
-                                            <vue-feather
-                                                type="edit-2"
-                                            ></vue-feather>
-                                        </a>
-                                        <span aria-hidden="true">&nbsp;</span>
-                                        <a
-                                            href="#"
-                                            title="Eliminar"
-                                            @click.prevent="
-                                                destroy(account.id)
-                                            "
-                                        >
-                                            <vue-feather
-                                                type="trash"
-                                            ></vue-feather>
-                                        </a>
-                                    </td>
-                                </tr>
-                                <tr v-if="accounts.length == 0">
-                                    <td colspan="4" class="text-center">No se encontró ningún registro...</td>
-                                </tr>
-                            </tbody>
-                        </table>
+                        <div class="table-responsive">
+                            <table class="table table-hover">
+                                <thead>
+                                    <tr class="text-center">
+                                        <th># Orden</th>
+                                        <th style="text-align: justify">Número de cuenta</th>
+                                        <th>Tipo de Archivo</th>
+                                        <th>Estado</th>
+                                        <th>Acciones</th>
+                                    </tr>
+                                </thead>
+                                <tbody class="text-center">
+                                    <tr
+                                        v-for="(account, i) in accounts"
+                                        :key="i"
+                                    >
+                                        <td> {{ account.order }} </td>
+                                        <td style="text-align: justify"> {{ account.value }} </td>
+                                        <td>{{ account.type_file == 1 ? 'RECAUDO BBVA' : account.type_file == 2 ? 'CSV' : '' }}</td>
+                                        <td>
+                                            <span class="badge badge-success-light" v-if="account.state">ACTIVO</span>
+                                            <span class="badge badge-danger-light" v-else>NO ACTIVO</span>
+                                        </td>
+                                        <td class="table-action">
+                                            <a
+                                                href="#"
+                                                title="Editar"
+                                                @click.prevent="
+                                                    showModal(1, account, i)
+                                                "
+                                            >
+                                                <vue-feather
+                                                    type="edit-2"
+                                                ></vue-feather>
+                                            </a>
+                                            <span aria-hidden="true">&nbsp;</span>
+                                            <a
+                                                href="#"
+                                                title="Eliminar"
+                                                @click.prevent="
+                                                    destroy(account.id)
+                                                "
+                                            >
+                                                <vue-feather
+                                                    type="trash"
+                                                ></vue-feather>
+                                            </a>
+                                        </td>
+                                    </tr>
+                                    <tr v-if="accounts.length == 0">
+                                        <td colspan="4" class="text-center">No se encontró ningún registro...</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
                         <pagination
                             :pagination="pagination"
                             :offset="5"

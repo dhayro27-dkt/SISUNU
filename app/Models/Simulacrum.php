@@ -6,10 +6,12 @@ use App\Casts\CheckStateSimulacrum;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use OwenIt\Auditing\Contracts\Auditable;
 
-class Simulacrum extends Model
+class Simulacrum extends Model implements Auditable
 {
     use HasFactory;
+    use \OwenIt\Auditing\Auditable;
 
     protected $fillable = ['description', 'exam_date', 'beneficiaries', 'amount', 'convocatory_id'];
 

@@ -6,10 +6,12 @@ use DateTime;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use OwenIt\Auditing\Contracts\Auditable;
 
-class Deposit extends Model
+class Deposit extends Model implements Auditable
 {
     use HasFactory;
+    use \OwenIt\Auditing\Auditable;
 
     protected $fillable = ['document_type_id', 'document_number', 'movement_number', 'payment_date', 'amount_deposited',
                            'state', 'observation', 'payment_concept_id', 'account_id', 'collection_detail_id', 'user_id'];

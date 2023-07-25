@@ -26,53 +26,55 @@
         <div class="row">
             <div class="col-12 order-2 order-sm-1" id="tableId">
                 <div class="card">
-                    <div class="card-body" ref="tableContainer">
-                        <table class="table table-hover">
-                            <thead>
-                                <tr>
-                                    <th>Nombre del requisito</th>
-                                    <th>Acciones</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                <tr
-                                    v-for="(requirement, i) in requirements"
-                                    :key="requirement.id"
-                                >
-                                    <td>
-                                        {{ requirement.name }}
-                                    </td>
-                                    <td class="table-action">
-                                        <a
-                                            href="#"
-                                            title="Editar"
-                                            @click.prevent="
-                                                conditionRequirement(1, requirement, i)
-                                            "
-                                        >
-                                            <vue-feather
-                                                type="edit-2"
-                                            ></vue-feather>
-                                        </a>
-                                        <span aria-hidden="true">&nbsp;</span>
-                                        <a
-                                            href="#"
-                                            title="Eliminar"
-                                            @click.prevent="
-                                                deleteRequirement(requirement.id)
-                                            "
-                                        >
-                                            <vue-feather
-                                                type="trash"
-                                            ></vue-feather>
-                                        </a>
-                                    </td>
-                                </tr>
-                                <tr v-if="requirements.length == 0">
-                                    <td colspan="2" class="text-center">No se encontró ningún registro...</td>
-                                </tr>
-                            </tbody>
-                        </table>
+                    <div class="card-body">
+                        <div class="table-responsive" ref="tableContainer">
+                            <table class="table table-hover">
+                                <thead>
+                                    <tr>
+                                        <th>Nombre del requisito</th>
+                                        <th>Acciones</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr
+                                        v-for="(requirement, i) in requirements"
+                                        :key="requirement.id"
+                                    >
+                                        <td>
+                                            {{ requirement.name }}
+                                        </td>
+                                        <td class="table-action">
+                                            <a
+                                                href="#"
+                                                title="Editar"
+                                                @click.prevent="
+                                                    conditionRequirement(1, requirement, i)
+                                                "
+                                            >
+                                                <vue-feather
+                                                    type="edit-2"
+                                                ></vue-feather>
+                                            </a>
+                                            <span aria-hidden="true">&nbsp;</span>
+                                            <a
+                                                href="#"
+                                                title="Eliminar"
+                                                @click.prevent="
+                                                    deleteRequirement(requirement.id)
+                                                "
+                                            >
+                                                <vue-feather
+                                                    type="trash"
+                                                ></vue-feather>
+                                            </a>
+                                        </td>
+                                    </tr>
+                                    <tr v-if="requirements.length == 0">
+                                        <td colspan="2" class="text-center">No se encontró ningún registro...</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
                         <pagination
                             :pagination="pagination"
                             :offset="5"

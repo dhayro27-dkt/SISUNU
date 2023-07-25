@@ -6,10 +6,12 @@ use App\Casts\CheckState;
 use App\Casts\CheckStateTimeInscription;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use OwenIt\Auditing\Contracts\Auditable;
 
-class SimulacrumPlace extends Model
+class SimulacrumPlace extends Model implements Auditable
 {
     use HasFactory;
+    use \OwenIt\Auditing\Auditable;
 
     protected $fillable = ['start_date', 'end_date', 'start_time', 'end_time', 'inscription_type', 'days', 'simulacrum_id', 'exam_place_id'];
 

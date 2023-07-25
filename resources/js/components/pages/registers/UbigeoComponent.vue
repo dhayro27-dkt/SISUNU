@@ -70,57 +70,59 @@
         <div class="row">
             <div class="col-12 order-2 order-sm-1" id="tableId">
                 <div class="card">
-                    <div class="card-body" ref="tableContainer">
-                        <table class="table table-hover">
-                            <thead>
-                                <tr class="text-center">
-                                    <th>Código Ubigeo</th>
-                                    <th>Departamento / Provincia / Distrito</th>
-                                    <th>Acciones</th>
-                                </tr>
-                            </thead>
-                            <tbody class="text-center">
-                                <tr
-                                    v-for="(ubigeo, i) in ubigeos"
-                                    :key="ubigeo.id"
-                                >
-                                    <td>
-                                        {{ ubigeo.code }}
-                                    </td>
-                                    <td>
-                                        {{ ubigeo.department }} / {{ ubigeo.province }} / {{ ubigeo.district }}
-                                    </td>
-                                    <td class="table-action">
-                                        <a
-                                            href="#"
-                                            title="Editar"
-                                            @click.prevent="
-                                                showModal(1, ubigeo, i)
-                                            "
-                                        >
-                                            <vue-feather
-                                                type="edit-2"
-                                            ></vue-feather>
-                                        </a>
-                                        <span aria-hidden="true">&nbsp;</span>
-                                        <a
-                                            href="#"
-                                            title="Eliminar"
-                                            @click.prevent="
-                                                destroy(ubigeo.id)
-                                            "
-                                        >
-                                            <vue-feather
-                                                type="trash"
-                                            ></vue-feather>
-                                        </a>
-                                    </td>
-                                </tr>
-                                <tr v-if="ubigeos.length == 0">
-                                    <td colspan="3" class="text-center">No se encontró ningún registro...</td>
-                                </tr>
-                            </tbody>
-                        </table>
+                    <div class="card-body">
+                        <div class="table-responsive" ref="tableContainer">
+                            <table class="table table-hover">
+                                <thead>
+                                    <tr class="text-center">
+                                        <th>Código Ubigeo</th>
+                                        <th>Departamento / Provincia / Distrito</th>
+                                        <th>Acciones</th>
+                                    </tr>
+                                </thead>
+                                <tbody class="text-center">
+                                    <tr
+                                        v-for="(ubigeo, i) in ubigeos"
+                                        :key="ubigeo.id"
+                                    >
+                                        <td>
+                                            {{ ubigeo.code }}
+                                        </td>
+                                        <td>
+                                            {{ ubigeo.department }} / {{ ubigeo.province }} / {{ ubigeo.district }}
+                                        </td>
+                                        <td class="table-action">
+                                            <a
+                                                href="#"
+                                                title="Editar"
+                                                @click.prevent="
+                                                    showModal(1, ubigeo, i)
+                                                "
+                                            >
+                                                <vue-feather
+                                                    type="edit-2"
+                                                ></vue-feather>
+                                            </a>
+                                            <span aria-hidden="true">&nbsp;</span>
+                                            <a
+                                                href="#"
+                                                title="Eliminar"
+                                                @click.prevent="
+                                                    destroy(ubigeo.id)
+                                                "
+                                            >
+                                                <vue-feather
+                                                    type="trash"
+                                                ></vue-feather>
+                                            </a>
+                                        </td>
+                                    </tr>
+                                    <tr v-if="ubigeos.length == 0">
+                                        <td colspan="3" class="text-center">No se encontró ningún registro...</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
                         <pagination
                             :pagination="pagination"
                             :offset="5"

@@ -167,7 +167,7 @@
                                     </div>
                                 </div>
                                 <div class="mb-3 col-md-6">
-                                    <label for="goal" class="form-label">Meta de postulantes</label>
+                                    <label for="goal" class="form-label">Meta de inscripciones</label>
                                     <input type="text" v-model="dataModality.goal" class="form-control" id="goal" :class="{ 'is-invalid': errors.goal }"/>
                                     <div class="invalid-feedback" v-if="errors.goal">
                                         {{ errors.goal[0] }}

@@ -27,55 +27,57 @@
         <div class="row">
             <div class="col-12 order-2 order-sm-1" id="tableId">
                 <div class="card">
-                    <div class="card-body" ref="tableContainer">
-                        <table class="table table-hover">
-                            <thead>
-                                <tr class="text-center">
-                                    <th>#</th>
-                                    <th style="text-align: justify">Carrera profesional</th>
-                                    <th style="text-align: justify">Abreviatura</th>
-                                    <th>Acciones</th>
-                                </tr>
-                            </thead>
-                            <tbody class="text-center">
-                                <tr
-                                    v-for="(career, i) in careers"
-                                    :key="i"
-                                >
-                                    <td> {{ i + 1 }} </td>
-                                    <td style="text-align: justify"> {{ career.name }} </td>
-                                    <td style="text-align: justify"> {{ career.abbreviature }} </td>
-                                    <td class="table-action">
-                                        <a
-                                            href="#"
-                                            title="Editar"
-                                            @click.prevent="
-                                                showModal(1, career, i)
-                                            "
-                                        >
-                                            <vue-feather
-                                                type="edit-2"
-                                            ></vue-feather>
-                                        </a>
-                                        <span aria-hidden="true">&nbsp;</span>
-                                        <a
-                                            href="#"
-                                            title="Eliminar"
-                                            @click.prevent="
-                                                destroy(career.id)
-                                            "
-                                        >
-                                            <vue-feather
-                                                type="trash"
-                                            ></vue-feather>
-                                        </a>
-                                    </td>
-                                </tr>
-                                <tr v-if="careers.length == 0">
-                                    <td colspan="7" class="text-center">No se encontró ningún registro...</td>
-                                </tr>
-                            </tbody>
-                        </table>
+                    <div class="card-body">
+                        <div class="table-responsive" ref="tableContainer">
+                            <table class="table table-hover">
+                                <thead>
+                                    <tr class="text-center">
+                                        <th>#</th>
+                                        <th style="text-align: justify">Carrera profesional</th>
+                                        <th style="text-align: justify">Abreviatura</th>
+                                        <th>Acciones</th>
+                                    </tr>
+                                </thead>
+                                <tbody class="text-center">
+                                    <tr
+                                        v-for="(career, i) in careers"
+                                        :key="i"
+                                    >
+                                        <td> {{ i + 1 }} </td>
+                                        <td style="text-align: justify"> {{ career.name }} </td>
+                                        <td style="text-align: justify"> {{ career.abbreviature }} </td>
+                                        <td class="table-action">
+                                            <a
+                                                href="#"
+                                                title="Editar"
+                                                @click.prevent="
+                                                    showModal(1, career, i)
+                                                "
+                                            >
+                                                <vue-feather
+                                                    type="edit-2"
+                                                ></vue-feather>
+                                            </a>
+                                            <span aria-hidden="true">&nbsp;</span>
+                                            <a
+                                                href="#"
+                                                title="Eliminar"
+                                                @click.prevent="
+                                                    destroy(career.id)
+                                                "
+                                            >
+                                                <vue-feather
+                                                    type="trash"
+                                                ></vue-feather>
+                                            </a>
+                                        </td>
+                                    </tr>
+                                    <tr v-if="careers.length == 0">
+                                        <td colspan="7" class="text-center">No se encontró ningún registro...</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
                         <pagination
                             :pagination="pagination"
                             :offset="4"

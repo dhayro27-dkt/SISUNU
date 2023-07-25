@@ -5,10 +5,12 @@ namespace App\Models;
 use App\Casts\CheckStateConvocatoryModality;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use OwenIt\Auditing\Contracts\Auditable;
 
-class ConvocatoryModality extends Model
+class ConvocatoryModality extends Model implements Auditable
 {
     use HasFactory;
+    use \OwenIt\Auditing\Auditable;
 
     protected $fillable = ['min_year_graduation', 'max_year_graduation', 'exam_date', 'goal', 'start_date_documents', 'end_date_documents',
     'start_date_constancies', 'end_date_constancies', 'evaluation_formula_id', 'order', 'convocatory_id', 'modality_id'];

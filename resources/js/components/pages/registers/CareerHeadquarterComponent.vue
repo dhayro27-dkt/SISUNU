@@ -27,62 +27,64 @@
         <div class="row">
             <div class="col-12 order-2 order-sm-1" id="tableId">
                 <div class="card">
-                    <div class="card-body" ref="tableContainer">
-                        <table class="table table-hover">
-                            <thead>
-                                <tr class="text-center">
-                                    <th># Orden</th>
-                                    <th>Código</th>
-                                    <th style="text-align: left;">Carrera profesional</th>
-                                    <th>Puntaje minimo</th>
-                                    <th>Estado</th>
-                                    <th>Acciones</th>
-                                </tr>
-                            </thead>
-                            <tbody class="text-center">
-                                <tr
-                                    v-for="(req, i) in data"
-                                    :key="i"
-                                >
-                                    <td> {{ req.pivot.order }} </td>
-                                    <td> {{ req.pivot.code }} </td>
-                                    <td style="text-align: justify"> {{ req.name }} </td>
-                                    <td> {{ req.pivot.minimum_score }} </td>
-                                    <td>
-                                        <span class="badge badge-success-light" v-if="req.pivot.state">ACTIVO</span>
-                                        <span class="badge badge-danger-light" v-else>NO ACTIVO</span>
-                                    </td>
-                                    <td class="table-action">
-                                        <a
-                                            href="#"
-                                            title="Editar"
-                                            @click.prevent="
-                                                showModal(1, req, i)
-                                            "
-                                        >
-                                            <vue-feather
-                                                type="edit-2"
-                                            ></vue-feather>
-                                        </a>
-                                        <span aria-hidden="true">&nbsp;</span>
-                                        <a
-                                            href="#"
-                                            title="Eliminar"
-                                            @click.prevent="
-                                                destroy(req.pivot.career_id)
-                                            "
-                                        >
-                                            <vue-feather
-                                                type="trash"
-                                            ></vue-feather>
-                                        </a>
-                                    </td>
-                                </tr>
-                                <tr v-if="data.length == 0">
-                                    <td colspan="5" class="text-center">No se encontró ningún registro...</td>
-                                </tr>
-                            </tbody>
-                        </table>
+                    <div class="card-body">
+                        <div class="table-responsive" ref="tableContainer">
+                            <table class="table table-hover">
+                                <thead>
+                                    <tr class="text-center">
+                                        <th># Orden</th>
+                                        <th>Código</th>
+                                        <th style="text-align: left;">Carrera profesional</th>
+                                        <th>Puntaje minimo</th>
+                                        <th>Estado</th>
+                                        <th>Acciones</th>
+                                    </tr>
+                                </thead>
+                                <tbody class="text-center">
+                                    <tr
+                                        v-for="(req, i) in data"
+                                        :key="i"
+                                    >
+                                        <td> {{ req.pivot.order }} </td>
+                                        <td> {{ req.pivot.code }} </td>
+                                        <td style="text-align: justify"> {{ req.name }} </td>
+                                        <td> {{ req.pivot.minimum_score }} </td>
+                                        <td>
+                                            <span class="badge badge-success-light" v-if="req.pivot.state">ACTIVO</span>
+                                            <span class="badge badge-danger-light" v-else>NO ACTIVO</span>
+                                        </td>
+                                        <td class="table-action">
+                                            <a
+                                                href="#"
+                                                title="Editar"
+                                                @click.prevent="
+                                                    showModal(1, req, i)
+                                                "
+                                            >
+                                                <vue-feather
+                                                    type="edit-2"
+                                                ></vue-feather>
+                                            </a>
+                                            <span aria-hidden="true">&nbsp;</span>
+                                            <a
+                                                href="#"
+                                                title="Eliminar"
+                                                @click.prevent="
+                                                    destroy(req.pivot.career_id)
+                                                "
+                                            >
+                                                <vue-feather
+                                                    type="trash"
+                                                ></vue-feather>
+                                            </a>
+                                        </td>
+                                    </tr>
+                                    <tr v-if="data.length == 0">
+                                        <td colspan="5" class="text-center">No se encontró ningún registro...</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
                         <pagination
                             :pagination="pagination"
                             :offset="5"

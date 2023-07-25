@@ -59,61 +59,63 @@
         <div class="row">
             <div class="col-12 order-2 order-sm-1" id="tableId">
                 <div class="card">
-                    <div class="card-body" ref="tableContainer">
-                        <table class="table table-hover">
-                            <thead>
-                                <tr class="text-center">
-                                    <th>Código Modular</th>
-                                    <th>Nombre del colegio</th>
-                                    <th>Nivel</th>
-                                    <th>Tipo de Colegio</th>
-                                    <th>Latitud / Longitud</th>
-                                    <th>Departmento / Provincia / Distrito</th>
-                                    <th>Acciones</th>
-                                </tr>
-                            </thead>
-                            <tbody class="text-center">
-                                <tr
-                                    v-for="(school, i) in schools"
-                                    :key="i"
-                                >
-                                    <td> {{ school.code }} </td>
-                                    <td> {{ school.name }} </td>
-                                    <td> {{ school.level }} </td>
-                                    <td> {{ school.school_type.name }} </td>
-                                    <td> {{ school.latitude }} / {{ school.longitude }} </td>
-                                    <td> {{ school.ubigeo.department }} / {{ school.ubigeo.province }} / {{ school.ubigeo.district }} </td>
-                                    <td class="table-action">
-                                        <a
-                                            href="#"
-                                            title="Editar"
-                                            @click.prevent="
-                                                showModal(1, school, i)
-                                            "
-                                        >
-                                            <vue-feather
-                                                type="edit-2"
-                                            ></vue-feather>
-                                        </a>
-                                        <span aria-hidden="true">&nbsp;</span>
-                                        <a
-                                            href="#"
-                                            title="Eliminar"
-                                            @click.prevent="
-                                                destroy(school.id)
-                                            "
-                                        >
-                                            <vue-feather
-                                                type="trash"
-                                            ></vue-feather>
-                                        </a>
-                                    </td>
-                                </tr>
-                                <tr v-if="schools.length == 0">
-                                    <td colspan="6" class="text-center">No se encontró ningún registro...</td>
-                                </tr>
-                            </tbody>
-                        </table>
+                    <div class="card-body">
+                        <div class="table-responsive" ref="tableContainer">
+                            <table class="table table-hover">
+                                <thead>
+                                    <tr class="text-center">
+                                        <th>Código Modular</th>
+                                        <th>Nombre del colegio</th>
+                                        <th>Nivel</th>
+                                        <th>Tipo de Colegio</th>
+                                        <th>Latitud / Longitud</th>
+                                        <th>Departmento / Provincia / Distrito</th>
+                                        <th>Acciones</th>
+                                    </tr>
+                                </thead>
+                                <tbody class="text-center">
+                                    <tr
+                                        v-for="(school, i) in schools"
+                                        :key="i"
+                                    >
+                                        <td> {{ school.code }} </td>
+                                        <td> {{ school.name }} </td>
+                                        <td> {{ school.level }} </td>
+                                        <td> {{ school.school_type.name }} </td>
+                                        <td> {{ school.latitude }} / {{ school.longitude }} </td>
+                                        <td> {{ school.ubigeo.department }} / {{ school.ubigeo.province }} / {{ school.ubigeo.district }} </td>
+                                        <td class="table-action">
+                                            <a
+                                                href="#"
+                                                title="Editar"
+                                                @click.prevent="
+                                                    showModal(1, school, i)
+                                                "
+                                            >
+                                                <vue-feather
+                                                    type="edit-2"
+                                                ></vue-feather>
+                                            </a>
+                                            <span aria-hidden="true">&nbsp;</span>
+                                            <a
+                                                href="#"
+                                                title="Eliminar"
+                                                @click.prevent="
+                                                    destroy(school.id)
+                                                "
+                                            >
+                                                <vue-feather
+                                                    type="trash"
+                                                ></vue-feather>
+                                            </a>
+                                        </td>
+                                    </tr>
+                                    <tr v-if="schools.length == 0">
+                                        <td colspan="6" class="text-center">No se encontró ningún registro...</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
                         <pagination
                             :pagination="pagination"
                             :offset="5"

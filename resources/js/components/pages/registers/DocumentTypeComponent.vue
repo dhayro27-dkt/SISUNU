@@ -27,60 +27,62 @@
         <div class="row">
             <div class="col-12 order-2 order-sm-1" id="tableId">
                 <div class="card">
-                    <div class="card-body" ref="tableContainer">
-                        <table class="table table-hover">
-                            <thead>
-                                <tr class="text-center">
-                                    <th>#</th>
-                                    <th>Abreviación</th>
-                                    <th style="text-align: justify">Descripción</th>
-                                    <th>Estado</th>
-                                    <th>Acciones</th>
-                                </tr>
-                            </thead>
-                            <tbody class="text-center">
-                                <tr
-                                    v-for="(documentType, i) in documentTypes"
-                                    :key="i"
-                                >
-                                    <td> {{ i + 1 }} </td>
-                                    <td> {{ documentType.abbreviation }} </td>
-                                    <td style="text-align: justify"> {{ documentType.description }} </td>
-                                    <td>
-                                        <span class="badge badge-success-light" v-if="documentType.state">ACTIVO</span>
-                                        <span class="badge badge-danger-light" v-else>NO ACTIVO</span>
-                                    </td>
-                                    <td class="table-action">
-                                        <a
-                                            href="#"
-                                            title="Editar"
-                                            @click.prevent="
-                                                showModal(1, documentType, i)
-                                            "
-                                        >
-                                            <vue-feather
-                                                type="edit-2"
-                                            ></vue-feather>
-                                        </a>
-                                        <span aria-hidden="true">&nbsp;</span>
-                                        <a
-                                            href="#"
-                                            title="Eliminar"
-                                            @click.prevent="
-                                                destroy(documentType.id)
-                                            "
-                                        >
-                                            <vue-feather
-                                                type="trash"
-                                            ></vue-feather>
-                                        </a>
-                                    </td>
-                                </tr>
-                                <tr v-if="documentTypes.length == 0">
-                                    <td colspan="5" class="text-center">No se encontró ningún registro...</td>
-                                </tr>
-                            </tbody>
-                        </table>
+                    <div class="card-body">
+                        <div class="table-responsive" ref="tableContainer">
+                            <table class="table table-hover">
+                                <thead>
+                                    <tr class="text-center">
+                                        <th>#</th>
+                                        <th>Abreviación</th>
+                                        <th style="text-align: justify">Descripción</th>
+                                        <th>Estado</th>
+                                        <th>Acciones</th>
+                                    </tr>
+                                </thead>
+                                <tbody class="text-center">
+                                    <tr
+                                        v-for="(documentType, i) in documentTypes"
+                                        :key="i"
+                                    >
+                                        <td> {{ i + 1 }} </td>
+                                        <td> {{ documentType.abbreviation }} </td>
+                                        <td style="text-align: justify"> {{ documentType.description }} </td>
+                                        <td>
+                                            <span class="badge badge-success-light" v-if="documentType.state">ACTIVO</span>
+                                            <span class="badge badge-danger-light" v-else>NO ACTIVO</span>
+                                        </td>
+                                        <td class="table-action">
+                                            <a
+                                                href="#"
+                                                title="Editar"
+                                                @click.prevent="
+                                                    showModal(1, documentType, i)
+                                                "
+                                            >
+                                                <vue-feather
+                                                    type="edit-2"
+                                                ></vue-feather>
+                                            </a>
+                                            <span aria-hidden="true">&nbsp;</span>
+                                            <a
+                                                href="#"
+                                                title="Eliminar"
+                                                @click.prevent="
+                                                    destroy(documentType.id)
+                                                "
+                                            >
+                                                <vue-feather
+                                                    type="trash"
+                                                ></vue-feather>
+                                            </a>
+                                        </td>
+                                    </tr>
+                                    <tr v-if="documentTypes.length == 0">
+                                        <td colspan="5" class="text-center">No se encontró ningún registro...</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
                         <pagination
                             :pagination="pagination"
                             :offset="5"

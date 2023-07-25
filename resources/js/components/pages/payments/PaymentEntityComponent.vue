@@ -27,66 +27,68 @@
         <div class="row">
             <div class="col-12 order-2 order-sm-1" id="tableId">
                 <div class="card">
-                    <div class="card-body" ref="tableContainer">
-                        <table class="table table-hover">
-                            <thead>
-                                <tr class="text-center">
-                                    <th># Orden</th>
-                                    <th style="text-align: justify">Nombre de la entidad</th>
-                                    <th>Estado</th>
-                                    <th>Cuentas</th>
-                                    <th>Acciones</th>
-                                </tr>
-                            </thead>
-                            <tbody class="text-center">
-                                <tr
-                                    v-for="(paymentEntity, i) in paymentEntities"
-                                    :key="i"
-                                >
-                                    <td> {{ paymentEntity.order }} </td>
-                                    <td style="text-align: justify"> {{ paymentEntity.name }} </td>
-                                    <td>
-                                        <span class="badge badge-success-light" v-if="paymentEntity.state">ACTIVO</span>
-                                        <span class="badge badge-danger-light" v-else>NO ACTIVO</span>
-                                    </td>
-                                    <td class="table-action">
-                                        <a :href="'/payments/payment-entities/'+paymentEntity.id+'/accounts'">
-                                            <vue-feather
-                                                type="list"
-                                            ></vue-feather>
-                                        </a>
-                                    </td>
-                                    <td class="table-action">
-                                        <a
-                                            href="#"
-                                            title="Editar"
-                                            @click.prevent="
-                                                showModal(1, paymentEntity, i)
-                                            "
-                                        >
-                                            <vue-feather
-                                                type="edit-2"
-                                            ></vue-feather>
-                                        </a>
-                                        <span aria-hidden="true">&nbsp;</span>
-                                        <a
-                                            href="#"
-                                            title="Eliminar"
-                                            @click.prevent="
-                                                destroy(paymentEntity.id)
-                                            "
-                                        >
-                                            <vue-feather
-                                                type="trash"
-                                            ></vue-feather>
-                                        </a>
-                                    </td>
-                                </tr>
-                                <tr v-if="paymentEntities.length == 0">
-                                    <td colspan="5" class="text-center">No se encontró ningún registro...</td>
-                                </tr>
-                            </tbody>
-                        </table>
+                    <div class="card-body">
+                        <div class="table-responsive" ref="tableContainer">
+                            <table class="table table-hover">
+                                <thead>
+                                    <tr class="text-center">
+                                        <th># Orden</th>
+                                        <th style="text-align: justify">Nombre de la entidad</th>
+                                        <th>Estado</th>
+                                        <th>Cuentas</th>
+                                        <th>Acciones</th>
+                                    </tr>
+                                </thead>
+                                <tbody class="text-center">
+                                    <tr
+                                        v-for="(paymentEntity, i) in paymentEntities"
+                                        :key="i"
+                                    >
+                                        <td> {{ paymentEntity.order }} </td>
+                                        <td style="text-align: justify"> {{ paymentEntity.name }} </td>
+                                        <td>
+                                            <span class="badge badge-success-light" v-if="paymentEntity.state">ACTIVO</span>
+                                            <span class="badge badge-danger-light" v-else>NO ACTIVO</span>
+                                        </td>
+                                        <td class="table-action">
+                                            <a :href="'/payments/payment-entities/'+paymentEntity.id+'/accounts'">
+                                                <vue-feather
+                                                    type="list"
+                                                ></vue-feather>
+                                            </a>
+                                        </td>
+                                        <td class="table-action">
+                                            <a
+                                                href="#"
+                                                title="Editar"
+                                                @click.prevent="
+                                                    showModal(1, paymentEntity, i)
+                                                "
+                                            >
+                                                <vue-feather
+                                                    type="edit-2"
+                                                ></vue-feather>
+                                            </a>
+                                            <span aria-hidden="true">&nbsp;</span>
+                                            <a
+                                                href="#"
+                                                title="Eliminar"
+                                                @click.prevent="
+                                                    destroy(paymentEntity.id)
+                                                "
+                                            >
+                                                <vue-feather
+                                                    type="trash"
+                                                ></vue-feather>
+                                            </a>
+                                        </td>
+                                    </tr>
+                                    <tr v-if="paymentEntities.length == 0">
+                                        <td colspan="5" class="text-center">No se encontró ningún registro...</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
                         <pagination
                             :pagination="pagination"
                             :offset="5"
