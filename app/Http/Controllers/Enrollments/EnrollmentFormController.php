@@ -576,7 +576,7 @@ class EnrollmentFormController extends Controller
       
             // MONTO
             $pdf::setXY(205.5, 141);
-            $pdf::Cell(4, 2, number_format($d->amount, 2), 0, 1, 'L');
+            $pdf::Cell(4, 2, number_format($d->amount_deposited, 2), 0, 1, 'L');
             // DIA
             $pdf::setXY(205.5, 146);
             $pdf::Cell(4, 2, $fecha[0], 0, 1, 'L');
