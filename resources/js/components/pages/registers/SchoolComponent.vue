@@ -223,7 +223,7 @@
                                         {{ errors.district[0] }}
                                     </div>
                                 </div>
-                                <div class="mb-3 col-md-12">
+                                <div class="mb-3 col-md-12" v-if="condition">
                                     <label for="state" class="form-label">Estado:</label>
                                     <select class="form-select" v-model="school.state"  :class="{ 'is-invalid': errors.state }">
                                         <option selected value="1">ACTIVO</option>

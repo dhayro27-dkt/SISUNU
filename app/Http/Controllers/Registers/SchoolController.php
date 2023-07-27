@@ -101,10 +101,11 @@ class SchoolController extends Controller
             'code' => $request->code,
             'name' => $request->name,
             'level' => $request->level,
+            'state' => 1,
             'latitude' => $request->latitude,
             'longitude' => $request->longitude,
             'school_type_id' => $request->school_type,
-            'ubigeo_id' => $request->district
+            'ubigeo_id' => $request->district,
         ]);
         return response()->json(['data' => $school, 'message' => 'Se guardó con éxito!'], 200);
     }
