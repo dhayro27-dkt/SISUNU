@@ -46,7 +46,6 @@ Route::get('/ubigeos/{typeubigeo}/{code}/getDataByCode', [UbigeoController::clas
 Route::post('/inscriptions/store', [InscriptionController::class, 'store']);
 Route::post('/inscriptions/opening', [InscriptionController::class, 'opening']);
 Route::post('/inscriptions/modalities', [InscriptionController::class, 'getModalities']);
-Route::get('/inscriptions/session', [InscriptionController::class, 'validate']);
 Route::post('/inscriptions/verify/payments', [InscriptionController::class, 'verifyPayments']);
 Route::post('/inscriptions/getAllModeInscription', [InscriptionController::class, 'getAllModeInscription']);
 

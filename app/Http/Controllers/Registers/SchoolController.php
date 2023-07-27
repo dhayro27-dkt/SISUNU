@@ -40,15 +40,15 @@ class SchoolController extends Controller
         $district = $request->district;
 
         $schools = School::with(['schoolType', 'ubigeo'])
-                                ->where('code', 'like', '%'.$code.'%')
-                                ->where('name', 'like', '%'.$name.'%')
-                                ->whereHas('ubigeo', function($q) use ($department, $province, $district){
-                                    if($district) $q->where('id', $district);
-                                    else if($province) $q->where('code', 'like', $province.'%');
-                                    else $q->where('code', 'like', $department.'%');
-                                })
+                                    ->where('code', 'like', '%'.$code.'%')
+                                    ->where('name', 'like', '%'.$name.'%')
+                                    ->whereHas('ubigeo', function($q) use ($department, $province, $district){
+                                        if($district) $q->where('id', $district);
+                                        else if($province) $q->where('code', 'like', $province.'%');
+                                        else $q->where('code', 'like', $department.'%');
+                                    })
                                 ->orderBy('updated_at', 'desc')
-                                ->paginate(10);
+                                ->paginate();
 
         return response()->json($schools, 200);
     }
@@ -63,6 +63,7 @@ class SchoolController extends Controller
         $school_type_id = $request->school_type_id;
         // return $request->all();
         $schools = School::with('ubigeo')
+                                ->where('state', 1)
                                 ->where('school_type_id', $school_type_id)
                                 ->where('code', 'like', '%'.$code.'%')
                                 ->where('name', 'like', '%'.$name.'%')
@@ -145,6 +146,7 @@ class SchoolController extends Controller
             'level' => $request->level,
             'latitude' => $request->latitude,
             'longitude' => $request->longitude,
+            'state' => $request->state,
             'school_type_id' => $request->school_type,
             'ubigeo_id' => $request->district
         ]);

@@ -387,7 +387,7 @@ export default {
                      .matches(/^[A-ZÑÜ ]+$/i, 'Ingrese solo letras, no se aceptan caracteres especiales.')
                      .required('El nombre es obligatorio.'),
             civil_status: yup.string().required('El estado civil es obligatorio.'),
-            birthdate: yup.date().max(new Date(convocatory.value.process_year - 13, 0, 0), 'Ingrese correctamente su fecha de cumpleaños.').required('La fecha de cumpleaños es obligatorio.'),
+            birthdate: yup.date().max(new Date(convocatory.value.process_year - 10, 0, 0), 'Ingrese correctamente su fecha de cumpleaños.').required('La fecha de cumpleaños es obligatorio.'),
             birthplace: yup.string().required('El lugar de nacimiento es obligatorio.'),
             gender: yup.string().required('El sexo es obligatorio.'),
             married_name: yup.string()

@@ -172,7 +172,7 @@ class SimulacrumEnrollmentFormController extends Controller
         $pdf::SetFont('helvetica', 'B', 14);
         $pdf::Cell(0,5,'UNIVERSIDAD NACIONAL DE UCAYALI', 0, 1, 'C');
         $pdf::SetFont('helvetica', '', 11);
-        $pdf::Cell(0,5,'OFICINA GENERAL DE ADMISIÓN', 0, 1, 'C');
+        $pdf::Cell(0,5,'DIRECCIÓN DE ADMISIÓN', 0, 1, 'C');
         $pdf::SetFont('helvetica', '', 10);
         $pdf::Cell(0,5,'COMISIÓN CENTRAL DE ADMISIÓN', 0, 1, 'C');
         $pdf::ln(3);
@@ -200,7 +200,7 @@ class SimulacrumEnrollmentFormController extends Controller
         $pdf::writeHTML('NOTA INFORMATIVA', true, false, true, false, 'J');
         $pdf::ln(3);
         $pdf::SetFont('helvetica', '', 10);
-        $html = 'El día del Examen de Simulacro <b>('.$dateExam[2].' de '.$month[$dateExam[1]-1].' de '.$dateExam[0].')</b> no se permitirá el ingreso portando celulares, relojes, carteras, mochilas, vinchas anchas, papeles, pulseras, calculadoras, llaveros, lentes de sol, billeteras, gorras, canguros, y otros elementos similares. LA OFICINA GENERAL DE ADMISIÓN no recibirá en custodia ninguno de los objetos señalados, siendo de entera responsabilidad del postulante ver dónde los deja. <br><b>La hora de ingreso se estará comunicando por la Página y Facebook de la Universidad, así como tambien por el Facebook de Admisión UNU</b>.';
+        $html = 'El día del Examen de Simulacro <b>('.$dateExam[2].' de '.$month[$dateExam[1]-1].' de '.$dateExam[0].')</b> no se permitirá el ingreso portando celulares, relojes, carteras, mochilas, vinchas anchas, papeles, pulseras, calculadoras, llaveros, lentes de sol, billeteras, gorras, canguros, y otros elementos similares. LA DIRECCIÓN DE ADMISIÓN no recibirá en custodia ninguno de los objetos señalados, siendo de entera responsabilidad del postulante ver dónde los deja. <br><b>La hora de ingreso se estará comunicando por el siguiente enlace: http://admision.unu.edu.pe/consulta</b>.';
         $pdf::writeHTML($html, true, false, true, false, 'J');
 
         $pdf::ln(4);
@@ -219,7 +219,7 @@ class SimulacrumEnrollmentFormController extends Controller
         $pdf::SetFont('helvetica', 'B', 14);
         $pdf::Cell(0,5,'UNIVERSIDAD NACIONAL DE UCAYALI', 0, 1, 'C');
         $pdf::SetFont('helvetica', '', 11);
-        $pdf::Cell(0,5,'OFICINA GENERAL DE ADMISIÓN', 0, 1, 'C');
+        $pdf::Cell(0,5,'DIRECCIÓN DE ADMISIÓN', 0, 1, 'C');
         $pdf::SetFont('helvetica', '', 10);
         $pdf::Cell(0,5,'COMISIÓN CENTRAL DE ADMISIÓN', 0, 1, 'C');
         $pdf::ln(1);

@@ -182,7 +182,7 @@ class EnrollmentFormController extends Controller
           'module_height' => 1 // height of a single module in points
         );
 
-        $url = env('APP_URL') . '/enrollments/forms/' . $enrollment->code;
+        $url = env('APP_URL') . '/report/enrollments/forms/' . $enrollment->code;
   
         $pdf::write2DBarcode($url, 'QRCODE,Q', 160, 100, 37, 37, $style, 'N');
 
@@ -262,8 +262,6 @@ class EnrollmentFormController extends Controller
       $pdf::Cell(0,5,'FICHA N° '.$enrollment->id, 0, 0, 'L');
       
       $pdf::setY(17);
-
-      // return $enrollment->convocatory_modality->convocatory
 
       $process_name = $enrollment->convocatory_modality->convocatory->process->name;
       $convocatory_name = $enrollment->convocatory_modality->convocatory->name;

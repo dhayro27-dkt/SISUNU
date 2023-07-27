@@ -31,18 +31,21 @@
                                 </div>
                                 <div class="form-group mb-3 col-md-4">
                                     <select class="form-select" @change="getProvinces()" v-model="indices.department">
+                                        <option value="-1">ELIGE</option>
                                         <option v-for="(dep, i) in departments" :value="i" :key="i">{{dep.name}}</option>
                                     </select>
                                 </div>
                                 <div class="form-group mb-3 col-md-4">
                                     <!-- <input type="text" v-model="school.province" class="form-control" id="province_search" placeholder="Provincia"> -->
                                     <select class="form-select" @change="getDistricts()" v-model="indices.province">
+                                        <option value="-1">ELIGE</option>
                                         <option v-for="(province, j) in provinces.provinces" :value="j" :key="j">{{ province.name }}</option>
                                     </select>
                                 </div>
                                 <div class="form-group col-md-4">
                                     <!-- <input type="text" v-model="school.district" class="form-control" id="district_search" placeholder="Distrito"> -->
-                                    <select class="form-select" v-model="indices.district">
+                                    <select class="form-select" v-model="school.ubigeo.id">
+                                        <option value="">ELIGE</option>
                                         <option v-for="(district, k) in districts.districts" :value="district.id" :key="k">{{ district.name }}</option>
                                     </select>
                                 </div>
@@ -70,6 +73,7 @@
                                         <th>Tipo de Colegio</th>
                                         <th>Latitud / Longitud</th>
                                         <th>Departmento / Provincia / Distrito</th>
+                                        <th>Estado</th>
                                         <th>Acciones</th>
                                     </tr>
                                 </thead>
@@ -84,6 +88,10 @@
                                         <td> {{ school.school_type.name }} </td>
                                         <td> {{ school.latitude }} / {{ school.longitude }} </td>
                                         <td> {{ school.ubigeo.department }} / {{ school.ubigeo.province }} / {{ school.ubigeo.district }} </td>
+                                        <td>
+                                            <span class="badge badge-success-light" v-if="school.state == 1">ACTIVO</span>
+                                            <span class="badge badge-danger-light" v-else>NO ACTIVO</span>
+                                        </td>
                                         <td class="table-action">
                                             <a
                                                 href="#"
@@ -215,6 +223,16 @@
                                         {{ errors.district[0] }}
                                     </div>
                                 </div>
+                                <div class="mb-3 col-md-12">
+                                    <label for="state" class="form-label">Estado:</label>
+                                    <select class="form-select" v-model="school.state"  :class="{ 'is-invalid': errors.state }">
+                                        <option selected value="1">ACTIVO</option>
+                                        <option value="0">NO ACTIVO</option>
+                                    </select>
+                                    <div class="invalid-feedback" v-if="errors.state">
+                                        {{ errors.state[0] }}
+                                    </div>
+                                </div>
                             </div>
                         </div>
                         <div class="modal-footer">
@@ -251,7 +269,7 @@ export default {
             school_type: null,
             ubigeo_id: null,
             ubigeo: {
-                id: null,
+                id: '',
                 department_code: null,
                 province_code: null,
                 code: null,
@@ -339,6 +357,7 @@ export default {
                 school.value.code = data.code;
                 school.value.name = data.name;
                 school.value.level = data.level;
+                school.value.state = data.state;
                 school.value.latitude = data.latitude;
                 school.value.longitude = data.longitude;
                 school.value.school_type_id = data.school_type_id;
@@ -440,34 +459,41 @@ export default {
 
         const getProvinces = (w = 1) => {
             let i = indices.value.department;
-            if(w){
+            provinces.value = {};
+            districts.value = {};
+            
+            if(w || i == -1){
                 indices.value.province = -1;
                 indices.value.district = -1;
                 school.value.ubigeo.code = null;
-                school.value.ubigeo.id = null;
-                school.value.ubigeo_id = null;
-                provinces.value = {};
-                districts.value = {};
+                school.value.ubigeo.id = '';
+                school.value.ubigeo_id = '';
             }
             if(i > -1){
                 school.value.ubigeo.department_code = departments.value[i].code;
                 provinces.value = departments.value[i];
+            }else{
+                school.value.ubigeo.department_code = "";
+                school.value.ubigeo.province_code = "";
             }
         }
 
         const getDistricts = (w = 1) => {
             let i = indices.value.department;
             let j = indices.value.province;
-            if(w){
+            districts.value = {};
+            if(w || j == -1){
                 indices.value.district = -1;
-                school.value.ubigeo_id = null;
-                school.value.ubigeo.id = null;
+                school.value.ubigeo_id = '';
+                school.value.ubigeo.id = '';
                 school.value.ubigeo.code = null;
-                districts.value = {};
             }
-            if(j > -1){
+            if(j != -1){
                 school.value.ubigeo.province_code = departments.value[i].provinces[j].code;
                 districts.value = departments.value[i].provinces[j];
+            }else{
+                console.log("entro aqui");
+                school.value.ubigeo.province_code = "";
             }
         }
 
@@ -520,6 +546,7 @@ export default {
                 code: school.value.code,
                 name: school.value.name,
                 level: school.value.level,
+                state: school.value.state,
                 latitude: school.value.latitude,
                 longitude: school.value.longitude,
                 school_type: school.value.school_type_id,

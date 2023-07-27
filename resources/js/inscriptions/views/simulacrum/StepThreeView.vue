@@ -110,22 +110,24 @@
                                 </div>
 
                                 <div class="table-responsive mt-4">
-                                    <table class="table table-bordered table-sm" style="vertical-align: middle; font-size: 16px">
+                                    <table class="table table-bordered table-sm" style="vertical-align: middle; font-size: 15px">
                                         <thead>
                                             <tr class="text-center" style="vertical-align: middle;">
                                                 <th>CÓDIGO MODULAR</th>
                                                 <th>NOMBRE DEL COLEGIO</th>
+                                                <th>NIVEL / MODALIDAD</th>
                                                 <th>UBICACIÓN GEOGRÁFICA</th>
                                             </tr>
                                         </thead>
                                         <tbody>
                                             <tr v-for="(s, i) in schools" :key="i" @click="selectSchool(s)" class="select_school">
-                                                <td>{{ s.code }}</td>
+                                                <td class="text-center">{{ s.code }}</td>
                                                 <td>{{ s.name }}</td>
-                                                <td>{{ s.ubigeo.department + "/" + s.ubigeo.province + "/" + s.ubigeo.district }}</td>
+                                                <td class="text-center">{{ s.level.toUpperCase() }}</td>
+                                                <td class="text-center">{{ s.ubigeo.department + " / " + s.ubigeo.province + " / " + s.ubigeo.district }}</td>
                                             </tr>
                                             <tr class="text-center" v-if="schools.length == 0">
-                                                <td colspan="3">No hay ningun registro</td>
+                                                <td colspan="4">No hay ningun registro</td>
                                             </tr>
                                         </tbody>
                                     </table>
