@@ -172,7 +172,7 @@ return [
         'notifiable' => \Spatie\Backup\Notifications\Notifiable::class,
 
         'mail' => [
-            'to' => 'joseluispolo29@gmail.com',
+            'to' => explode(',', env('MAIL_TO_ADDRESS', '')),
 
             'from' => [
                 'address' => env('MAIL_FROM_ADDRESS', 'hello@example.com'),
