@@ -17,7 +17,7 @@ class CollectionObserver
     public function deleting(Collection $collection)
     {
         $collection->collection_details()->delete();
-        Storage::disk('local')->delete($collection->file_url);
+        Storage::disk('archivos')->delete($collection->file_url);
     }
 
 }

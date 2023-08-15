@@ -30,7 +30,7 @@ class CollectionController extends Controller
         $date = Carbon::parse($collection->date_process)->format('d-m-Y');
         $name = $collection->description.'-'.$date.'.txt';
 
-        return Storage::disk('local')->download($url, $name);
+        return Storage::disk('archivos')->download($url, $name);
     }
 
     public function search(Request $request){
@@ -106,7 +106,7 @@ class CollectionController extends Controller
                 'total_arrears' => $total_arrears,
                 'data_totals' => $data_totals,
                 'total_validated' => $total_validated,
-                'file_url' => $file->store('recaudos', 'local')
+                'file_url' => $file->store('recaudos', 'archivos')
             ]);
 
             DB::commit();

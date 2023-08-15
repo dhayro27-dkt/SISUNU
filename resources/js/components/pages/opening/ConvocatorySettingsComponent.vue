@@ -18,13 +18,16 @@
                         <a class="list-group-item list-group-item-action active" data-bs-toggle="list" href="#modalities" role="tab" @click="changeMenu(1)">
                             Modalidades
                         </a>
-                        <a class="list-group-item list-group-item-action" data-bs-toggle="list" href="#petitioners" role="tab" @click="changeMenu(2)">
+                        <a class="list-group-item list-group-item-action" data-bs-toggle="list" href="#variable" role="tab" @click="changeMenu(2)">
+                            Variables
+                        </a>
+                        <a class="list-group-item list-group-item-action" data-bs-toggle="list" href="#petitioners" role="tab" @click="changeMenu(3)">
                             Peticionarios
                         </a>
-                        <a class="list-group-item list-group-item-action" data-bs-toggle="list" href="#vacants" role="tab" @click="changeMenu(3)">
+                        <a class="list-group-item list-group-item-action" data-bs-toggle="list" href="#vacants" role="tab" @click="changeMenu(4)">
                             Vacantes
                         </a>
-                        <a class="list-group-item list-group-item-action" data-bs-toggle="list" href="#places" role="tab" @click="changeMenu(4)">
+                        <a class="list-group-item list-group-item-action" data-bs-toggle="list" href="#places" role="tab" @click="changeMenu(5)">
                             Lugares de inscripción
                         </a>
                     </div>
@@ -36,14 +39,17 @@
                     <div class="tab-pane fade show active" id="modalities" role="tabpanel">
                         <convocatory-modality-component :convocatory="convocatory" :modality="modality" @changeStateConfig="changeStateConfig" :stateConfig="stateConfig" v-if="menu == 1"> </convocatory-modality-component>
                     </div>
+                    <div class="tab-pane fade" id="variable" role="tabpanel">
+                        <convocatory-modality-variable-component :modality="modality" v-if="menu == 2 && stateConfig"> </convocatory-modality-variable-component>
+                    </div>
                     <div class="tab-pane fade" id="petitioners" role="tabpanel">
-                        <convocatory-modality-petitioner-component :modality="modality" v-if="menu == 2 && stateConfig"> </convocatory-modality-petitioner-component>
+                        <convocatory-modality-petitioner-component :modality="modality" v-if="menu == 3 && stateConfig"> </convocatory-modality-petitioner-component>
                     </div>
                     <div class="tab-pane fade" id="vacants" role="tabpanel">
-                        <convocatory-modality-vacancy-component :modality="modality" v-if="menu == 3 && stateConfig"> </convocatory-modality-vacancy-component>
+                        <convocatory-modality-vacancy-component :modality="modality" v-if="menu == 4 && stateConfig"> </convocatory-modality-vacancy-component>
                     </div>
                     <div class="tab-pane fade" id="places" role="tabpanel">
-                        <convocatory-modality-place-component :cmId="modality.cm_id" v-if="menu == 4 && stateConfig"> </convocatory-modality-place-component>
+                        <convocatory-modality-place-component :cmId="modality.cm_id" v-if="menu == 5 && stateConfig"> </convocatory-modality-place-component>
                     </div>
                 </div>
             </div>
@@ -59,6 +65,7 @@ import ConvocatoryModalityComponent from "./ConvocatoryModalityComponent.vue";
 import ConvocatoryModalityPlaceComponent from "./ConvocatoryModalityPlaceComponent.vue";
 import ConvocatoryModalityVacancyComponent from './ConvocatoryModalityVacancyComponent.vue';
 import ConvocatoryModalityPetitionerComponent from './ConvocatoryModalityPetitionerComponent.vue';
+import ConvocatoryModalityVariableComponent from './ConvocatoryModalityVariableComponent.vue';
 
 export default {
     name: "ConvocatorySettingsComponent",
@@ -67,6 +74,7 @@ export default {
         ConvocatoryModalityPlaceComponent,
         ConvocatoryModalityVacancyComponent,
         ConvocatoryModalityPetitionerComponent,
+        ConvocatoryModalityVariableComponent
     },
     props: {
         convocatory: Object

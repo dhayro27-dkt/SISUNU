@@ -16,6 +16,8 @@ use App\Http\Controllers\Opening\ConvocatoryModalityPlaceController;
 use App\Http\Controllers\Opening\ConvocatoryModalityVacancyController;
 use App\Http\Controllers\Opening\ConvocatorySimulacrumPlaceController;
 use App\Http\Controllers\Opening\ConvocatorySimulacrumRequirementController;
+use App\Http\Controllers\Opening\ConvocatorySimulacrumVariableController;
+use App\Http\Controllers\Opening\ConvocatoryModalityVariableController;
 use App\Http\Controllers\Opening\PhotoController;
 use App\Http\Controllers\Opening\ProcessController;
 use App\Http\Controllers\Opening\ProcessVacancyController;
@@ -263,6 +265,7 @@ Route::group(['middleware' => ['auth']], function () {
 
     Route::post('/opening/convocatories/{id}/simulacrums/', [SimulacrumController::class, 'store'])->name('simulacrum.store');
     Route::get('/opening/convocatories/{id}/getsimulacrums', [SimulacrumController::class, 'getSimulacrum']);
+    Route::get('/opening/convocatories/simulacrums/{id}/getDataVariables', [SimulacrumController::class, 'getDataVariables']);
     Route::put('/opening/convocatories/simulacrums/{simulacrum}/', [SimulacrumController::class, 'update'])->name('simulacrum.update');
     Route::get('/opening/convocatories/{id}/simulacrums/alldata', [SimulacrumController::class, 'getAllData']);
     Route::get('/opening/convocatories/{id}/simulacrums/alldataenable', [SimulacrumController::class, 'getAllDataEnable']);
@@ -270,6 +273,7 @@ Route::group(['middleware' => ['auth']], function () {
 
     Route::post('/opening/convocatories/{id}/modalities/', [ConvocatoryModalityController::class, 'store'])->name('convocatory_modalities.store');
     Route::get('/opening/convocatories/{id}/getmodalities', [ConvocatoryModalityController::class, 'getModality']);
+    Route::get('/opening/convocatories/modalities/{id}/getDataVariables', [ConvocatoryModalityController::class, 'getDataVariables']);
     Route::put('/opening/convocatories/modalities/{convocatory_modality}/', [ConvocatoryModalityController::class, 'update'])->name('convocatory_modalities.update');
     Route::get('/opening/convocatories/{id}/modalities/alldata', [ConvocatoryModalityController::class, 'getAllData']);
     Route::get('/opening/convocatories/{id}/modalities/alldataenable', [ConvocatoryModalityController::class, 'getAllDataEnable']);
@@ -290,6 +294,12 @@ Route::group(['middleware' => ['auth']], function () {
     Route::post('/opening/convocatories/simulacrums/{simulacrum}/requirements/store', [ConvocatorySimulacrumRequirementController::class, 'store']);
     Route::put('/opening/convocatories/simulacrums/{simulacrum}/requirements/{requirement}/update', [ConvocatorySimulacrumRequirementController::class, 'update']);
     Route::delete('/opening/convocatories/simulacrums/{simulacrum}/requirements/{requirement}/delete', [ConvocatorySimulacrumRequirementController::class, 'destroy']);
+    
+    Route::get('/opening/convocatories/simulacrums/{simulacrum_id}/evaluation_variables/alldata', [ConvocatorySimulacrumVariableController::class, 'getAllData']);
+    Route::post('/opening/convocatories/simulacrums/{id}/evaluation_variables/search', [ConvocatorySimulacrumVariableController::class, 'search']);
+    Route::post('/opening/convocatories/simulacrums/evaluation_variables/store', [ConvocatorySimulacrumVariableController::class, 'store']);
+    Route::put('/opening/convocatories/simulacrums/evaluation_variables/{evaluation_variable}/update', [ConvocatorySimulacrumVariableController::class, 'update']);
+    Route::delete('/opening/convocatories/simulacrums/evaluation_variables/{evaluation_variable}/destroy', [ConvocatorySimulacrumVariableController::class, 'destroy']);
 
     Route::post('/opening/processes/modality/vacancies/getalldata', [ConvocatoryModalityVacancyController::class, 'vacanciesByModality']);
     Route::post('/opening/convocatories/modalities/{convocatory_modality}/vacancies', [ConvocatoryModalityVacancyController::class, 'store']);
@@ -299,6 +309,12 @@ Route::group(['middleware' => ['auth']], function () {
     Route::post('/opening/convocatories/modalities/petitioners/store', [ConvocatoryModalityPetitionerController::class, 'store']);
     Route::put('/opening/convocatories/modalities/petitioners/{petitioner}/update', [ConvocatoryModalityPetitionerController::class, 'update']);
     Route::delete('/opening/convocatories/modalities/petitioners/{petitioner}/destroy', [ConvocatoryModalityPetitionerController::class, 'destroy']);
+
+    Route::get('/opening/convocatories/modalities/{convocatory_modality}/evaluation_variables/alldata', [ConvocatoryModalityVariableController::class, 'getAllData']);
+    Route::post('/opening/convocatories/modalities/{id}/evaluation_variables/search', [ConvocatoryModalityVariableController::class, 'search']);
+    Route::post('/opening/convocatories/modalities/evaluation_variables/store', [ConvocatoryModalityVariableController::class, 'store']);
+    Route::put('/opening/convocatories/modalities/evaluation_variables/{evaluation_variable}/update', [ConvocatoryModalityVariableController::class, 'update']);
+    Route::delete('/opening/convocatories/modalities/evaluation_variables/{evaluation_variable}/destroy', [ConvocatoryModalityVariableController::class, 'destroy']);
 
     Route::get('/opening/photos/{person}/show', [PhotoController::class, 'show'])->name('photos.show');
     Route::get('/opening/photos/{name_img}/show-temporary', [PhotoController::class, 'showTemporary']);
@@ -391,11 +407,12 @@ Route::group(['middleware' => ['auth']], function () {
     Route::get('/reports/estatistics/{convocatory_id}/{type}/total-participants-deposits-by-exam-places', [EstatisticsController::class, 'participantDepositsByExamPlaces']);
     
     /* ================ EVALUACIÓN ================ */
-    Route::get('/exams/get-places/{convocatory_id}', [ConvocatoryModalityController::class, 'getPlacesForExams']);
-
-    Route::get('/exams', [ExamController::class, 'index'])->name('exams.index');
-
+    // =========== ADMISIÓN =========
+    //------- EXAMEN -------
+    Route::get('/exams/{type}', [ExamController::class, 'index'])->name('evaluation.exams.index')->where('type', '(admission|cepreunu|simulacrum)');;
+    Route::get('/exams/{type}/get-places', [ExamController::class, 'getExamPlaces'])->name('evaluation.exams.places');
     Route::get('/evaluation/exams/settings', [ExamSettingsController::class, 'settings'])->name('exam.settings');
+    Route::get('/exams/get-places/{convocatory_id}', [ConvocatoryModalityController::class, 'getPlacesForExams']);
 
     Route::get('/person/{dni}/getdata', [PersonController::class, 'getPersonByDni']);
     Route::post('/person/getdatabydni', [PersonController::class, 'getDataPersonByDni']);
@@ -407,17 +424,3 @@ Route::view('/inscription/{any?}', 'inscriptions.index')->where('any', '.*');
 
 /* ============== FICHA DE INSCRIPCIÓN DEL POSTULANTE POR CODIGO QR ============ */
 Route::view('/report/enrollments/form/{code}', 'inscriptions.form');
-
-Route::get('prueba', function () {
-    $formula = 'ECD + EP + EFTT + EAAC';
-
-    // Utiliza expresiones regulares para encontrar los nombres de las variables
-    preg_match_all('/\b([a-zA-Z_][a-zA-Z0-9_]*)\b/', $formula, $matches);
-
-    $variables = $matches[1]; // Obtén los nombres de las variables
-
-    // Imprime los nombres de las variables
-    foreach ($variables as $variable) {
-        echo $variable . "<br/>";
-    }
-});

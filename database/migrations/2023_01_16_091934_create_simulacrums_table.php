@@ -19,6 +19,7 @@ return new class extends Migration
             $table->date('exam_date');
             $table->integer('beneficiaries');
             $table->double('amount');
+            $table->foreignId('evaluation_formula_id')->constrained();
             $table->foreignId('convocatory_id')->constrained();
             $table->timestamps();
         });

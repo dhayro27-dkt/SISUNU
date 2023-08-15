@@ -64,6 +64,10 @@ class ConvocatoryModality extends Model implements Auditable
         return $this->hasMany(ConvocatoryModalityPlace::class);
     }
 
+    public function evaluation_variables(){
+        return $this->hasMany(EvaluationVariable::class);
+    }
+
     public function vacancies(){
         return $this->hasMany(ConvocatoryModalityVacancy::class);
     }

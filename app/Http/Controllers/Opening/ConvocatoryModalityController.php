@@ -26,10 +26,23 @@ class ConvocatoryModalityController extends Controller
         return response()->json($modalities, 200);
     }
 
+    public function getDataVariables($id)
+    {
+        $modality = ConvocatoryModality::with('evaluation_formula')->find($id);
+        $formula = $modality->evaluation_formula->formula;
+        
+        preg_match_all('/\b([a-zA-Z_][a-zA-Z0-9_]*)\b/', $formula, $matches);
+        $variables = $matches[1];
+
+        $tie_variable = $modality->evaluation_formula->tie_variable;
+
+        if($tie_variable && !in_array($tie_variable, $variables)) $variables[] = $tie_variable;
+
+        return response()->json($variables, 200);
+    }
+
     public function getModality($convocatory_id)
     {
-        $currentDate = Carbon::now();
-
         $modalities = ConvocatoryModality::with([
             'modality',
             'modality.payment_types',

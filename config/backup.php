@@ -8,7 +8,7 @@ return [
          * The name of this application. You can use this name to monitor
          * the backups.
          */
-        'name' => 'admision_backup', //env('APP_NAME', 'laravel-backup'),
+        'name' => '', //env('APP_NAME', 'laravel-backup'),
 
         'source' => [
 
@@ -18,7 +18,7 @@ return [
                  * The list of directories and files that will be included in the backup.
                  */
                 'include' => [
-                    storage_path('app'),
+                    storage_path('app/archivos'),
                 ],
 
                 /*
@@ -120,7 +120,7 @@ return [
              * The disk names on which the backups will be stored.
              */
             'disks' => [
-                'local',
+                'backup',
             ],
 
             // 'path' => 'nombre-de-la-carpeta-en-s3',
@@ -216,8 +216,8 @@ return [
      */
     'monitor_backups' => [
         [
-            'name' => 'admision_backup', //env('APP_NAME', 'laravel-backup'),
-            'disks' => ['local'],
+            'name' => '', //env('APP_NAME', 'laravel-backup'),
+            'disks' => ['backup'],
             'health_checks' => [
                 \Spatie\Backup\Tasks\Monitor\HealthChecks\MaximumAgeInDays::class => 1,
                 \Spatie\Backup\Tasks\Monitor\HealthChecks\MaximumStorageInMegabytes::class => 5000,

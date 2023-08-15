@@ -18,10 +18,13 @@
                         <a class="list-group-item list-group-item-action active" data-bs-toggle="list" href="#modalities" role="tab" @click="changeMenu(1)">
                             Modalidades
                         </a>
-                        <a class="list-group-item list-group-item-action" data-bs-toggle="list" href="#places" role="tab" @click="changeMenu(2)">
+                        <a class="list-group-item list-group-item-action" data-bs-toggle="list" href="#variables" role="tab" @click="changeMenu(2)">
+                            Variables
+                        </a>
+                        <a class="list-group-item list-group-item-action" data-bs-toggle="list" href="#places" role="tab" @click="changeMenu(3)">
                             Lugares de inscripción
                         </a>
-                        <a class="list-group-item list-group-item-action" data-bs-toggle="list" href="#requirements" role="tab" @click="changeMenu(3)">
+                        <a class="list-group-item list-group-item-action" data-bs-toggle="list" href="#requirements" role="tab" @click="changeMenu(4)">
                             Requisitos
                         </a>
                     </div>
@@ -33,11 +36,14 @@
                     <div class="tab-pane fade show active" id="modalities" role="tabpanel">
                         <convocatory-simulacrum-component :convocatory="convocatory" :simulacrum="simulacrum" @changeStateConfig="changeStateConfig" :stateConfig="stateConfig" v-if="menu == 1"> </convocatory-simulacrum-component>
                     </div>
+                    <div class="tab-pane fade" id="variables" role="tabpanel">
+                        <convocatory-simulacrum-variable-component :simulacrum_id="simulacrum.id" v-if="menu == 2 && stateConfig"> </convocatory-simulacrum-variable-component>
+                    </div>
                     <div class="tab-pane fade" id="places" role="tabpanel">
-                        <convocatory-simulacrum-place-component :simulacrum_id="simulacrum.id" v-if="menu == 2 && stateConfig"> </convocatory-simulacrum-place-component>
+                        <convocatory-simulacrum-place-component :simulacrum_id="simulacrum.id" v-if="menu == 3 && stateConfig"> </convocatory-simulacrum-place-component>
                     </div>
                     <div class="tab-pane fade" id="requirements" role="tabpanel">
-                        <convocatory-simulacrum-requirement-component :simulacrum_id="simulacrum.id" v-if="menu == 3 && stateConfig"> </convocatory-simulacrum-requirement-component>
+                        <convocatory-simulacrum-requirement-component :simulacrum_id="simulacrum.id" v-if="menu == 4 && stateConfig"> </convocatory-simulacrum-requirement-component>
                     </div>
                 </div>
             </div>
@@ -52,6 +58,7 @@ import { useLoading } from "vue-loading-overlay";
 import ConvocatorySimulacrumComponent from "./ConvocatorySimulacrumComponent.vue";
 import ConvocatorySimulacrumPlaceComponent from "./ConvocatorySimulacrumPlaceComponent.vue";
 import ConvocatorySimulacrumRequirementComponent from "./ConvocatorySimulacrumRequirementComponent.vue";
+import ConvocatorySimulacrumVariableComponent from "./ConvocatorySimulacrumVariableComponent.vue";
 
 export default {
     name: "ConvocatorySettingsComponent",
@@ -59,6 +66,7 @@ export default {
         ConvocatorySimulacrumComponent,
         ConvocatorySimulacrumPlaceComponent,
         ConvocatorySimulacrumRequirementComponent,
+        ConvocatorySimulacrumVariableComponent,
     },
     props: {
         convocatory: Object

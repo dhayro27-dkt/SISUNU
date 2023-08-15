@@ -3,6 +3,10 @@
         <i class="hamburger align-self-center"></i>
     </a>
 
+    <div style="line-height: 1.25; font-size: 13.5px; color: #0B5345;">
+        <strong>SISTEMA DE INSCRIPCIÓN Y EVALUACIÓN <br />DE POSTULANTES DE ADMISIÓN (SIEPA)</strong>
+    </div>
+
     <div class="navbar-collapse collapse">
         <ul class="navbar-nav navbar-align">
             {{-- <li class="nav-item dropdown">

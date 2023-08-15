@@ -13,7 +13,7 @@ class Simulacrum extends Model implements Auditable
     use HasFactory;
     use \OwenIt\Auditing\Auditable;
 
-    protected $fillable = ['description', 'exam_date', 'beneficiaries', 'amount', 'convocatory_id'];
+    protected $fillable = ['description', 'exam_date', 'beneficiaries', 'amount', 'evaluation_formula_id', 'convocatory_id'];
 
     protected $appends = ['state', 'amount_format'];
 
@@ -22,6 +22,11 @@ class Simulacrum extends Model implements Auditable
         return new Attribute(
             get: fn ($value, $attributes) => number_format($attributes['amount'], 2),
         );
+    }
+
+    public function evaluation_formula()
+    {
+        return $this->belongsTo(EvaluationFormula::class);
     }
 
     public function convocatory()

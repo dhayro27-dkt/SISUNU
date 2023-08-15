@@ -135,6 +135,17 @@
                                         {{ errors.exam_date[0] }}
                                     </div>
                                 </div>
+                                <div class="mb-3 col-md-12">
+                                    <label for="evaluation_formula_id" class="form-label">Formula de evaluación:</label>
+                                    <select class="form-select" v-model="simulacrum.evaluation_formula_id"  :class="{ 'is-invalid': errors.evaluation_formula_id }">
+                                        <option v-for="(ef, i) in evaluationFormulas" :value="ef.id" :key="i">
+                                            PTE = {{ ef.formula }} / (en caso de empate {{ ef.tie_variable ? ' utilizar ' + ef.tie_variable : 'ambos se benefician' }}).
+                                        </option>
+                                    </select>
+                                    <div class="invalid-feedback" v-if="errors.evaluation_formula_id">
+                                        {{ errors.evaluation_formula_id[0] }}
+                                    </div>
+                                </div>
                                 <div class="mb-3 col-md-6">
                                     <label for="beneficiaries" class="form-label">N° de beneficiarios</label>
                                     <input type="text" v-model="simulacrum.beneficiaries" class="form-control" id="beneficiaries" :class="{ 'is-invalid': errors.beneficiaries }"/>
@@ -185,6 +196,7 @@
             const simulacrum = ref({
                 id: null,
                 description: null,
+                evaluation_formula_id: null,
                 exam_date: null,
                 beneficiaries: null,
                 amount: null,
@@ -195,6 +207,7 @@
                 updated_at: null,
                 indice: null,
             });
+            const evaluationFormulas = ref([]);
             const query = ref("");
             const errors = ref({});
             const condition = ref(null);
@@ -208,8 +221,20 @@
 
             onMounted(() => {
                 getData();
+                getEvaluationFormulas();
                 thisModal = new Modal(simulacrumModal.value);
             });
+
+            const getEvaluationFormulas = () => {
+                axios
+                    .get("/registers/evaluation-formulas/get-data-enable")
+                    .then((response) => {
+                        evaluationFormulas.value = response.data;
+                    }).catch((error) => {
+                        console.log(error);
+                        notyfError();
+                    });
+            }
 
             const changeStateConfigFn = (s) => {
                 simulacrum_id.value = s.id;
@@ -254,6 +279,7 @@
                 if(c === 1){
                     simulacrum.value.id = data.id;
                     simulacrum.value.description = data.description;
+                    simulacrum.value.evaluation_formula_id = data.evaluation_formula_id;
                     simulacrum.value.beneficiaries = data.beneficiaries;
                     simulacrum.value.amount = data.amount;
                     simulacrum.value.exam_date = data.exam_date;
@@ -271,6 +297,7 @@
                 errors.value = {};
                 simulacrum.value.id = null;
                 simulacrum.value.description = null;
+                simulacrum.value.evaluation_formula_id = null;
                 simulacrum.value.beneficiaries = null;
                 simulacrum.value.amount = null;
                 simulacrum.value.exam_date = null;
@@ -370,6 +397,7 @@
             };
 
             return {
+                evaluationFormulas,
                 stateColor,
                 simulacrums,
                 simulacrum,
