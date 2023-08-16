@@ -25,20 +25,20 @@ class RoleController extends Controller
 
     public function getAllData()
     {
-        $roles = Role::with('permissions:name')->paginate();
+        $roles = Role::with('permissions:name')->where('name', '<>', 'superadmin')->paginate();
 
         return response()->json($roles, 200);
     }
 
     public function getDataEnable()
     {
-        $roles = Role::get();
+        $roles = Role::where('name', '<>', 'superadmin')->get();
         return response()->json($roles, 200);
     }
 
     public function search(Request $request)
     {
-        $roles = Role::where('description', 'LIKE', '%' . $request->description . '%')->paginate(5);
+        $roles = Role::where('name', '<>', 'superadmin')->where('description', 'LIKE', '%' . $request->description . '%')->paginate(5);
         return response()->json($roles, 200);
     }
 

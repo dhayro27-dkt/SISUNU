@@ -180,7 +180,7 @@
                                 <div class="mb-3 col-md-12">
                                     <div class="form-check form-switch">
 										<input class="form-check-input" type="checkbox" id="backup_notification" value="1" v-model="user.backup_notification">
-										<label class="form-check-label" for="backup_notification">Recibir correos de notificaciones de copias de seguridad del sistema</label>
+										<label class="form-check-label" for="backup_notification">Recibir correos de copia de seguridad del sistema</label>
 									</div>
                                 </div>
                                 <div class="mb-3 col-md-12" v-if="condition">

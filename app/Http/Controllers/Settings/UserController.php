@@ -11,6 +11,7 @@ use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Validator;
+use Spatie\Permission\Models\Permission;
 use Spatie\Permission\Models\Role;
 
 class UserController extends Controller
@@ -43,8 +44,14 @@ class UserController extends Controller
         $userId = $user->id;
 
         $permissions = Cache::rememberForever('user_role_permissions_' . $userId, function () use ($user) {
-            Log::info('Solicito a base de datos');
-            return $user->roles->load('permissions')->pluck('permissions')->flatten()->pluck('name')->unique();
+
+            if ($user->hasRole('superadmin')) {
+                $userPermissions = Permission::pluck('name')->flatten()->unique();
+            }else{
+                $userPermissions = $user->roles->load('permissions')->pluck('permissions')->flatten()->pluck('name')->unique();
+            }
+
+            return $userPermissions;
         });
 
         return response()->json($permissions);

@@ -250,6 +250,9 @@
                 </a>
             </li> --}}
 
+            @endrole
+            @role(['superadmin'])
+
             <li class="sidebar-header">
                 CONFIGURACIÓN
             </li>
