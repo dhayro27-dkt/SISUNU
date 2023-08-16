@@ -18,7 +18,7 @@ class SimulacrumEnrollmentResource extends JsonResource
     public function toArray(Request $request): array
     {
         $name = md5($this->person->document_number);
-        $tempFilePath = Storage::disk('local')->path('temp/' . $name . '.jpg');
+        $tempFilePath = Storage::disk('local')->path('temp/fotos/' . $name . '.jpg');
         
         if (File::exists($tempFilePath)) {
 

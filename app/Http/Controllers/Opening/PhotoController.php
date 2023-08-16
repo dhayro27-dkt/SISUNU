@@ -30,7 +30,7 @@ class PhotoController extends Controller
 
         $image = $request->file('file');
 
-        $route = Storage::disk('local')->path('temp');
+        $route = Storage::disk('local')->path('temp/fotos');
         if(!file_exists($route)) mkdir($route, 0777, true);
 
         $name = explode(".",$image->getClientOriginalName())[0];
@@ -67,7 +67,7 @@ class PhotoController extends Controller
     }
 
     public function showTemporary($name_img){
-        $directory = 'temp';
+        $directory = 'temp/fotos';
         $imagePath = $directory . '/' . $name_img . '.jpg';
         // return $imagePath;
         if (Storage::disk('local')->exists($imagePath)) {
@@ -82,7 +82,7 @@ class PhotoController extends Controller
     }
 
     public function removeTemporary($name_img){
-        $directory = 'temp';
+        $directory = 'temp/fotos';
         $imagePath = $directory . '/' . $name_img . '.jpg';
 
         if (Storage::disk('local')->exists($imagePath)) {
@@ -95,7 +95,7 @@ class PhotoController extends Controller
 
     public function getPhotoList()
     {
-        $directory = 'temp';
+        $directory = 'temp/fotos';
 
         $files = Storage::disk('local')->allFiles($directory);
 
@@ -107,9 +107,8 @@ class PhotoController extends Controller
 
         $imageUrls = [];
         foreach ($limitedFiles as $file) {
-            // return $file;
             $doc = explode('/', $file);
-            $doc = explode('.', $doc[1]);
+            $doc = explode('.', $doc[2]);
             $imageUrl = '/opening/photos/' . $doc[0] . '/show-temporary';
             $imageUrls[] = array(
                 'name' => $doc[0],

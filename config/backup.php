@@ -27,7 +27,6 @@ return [
                  * Directories used by the backup process will automatically be excluded.
                  */
                 'exclude' => [
-                    storage_path('app/backup-temp'),
                     storage_path('app/temp'),
                     storage_path('app/public'),
                     storage_path('app/.gitignore')
@@ -129,7 +128,7 @@ return [
         /*
          * The directory where the temporary files will be stored.
          */
-        'temporary_directory' => storage_path('app/backup-temp'),
+        'temporary_directory' => storage_path('app/temp/backup'),
 
         /*
          * The password to be used for archive encryption.
