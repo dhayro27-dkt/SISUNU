@@ -27,6 +27,7 @@ class User extends Authenticatable
         'username',
         'email',
         'password',
+        'backup_notification',
         'state'
     ];
 
@@ -55,6 +56,11 @@ class User extends Authenticatable
     protected $casts = [
         'email_verified_at' => 'datetime',
     ];
+
+    public static function getBackupUserEmails()
+    {
+        return self::where('state', 1)->where('backup_notification', 1)->pluck('email')->toArray();
+    }
 
     public function places()
     {

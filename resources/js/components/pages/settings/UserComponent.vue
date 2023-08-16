@@ -38,6 +38,7 @@
                                         <th>Correo electrónico</th>
                                         <th>Usuario</th>
                                         <th>Rol</th>
+                                        <th>Backup Notificación</th>
                                         <th>Estado</th>
                                         <th>Acciones</th>
                                     </tr>
@@ -54,6 +55,10 @@
                                         <td> {{ user.email }} </td>
                                         <td> {{ user.username }} </td>
                                         <td> {{ user.roles_list }} </td>
+                                        <td>
+                                            <span v-if="user.backup_notification">SI</span>
+                                            <span v-else>NO</span>
+                                        </td>
                                         <td>
                                             <span class="badge badge-success-light" v-if="user.state">ACTIVO</span>
                                             <span class="badge badge-danger-light" v-else>NO ACTIVO</span>
@@ -172,6 +177,12 @@
                                         {{ errors.state[0] }}
                                     </div>
                                 </div>
+                                <div class="mb-3 col-md-12">
+                                    <div class="form-check form-switch">
+										<input class="form-check-input" type="checkbox" id="backup_notification" value="1" v-model="user.backup_notification">
+										<label class="form-check-label" for="backup_notification">Recibir correos de notificaciones de copias de seguridad del sistema</label>
+									</div>
+                                </div>
                                 <div class="mb-3 col-md-12" v-if="condition">
                                     <div class="form-check form-switch">
 										<input class="form-check-input" type="checkbox" id="change_password" value="1" v-model="user.change_password">
@@ -238,6 +249,7 @@ export default {
             password: null,
             change_password: false,
             places: [],
+            backup_notification: false,
             state: 1,
             indice: null,
         });
@@ -312,6 +324,7 @@ export default {
                 user.value.role = data.roles[0].name;
                 user.value.username = data.username;
                 user.value.password = data.password;
+                user.value.backup_notification = data.backup_notification ? true : false;
                 user.value.state = data.state;
                 user.value.indice = i;
 
@@ -340,6 +353,7 @@ export default {
             user.value.role = null;
             user.value.username = null;
             user.value.password = null;
+            user.value.backup_notification = false;
             user.value.state = 1;
             user.value.indice = null;
             user.value.change_password = false;
