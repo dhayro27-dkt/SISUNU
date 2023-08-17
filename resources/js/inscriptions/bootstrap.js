@@ -1,5 +1,6 @@
 import "../../template/js/modules/notyf";
 import 'vue-loading-overlay/dist/vue-loading.css';
+import "../../template/js/modules/inputmask";
 
 import axios from 'axios';
 window.axios = axios;

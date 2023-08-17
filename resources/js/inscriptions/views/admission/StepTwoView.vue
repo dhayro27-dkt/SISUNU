@@ -129,7 +129,7 @@
                         </div>
                         <div class="mb-3 col-md-4">
                             <label for="email" class="form-label">Correo electrónico <span class="isrequired">*</span></label>
-                            <Field type="text" class="form-control" :class="{'is-invalid': errors.email}" v-model="data.email" name="email" id="email" placeholder="" />
+                            <Field type="text" class="form-control" :class="{'is-invalid': errors.email}" v-model="data.email" name="email" id="email" placeholder="" data-inputmask="'alias': 'email'"/>
                             <span class="invalid-feedback">{{ errors.email }}</span>
                         </div>
                         <div class="mb-3" :class="{ 'col-md-6': data.disabling_condition == 1, 'col-md-12': data.disabling_condition == 0}">
@@ -337,6 +337,7 @@ export default {
         onMounted(() => {
             thisModal = new Modal(birthplaceModal.value);
             data.value = store.state.data_steptwo;
+            Inputmask().mask(document.getElementById('email'));
             store.dispatch("getStepNow", 2);
             store.dispatch("getCountries");
             store.dispatch("getNationalities");
