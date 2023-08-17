@@ -4,6 +4,7 @@ use App\Http\Controllers\Inscription\Api\InscriptionController;
 use App\Http\Controllers\Inscription\Api\InscriptionSimulacrumController;
 use App\Http\Controllers\Opening\ConvocatoryModalityVacancyController;
 use App\Http\Controllers\Opening\ProcessController;
+use App\Http\Controllers\Queries\EnrollmentQueryController;
 use App\Http\Controllers\Registers\CareerController;
 use App\Http\Controllers\Registers\CountryController;
 use App\Http\Controllers\Registers\DisabilityController;
@@ -65,3 +66,5 @@ Route::get('/modality/vacancies/{cm_id}/getalldata', [ConvocatoryModalityVacancy
 Route::get('/questions/all-data-for-production', [QuestionController::class, 'getAllDataforProduction']);
 Route::get('/questions/{mode}/{inscription_type}/all-data-question-with-alternatives', [QuestionController::class, 'getAllQuestionWithAlternatives']);
 
+// CONSULTAS
+Route::post('/consulta/verify/enrollments', [EnrollmentQueryController::class, 'verifyEnrollments']);

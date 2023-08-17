@@ -1,6 +1,6 @@
 <template>
     <div>
-        <p><strong class="text-white">DATOS DE EDUCACIÓN</strong></p>
+        <p><strong class="text-intense-green">DATOS DE EDUCACIÓN</strong></p>
         <div class="card">
             <Form @submit="onSubmit" :validation-schema="schema" v-slot="{ errors }">
                 <div class="card-body">
@@ -147,7 +147,7 @@
         <div class="modal fade" id="schoolIdModal" tabindex="-1" aria-labelledby="schoolModalLabel" aria-hidden="true" data-bs-backdrop="static" data-bs-keyboard="false" ref="schoolModal">
             <div class="modal-dialog modal-lg">
                 <div class="modal-content">
-                    <div class="modal-header" style="background: #138D75; color: #fff;">
+                    <div class="modal-header" style="background: #2874A6; color: #fff;">
                         <h6 class="modal-title" id="schoolModalLabel">Colegios</h6>
                         <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                     </div>
@@ -155,45 +155,48 @@
                         <form @submit.prevent="searchSchool()">
                             <div class="row">
                                 <div class="col-m-12">
-                                    <p>Buscar por cualquiera de los siguientes campos:</p>
+                                    <label style="color: #154360;">Buscar por cualquiera de los siguientes campos:</label>
                                     <hr>
                                 </div>
-                                <div class="mb-3 col-md-4">
+                                <!-- <div class="mb-3 col-md-4">
                                     <input type="text" class="form-control" id="school_code" v-model="school.code" placeholder="Código modular" />
+                                </div> -->
+                                <div class="mb-3 col-md-6">
+                                    <label for="" class="mb-2" style="color: #154360;">Nombre del colegio</label>
+                                    <input type="text" class="form-control" id="school_name" v-model="school.name" placeholder="Ingresa parte del Nombre del colegio" />
                                 </div>
-                                <div class="mb-3 col-md-8">
-                                    <input type="text" class="form-control" id="school_name" v-model="school.name" placeholder="Nombre del colegio" />
-                                </div>
-                                <div class="mb-3 col-md-4">
+                                <div class="mb-3 col-md-3">
+                                    <label for="" class="mb-2" style="color: #154360;">Departamento</label>
                                     <select class="form-select" id="department_id" v-model="school.department_index" @change="getProvinces()">
                                         <option value="">ELIGE</option>
                                         <option v-for="(dep, i) in departments" :value="i" :key="i">{{dep.name}}</option>
                                     </select>
                                 </div>
-                                <div class="mb-3 col-md-4">
+                                <div class="mb-3 col-md-3">
+                                    <label for="" class="mb-2" style="color: #154360;">Provincia</label>
                                     <select class="form-select" id="province_id" v-model="school.province_index" @change="getDistricts()">
                                         <option value="">ELIGE</option>
                                         <option v-for="(province, j) in provinces.provinces" :value="j" :key="j">{{ province.name }}</option>
                                     </select>
                                 </div>
-                                <div class="col-md-4">
+                                <!-- <div class="col-md-4">
                                     <select class="form-select" id="district_id" v-model="school.district_id">
-                                        <option value="">ELIGE</option>
+                                        <option value="">DISTRITO</option>
                                         <option v-for="(district, k) in districts.districts" :value="district.id" :key="k">{{ district.name }}</option>
                                     </select>
-                                </div>
+                                </div> -->
                                 <div class="d-grid gap-2">
-                                    <button type="submit" class="btn bg-green mt-3"><i class="fas fa-search"></i> Buscar</button>
+                                    <button type="submit" class="btn bg-blue mt-3"><i class="fas fa-search"></i> Buscar</button>
                                 </div>
 
-                                <div class="mt-3 text-center" style="color: red" v-if="schools.length">
+                                <div class="mt-3 text-center" style="color: #154360" v-if="schools.length">
                                     Haga click en el colegio para seleccionar
                                 </div>
 
-                                <div class="table-responsive mt-4">
+                                <div class="table-responsive mt-4" v-if="schools.length">
                                     <table class="table table-bordered table-sm" style="vertical-align: middle; font-size: 15px">
                                         <thead>
-                                            <tr class="text-center" style="vertical-align: middle;">
+                                            <tr class="text-center table-primary" style="vertical-align: middle;">
                                                 <th>CÓDIGO MODULAR</th>
                                                 <th>NOMBRE DEL COLEGIO</th>
                                                 <th>NIVEL / MODALIDAD</th>
@@ -429,6 +432,20 @@ export default {
 </script>
 
 <style scoped>
+    .bg-blue{
+        background: #2E86C1;
+        color: #fff;
+    }
+
+    .bg-blue:hover{
+        background: #2874A6 !important;
+        color: #fff !important;
+    }
+
+    label{
+        color: #044839;
+    }
+
     fieldset{
         border: 1px solid #ccc;
         border-radius: 2px;
@@ -446,7 +463,7 @@ export default {
     }
 
     .bg-blue{
-        background: #17A589;
+        background: #2980B9;
         color: #fff;
     }
 
@@ -460,15 +477,17 @@ export default {
     }
 
     .card{
-        border: 2px solid #000;
+        border: 1px solid #73C6B6;
+        border-radius: 4px;
+        box-shadow: 2px 3px 20px 2px rgba(115, 198, 182, .4);
     }
 
     .card .card-header{
-        background: #000;
+        background: #73C6B6;
     }
 
     .select_school:hover{
-        background: #A3E4D7;
+        background: #EAF2F8;
         cursor: pointer;
     }
 </style>

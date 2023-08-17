@@ -1,6 +1,6 @@
 <template>
     <div>
-        <p><strong class="text-white">DATOS PERSONALES</strong></p>
+        <p><strong class="text-intense-green">DATOS PERSONALES</strong></p>
         <div class="card">
             <Form @submit="onSubmit" :validation-schema="schema" v-slot="{ errors }">
                 <div class="card-body">
@@ -562,6 +562,10 @@ export default {
 </style>
 
 <style scoped>
+
+    label{
+        color: #044839;
+    }
     .nav-link {
         color:#138D75;
         margin-right: 10px;
@@ -586,11 +590,13 @@ export default {
     }
 
     .card{
-        border: 2px solid #000;
+        border: 1px solid #73C6B6;
+        border-radius: 4px;
+        box-shadow: 2px 3px 20px 2px rgba(115, 198, 182, .4);
     }
 
     .card .card-header{
-        background: #000;
+        background: #73C6B6;
     }
 
     .birthplace{

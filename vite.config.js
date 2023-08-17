@@ -8,8 +8,10 @@ export default defineConfig({
             input: [
                 'resources/sass/app.scss',
                 'resources/sass/main.scss',
+                'resources/sass/main_query.scss',
                 'resources/js/app.js',
                 'resources/js/inscriptions/main.js',
+                'resources/js/queries/main_query.js',
             ],
             refresh: true,
         }),

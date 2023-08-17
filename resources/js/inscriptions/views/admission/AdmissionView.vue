@@ -1,10 +1,10 @@
 <template>
     <div class="row p-5">
-        <div class="col-md-6 col-lg-5 col-xl-4 mb-3 text-white">
+        <div class="col-md-6 col-lg-5 col-xl-4 mb-3 text-intense-green">
             <p><strong>PERFIL DEL POSTULANTE</strong></p>
             <div class="card">
                 <div class="card-body">
-                    <strong style="color: #000">Progreso de Inscripción</strong>
+                    <strong style="color: #044839">Progreso de Inscripción</strong>
                     <hr />
                     <div class="progreso mb-4">
                         <div class="progress">
@@ -12,7 +12,7 @@
                         </div>
                     </div>
                     <div class="d-none d-md-block">
-                        <strong style="color: #000">Pasos de Inscripción</strong>
+                        <strong style="color: #044839">Pasos de Inscripción</strong>
                         <ul class="list-group mt-3">
                             <li class="list-group-item d-flex justify-content-between align-items-center" v-for="(d, i) in data" :key="i"
                                 :class="{'d-none': (d.step != 1 && step == 1),
@@ -32,7 +32,7 @@
 
                         <div class="mt-3" v-if="step != 1">
                             <div class="close-inscription" @click="closeInscription()">
-                                <span> <i class="far fa-fw fa-times-circle"></i> <strong>Cancelar Inscripción</strong></span>
+                                <span> <i class="far fa-fw fa-times-circle"></i>Cancelar Inscripción</span>
                             </div>
                         </div>
                     </div>
@@ -123,7 +123,7 @@ export default {
 			  	showCancelButton: true,
                 cancelButtonColor: "#909497",
                 cancelButtonText: "Cancelar",
-                confirmButtonColor: "#17A589",
+                confirmButtonColor: "#E74C3C",
                 confirmButtonText: "Confirmar",
                 reverseButtons: true,
 	  		}).then((result) => {
@@ -152,11 +152,13 @@ export default {
     }
 
     .card{
-        border: 2px solid #000;
+        border: 1px solid #73C6B6;
+        border-radius: 4px;
+        box-shadow: 2px 3px 20px 2px rgba(115, 198, 182, .4);
     }
 
     .card .card-header{
-        background: #000;
+        background: #73C6B6;
     }
 
     .progreso .progress{
@@ -179,10 +181,17 @@ export default {
     }
 
     .close-inscription{
-        border: 1px solid #ccc;
+        border: 1px solid #EC7063;
         padding: 8px;
+        color: #fff;
         background: #E74C3C;
+        opacity: .9;
         text-align: center;
         cursor: pointer;
+    }
+
+    .close-inscription:hover{
+        opacity: 1;
+        background: #E74C3C;
     }
 </style>

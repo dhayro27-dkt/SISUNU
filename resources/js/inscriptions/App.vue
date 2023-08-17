@@ -10,10 +10,10 @@
                 <template v-if="opening.inactive">
                     <div class="vh-100 d-flex align-items-center text-center">
                         <div class="container">
-                            <h1 class="text-white">UNIVERSIDAD NACIONAL DE UCAYALI</h1>
-                            <h3 class="text-white">INSCRIPCIÓN {{ ruta_text }} DE POSTULANTES</h3>
+                            <h1 class="text-intense-green"><strong>UNIVERSIDAD NACIONAL DE UCAYALI</strong></h1>
+                            <h3 class="text-intense-green"><strong>INSCRIPCIÓN {{ ruta_text }} DE POSTULANTES</strong></h3>
                             <div class="d-flex justify-content-center">
-                                <div class="enrollment_finally" style="color: #B3B6B7; max-width: 700px;">
+                                <div class="enrollment_finally" style="color: #117A65; max-width: 700px;">
                                     <h4><strong>
                                         Las inscripciones son los días {{ opening.days }}. <br>Inician a las {{ opening.start_time }} y culminan a las {{ opening.end_time }}.
                                     </strong></h4>
@@ -40,7 +40,7 @@
                     <header class="d-flex justify-content-between align-items-center">
                         <div class="ms-3 p-2 d-flex align-items-center">
                             <img src="/img/logo-unu.png" width="50" height="60" class="d-inline-block align-top me-2" alt=""/>
-                            <h3 class="d-inline-block institute d-none d-md-block text-white">UNIVERSIDAD NACIONAL<br>DE UCAYALI</h3>
+                            <h3 class="d-inline-block institute d-none d-md-block text-white mt-2">UNIVERSIDAD NACIONAL<br>DE UCAYALI</h3>
                         </div>
                         <div class="convocatory me-3 me-md-0 text-white">
                             PROCESO DE ADMISIÓN {{ convocatory.process_name }} - {{ convocatory.convocatory_name }}
@@ -57,11 +57,11 @@
             <template v-else>
                 <div class="vh-100 d-flex align-items-center text-center">
                     <div class="container">
-                        <h1 class="text-white">UNIVERSIDAD NACIONAL DE UCAYALI</h1>
-                        <h3 class="text-white">INSCRIPCIÓN {{ ruta_text }} DE POSTULANTES</h3>
+                        <h1 class="text-intense-green"><strong>UNIVERSIDAD NACIONAL DE UCAYALI</strong></h1>
+                        <h3 class="text-intense-green"><strong>INSCRIPCIÓN {{ ruta_text }} DE POSTULANTES</strong></h3>
                         <div v-if="opening.finally">
                             <div class="enrollment_finally">
-                                <h4>LAS INSCRIPCIONES YA SE CERRARON</h4>
+                                <h4><strong>LAS INSCRIPCIONES YA SE CERRARON</strong></h4>
                             </div>
                         </div>
                         <div v-else>
@@ -177,12 +177,16 @@
     }
 
     body {
-        background: url('/img/fondos/fondo4.jpg') fixed no-repeat;
+        background: #E8F6F3;
         background-size: cover;
         /* background: #f2f2f2; */
         /* background: linear-gradient(rgba(28, 40, 51, 0.4), rgba(28, 40, 51, 0.4)), url('http://admission.test/img/fondo1.jfif') no-repeat fixed;
         background-size: cover; */
         /* #D1F2EB */
+    }
+
+    .text-intense-green{
+        color: #044839;
     }
 
     .bg-green{
@@ -239,7 +243,7 @@
 
     .enrollment_finally{
         color: #fff;
-        padding: 50px 0;
+        padding: 40px 0px 60px 0;
         /* margin: 20px 0; */
     }
 </style>

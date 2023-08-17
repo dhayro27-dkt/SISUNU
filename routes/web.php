@@ -28,6 +28,7 @@ use App\Http\Controllers\Payments\CollectionDetailController;
 use App\Http\Controllers\Payments\DepositController;
 use App\Http\Controllers\Payments\PaymentConceptController;
 use App\Http\Controllers\Payments\PaymentEntityController;
+use App\Http\Controllers\Queries\EnrollmentQueryController;
 use App\Http\Controllers\Registers\AlternativeController;
 use App\Http\Controllers\Registers\AreaController;
 use App\Http\Controllers\Registers\CareerController;
@@ -416,11 +417,12 @@ Route::group(['middleware' => ['auth']], function () {
 
     Route::get('/person/{dni}/getdata', [PersonController::class, 'getPersonByDni']);
     Route::post('/person/getdatabydni', [PersonController::class, 'getDataPersonByDni']);
-
 });
 
 /* ================ INSCRIPCIÓN =============== */
 Route::view('/inscription/{any?}', 'inscriptions.index')->where('any', '.*');
+/* ================= CONSULTAS ================ */
+Route::view('/consulta/{any?}', 'queries.index')->where('any', '.*');
 
 /* ============== FICHA DE INSCRIPCIÓN DEL POSTULANTE POR CODIGO QR ============ */
 Route::view('/report/enrollments/form/{code}', 'inscriptions.form');

@@ -92,7 +92,7 @@
                         <pagination
                             :pagination="pagination"
                             :offset="5"
-                            @paginate="query === '' ? getData() : search()"
+                            @paginate="searchData === '' ? getData() : search()"
                         ></pagination>
                     </div>
                 </div>
@@ -119,7 +119,7 @@ export default {
         const enrollments = ref([]);
         const tableContainer = ref(null);
 
-        const searchData = ref(null);
+        const searchData = ref('');
 
         const $loading = useLoading();
         const pagination = ref({
@@ -313,6 +313,7 @@ export default {
             searchData,
             tableContainer,
             handleClick,
+            getData,
             search,
             deleteEnrollment
         };

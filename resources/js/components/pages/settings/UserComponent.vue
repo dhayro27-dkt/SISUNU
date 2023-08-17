@@ -90,7 +90,7 @@
                                         </td>
                                     </tr>
                                     <tr v-if="users.length == 0">
-                                        <td colspan="8" class="text-center">No se encontró ningún registro...</td>
+                                        <td colspan="10" class="text-center">No se encontró ningún registro...</td>
                                     </tr>
                                 </tbody>
                             </table>

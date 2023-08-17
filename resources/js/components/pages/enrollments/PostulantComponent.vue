@@ -96,7 +96,7 @@
                         <pagination
                             :pagination="pagination"
                             :offset="5"
-                            @paginate="query === '' ? getData() : search()"
+                            @paginate="searchData === '' ? getData() : search()"
                         ></pagination>
                     </div>
                 </div>
