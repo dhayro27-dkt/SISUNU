@@ -48,7 +48,7 @@
 
         <!-- AGREGAR MAS -->
         <div class="col-md-6 mb-3 p-3">
-            <div class="card consulta h-100">
+            <div class="card consulta h-100" @click="nextInscription(4)">
                 <div class="card-header">
                     <h3 class="titulo text-center">
                         Consulta tu inscripción
@@ -114,7 +114,7 @@ export default {
             }else if(i == 3){
               router.push({ name: 'simulacrum-step-one', params: { mode: modeParam.value.mode, type: 'simulacrum' } });
             }else if(i == 4){
-
+              window.open('/consulta', '_blank');
             }
         }
 
