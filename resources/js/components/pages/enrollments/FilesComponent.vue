@@ -28,20 +28,24 @@
                     <div class="card-header pb-0">
                         <div class="row d-flex align-items-center">
                             <div class="col-md-12">
-                                <h5 class="card-title mb-0">Fichas faltantes</h5>
+                                <h5 class="card-title mb-0">Fichas faltantes: {{ total_enrollments }}</h5>
                             </div>
                         </div>
                     </div>
                     <div class="card-body">
                         <div class="table-responsive">
                             <table class="table table-hover table-bordered text-center">
-                                <thead>
-                                    <th>Código de Ficha</th>
-                                    <th>Ver Ficha</th>
+                                <thead style="vertical-align: middle;">
+                                    <tr>
+                                        <th>Código de Ficha</th>
+                                        <th>Usuario</th>
+                                        <th>Ver Ficha</th>
+                                    </tr>
                                 </thead>
                                 <tbody>
                                     <tr v-for="(e, i) in enrollments" :key="i">
                                         <td>{{ e.id }}</td>
+                                        <td>{{ truncateText(e.deposits[0].user.fullname, 20) }}</td>
                                         <td>
                                             <a :href="'/enrollments/forms/'+e.code" target="_blank">
                                                 <i class="fas fa-file-pdf" style="color: #DE3C21;"></i>
@@ -80,6 +84,7 @@ export default {
         const $loading = useLoading();
         const errors = ref({});
         const enrollments = ref([]);
+        const total_enrollments = ref(null);
 
         onMounted(() => {
             getData();
@@ -113,6 +118,18 @@ export default {
                 }
             });
         });
+
+        const truncateText = (text, maxLength) => {
+            if (text.length > maxLength) {
+                let newText = capitalizeWords(text);
+                return newText.substring(0, maxLength) + '...';
+            }
+            return text;
+        }
+
+        function capitalizeWords(text) {
+            return text.toLowerCase().replace(/(^|\s)\S/g, firstChar => firstChar.toUpperCase());
+        }
 
         const loading = (fullpage, container = null) => {
             return $loading.show({
@@ -150,7 +167,8 @@ export default {
             const loader = loading(false, tableContainer.value);
             axios.get('/enrollments/forms/get-missing-file')
                 .then((response) => {
-                    enrollments.value = response.data.data;
+                    enrollments.value = response.data.enrollments.data;
+                    total_enrollments.value = response.data.total;
                     loader.hide();
                 }).catch((error) => {
                     console.log(error);
@@ -161,10 +179,12 @@ export default {
 
         return {
             enrollments,
+            total_enrollments,
             tableContainer,
             dropzoneRef,
             imageData,
             uploadStatus,
+            truncateText,
         };
     },
 };

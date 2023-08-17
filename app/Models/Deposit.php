@@ -44,6 +44,10 @@ class Deposit extends Model implements Auditable
         return $this->belongsTo(PaymentConcept::class);
     }
 
+    public function user(){
+        return $this->belongsTo(User::class);
+    }
+
     public function enrollments()
     {
         return $this->belongsToMany(Deposit::class, 'deposit_enrollment')

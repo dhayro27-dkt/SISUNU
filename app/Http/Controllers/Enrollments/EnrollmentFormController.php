@@ -7,6 +7,7 @@ use App\Models\Enrollment;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Elibyy\TCPDF\Facades\TCPDF;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\Validator;
@@ -21,11 +22,46 @@ class EnrollmentFormController extends Controller
     }
 
     public function getMissingFile(){
-      $enrollments = Enrollment::select('id', 'code')->where(function ($query) {
-          $query->where('file', '')
-                ->orWhereNull('file');
-      })->paginate();
-      return response()->json($enrollments, 200);
+      
+      $user = Auth::user();
+
+      $total_enrollments = 0;
+
+      if($user->hasAnyRole(['admin', 'superadmin'])){
+        $enrollments = Enrollment::with(['deposits', 'deposits.user'])
+                                    ->select('id', 'code')
+                                    ->where(function ($query) {
+                                        $query->where('file', '')
+                                              ->orWhereNull('file');
+                                    })
+                                    ->paginate();
+
+        $total_enrollments = Enrollment::where(function ($query) {
+                                        $query->where('file', '')
+                                              ->orWhereNull('file');
+                                    })
+                                    ->count();
+                                    
+        return response()->json(['enrollments' => $enrollments, 'total' => $total_enrollments], 200);
+      }else{
+        $enrollments = Enrollment::with(['deposits', 'deposits.user'])
+                                    ->select('id', 'code')
+                                    ->whereRelation('deposits', 'user_id', auth()->id())
+                                    ->where(function ($query) {
+                                        $query->where('file', '')
+                                              ->orWhereNull('file');
+                                    })
+                                    ->paginate();
+
+        $total_enrollments = Enrollment::whereRelation('deposits', 'user_id', auth()->id())
+                                    ->where(function ($query) {
+                                        $query->where('file', '')
+                                              ->orWhereNull('file');
+                                    })
+                                    ->count();
+
+        return response()->json(['enrollments' => $enrollments, 'total' => $total_enrollments], 200);
+      }
     }
 
     public function upload(Request $request)
