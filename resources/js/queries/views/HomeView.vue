@@ -107,7 +107,7 @@ export default {
                   document_number: query.value.document_number,
               };
               store.dispatch('getEnrollments', data);
-              router.push({ name: 'inscription'});
+              router.push({ name: 'admission'});
             }else{
               btnLoading.value = false;
               Swal.fire({

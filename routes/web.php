@@ -407,6 +407,8 @@ Route::group(['middleware' => ['auth']], function () {
     Route::get('/reports/estatistics/{convocatory_id}/total-participants-by-month', [EstatisticsController::class, 'participantsByMonth']);
     Route::get('/reports/estatistics/{convocatory_id}/{type}/total-participants-deposits-by-exam-places', [EstatisticsController::class, 'participantDepositsByExamPlaces']);
     
+    Route::get('/queries/messages', [EnrollmentQueryController::class, 'index']);
+
     /* ================ EVALUACIÓN ================ */
     // =========== ADMISIÓN =========
     //------- EXAMEN -------

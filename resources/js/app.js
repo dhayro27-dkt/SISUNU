@@ -62,6 +62,8 @@ import EnrollmentParticipantComponent from "./components/pages/simulacrum_enroll
 // import EnrollmentPhotosComponent from "./components/pages/enrollments/PhotosComponent.vue";
 // import EnrollmentFilesComponent from "./components/pages/enrollments/FilesComponent.vue";
 
+import EnrollmentQueryMessageComponent from './components/pages/queries/MessageComponent.vue'
+
 import SettingProfileComponent from "./components/pages/settings/ProfileComponent.vue";
 import SettingUserComponent from "./components/pages/settings/UserComponent.vue";
 import SettingRoleComponent from "./components/pages/settings/RoleComponent.vue";
@@ -167,6 +169,8 @@ app.component('enrollments-photos', EnrollmentPhotosComponent);
 app.component('enrollments-files', EnrollmentFilesComponent);
 
 app.component('simulacrum-enrollments-participants', EnrollmentParticipantComponent);
+
+app.component('enrollments-queries-messages', EnrollmentQueryMessageComponent);
 
 app.component('settings-profile', SettingProfileComponent);
 app.component('settings-users', SettingUserComponent);

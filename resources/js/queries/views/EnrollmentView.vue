@@ -4,58 +4,83 @@
           <p style="color: #044839"><strong>PERFIL DEL POSTULANTE</strong></p>
           <div class="card">
               <div class="card-body">
-                <div class="text-center">
-                  <img data-v-e0a07c16="" class="img-fluid rounded-circle mb-2" width="128" height="128" src="/opening/photos/14960/show" alt="DNI">
-                </div>
-                <div class="text-center" style="font-size: 14px;">
-                  <strong style="color: #044839">JOSE LUIS POLO QUISPE</strong><br />
-                  <strong style="color: #044839">DNI N° 745000488</strong>
-                </div>
-                  <hr />
-                  <div class="d-none d-md-block">
-                      <div class="mb-2" style="color: #044839">
-                        <!-- <strong>Proceso de Inscripción</strong> -->
-                      </div>
-                      
-                      <div class="list-group-process-enrollments enrollments-active">
-                        <div class="title-enrollments">
-                          <strong>Admisión</strong>
-                        </div>
-                        <div class="progreso">
-                          <div class="progress">
-                              <div class="progress-bar barra-de-progreso" role="progressbar" :style="{ 'width': '50%', 'background': '#138D75' }" aria-valuemin="0" aria-valuemax="100">{{ '50%' }}</div>
-                          </div>
-                        </div>
-                      </div>
-
-                      <div class="list-group-process-enrollments">
-                        <div class="title-enrollments">
-                          <strong>Cepreunu</strong>
-                        </div>
-                        <div class="progreso">
-                          <div class="progress">
-                              <div class="progress-bar barra-de-progreso" role="progressbar" :style="{ 'width': '75%', 'background': '#138D75' }" aria-valuemin="0" aria-valuemax="100">{{ '75%' }}</div>
-                          </div>
-                        </div>
-                      </div>
-
-                      <div class="list-group-process-enrollments">
-                        <div class="title-enrollments">
-                          <strong>Simulacro</strong>
-                        </div>
-                        <div class="progreso">
-                          <div class="progress">
-                              <div class="progress-bar barra-de-progreso" role="progressbar" :style="{ 'width': '100%', 'background': '#138D75' }" aria-valuemin="0" aria-valuemax="100">{{ '100%' }}</div>
-                          </div>
-                        </div>
-                      </div>
-
-                      <div class="mt-3" v-if="step != 1">
-                          <div class="new-query" @click="newQueryEnrollment()">
-                              <span> <i class="fas fa-arrow-circle-left"></i> Nueva consulta</span>
-                          </div>
-                      </div>
+                <div class="row">
+                  <div class="col-md-12">
+                    <div class="text-center">
+                      <img data-v-e0a07c16="" class="img-fluid rounded-circle mb-2" width="128" height="128" src="/opening/photos/14960/show" alt="DNI">
+                    </div>
+                    <div class="text-center" style="font-size: 14px;">
+                      <strong style="color: #044839">ESTRADA LOPEZ, VICTOR DANIEL</strong><br />
+                      <strong style="color: #044839">DNI N° 60854691</strong>
+                    </div>
+                    <hr />
                   </div>
+                  <div class="col-md-12 d-block d-md-none">
+                    <div class="row">
+                        <div class="col text-center">
+                          <div class="progress-enrollments enrollments-active">
+                            Admisión
+                          </div>
+                        </div>
+                        <div class="col text-center d-none">
+                          <div class="progress-enrollments">
+                            Cepreunu
+                          </div>
+                        </div>
+                        <div class="col text-center d-none">
+                          <div class="progress-enrollments">
+                            Simulacro
+                          </div>
+                        </div>
+                    </div>
+                  </div>
+                  <div class="col-md-12">
+                    <div class="d-none d-md-block">
+                        <div class="mb-2" style="color: #044839">
+                          <!-- <strong>Proceso de Inscripción</strong> -->
+                        </div>
+                        
+                        <div class="list-group-process-enrollments enrollments-active">
+                          <div class="title-enrollments">
+                            <strong>Admisión</strong>
+                          </div>
+                          <div class="progreso">
+                            <div class="progress">
+                                <div class="progress-bar barra-de-progreso" role="progressbar" :style="{ 'width': '100%', 'background': '#138D75' }" aria-valuemin="0" aria-valuemax="100">{{ '100%' }}</div>
+                            </div>
+                          </div>
+                        </div>
+
+                        <div class="list-group-process-enrollments d-none">
+                          <div class="title-enrollments">
+                            <strong>Cepreunu</strong>
+                          </div>
+                          <div class="progreso">
+                            <div class="progress">
+                                <div class="progress-bar barra-de-progreso" role="progressbar" :style="{ 'width': '75%', 'background': '#138D75' }" aria-valuemin="0" aria-valuemax="100">{{ '75%' }}</div>
+                            </div>
+                          </div>
+                        </div>
+
+                        <div class="list-group-process-enrollments d-none">
+                          <div class="title-enrollments">
+                            <strong>Simulacro</strong>
+                          </div>
+                          <div class="progreso">
+                            <div class="progress">
+                                <div class="progress-bar barra-de-progreso" role="progressbar" :style="{ 'width': '100%', 'background': '#138D75' }" aria-valuemin="0" aria-valuemax="100">{{ '100%' }}</div>
+                            </div>
+                          </div>
+                        </div>
+
+                        <div class="mt-3" v-if="step != 1">
+                            <div class="new-query" @click="newQueryEnrollment()">
+                                <span> <i class="fas fa-arrow-circle-left"></i> Nueva consulta</span>
+                            </div>
+                        </div>
+                    </div>
+                  </div>
+                </div>
               </div>
           </div>
       </div>
@@ -133,7 +158,18 @@ export default {
 </script>
 
 <style scoped>
+  .progress-enrollments{
+    padding: 4px;
+    border: 1px solid #E8F6F3;
+    margin-bottom: 3px;
+    border-radius: 3px;
+    cursor: pointer;
+  }
 
+  .progress-enrollments:hover{
+    opacity: .8;
+    cursor: pointer;
+  }
   .list-group-process-enrollments{
     padding: 10px;
     border: 1px solid #A2D9CE;
