@@ -47,7 +47,7 @@ import { ref, onMounted } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import { Form, Field } from 'vee-validate';
 import * as yup from 'yup';
-// import { useStore } from "vuex";
+import { useStore } from "vuex";
 
 export default {
     name: 'HomeView',
@@ -56,6 +56,9 @@ export default {
         Field
     },
     setup(){
+      const store = useStore();
+      const router = useRouter();
+
       const document_types = ref([]);
       const query = ref({
         document_type_id: '',
@@ -97,21 +100,14 @@ export default {
         axios.post("/api/consulta/verify/enrollments", query.value)
           .then((response) => {
             if(response.data.state){
-              Swal.fire({
-                icon: 'warning',
-                title: 'Postulante registrado!',
-                text: 'En estos momentos nos encontramos en mantenimiento, por favor vuelva a consultar en otro momento!',
-                confirmButtonColor: '#138D75',
-                confirmButtonText: 'Cerrar'
-              });
               btnLoading.value = false;
-              // let data = {
-              //     enrollments: response.data.enrollments,
-              //     document_type_id: query.value.document_type_id,
-              //     document_type_number: query.value.document_number,
-              // };
-              // store.dispatch('getNextStatusEnrollments', data);
-              // router.push({ name: 'consulta-postulant'});
+              let data = {
+                  enrollments: response.data.enrollments,
+                  document_type_id: query.value.document_type_id,
+                  document_number: query.value.document_number,
+              };
+              store.dispatch('getEnrollments', data);
+              router.push({ name: 'inscription'});
             }else{
               btnLoading.value = false;
               Swal.fire({
@@ -139,6 +135,12 @@ export default {
     }
 }
 </script>
+
+<style>
+  .text-intense-green{
+    color: #044839;
+  }
+</style>
 
 <style scoped>
 

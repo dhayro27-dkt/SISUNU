@@ -28,7 +28,7 @@ class EnrollmentQueryController extends Controller
         $cepreunu = $this->verifyEnrollmentCepreunu($request, $convocatory);
         $simulacrum = $this->verifyEnrollmentSimulacrum($request, $convocatory);
 
-        if($admission) {
+        if($admission || $cepreunu || $simulacrum) {
             $enrollments = [
                 'admission' => $admission,
                 'cepreunu' => $cepreunu,
