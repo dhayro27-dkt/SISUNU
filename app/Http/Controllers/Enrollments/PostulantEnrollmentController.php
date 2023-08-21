@@ -42,10 +42,39 @@ class PostulantEnrollmentController extends Controller
     {
         $process_id = $request->process_id;
         $search = $request->data;
+        $exam_place_id = $request->exam_place_id;
 
         $user = Auth::user();
-
-        if($user->hasAnyRole(['admin', 'superadmin'])){
+        if($user->hasAnyRole(['superadmin'])){
+            $inscriptions = Enrollment::with('person',
+                                            'payment_type',
+                                            'other_modality',
+                                            'convocatory_modality.convocatory',
+                                            'convocatory_modality.modality',
+                                            'convocatory_modality_vacancy',
+                                            'convocatory_modality_vacancy.headquarter',
+                                            'convocatory_modality_vacancy.career',
+                                            'convocatory_modality_vacancy',
+                                            'convocatory_modality_place',
+                                            'convocatory_modality_place.place',
+                                            'convocatory_modality_place.exam_place',
+                                            'deposits',
+                                            'requirements'
+                                        )
+                                        ->whereRelation('convocatory_modality.convocatory.process', 'id', $process_id)
+                                        ->whereHas('convocatory_modality_place', function ($query) use ($exam_place_id) {
+                                            $query->where('exam_place_id', 'LIKE', "%{$exam_place_id}%");
+                                        })
+                                        ->where(function ($query) use ($search, $exam_place_id) {
+                                            $query->where('id', 'LIKE', "%{$search}%")
+                                            ->orWhereHas('person', function ($query) use ($search) {
+                                                $query->where('document_number', 'LIKE', "%{$search}%")
+                                                    ->orWhere(DB::raw("CONCAT(first_surname, ' ', second_surname, ' ', name)"), 'LIKE', "%{$search}%");
+                                            });
+                                        })
+                                        ->orderBy('id', 'desc')
+                                        ->paginate();
+        }else if($user->hasAnyRole(['admin'])){
             $inscriptions = Enrollment::with('person',
                                             'payment_type',
                                             'other_modality',

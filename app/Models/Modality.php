@@ -27,6 +27,11 @@ class Modality extends Model implements Auditable
         );
     }
 
+    public function modality_enrollment_message()
+    {
+        return $this->hasMany(ModalityEnrollmentMessage::class);
+    }
+
     public function convocatory_modalities()
     {
         return $this->hasMany(ConvocatoryModality::class);

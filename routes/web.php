@@ -257,6 +257,7 @@ Route::group(['middleware' => ['auth']], function () {
     Route::delete('/opening/processes/{process}/vacancies', [ProcessVacancyController::class, 'destroy']);
 
     Route::get('/opening/convocatories/getDataEnable', [ConvocatoryController::class, 'getDataEnable']);
+    Route::get('/opening/convocatories/getDataExamPlaces', [ConvocatoryController::class, 'getDataExamPlaces']);
     Route::get('/opening/convocatories/{id}/settings', [ConvocatoryController::class, 'settings'])->name('convocatory.settings');
     Route::get('/opening/convocatories/{id}/simulacrums', [ConvocatoryController::class, 'simulacrums'])->name('convocatory.simulacrums');
     Route::get('/opening/convocatories/{convocatory}/pdf/{type}', [ConvocatoryController::class, 'getPdf'])->name('convocatory.pdf');
@@ -401,13 +402,15 @@ Route::group(['middleware' => ['auth']], function () {
 
     Route::get('/reports/estatistics/{convocatory_id}/total-postulants-by-modalities', [EstatisticsController::class, 'postulantsByModalities']);
     Route::get('/reports/estatistics/{convocatory_id}/total-postulants-by-month', [EstatisticsController::class, 'postulantsByMonth']);
+    Route::get('/reports/estatistics/{convocatory_id}/total-postulants-by-exam-places', [EstatisticsController::class, 'postulantsByExamPlace']);
     Route::get('/reports/estatistics/{convocatory_id}/{type}/total-postulants-by-payment-types', [EstatisticsController::class, 'postulantsByPaymentTypes']);
 
     Route::get('/reports/estatistics/{convocatory_id}/total-participants-by-exam-places', [EstatisticsController::class, 'participantsByExamPlaces']);
     Route::get('/reports/estatistics/{convocatory_id}/total-participants-by-month', [EstatisticsController::class, 'participantsByMonth']);
     Route::get('/reports/estatistics/{convocatory_id}/{type}/total-participants-deposits-by-exam-places', [EstatisticsController::class, 'participantDepositsByExamPlaces']);
     
-    Route::get('/queries/messages', [EnrollmentQueryController::class, 'index']);
+    Route::get('/opening/message/{modality_id}/modalities/{type}', [EnrollmentQueryController::class, 'getData']);
+    Route::post('/opening/message/modalities/enrollments', [EnrollmentQueryController::class, 'store']);
 
     /* ================ EVALUACIÓN ================ */
     // =========== ADMISIÓN =========

@@ -165,7 +165,11 @@
 import { ref, onMounted } from "vue";
 import { useLoading } from "vue-loading-overlay";
 import { Modal } from "bootstrap";
-import ClassicEditor from '@ckeditor/ckeditor5-build-classic';
+import { ClassicEditor } from '@ckeditor/ckeditor5-editor-classic';
+
+import { Essentials } from '@ckeditor/ckeditor5-essentials';
+import { Bold, Italic } from '@ckeditor/ckeditor5-basic-styles';
+import { Paragraph } from '@ckeditor/ckeditor5-paragraph';
 
 export default {
     name: "EvaluationFormulaComponent",
@@ -198,7 +202,21 @@ export default {
 
         const editor = ref(ClassicEditor);
         const editorConfig = ref({
-            // The configuration of the editor.
+            plugins: [
+                Essentials,
+                Bold,
+                Italic,
+                Paragraph,
+            ],
+
+            toolbar: {
+                items: [
+                    'undo',
+                    'redo',
+                    'bold',
+                    'italic',
+                ]
+            }
         });
         
         let thisModal = null;

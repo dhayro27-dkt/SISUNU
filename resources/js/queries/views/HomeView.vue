@@ -101,12 +101,7 @@ export default {
           .then((response) => {
             if(response.data.state){
               btnLoading.value = false;
-              let data = {
-                  enrollments: response.data.enrollments,
-                  document_type_id: query.value.document_type_id,
-                  document_number: query.value.document_number,
-              };
-              store.dispatch('getEnrollments', data);
+              store.dispatch('getEnrollments', response.data.enrollments);
               router.push({ name: 'admission'});
             }else{
               btnLoading.value = false;

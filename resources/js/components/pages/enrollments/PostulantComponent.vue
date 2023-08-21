@@ -15,8 +15,14 @@
                                 <h5 class="card-title mb-0">Postulantes</h5>
                             </div>
                             <div class="col-md-6 mt-3 mt-md-0">
-                                <div class="card-actions d-flex justify-content-between align-items-center" v-if="userPermissions.includes('search_postulants')">
-                                    <div class="input-group">
+                                <div class="card-actions d-flex justify-content-between align-items-center" v-if="userPermissions.includes('filter_enrollments_exam_place') || userPermissions.includes('search_postulants')">
+                                    <div class="d-inline-block me-3" v-if="userPermissions.includes('filter_enrollments_exam_place')">
+                                        <select name="exam_place" id="exam_place" v-model="search_exam_place_id" class="form-select" @change="search()">
+                                            <option value="">ELIGE</option>
+                                            <option v-for="(e,i) in exam_places" :value="e.id">{{ e.name }}</option>
+                                        </select>
+                                    </div>
+                                    <div class="input-group" v-if="userPermissions.includes('search_postulants')">
                                         <input type="text" class="form-control" placeholder="Buscar por Doc. Ident. o Nombres completos" v-model="searchData" @keyup.enter="search()">
                                         <button class="btn btn-primary" type="button" @click="search()">BUSCAR</button>
                                     </div>
@@ -121,9 +127,11 @@ export default {
         const { fetchUserPermissions } = usePermissions();
 
         const enrollments = ref([]);
+        const exam_places = ref([]);
         const tableContainer = ref(null);
 
         const searchData = ref(null);
+        const search_exam_place_id = ref("");
 
         const $loading = useLoading();
         const pagination = ref({
@@ -139,6 +147,7 @@ export default {
 
         onMounted(async () => {
             userPermissions.value = await fetchUserPermissions();
+            getDataExamPlaces();
             getData();
             thisModal = new Modal(tableContainer.value);
         });
@@ -221,6 +230,16 @@ export default {
 
             pagination.value = data;
         };
+
+        const getDataExamPlaces = () => {
+            axios.get("/opening/convocatories/getDataExamPlaces")
+                .then((response) => {
+                    exam_places.value = response.data.exam_places;
+                }).catch((error) => {
+                    console.log(error);
+                    notyfError();
+                });
+        };
         
         const getData = () => {
             const loader = loading(false, tableContainer.value);
@@ -243,7 +262,7 @@ export default {
         const search = () => {
             const loader = loading(false, tableContainer.value);
             axios.post("/enrollments/postulants/searchdata?page=" + pagination.value.current_page, 
-                        {process_id: props.process.id, data: searchData.value}
+                        {process_id: props.process.id, data: searchData.value, exam_place_id: search_exam_place_id.value}
                 )
                 .then((response) => {
                     enrollments.value = response.data.data;
@@ -313,6 +332,8 @@ export default {
         return {
             userPermissions,
             enrollments,
+            exam_places,
+            search_exam_place_id,
             pagination,
             searchData,
             tableContainer,

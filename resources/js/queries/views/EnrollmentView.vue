@@ -7,11 +7,11 @@
                 <div class="row">
                   <div class="col-md-12">
                     <div class="text-center">
-                      <img data-v-e0a07c16="" class="img-fluid rounded-circle mb-2" width="128" height="128" src="/opening/photos/14960/show" alt="DNI">
+                      <img data-v-e0a07c16="" class="img-fluid rounded-circle mb-2" width="140" :src="person.photo" alt="DNI">
                     </div>
                     <div class="text-center" style="font-size: 14px;">
-                      <strong style="color: #044839">ESTRADA LOPEZ, VICTOR DANIEL</strong><br />
-                      <strong style="color: #044839">DNI N° 60854691</strong>
+                      <strong style="color: #044839">{{ person.fullname }}</strong><br />
+                      <strong style="color: #044839">{{ person.document_type }} N° {{ person.document_number }}</strong>
                     </div>
                     <hr />
                   </div>
@@ -46,7 +46,7 @@
                           </div>
                           <div class="progreso">
                             <div class="progress">
-                                <div class="progress-bar barra-de-progreso" role="progressbar" :style="{ 'width': '100%', 'background': '#138D75' }" aria-valuemin="0" aria-valuemax="100">{{ '100%' }}</div>
+                                <div class="progress-bar barra-de-progreso" role="progressbar" :style="{ 'width': admission.percentage, 'background': '#138D75' }" aria-valuemin="0" aria-valuemax="100">{{ admission.percentage }}</div>
                             </div>
                           </div>
                         </div>
@@ -109,26 +109,9 @@ export default {
       });
 
       const step = computed(() => store.state.step);
-      const percentage = computed(() => store.state.percentage);
+      const person = computed(() => store.state.person);
+      const admission = computed(() => store.state.admission);
       const step_now = computed(() => store.state.step_now);
-
-      const data = ref([
-          {
-              step: 1,
-              description: 'Admisión',
-              route_name:''
-          },
-          {
-              step: 2,
-              description: 'Cepreunu',
-              route_name:'admission-step-two'
-          },
-          {
-              step: 3,
-              description: 'Simulacro',
-              route_name:'admission-step-three'
-          }
-      ]);
 
       const nextStep = (d) => {
           if(d.step <= step.value){
@@ -146,10 +129,10 @@ export default {
       };
 
       return {
+          admission,
+          person,
           step,
           step_now,
-          percentage,
-          data,
           nextStep,
           newQueryEnrollment,
       };

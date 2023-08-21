@@ -31,6 +31,10 @@ class ConvocatoryModalityPlace extends Model implements Auditable
         return $this->belongsTo(Place::class, 'exam_place_id')->select('id', 'name');
     }
 
+    public function enrollments(){
+        return $this->hasMany(Enrollment::class);
+    }
+
     protected $casts = [
         'state_inscription' => CheckStateModalityPlaceInscription::class,
         'state_time_inscription' => CheckStateTimeInscription::class,

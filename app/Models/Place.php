@@ -29,6 +29,10 @@ class Place extends Model implements Auditable
         );
     }
 
+    public function convocatory_modality_places(){
+        return $this->hasMany(ConvocatoryModalityPlace::class, 'exam_place_id');
+    }
+
     public function simulacrum_places(): HasMany
     {
         return $this->hasMany(SimulacrumPlace::class, 'exam_place_id');

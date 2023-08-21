@@ -5,9 +5,10 @@ const defaultState = () => {
     return {
         loading: false,
         auth: null,
-        enrollments: {},
-        document_type_id: null,
-        document_number: null,
+        admission: {},
+        cepreunu: {},
+        simulacrum: {},
+        person: {},
     };
 };
 
@@ -23,9 +24,10 @@ export default createStore({
             state.loading = payload;
         },
         setEnrollments(state, payload){
-            state.enrollments = payload.enrollments;
-            state.document_type_id = payload.document_type_id;
-            state.document_number = payload.document_number;
+            state.admission = payload.admission;
+            state.cepreunu = payload.cepreunu;
+            state.simulacrum = payload.simulacrum;
+            state.person = payload.person;
             state.auth = true;
         },
     },

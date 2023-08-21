@@ -4,18 +4,12 @@
         <div class="card">
             <div class="card-body">
                 <div class="row">
-                    <div class="col-md-12 px-4 py-2" style="text-align: justify; color: #0B5345;">
-                        <p>Estimado postulante <strong>Jose Luis Polo Quispe</strong>,</p>
-
-                        <p>Nos es grato comunicarle que su proceso de inscripción para la carrera profesional de 
-                        <strong>Ingeniería de Sistemas</strong> en la <strong>Sede Central</strong> de la Universidad Nacional de Ucayali ha concluido exitosamente.
-                        Con este paso, usted ha sido confirmado para participar en la modalidad de admisión <strong>Examen Ordinario</strong> programado en 
-                        <strong>Pucallpa</strong> para el <strong>26 de agosto de 2023</strong>.</p>
+                    <div class="col-md-12 px-4 py-2" style="text-align: justify; color: #0B5345;" v-html="admission.presentation">
                     </div>
 
                     <div class="col-md-12 px-4 py-3">
                         <div class="row text-center">
-                            <div class="col document_icon mb-3" @click="showEnrollmentForm(1)">
+                            <div class="col document_icon mb-3" @click="showEnrollmentForm(admission.path_enrollment_form, 1)" v-if="admission.enrollment_form">
                                 <div class="mb-2">
                                     <img src="/img/ficha_unu.png" width="90" alt="">
                                 </div>
@@ -23,7 +17,7 @@
                                     Ficha de <br>Inscripción
                                 </div>
                             </div>
-                            <div class="col document_icon mb-3 d-none" @click="showEnrollmentForm(2)">
+                            <div class="col document_icon mb-3" @click="showEnrollmentForm(admission.path_prospect, 0)" v-if="admission.prospect">
                                 <div class="mb-2">
                                     <img src="/img/prospecto_unu.png" width="90" alt="">
                                 </div>
@@ -34,16 +28,25 @@
                         </div>
                     </div>
 
-                    <div class="col-md-12 px-4 py-2" style="text-align: justify; color: #0B5345;">
-                        <p>Le informamos que este canal será el medio principal a través del cual se 
-                        proporcionará toda la comunicación referente a su examen y proceso de admisión. 
-                        Le recomendamos mantenerse atento y revisar regularmente sus mensajes aquí. </p>
-
-                        <p>Le agradecemos por elegir nuestra prestigiosa universidad para continuar su educación superior 
-                        y le extendemos nuestros mejores deseos en este proceso de admisión.</p>
+                    <div class="col-md-12 px-4 py-2" style="text-align: justify; color: #0B5345;" v-html="admission.closing">
 
                     </div>
                 </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- SHOW PDF -->
+    <div class="modal fade" id="pdfIdModal" tabindex="-1" aria-labelledby="pdfModalLabel" aria-hidden="true" ref="pdfModal">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                    <div class="modal-header" style="padding: 10px; background-color: #138D75; color: #fff;">
+                        <div style="font-size: 17px;">{{ titleModal }}</div>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close" style="font-size: 10px;"></button>
+                    </div>
+                    <div class="modal-body">
+                        <div id="showPdf"></div>
+                    </div>
             </div>
         </div>
     </div>
@@ -64,15 +67,14 @@ export default {
     },
     setup(){
         const store = useStore();
-        const document_types = computed(() => store.state.document_types);
-        const data = ref({
-            document_type_id: '',
-        });
+        const admission = computed(() => store.state.admission);
 
         let thisModal = null;
+        const pdfModal = ref(null);
+        const titleModal = ref('');
 
         onMounted(() => {
-            
+            thisModal = new Modal(pdfModal.value);
         });
 
         const notyfError = () => {
@@ -85,14 +87,28 @@ export default {
             });
         };
 
-        const showEnrollmentForm = (opt) => {
-        
+        const showEnrollmentForm = (path, opt) => {
+            if(opt) titleModal.value = 'Ficha de inscripción del postulante';
+            else titleModal.value = 'Prospecto de admisión';
+
+            const divElement = document.getElementById("showPdf");
+            divElement.innerHTML = "";
+            
+            const iframeElement = document.createElement("iframe");
+            iframeElement.setAttribute("src", path);
+            iframeElement.setAttribute("width", "100%");
+            iframeElement.setAttribute("height", "600");
+            divElement.appendChild(iframeElement);
+
+            thisModal.show();
         }
 
-      return {
-          data,
-          showEnrollmentForm,
-      };
+        return {
+            admission,
+            pdfModal,
+            titleModal,
+            showEnrollmentForm,
+        };
   }
 }
 </script>

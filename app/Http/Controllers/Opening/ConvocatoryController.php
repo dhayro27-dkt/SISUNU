@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Opening;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\ConvocatoryRequest;
 use App\Models\Convocatory;
+use App\Models\ConvocatoryModalityPlace;
 use Exception;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -20,6 +21,24 @@ class ConvocatoryController extends Controller
     public function index()
     {
         return view('pages.opening.convocatories.index');
+    }
+
+    public function getDataExamPlaces(){
+        $now = now();
+        $convocatory = Convocatory::where('start_date', '<=', $now)
+                                    ->where('end_date', '>=', $now)
+                                    ->orderBy('id', 'desc')
+                                    ->first();
+
+        $places = ConvocatoryModalityPlace::with('exam_place')
+                                            ->whereRelation('convocatory_modality', 'convocatory_id', $convocatory->id)
+                                            ->get();
+
+        $examPlaces = $places->pluck('exam_place')->unique('id')->map(function ($examPlace) {
+            return ['id' => $examPlace->id, 'name' => $examPlace->name];
+        })->values();
+        
+        return response()->json(['exam_places' => $examPlaces], 200);
     }
 
     public function getDataEnable(){

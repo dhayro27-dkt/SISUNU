@@ -1,8 +1,11 @@
 <?php
 
+use App\Http\Controllers\Enrollments\EnrollmentFormController;
 use App\Http\Controllers\Inscription\Api\InscriptionController;
 use App\Http\Controllers\Inscription\Api\InscriptionSimulacrumController;
+use App\Http\Controllers\Opening\ConvocatoryController;
 use App\Http\Controllers\Opening\ConvocatoryModalityVacancyController;
+use App\Http\Controllers\Opening\PhotoController;
 use App\Http\Controllers\Opening\ProcessController;
 use App\Http\Controllers\Queries\Api\EnrollmentQueryController;
 use App\Http\Controllers\Registers\CountryController;
@@ -67,3 +70,10 @@ Route::get('/questions/{mode}/{inscription_type}/all-data-question-with-alternat
 
 // CONSULTAS
 Route::post('/consulta/verify/enrollments', [EnrollmentQueryController::class, 'verifyEnrollments']);
+
+// ENROLLMENT FORM
+Route::get('/enrollments/forms/{code}', [EnrollmentFormController::class, 'enrollment']);
+// PROSPECT
+Route::get('/enrollments/{convocatory}/pdf/{type}', [ConvocatoryController::class, 'getPdf']);
+
+Route::get('/photos/{person}/show', [PhotoController::class, 'show']);

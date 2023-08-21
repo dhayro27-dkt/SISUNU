@@ -18,7 +18,7 @@ const routes = [
         name: 'inscription',
         component: EnrollmentView,
         meta: {
-            requiresAuth: false,
+            requiresAuth: true,
         },
         children: [
             {

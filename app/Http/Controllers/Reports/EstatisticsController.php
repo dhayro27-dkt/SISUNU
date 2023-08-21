@@ -94,6 +94,17 @@ class EstatisticsController extends Controller
         return response()->json($monthTotals, 200);
     }
 
+    public function postulantsByExamPlace($convocatory_id)
+    {
+        $placesWithTotalEnrollments = Place::whereRelation('convocatory_modality_places.convocatory_modality', 'convocatory_id', $convocatory_id)
+                                            ->withCount(['convocatory_modality_places as total_enrollments' => function ($query) {
+                                                $query->withCount('enrollments');
+                                            }])->get();
+        
+
+        return response()->json($placesWithTotalEnrollments, 200);
+    }
+
     public function postulantsByPaymentTypes($convocatory_id, $type)
     {
         $paymentTypesWithTotalDeposits = PaymentType::with(['enrollments' => function ($query) use ($convocatory_id, $type) {
