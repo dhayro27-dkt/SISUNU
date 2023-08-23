@@ -5,6 +5,8 @@ namespace App\Http\Controllers\Evaluation;
 use App\Http\Controllers\Controller;
 use App\Models\Convocatory;
 use App\Models\ConvocatoryModality;
+use App\Models\Exam;
+use App\Models\ModalityVariableExam;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 
@@ -13,9 +15,21 @@ class ExamController extends Controller
     /**
      * $type = admission || simulacrum
      */
-    public function index($type)
+    public function index()
     {
-        return view('pages.evaluations.exams.index', compact('type'));
+        return view('pages.evaluations.exams.index');
+    }
+
+    public function manage($exam_id)
+    {
+        $exam = Exam::with(['convocatory.process', 'exam_place'])->find($exam_id);
+        return view('pages.evaluations.exams.manage', compact('exam'));
+    }
+
+    public function getAllData()
+    {
+        $exams = Exam::with(['convocatory.process', 'exam_place'])->orderBy('id', 'desc')->paginate();
+        return response()->json($exams, 200);
     }
 
     public function getExamPlaces($type)
@@ -45,7 +59,7 @@ class ExamController extends Controller
             $num_max_variable = 0;
             foreach($convocatory_modalities as $cm)
             {
-                if(!$cm->state[1]['value']) //falta quitar el signo !
+                if($cm->state[1]['value'])
                 {
                     if($num_max_variable < count($cm->evaluation_variables)) $num_max_variable = count($cm->evaluation_variables);
 
@@ -90,5 +104,40 @@ class ExamController extends Controller
         }
     }
 
-    
+    public function store(Request $request)
+    {
+        $date = Carbon::now()->format('Y-m-d');
+
+        $convocatory = Convocatory::where('start_date', '<=', $date)
+                                    ->where('end_date', '>=', $date)
+                                    ->orderBy('id', 'DESC')
+                                    ->first();
+
+        $exam = Exam::create([
+            'convocatory_id' => $convocatory->id,
+            'exam_place_id' => $request->exam_place_id,
+            'exact_location' => $request->exact_location,
+            'exam_date' => $request->exam_date,
+            'exam_start_time' => $request->exam_start_time,
+            'exam_end_time' => $request->exam_end_time,
+            'entry_start_time' => $request->entry_start_time,
+            'entry_end_time' => $request->entry_end_time,
+            'correct_score' => $request->correct_score,
+            'incorrect_score' => $request->incorrect_score,
+            'blank_score' => $request->blank_score,
+            'total_questions' => $request->total_questions,
+            'type' => $request->type,
+        ]);
+
+        foreach($request->cm_places as $cmp){
+            $mve = ModalityVariableExam::create([
+                'convocatory_modality_place_id' => $cmp['cmp_id'],
+                'evaluation_variable_id' => $cmp['variable_id'],
+                'exam_id' => $exam->id
+            ]);
+        }
+
+        return response()->json(['message' => 'Se guardó con éxito!', 'data' => $exam], 200);
+    }
+
 }

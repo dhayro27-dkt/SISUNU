@@ -12,17 +12,49 @@ class Exam extends Model implements Auditable
     use \OwenIt\Auditing\Auditable;
 
     protected $fillable = [
-        'name',
         'convocatory_id',
-        'place_id', //lugar del examen
+        'exam_place_id', //lugar del examen
         'exact_location', //ubicación exacta del examen
         'exam_date',
+        'exam_start_time',//hora de inicio del examen
+        'exam_end_time',//hora de finalizacion del examen
         'entry_start_time',//hora de inicio de ingreso al examen
         'entry_end_time',//hora de finalizacion de ingreso al examen
         'correct_score',
         'incorrect_score',
         'blank_score',
-        'exam_type', //tipo de examen (Admisión - Cepreunu - Simulacro)
-        'support_file', //archivo de asistencia
+        'total_questions',
+        'type',
+        'state',
     ];
+
+    protected $appends = ['exam_type'];
+
+    public function getExamTypeAttribute(){
+
+       if($this->attributes['type'] === 'admission') return 'ADMISIÓN';
+       else if($this->attributes['type'] === 'cepreunu') return 'CEPREUNU';
+       else if($this->attributes['type'] === 'simulacrum') return 'SIMULACRO';
+
+       return 'Error, Not Found!';
+    }
+
+    public function pavilion()
+    {
+        return $this->hasMany(Pavilion::class);
+    }
+
+    public function convocatory()
+    {
+        return $this->belongsTo(Convocatory::class);
+    }
+
+    public function exam_place()
+    {
+        return $this->belongsTo(Place::class, 'exam_place_id');
+    }
+
+    public function modality_variable_exams(){
+        return $this->hasMany(ModalityVariableExam::class);
+    }
 }

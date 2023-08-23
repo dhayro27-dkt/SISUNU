@@ -5,6 +5,7 @@ use App\Http\Controllers\Enrollments\EnrollmentFormController;
 use App\Http\Controllers\Enrollments\ParticipantEnrollmentController;
 use App\Http\Controllers\Enrollments\PostulantEnrollmentController;
 use App\Http\Controllers\Enrollments\SimulacrumEnrollmentFormController;
+use App\Http\Controllers\Evaluation\ClassroomLocationController;
 use App\Http\Controllers\Evaluation\ExamSettingsController;
 use App\Http\Controllers\Evaluation\ExamController;
 use App\Http\Controllers\HomeController;
@@ -52,6 +53,7 @@ use App\Http\Controllers\Registers\SchoolController;
 use App\Http\Controllers\Registers\SchoolTypeController;
 use App\Http\Controllers\Registers\UbigeoController;
 use App\Http\Controllers\Reports\EstatisticsController;
+use App\Http\Controllers\Reports\ReportClassroomLocationController;
 use App\Http\Controllers\Service\PersonController;
 use App\Http\Controllers\Settings\PermissionController;
 use App\Http\Controllers\Settings\RoleController;
@@ -415,8 +417,22 @@ Route::group(['middleware' => ['auth']], function () {
     /* ================ EVALUACIÓN ================ */
     // =========== ADMISIÓN =========
     //------- EXAMEN -------
-    Route::get('/exams/{type}', [ExamController::class, 'index'])->name('evaluation.exams.index')->where('type', '(admission|cepreunu|simulacrum)');;
-    Route::get('/exams/{type}/get-places', [ExamController::class, 'getExamPlaces'])->name('evaluation.exams.places');
+    Route::get('/exams', [ExamController::class, 'index'])->name('evaluation.exams.index');
+    Route::get('/exams/getAllData', [ExamController::class, 'getAllData']);
+    Route::get('/exams/{type}/get-places', [ExamController::class, 'getExamPlaces'])->where('type', '(admission|cepreunu|simulacrum)')->name('evaluation.exams.places');
+    Route::post('/exams', [ExamController::class, 'store'])->name('evaluation.store');
+    Route::get('/exams/{exam_id}/manage', [ExamController::class, 'manage']);
+
+    //----- UBICACIÓN DE AULA -------
+    Route::get('/classroom_locations/{exam_id}', [ClassroomLocationController::class, 'getDataForReports'])->name('classroom_location.reports');
+    Route::post('/classroom_locations', [ClassroomLocationController::class, 'store'])->name('classroom_location.store');
+
+    // REPORTS UBICACIÓN DE AULAS
+    Route::get('/reports/classroom-locations/{exam_id}/general-registers', [ReportClassroomLocationController::class, 'generalRegisters'])->name('reports.general-registers');
+    Route::get('/reports/classroom-locations/{exam_id}/assistance', [ReportClassroomLocationController::class, 'assistance'])->name('reports.assistance');
+
+
+
     Route::get('/evaluation/exams/settings', [ExamSettingsController::class, 'settings'])->name('exam.settings');
     Route::get('/exams/get-places/{convocatory_id}', [ConvocatoryModalityController::class, 'getPlacesForExams']);
 

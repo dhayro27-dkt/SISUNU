@@ -2,7 +2,7 @@
     <div>
         <div class="row mb-2 mb-xl-3">
             <div class="col-md-auto">
-                <h3><strong>Examenes</strong></h3>
+                <h3><strong>Exámenes</strong></h3>
             </div>
         </div>
 
@@ -33,19 +33,24 @@
                                 <thead style="vertical-align: middle;">
                                     <tr>
                                         <th rowspan="2">Proceso de admisión</th>
-                                        <th rowspan="2">Lugar</th>
+                                        <th rowspan="2">Lugar de examen</th>
                                         <th rowspan="2">Tipo de examen</th>
-                                        <th rowspan="2">Horario de ingreso</th>
+                                        <th colspan="3">Fecha y hora de examen</th>
+                                        <th colspan="2">Horario de ingreso</th>
                                         <th colspan="3">Puntaje de preguntas</th>
-                                        <th colspan="2">Asistencia</th>
+                                        <th rowspan="2">Estado</th>
+                                        <th rowspan="2">Administrar</th>
                                         <th rowspan="2">Acciones</th>
                                     </tr>
                                     <tr>
+                                        <th>Fecha</th>
+                                        <th>Hora inicio</th>
+                                        <th>Hora finalización</th>
+                                        <th>Hora inicio</th>
+                                        <th>Hora finalización</th>
                                         <th>Correctas</th>
                                         <th>Incorrectas</th>
                                         <th>En blanco</th>
-                                        <th>Archivo</th>
-                                        <th>Detalles</th>
                                     </tr>
                                 </thead>
                                 <tbody style="vertical-align: middle;">
@@ -53,16 +58,23 @@
                                         v-for="(exam, i) in exams"
                                         :key="i"
                                     >
-                                        <td> {{ exam.process.name }} </td>
-                                        <td> {{ exam.name }} </td>
-                                        <td>  </td>
-                                        <td> {{ dateFormat(exam.start_date, 'DD/MM/YYYY') }} </td>
+                                        <td> {{ exam.convocatory.process.name }} - {{ exam.convocatory.name }} </td>
+                                        <td> {{ exam.exam_place.name }} </td>
+                                        <td> {{ exam.exam_type }} </td>
+                                        <td> {{ dateFormat(exam.exam_date, 'DD/MM/YYYY') }} </td>
+                                        <td> {{ exam.exam_start_time }} </td>
+                                        <td> {{ exam.exam_end_time }} </td>
+                                        <td> {{ exam.entry_start_time }} </td>
+                                        <td> {{ exam.entry_end_time }} </td>
+                                        <td> {{ exam.correct_score }} </td>
+                                        <td> {{ exam.incorrect_score }} </td>
+                                        <td> {{ exam.blank_score }} </td>
                                         <td>
                                             <span class="badge badge-success-light" v-if="exam.state">ACTIVO</span>
                                             <span class="badge badge-danger-light" v-else>NO ACTIVO</span>
                                         </td>
                                         <td class="table-action">
-                                            <a :href="'/evaluation/exam-types/'+exam.id+'/settings'">
+                                            <a :href="'/exams/'+exam.id+'/manage'">
                                                 <vue-feather
                                                     type="settings"
                                                 ></vue-feather>
@@ -128,6 +140,17 @@
                         </div>
                         <div class="modal-body">
                             <div class="row">
+                                <div class="mb-3 col-md-12">
+                                    <label class="form-label">Tipo de examen</label>
+                                    <select class="form-select" v-model="exam.type"  :class="{ 'is-invalid': errors.type }" @change="getExamPlaces()">
+                                        <option value="admission">ADMISIÓN</option>
+                                        <option value="cepreunu">CEPREUNU</option>
+                                        <option value="simulacrum">SIMULACRO</option>
+                                    </select>
+                                    <div class="invalid-feedback" v-if="errors.type">
+                                        {{ errors.type[0] }}
+                                    </div>
+                                </div>
                                 <div class="mb-3 col-md-4">
                                     <label class="form-label">Lugar de examen</label>
                                     <select class="form-select" v-model="exam.exam_place_id"  :class="{ 'is-invalid': errors.exam_place_id }" @change="getModalities()">
@@ -218,21 +241,21 @@
 
                                 <div class="mb-3 col-md-4">
                                     <label for="correct_score" class="form-label">Pregunta correcta</label>
-                                    <input type="number" v-model="exam.correct_score" class="form-control" id="correct_score" :class="{ 'is-invalid': errors.correct_score }"/>
+                                    <input type="text" v-model="exam.correct_score" class="form-control" id="correct_score" :class="{ 'is-invalid': errors.correct_score }"/>
                                     <div class="invalid-feedback" v-if="errors.correct_score">
                                         {{ errors.correct_score[0] }}
                                     </div>
                                 </div>
                                 <div class="mb-3 col-md-4">
                                     <label for="incorrect_score" class="form-label">Pregunta incorrecta</label>
-                                    <input type="number" v-model="exam.incorrect_score" class="form-control" id="incorrect_score" :class="{ 'is-invalid': errors.incorrect_score }"/>
+                                    <input type="text" v-model="exam.incorrect_score" class="form-control" id="incorrect_score" :class="{ 'is-invalid': errors.incorrect_score }"/>
                                     <div class="invalid-feedback" v-if="errors.incorrect_score">
                                         {{ errors.incorrect_score[0] }}
                                     </div>
                                 </div>
                                 <div class="mb-3 col-md-4">
                                     <label for="blank_score" class="form-label">Pregunta en blanco</label>
-                                    <input type="number" v-model="exam.blank_score" class="form-control" id="blank_score" :class="{ 'is-invalid': errors.blank_score }"/>
+                                    <input type="text" v-model="exam.blank_score" class="form-control" id="blank_score" :class="{ 'is-invalid': errors.blank_score }"/>
                                     <div class="invalid-feedback" v-if="errors.blank_score">
                                         {{ errors.blank_score[0] }}
                                     </div>
@@ -268,10 +291,7 @@ import moment from 'moment';
 
 export default {
     name: "ExamComponent",
-    props: {
-        type: String
-    },  
-    setup(props) {
+    setup() {
         const exams = ref([]);
         const cm_places = ref([]);
         const exam_places  = ref([]);
@@ -289,6 +309,7 @@ export default {
             incorrect_score: null,
             blank_score: null,
             total_questions: null,
+            type: null,
             cm_places: [],
             indice: null,
             state: 1,
@@ -314,8 +335,7 @@ export default {
         let thisModal = null;
 
         onMounted(() => {
-            getExamPlaces();
-            // getData();
+            getData();
             thisModal = new Modal(examModal.value);
         });
 
@@ -406,7 +426,7 @@ export default {
         };
 
         const getExamPlaces = () => {
-            axios.get("/exams/" + props.type + "/get-places")
+            axios.get("/exams/" + exam.value.type + "/get-places")
                 .then((response) => {
                     exam_places.value = response.data.data;
                     total_variables.value = response.data.max_variables;
@@ -429,7 +449,7 @@ export default {
             const loader = loading(false, tableContainer.value);
             axios
                 .get(
-                    "/evaluation/exam-types/alldata?page=" +
+                    "/exams/getAllData?page=" +
                         pagination.value.current_page
                 )
                 .then((response) => {
@@ -472,9 +492,8 @@ export default {
             let data = exam.value;
             const loader = loading(false, formContainer.value);
             axios
-                .post("/evaluation/exam-types", data, {headers : {'content-type': 'multipart/form-data'}})
+                .post("/exams", data)
                 .then((response) => {
-                    pagination.value.current_page = 1;
                     getData();
                     clear();
                     notyfSuccess(response.data.message);
@@ -577,6 +596,7 @@ export default {
             formContainer,
             tableContainer,
             getModalities,
+            getExamPlaces,
             selectedVariable,
             notyfError,
             showModal,

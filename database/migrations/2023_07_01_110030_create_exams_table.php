@@ -26,6 +26,7 @@ return new class extends Migration
             $table->double('incorrect_score');
             $table->double('blank_score');
             $table->double('total_questions');
+            $table->enum('type', ['admission', 'cepreunu', 'simulacrum']);
             $table->boolean('state')->default(1);
             $table->timestamps();
         });

@@ -69,7 +69,7 @@ import SettingUserComponent from "./components/pages/settings/UserComponent.vue"
 import SettingRoleComponent from "./components/pages/settings/RoleComponent.vue";
 
 import EvaluationExamComponent from "./components/pages/evaluation/ExamComponent.vue";
-import ExamSettingsComponent from "./components/pages/evaluation/ExamSettingsComponent.vue";
+import EvaluationExamManageComponent from "./components/pages/evaluation/ExamManageComponent.vue";
 
 const app = createApp({});
 window.Swal = swal;
@@ -177,6 +177,6 @@ app.component('settings-users', SettingUserComponent);
 app.component('settings-roles', SettingRoleComponent);
 
 app.component('evaluation-exams-index', EvaluationExamComponent);
-// app.component('evaluation-exams-settings', ExamSettingsComponent);
+app.component('evaluation-exams-manage', EvaluationExamManageComponent);
 
 app.mount('#app');

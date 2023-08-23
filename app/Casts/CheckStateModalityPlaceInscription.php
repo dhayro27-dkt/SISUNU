@@ -31,10 +31,12 @@ class CheckStateModalityPlaceInscription implements CastsAttributes
         if(Carbon::now()->between($startDate, $endDate)) {
             $state = 1;
         }else if($attributes['exists_extemporaneous']){
-            $startDate = Carbon::createFromFormat('Y-m-d H:i:s', $attributes['start_date_extemporaneous'].' '.$start_time);
-            $endDate = Carbon::createFromFormat('Y-m-d H:i:s', $attributes['end_date_extemporaneous'].' '.$end_time);
-            if(Carbon::now()->between($startDate, $endDate)){
+            $startDateExt = Carbon::createFromFormat('Y-m-d H:i:s', $attributes['start_date_extemporaneous'].' '.$start_time);
+            $endDateExt = Carbon::createFromFormat('Y-m-d H:i:s', $attributes['end_date_extemporaneous'].' '.$end_time);
+            if(Carbon::now()->between($startDateExt, $endDateExt)){
                 $state = 1;
+            }else if($startDateExt->isPast()){
+                $state = 0;
             }
         }else if($startDate->isPast()){
             $state = 0;

@@ -34,6 +34,10 @@ class Enrollment extends Model implements Auditable
         return Uuid::uuid4()->toString();
     }
 
+    public function desks() {
+        return $this->hasMany(Desk::class);
+    }
+
     public function person(){
         return $this->belongsTo(Person::class);
     }

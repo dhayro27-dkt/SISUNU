@@ -143,7 +143,7 @@
                         ref="formContainer"
                     >
                         <div class="modal-header">
-                            <h5 class="modal-title" id="convocatoryModalLabel">{{ condition ? 'Modificar' : 'Nuevo' }} proceso de admisión</h5>
+                            <h5 class="modal-title" id="convocatoryModalLabel">{{ condition ? 'Modificar' : 'Nueva' }} convocatoria de admisión</h5>
                             <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                         </div>
                         <div class="modal-body">
