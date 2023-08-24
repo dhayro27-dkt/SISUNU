@@ -570,7 +570,7 @@ class InscriptionController extends Controller
                     'nationality_id' => $person->nationality_id,
                     'nationality_name' => $person->nationality->name,
                     'ubigeo_birth_id' => $person->ubigeo_birth_id,
-                    'ubigeo_birth_code' => $person->ubigeo_birth->code,
+                    'ubigeo_birth_code' => $person->ubigeo_birth_id ? $person->ubigeo_birth->code : null,
                     'birthplace' => $person->country_birth->name . " | " . $person->nationality->name . $ubigeo_birthplace,
                     'birthdate' => $person->birthdate,
                     'disabled' => $person->disabled,

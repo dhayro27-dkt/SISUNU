@@ -19,7 +19,7 @@ class ClassroomLocationController extends Controller
     {
         $exam = Exam::with('pavilion')->find($exam_id);
         $reports = null;
-        if($exam->pavilion){
+        if(count($exam->pavilion)){
             $reports = [
                 'padron_general' => [
                                         'name' => 'PADRÓN GENERAL',
@@ -27,15 +27,15 @@ class ClassroomLocationController extends Controller
                                     ],
                 'lista_asistencia' => [
                                         'name' => 'LISTA DE ASISTENCIA',
-                                        'url' => null,
+                                        'url' => '/reports/classroom-locations/' . $exam_id . '/assistance',
                                     ],
                 'ubicacion_aulas' => [
                                         'name' => 'PADRÓN POR AULAS',
-                                        'url' => null,
+                                        'url' => '/reports/classroom-locations/' . $exam_id . '/classroom-registers',
                                     ],
                 'distribucion_aulas' => [
-                                        'name' => 'DISTRIBUCIÓN POR AULAS',
-                                        'url' => null,
+                                        'name' => 'DISTRIBUCIÓN DE EXÁMENES POR AULA Y ÁREA',
+                                        'url' => '/reports/classroom-locations/' . $exam_id . '/classroom-distribution',
                                     ],
             ];
         }
@@ -61,13 +61,21 @@ class ClassroomLocationController extends Controller
                 $query->where('disabling_condition', 1);
             })
             ->whereIn('convocatory_modality_place_id', $convocatoryModalityPlaceIds)
-            ->inRandomOrder()->get();
+            ->inRandomOrder()
+            ->get()
+            ->sortBy(function ($enrollment) {
+                return $enrollment->convocatory_modality_vacancy->career->area_id;
+            });
             
             $enrollmentsWithoutDisability = Enrollment::whereHas('person', function ($query) {
                 $query->where('disabling_condition', 0);
             })
             ->whereIn('convocatory_modality_place_id', $convocatoryModalityPlaceIds)
-            ->inRandomOrder()->get();
+            ->inRandomOrder()
+            ->get()
+            ->sortBy(function ($enrollment) {
+                return $enrollment->convocatory_modality_vacancy->career->area_id;
+            });
             
             $enrollments = $enrollments->concat($enrollmentsWithoutDisability);
             $enrollmentsArray = $enrollments->toArray();

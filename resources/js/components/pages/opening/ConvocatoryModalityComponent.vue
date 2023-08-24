@@ -2,7 +2,7 @@
     <div>
         <div class="card">
             <div class="card-header">
-                <h5 class="card-title mb-0">Modalidades</h5>
+                <h5 class="card-title mb-0">Modalidades de Admisión</h5>
             </div>
             <div class="card-body">
                 <div class="row mb-3">

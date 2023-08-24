@@ -11,12 +11,16 @@ class Assistance extends TCPDF
     protected $convocatory_name;
     protected $exam_place_name;
     protected $headquarters = [];
+    protected $footerHeadquarters = [];
+    protected $headquarter_name = "";
     protected $modalities;
     protected $classroom_number = '';
+    protected $exam_date = '';
 
-	public function __construct($convocatory_name, $exam_place_name, $orientation='P', $unit='mm', $format='A4'){
+	public function __construct($convocatory_name, $exam_place_name, $exam_date, $orientation='P', $unit='mm', $format='A4'){
         $this->convocatory_name = $convocatory_name;
         $this->exam_place_name = $exam_place_name;
+        $this->exam_date = $exam_date;
         
         parent::__construct($orientation,$unit,$format);
     }
@@ -30,18 +34,26 @@ class Assistance extends TCPDF
         $this->modalities = $modalities;
     }
 
-    public function setHeadquarters($modalities)
+    public function setHeadquarters($headquarters)
     {
-        $this->modalities = $modalities;
+        $this->headquarters = $headquarters;
+        $headquarter = [];
+        foreach($headquarters as $h){
+            $headquarter[] = $h->name;
+        }
+
+        $this->headquarter_name = implode(' / ', $headquarter);
+    }
+
+    public function setFooterHeadquarters($footerHeadquarters){
+        $this->footerHeadquarters = $footerHeadquarters;
     }
 
     public function Header()
     {
-        $headquarter_name = implode(' / ', $this->headquarters);
-        $date_now = Carbon::now()->isoFormat('DD [de] MMMM [de] YYYY');
+        $date_now = Carbon::parse($this->exam_date)->isoFormat('DD [de] MMMM [de] YYYY');
         
         $line = 0;
-
 	    // Logo
 	    $this->Image(public_path().'/img/logo-unu.png',14,10,16);
 	    // helvetica bold 15
@@ -72,10 +84,10 @@ class Assistance extends TCPDF
 		$this->setX(65);
 	    $this->Cell(5,7,': ',0,0);
 		$this->SetFont('helvetica','',10);
-	    $this->Cell(85,7, $headquarter_name ,0,1);
+	    $this->Cell(85,7, $this->headquarter_name ,0,1);
 
 		$this->SetFont('helvetica','B',10);
-		$this->Cell(0,7,' FECHA',1,0);
+		$this->Cell(0,7,' FECHA DE EXAMEN',1,0);
 		$this->setX(65);
 	    $this->Cell(5,7,': ',0,0);
 		$this->SetFont('helvetica','',10);
@@ -104,20 +116,18 @@ class Assistance extends TCPDF
     // Pie de página personalizado
     public function Footer() {
         // Agregar una línea debajo del contenido del pie de página
-        $this->SetY(-17); // Posiciona el cursor a 25 unidades desde el borde inferior
+        $this->SetY(-19); // Posiciona el cursor a 25 unidades desde el borde inferior
         $this->Line(10, $this->GetY(), $this->getPageWidth() - 10, $this->GetY());
 
         // Agregar la paginación alineada a la derecha
-        $this->SetFont('helvetica', '', 8);
+        $this->SetFont('helvetica', '', 10);
 
-        $totalPages = $this->getAliasNbPages();
+        $this->SetY(-15);
+        $this->Cell(0, 3, 'Página ' . $this->getPageNumGroupAlias() . ' de ' . $this->getPageGroupAlias(), 0, 0, 'C');
 
-        $this->SetY(-16);
-        $this->Cell(0, 5, 'Página ' . $this->getPage() . ' de ' . $totalPages, 0, 0, 'R');
-
-        $this->SetY(-16);
+        $this->SetY(-18);
         $this->SetFont('helvetica', '', 6);
-        foreach($this->headquarters as $h){
+        foreach($this->footerHeadquarters as $h){
             $this->Cell(0, 3, $h->abreviature . " => " . $h->name, 0, 1);
         }
 

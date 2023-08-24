@@ -208,6 +208,12 @@
                 EVALUACIÓN
             </li>
 
+            <li class="sidebar-item">
+                <a class="sidebar-link" href="{{ route('evaluation.exams.index') }}">
+                    <i class="align-middle" data-feather="file-text"></i> <span class="align-middle">Exámenes</span>
+                </a>
+            </li>
+
             <li class="sidebar-item {{ active('') }}">
                 <a href="#evaluation_simulacrum" data-bs-toggle="collapse" class="sidebar-link collapsed">
                     <i class="align-middle" data-feather="file"></i> <span class="align-middle">Simulacro</span>

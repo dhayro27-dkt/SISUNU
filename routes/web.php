@@ -430,6 +430,8 @@ Route::group(['middleware' => ['auth']], function () {
     // REPORTS UBICACIÓN DE AULAS
     Route::get('/reports/classroom-locations/{exam_id}/general-registers', [ReportClassroomLocationController::class, 'generalRegisters'])->name('reports.general-registers');
     Route::get('/reports/classroom-locations/{exam_id}/assistance', [ReportClassroomLocationController::class, 'assistance'])->name('reports.assistance');
+    Route::get('/reports/classroom-locations/{exam_id}/classroom-registers', [ReportClassroomLocationController::class, 'classroomRegisters'])->name('reports.classroom-registers');
+    Route::get('/reports/classroom-locations/{exam_id}/classroom-distribution', [ReportClassroomLocationController::class, 'classroomDistribution'])->name('reports.classroom-distribution');
 
 
 

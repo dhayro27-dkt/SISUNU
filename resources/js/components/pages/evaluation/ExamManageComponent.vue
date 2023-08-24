@@ -18,7 +18,7 @@
                         <a class="list-group-item list-group-item-action active" data-bs-toggle="list" href="#classroom_location" role="tab" @click="menu = 1">
                             ubicación de aulas
                         </a>
-                        <a class="list-group-item list-group-item-action" data-bs-toggle="list" href="#pavilions" role="tab" @click="menu = 2">
+                        <!-- <a class="list-group-item list-group-item-action" data-bs-toggle="list" href="#pavilions" role="tab" @click="menu = 2">
                             Pabellones
                         </a>
                         <a class="list-group-item list-group-item-action" data-bs-toggle="list" href="#floors" role="tab" @click="menu = 3">
@@ -26,12 +26,15 @@
                         </a>
                         <a class="list-group-item list-group-item-action" data-bs-toggle="list" href="#classrooms" role="tab" @click="menu = 4">
                             Aulas
+                        </a> -->
+                        <a class="list-group-item list-group-item-action" data-bs-toggle="list" href="#lectorOptico" role="tab" @click="menu = 5">
+                            Lector Optico
                         </a>
                         <a class="list-group-item list-group-item-action" data-bs-toggle="list" href="#hojaIdent" role="tab" @click="menu = 5">
-                            Hoja de Identificación
+                            Hojas de Identificación
                         </a>
                         <a class="list-group-item list-group-item-action" data-bs-toggle="list" href="#hojaResp" role="tab" @click="menu = 6">
-                            Hoja de Respuestas
+                            Hojas de Respuestas
                         </a>
                         <a class="list-group-item list-group-item-action" data-bs-toggle="list" href="#claves" role="tab" @click="menu = 7">
                             Claves
@@ -50,6 +53,8 @@
                     <div class="tab-pane fade" id="floors" role="tabpanel">
                     </div>
                     <div class="tab-pane fade" id="classrooms" role="tabpanel">
+                    </div>
+                    <div class="tab-pane fade" id="lectorOptico" role="tabpanel">
                     </div>
                     <div class="tab-pane fade" id="hojaIdent" role="tabpanel">
                     </div>

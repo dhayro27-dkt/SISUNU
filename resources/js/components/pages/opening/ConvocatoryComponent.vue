@@ -40,7 +40,7 @@
                                         <th colspan="2">Prospecto de admisión</th>
                                         <th rowspan="2">Estado</th>
                                         <th rowspan="2">Simulacro</th>
-                                        <th rowspan="2">Configurar</th>
+                                        <th rowspan="2">Modalidades de admisión</th>
                                         <th rowspan="2">Acciones</th>
                                     </tr>
                                     <tr class="text-center" style="vertical-align: middle;">

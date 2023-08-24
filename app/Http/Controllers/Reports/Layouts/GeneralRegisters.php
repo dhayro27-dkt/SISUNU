@@ -34,7 +34,8 @@ class GeneralRegisters extends TCPDF
         
         $this->SetFont('helvetica','',9);
 	    $this->Cell(0,4,'VICERRECTORADO ACADÉMICO',$line,1,'C');
-	    $this->Cell(0,4,'OFICINA GENERAL DE ADMISIÓN',$line,1,'C');
+	    $this->Cell(0,4,'DIRECCIÓN DE ADMISIÓN',$line,1,'C');
+	    $this->Cell(0,4,'COMISIÓN CENTRAL DE ADMISIÓN',$line,1,'C');
 	    $this->Cell(0,4,$this->convocatory_name,$line,1,'C');
 	    $this->Cell(0,4,"EXAMEN DE ADMISIÓN - " . $this->exam_place_name,$line,1,'C');
         
