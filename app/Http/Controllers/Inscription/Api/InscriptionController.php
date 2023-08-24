@@ -111,8 +111,8 @@ class InscriptionController extends Controller
                                 FROM admission.convocatory_modality_places as cmp
                                 inner join convocatory_modalities as cm on cmp.convocatory_modality_id = cm.id
                                 inner join convocatories as c on cm.convocatory_id = c.id
-                                where c.id = ? and access_type = ? and cmp.id = ? having end_datetime >= ?',
-                                [$convocatory->id, 2, $cmp_id, $currentDate]);
+                                where c.id = ? and access_type = ? and cmp.id = ? having end_datetime >= ? or end_datetime_ext >= ?',
+                                [$convocatory->id, 2, $cmp_id, $currentDate, $currentDate]);
         }else{
             $dates = DB::select('SELECT min(concat(cmp.start_date, " ", cmp.start_time)) as start_datetime, max(concat(cmp.end_date, " ", cmp.end_time)) as end_datetime, 
                                 min(concat(cmp.start_date_extemporaneous, " ", cmp.start_time)) as start_datetime_ext, max(concat(cmp.end_date_extemporaneous, " ", cmp.end_time)) as end_datetime_ext, 
@@ -122,8 +122,8 @@ class InscriptionController extends Controller
                                 inner join convocatory_modalities as cm on cmp.convocatory_modality_id = cm.id
                                 inner join convocatories as c on cm.convocatory_id = c.id
                                 where c.id = ? and access_type = ? and (inscription_type = ? or inscription_type = 3)
-                                having end_datetime >= ?',
-                                [$convocatory->id, 1, $modes[$mode], $currentDate]);
+                                having end_datetime >= ? or end_datetime_ext >= ?',
+                                [$convocatory->id, 1, $modes[$mode], $currentDate, $currentDate]);
         }
 
         $data = $this->getArrayDate($dates);
