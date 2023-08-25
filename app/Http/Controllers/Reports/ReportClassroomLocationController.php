@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Reports;
 
 use App\Http\Controllers\Controller;
 use App\Http\Controllers\Reports\Layouts\Assistance;
+use App\Http\Controllers\Reports\Layouts\AssistanceCalidad;
 use App\Http\Controllers\Reports\Layouts\ClassroomDistribution;
 use App\Http\Controllers\Reports\Layouts\ClassroomRegisters;
 use App\Http\Controllers\Reports\Layouts\GeneralRegisters;
@@ -12,6 +13,7 @@ use App\Models\Enrollment;
 use App\Models\Exam;
 use App\Models\Person;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
 
 class ReportClassroomLocationController extends Controller
 {
@@ -91,7 +93,7 @@ class ReportClassroomLocationController extends Controller
         return $pdf->Output('Padron General.pdf', 'I');
     }
 
-    public function assistance($exam_id)
+    public function assistanceCalidad($exam_id)
     {
         $exam = Exam::with(['convocatory.process', 'exam_place', 'modality_variable_exams.convocatory_modality_place.convocatory_modality.modality'])->find($exam_id);
         $convocatory_name = $exam->convocatory->process->name . " - " . $exam->convocatory->name;
@@ -196,7 +198,7 @@ class ReportClassroomLocationController extends Controller
             }elseif(!isset($enrollments[$j + 1])){
                 $data[] = [
                     'index' => $i,
-                    'headquarter' => $headquarters,
+                    'headquarters' => $headquarters,
                     'modalities' => $modalities,
                     'classroom_number' => $classroom_number
                 ];
@@ -206,7 +208,7 @@ class ReportClassroomLocationController extends Controller
         }
 
 
-        $pdf = new Assistance($convocatory_name, $exam_place_name, $exam->exam_date, 'L');
+        $pdf = new AssistanceCalidad($convocatory_name, $exam_place_name, $exam->exam_date, 'L');
 
         $pdf->setTitle("Control de Asistencia");
 
@@ -252,6 +254,202 @@ class ReportClassroomLocationController extends Controller
             // $image_format = strtolower(pathinfo(public_path('storage/fotos/').md5($e->document_number).'.JPG', PATHINFO_EXTENSION));
             $pdf->Cell(38,17,'',1,0,'C');
             $pdf->Cell(38,17,'',1,1,'C');
+        }
+
+        return $pdf->Output('Control de asistencia.pdf', 'I');
+    }
+
+    public function assistance($exam_id)
+    {
+        $exam = Exam::with(['convocatory.process', 'exam_place', 'modality_variable_exams.convocatory_modality_place.convocatory_modality.modality'])->find($exam_id);
+        $convocatory_name = $exam->convocatory->process->name . " - " . $exam->convocatory->name;
+        $exam_place_name = $exam->exam_place->name;
+
+        $desks = Desk::with([
+                                'enrollment.person',
+                                'enrollment.convocatory_modality.modality',
+                                'enrollment.convocatory_modality_vacancy.headquarter', 
+                                'enrollment.convocatory_modality_vacancy.career.area',
+                                'classroom.floor.pavilion'
+                            ])
+                            ->whereRelation('classroom.floor.pavilion', 'exam_id', $exam_id)
+                            ->get();
+
+        $enrollments = [];
+
+        foreach($desks as $d){
+            $exam_code = $d->enrollment->exam_code;
+            $document_number = $d->enrollment->person->document_number;
+            $first_surname = $d->enrollment->person->first_surname;
+            $second_surname = $d->enrollment->person->second_surname;
+            $name = $d->enrollment->person->name;
+            $fullname = $first_surname . ' ' . $second_surname . ', ' . $name;
+            $headquarter_name = $this->getInitialsFromText($d->enrollment->convocatory_modality_vacancy->headquarter->name);
+            $career_name = $d->enrollment->convocatory_modality_vacancy->career->abbreviature;
+            $desk_number = intval($d->number);
+            $classroom_number = intval($d->classroom->number);
+            $pavilion_number = $d->classroom->floor->pavilion->number;
+            $headquarter = $d->enrollment->convocatory_modality_vacancy->headquarter;
+            $modality = $d->enrollment->convocatory_modality->modality;
+            $area_name = $d->enrollment->convocatory_modality_vacancy->career->area->name;
+            $imagePath = $d->enrollment->person->photo_src;
+
+            $enrollments[] = (Object)[
+                'document_number' => $document_number,
+                'exam_code' => $exam_code,
+                'fullname' => $fullname,
+                'first_surname' => $first_surname,
+                'second_surname' => $second_surname,
+                'name' => $name,
+                'modality' => $modality,
+                'headquarter' => $headquarter,
+                'headquarter_name' => $headquarter_name,
+                'career_name' => $career_name,
+                'area_name' => $area_name,
+                'desk_number' => $desk_number,
+                'classroom_number' => $classroom_number,
+                'pavilion_number' => $pavilion_number,
+                'photo_src' => $imagePath,
+            ];
+        }
+
+        usort($enrollments, function ($a, $b) {
+            if ($a->classroom_number === $b->classroom_number) {
+                return $a->desk_number - $b->desk_number;
+            }
+
+            return $a->classroom_number - $b->classroom_number;
+        });
+
+
+        $i = 0;
+        $data = [];
+        $modalities = [];
+        $classroom_number = 0;
+        foreach($enrollments as $j => $e)
+        {
+            $i++;
+            if($classroom_number != $e->classroom_number){
+                $classroom_number = $e->classroom_number;
+                $i = 1;
+            }
+
+            if (!isset($headquarters[$e->headquarter->id])) {
+                $headquarters[$e->headquarter->id] = (Object)[
+                    'name'=> $e->headquarter->name,
+                    'abreviature'=> $this->getInitialsFromText($e->headquarter->name),
+                ];
+            }
+
+            if (!isset($modalities[$e->modality->id])) {
+                $modalities[$e->modality->id] = $e->modality->name;
+            }
+
+            if(isset($enrollments[$j + 1]) && $classroom_number != $enrollments[$j + 1]->classroom_number){
+                $data[] = [
+                    'index' => $i,
+                    'headquarters' => $headquarters,
+                    'modalities' => $modalities,
+                    'classroom_number' => $classroom_number
+                ];
+                $i = 0;
+                $headquarters = [];
+                $modalities = [];
+            }else if($i == 6){
+                $data[] = [
+                    'index' => 6,
+                    'headquarters' => $headquarters,
+                    'modalities' => $modalities,
+                    'classroom_number' => $classroom_number
+                ];
+                $i = 0;
+                $headquarters = [];
+                $modalities = [];
+            }elseif(!isset($enrollments[$j + 1])){
+                $data[] = [
+                    'index' => $i,
+                    'headquarters' => $headquarters,
+                    'modalities' => $modalities,
+                    'classroom_number' => $classroom_number
+                ];
+                $headquarters = [];
+                $modalities = [];
+            }
+        }
+
+
+        $pdf = new Assistance($convocatory_name, $exam_place_name, $exam->exam_date, 'L');
+
+        $pdf->setTitle("Control de Asistencia");
+
+        $pdf->SetFont('helvetica', '', 6);
+        $pdf->SetFillColor(231,231,231);
+
+        $groupedData = [];
+
+        foreach ($enrollments as $enrollment) {
+            $pavilionNumber = $enrollment->pavilion_number;
+            $classroomNumber = $enrollment->classroom_number;
+            
+            // Agregar el classroom al array si aún no existe
+            if (!isset($groupedData[$classroomNumber])) {
+                $groupedData[$classroomNumber] = [
+                    'pavilion_number' => $pavilionNumber,
+                    'total_desk' => 0,
+                ];
+            }
+
+            // Incrementar el contador de total_desk para este classroom
+            $groupedData[$classroomNumber]['total_desk']++;
+        }
+
+        $i = 0;
+        $k = -1;
+        $classroom_number = 0;
+        
+        foreach ($enrollments as $j => $e) {
+            $i++;
+
+            if($classroom_number != $e->classroom_number){
+                $k++;
+                $classroom_number = $e->classroom_number;
+                $pdf->setHeadquarters($data[$k]['headquarters']);
+                // $pdf->setModalities(implode(' / ', $data[$k]['modalities']));
+                $pdf->setFooterHeadquarters($data[$k]['headquarters']);
+                $pdf->setPavilionNumber($groupedData[$classroom_number]['pavilion_number']);
+                $pdf->setClassroomNumber($classroom_number);
+                $pdf->setTotalDeskNumber($groupedData[$classroom_number]['total_desk']);
+                $pdf->startPageGroup();
+                $pdf->AddPage();
+                $i = 1;
+            }else if($i === (intval($data[$k]['index']) + 1)){
+                $k++;
+                $pdf->setHeadquarters($data[$k]['headquarters']);
+                // $pdf->setModalities(implode(' / ', $data[$k]['modalities']));
+                $pdf->setFooterHeadquarters($data[$k - 1]['headquarters']);
+                $pdf->AddPage();
+                $i = 1;
+            }
+
+            $pdf->SetFont('Arial','',7);
+            $pdf->SetFillColor(231,231,231);
+            $pdf->Cell(22,20,$e->desk_number,1,0,'C',true);
+            $pdf->Cell(18,20,$e->exam_code,1,0,'C');
+            $pdf->SetFont('Arial','',6.5);
+            $pdf->Cell(60,20,$e->fullname,1,0);
+            $pdf->Cell(40,20,$e->modality->name,1,0,'C');
+            $pdf->SetFont('Arial','',5);
+            $pdf->Cell(40,20,$e->area_name.' - '.$e->headquarter_name . "-" . $e->career_name,1,0,'C');
+            $pdf->SetFont('Arial','',6.5);
+        
+            if ($e->photo_src) {
+                $imageFullPath = Storage::disk('archivos')->path($e->photo_src);
+                $pdf->Image($imageFullPath, $pdf->GetX()+2.7,$pdf->GetY()+2.4, 15, 16);
+            }
+            
+            $pdf->Cell(20,20,'',1,0,'C');
+            $pdf->Cell(38,20,'',1,0,'C');
+            $pdf->Cell(38,20,'',1,1,'C');
         }
 
         return $pdf->Output('Control de asistencia.pdf', 'I');
@@ -313,7 +511,7 @@ class ReportClassroomLocationController extends Controller
 
         $pdf = new ClassroomRegisters($convocatory_name, $exam_place_name, $exam->exam_date);
 
-        $pdf->setTitle("Padrón General");
+        $pdf->setTitle("Ubicación carpetas por aula");
 
         $pdf->SetFont('helvetica', '', 9);
         $pdf->SetFillColor(231,231,231);
@@ -483,7 +681,7 @@ class ReportClassroomLocationController extends Controller
 
         $pdf = new ClassroomDistribution($convocatory_name, $exam_place_name, $areas);
 
-        $pdf->setTitle("Padrón General");
+        $pdf->setTitle("Distribución de exámenes por aula y área");
 
         $pdf->SetFont('helvetica', '', 10);
         $pdf->SetFillColor(235, 245, 251);

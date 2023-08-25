@@ -8,6 +8,7 @@ use App\Http\Controllers\Enrollments\SimulacrumEnrollmentFormController;
 use App\Http\Controllers\Evaluation\ClassroomLocationController;
 use App\Http\Controllers\Evaluation\ExamSettingsController;
 use App\Http\Controllers\Evaluation\ExamController;
+use App\Http\Controllers\Evaluation\OpticSheetController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\Opening\CepreunuEnrollmentController;
 use App\Http\Controllers\Opening\ConvocatoryController;
@@ -426,14 +427,20 @@ Route::group(['middleware' => ['auth']], function () {
     //----- UBICACIÓN DE AULA -------
     Route::get('/classroom_locations/{exam_id}', [ClassroomLocationController::class, 'getDataForReports'])->name('classroom_location.reports');
     Route::post('/classroom_locations', [ClassroomLocationController::class, 'store'])->name('classroom_location.store');
+    Route::delete('/classroom_locations/{exam}', [ClassroomLocationController::class, 'destroy']);
 
     // REPORTS UBICACIÓN DE AULAS
     Route::get('/reports/classroom-locations/{exam_id}/general-registers', [ReportClassroomLocationController::class, 'generalRegisters'])->name('reports.general-registers');
+    Route::get('/reports/classroom-locations/{exam_id}/assistance-calidad', [ReportClassroomLocationController::class, 'assistanceCalidad'])->name('reports.assistance');
     Route::get('/reports/classroom-locations/{exam_id}/assistance', [ReportClassroomLocationController::class, 'assistance'])->name('reports.assistance');
     Route::get('/reports/classroom-locations/{exam_id}/classroom-registers', [ReportClassroomLocationController::class, 'classroomRegisters'])->name('reports.classroom-registers');
     Route::get('/reports/classroom-locations/{exam_id}/classroom-distribution', [ReportClassroomLocationController::class, 'classroomDistribution'])->name('reports.classroom-distribution');
 
-
+    // HOJAS ÓPTICAS
+    Route::post('/exams/optic-sheets/store', [OpticSheetController::class, 'store']);
+    Route::get('/exams/{exam_id}/optic-sheets/get-all-data', [OpticSheetController::class, 'getAllData']);
+    Route::delete('/exams/optic-sheets/{optic_sheet}/delete', [OpticSheetController::class, 'destroy']);
+    Route::get('/exams/optic-sheets/{optic_sheet}/getFile', [OpticSheetController::class, 'getFile']);
 
     Route::get('/evaluation/exams/settings', [ExamSettingsController::class, 'settings'])->name('exam.settings');
     Route::get('/exams/get-places/{convocatory_id}', [ConvocatoryModalityController::class, 'getPlacesForExams']);

@@ -6,9 +6,11 @@ use App\Models\Collection;
 use App\Models\CollectionDetail;
 use App\Models\Deposit;
 use App\Models\LoginAttempt;
+use App\Models\OpticSheet;
 use App\Observers\CollectionDetailObserver;
 use App\Observers\CollectionObserver;
 use App\Observers\DepositObserver;
+use App\Observers\OpticSheetObserver;
 use Illuminate\Auth\Events\Registered;
 use Illuminate\Auth\Listeners\SendEmailVerificationNotification;
 use Illuminate\Foundation\Support\Providers\EventServiceProvider as ServiceProvider;
@@ -41,6 +43,7 @@ class EventServiceProvider extends ServiceProvider
     public function boot()
     {
         Collection::observe(CollectionObserver::class);
+        OpticSheet::observe(OpticSheetObserver::class);
         CollectionDetail::observe(CollectionDetailObserver::class);
         Deposit::observe(DepositObserver::class);
 

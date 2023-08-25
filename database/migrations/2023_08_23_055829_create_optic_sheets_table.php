@@ -16,6 +16,7 @@ return new class extends Migration
             $table->enum('type', ['identification', 'answer', 'key']);
             $table->string('path_file');
             $table->integer('total');
+            $table->foreignId('exam_id')->constrained();
             $table->timestamps();
         });
     }

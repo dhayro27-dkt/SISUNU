@@ -34,7 +34,7 @@
                             </tr>
                             <tr>
                                 <td class="text-end">
-                                    <button class="btn btn-danger">Eliminar</button>
+                                    <button class="btn btn-danger" @click="destroy()">Eliminar</button>
                                 </td>
                             </tr>
                         </tbody>
@@ -217,7 +217,7 @@
                 });
             };
 
-            const destroy = (id) => {
+            const destroy = () => {
                 Swal.fire({
                     title: "Seguro que desea eliminar?",
                     text: "No podrás revertir esto!",
@@ -232,9 +232,8 @@
                 }).then((result) => {
                     if (result.value) {
                         const loader = loading(false, tableContainer.value);
-                        axios.delete("/opening/convocatories/modalities/"+id+"/places")
+                        axios.delete("/classroom_locations/" + props.exam_id)
                         .then(response => {
-                            clear();
                             getData();
                             notyfSuccess(response.data.message);
                             loader.hide();

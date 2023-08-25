@@ -14,8 +14,10 @@ class Assistance extends TCPDF
     protected $footerHeadquarters = [];
     protected $headquarter_name = "";
     protected $modalities;
-    protected $classroom_number = '';
     protected $exam_date = '';
+    protected $pavilion_number = '';
+    protected $classroom_number = '';
+    protected $total_desk_number = '';
 
 	public function __construct($convocatory_name, $exam_place_name, $exam_date, $orientation='P', $unit='mm', $format='A4'){
         $this->convocatory_name = $convocatory_name;
@@ -25,7 +27,8 @@ class Assistance extends TCPDF
         parent::__construct($orientation,$unit,$format);
     }
 
-    public function setClassroomNumber($classroom_number){
+    public function setClassroomNumber($classroom_number)
+    {
         $this->classroom_number = $classroom_number;
     }
 
@@ -49,6 +52,16 @@ class Assistance extends TCPDF
         $this->footerHeadquarters = $footerHeadquarters;
     }
 
+    public function setPavilionNumber($pavilion_number)
+    {
+        $this->pavilion_number = $pavilion_number;
+    }
+
+    public function setTotalDeskNumber($total_desk_number)
+    {
+        $this->total_desk_number = $total_desk_number;
+    }
+
     public function Header()
     {
         $date_now = Carbon::parse($this->exam_date)->isoFormat('DD [de] MMMM [de] YYYY');
@@ -60,55 +73,50 @@ class Assistance extends TCPDF
 	    // Move to the right
 	    //$this->Cell(80);
 	    // Title
-	    $this->SetFont('helvetica','B',12);
-		$this->ln(15);
-	    $this->Cell(0,6, 'ASISTENCIA DE POSTULANTES AL EXAMEN DE ADMISIÓN',$line,1,'C');
-		$this->ln(15);
 
-		$this->SetFont('helvetica','B',10);
-		$this->Cell(0,7,' PROCESO DE ADMISIÓN',1,0);
-		$this->setX(65);
-	    $this->Cell(5,7,':',0,0);
-		$this->SetFont('helvetica','',10);
-	    $this->Cell(85,7, $this->convocatory_name ,0,1);
+        $this->ln(7);
+        $this->SetFont('helvetica', 'B', 13);
+        $this->Cell(0, 5, 'UNIVERSIDAD NACIONAL DE UCAYALI', $line, 1, 'C');
+        
+        $this->SetFont('helvetica','',10);
+	    $this->Cell(0,4,'VICERRECTORADO ACADÉMICO',$line,1,'C');
+	    $this->Cell(0,4,'DIRECCIÓN DE ADMISIÓN',$line,1,'C');
+        $this->Cell(0,4,'COMISIÓN CENTRAL DE ADMISIÓN',$line,1,'C');
+	    $this->Cell(0,4,$this->convocatory_name,$line,1,'C');
+	    $this->Cell(0,4,"EXAMEN DE ADMISIÓN - " . $this->exam_place_name,$line,1,'C');
+        
+        $this->ln(2);
+	    $this->SetFont('helvetica','B',10);
+	    $this->Cell(0,4,"CONTROL DE ASISTENCIA",$line,1,'C');
+	    $this->SetFont('helvetica','B',10);
+        $this->SetFont('Arial','',7);
 
-		$this->SetFont('helvetica','B',10);
-		$this->Cell(0,7,' MODALIDAD',1,0);
-		$this->setX(65);
-	    $this->Cell(5,7,': ',0,0);
-		$this->SetFont('helvetica','',10);
-	    $this->Cell(85,7, $this->modalities ,0,1);
+	    $this->Cell(20,4,'PABELLON',0,0);
+	    $this->Cell(3,4,':',0,0);
+	    $this->Cell(5,4,$this->pavilion_number,0,1, 'C');
 
-		$this->SetFont('helvetica','B',10);
-		$this->Cell(0,7,' SEDE',1,0);
-		$this->setX(65);
-	    $this->Cell(5,7,': ',0,0);
-		$this->SetFont('helvetica','',10);
-	    $this->Cell(85,7, $this->headquarter_name ,0,1);
+	    $this->Cell(20,4,'AULA',0,0);
+	    $this->Cell(3,4,':',0,0);
+	    $this->Cell(5,4,$this->classroom_number,0,1, 'C');
 
-		$this->SetFont('helvetica','B',10);
-		$this->Cell(0,7,' FECHA DE EXAMEN',1,0);
-		$this->setX(65);
-	    $this->Cell(5,7,': ',0,0);
-		$this->SetFont('helvetica','',10);
-	    $this->Cell(85,7,$date_now,0,1);
+	    $this->Cell(20,4,'CANTIDAD',0,0);
+	    $this->Cell(3,4,':',0,0);
+	    $this->Cell(5,4,$this->total_desk_number,0,0, 'C');
+	    $this->Cell(249,4,$date_now,0,1,'R');
 
 	    $this->ln(2);
 
 
 		$this->SetFont('helvetica','B',8);
-	    $this->SetFillColor(83, 129, 54);
-		$this->SetTextColor(255,255,255);
-		$this->Cell(0,9,'AULA: ' . $this->classroom_number,1,1,'C', true);
-	    $this->Cell(8,9,'N°',1,0,'C', true);
-	    $this->Cell(18,9,'CODIGO',1,0,'C', true);
-	    $this->Cell(35,9,'APELLIDO PATERNO',1,0,'C', true);
-	    $this->Cell(35,9,'APELLIDO MATERNO',1,0,'C', true);
-	    $this->Cell(38,9,'NOMBRE(S)',1,0,'C', true);
-	    $this->Cell(67,9,'CARRERA PROFESIONAL',1,0,'C', true);
-	    // $this->Cell(20,9,'FOTO',1,0,'C', true);
-	    $this->Cell(38,9,'FIRMA',1,0,'C', true);
-	    $this->Cell(38,9,'HUELLA DIGITAL',1,1,'C', true);
+	    $this->SetFillColor(231,231,231);
+	    $this->Cell(22,12,'N° CARPETA',1,0,'C', true);
+	    $this->Cell(18,12,'CODIGO',1,0,'C', true);
+	    $this->Cell(60,12,'APELLIDOS Y NOMBRES',1,0,'C', true);
+	    $this->Cell(40,12,'MODALIDAD',1,0,'C', true);
+	    $this->Cell(40,12,'CARRERA PROFESIONAL',1,0,'C', true);
+	    $this->Cell(20,12,'FOTO',1,0,'C', true);
+	    $this->Cell(38,12,'FIRMA',1,0,'C', true);
+	    $this->Cell(38,12,'HUELLA DIGITAL',1,1,'C', true);
 		
         $this->SetMargins(10, $this->GetY(), 10);
     }

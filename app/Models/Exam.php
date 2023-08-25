@@ -39,7 +39,7 @@ class Exam extends Model implements Auditable
        return 'Error, Not Found!';
     }
 
-    public function pavilion()
+    public function pavilions()
     {
         return $this->hasMany(Pavilion::class);
     }

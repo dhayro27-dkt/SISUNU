@@ -17,15 +17,19 @@ class ClassroomLocationController extends Controller
 
     public function getDataForReports($exam_id)
     {
-        $exam = Exam::with('pavilion')->find($exam_id);
+        $exam = Exam::with('pavilions')->find($exam_id);
         $reports = null;
-        if(count($exam->pavilion)){
+        if(count($exam->pavilions)){
             $reports = [
                 'padron_general' => [
                                         'name' => 'PADRÓN GENERAL',
                                         'url' => '/reports/classroom-locations/' . $exam_id . '/general-registers',
                                     ],
                 'lista_asistencia' => [
+                                        'name' => 'LISTA DE ASISTENCIA / CALIDAD',
+                                        'url' => '/reports/classroom-locations/' . $exam_id . '/assistance-calidad',
+                                    ],
+                'lista_asistencia_2' => [
                                         'name' => 'LISTA DE ASISTENCIA',
                                         'url' => '/reports/classroom-locations/' . $exam_id . '/assistance',
                                     ],
@@ -121,7 +125,7 @@ class ClassroomLocationController extends Controller
                         if (!empty($enrollmentsArray)) {
                             $enrollment = array_shift($enrollmentsArray);
                             
-                            $desks[] = Desk::create([
+                            $desks = Desk::create([
                                 'classroom_id' => $classroom->id,
                                 'enrollment_id' => $enrollment['id'],
                                 'number' => $deskNumber,
@@ -131,11 +135,39 @@ class ClassroomLocationController extends Controller
                 }
             }
 
-            // dd(count($desks));
+            // dd($desks);
         
             DB::commit();
         
             return response()->json(['message' => 'Se generó con éxito!'], 200);
+            
+        } catch (\Exception $e) {
+            DB::rollBack();
+            return $e;
+        }
+    }
+
+    public function destroy(Exam $exam)
+    {
+        DB::beginTransaction();
+
+        try {
+            if ($exam) {
+                $exam->pavilions()->each(function ($pavilion) {
+                    $pavilion->floors()->each(function ($floor) {
+                        $floor->classrooms()->each(function ($classroom) {
+                            $classroom->desks()->delete();
+                            $classroom->delete();
+                        });
+                        $floor->delete();
+                    });
+                    $pavilion->delete();
+                });
+            }
+
+            DB::commit();
+        
+            return response()->json(['message' => 'Se eliminó con éxito!'], 200);
             
         } catch (\Exception $e) {
             DB::rollBack();

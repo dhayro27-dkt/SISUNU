@@ -1,0 +1,112 @@
+<?php
+
+namespace App\Http\Controllers\Evaluation;
+
+use App\Http\Controllers\Controller;
+use App\Http\Requests\OpticSheetRequest;
+use App\Models\IdentificationSheet;
+use App\Models\OpticSheet;
+use Carbon\Carbon;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
+
+class OpticSheetController extends Controller
+{
+
+    public function getAllData($exam_id)
+    {
+        $optic_sheets = OpticSheet::with(['identification_sheets', 'answer_sheets', 'key_sheets'])->where('exam_id', $exam_id)->get();
+        return response()->json($optic_sheets, 200);
+    }
+
+    public function getFile(OpticSheet $opticSheet){
+        $url = $opticSheet->path_file;
+        $date = Carbon::parse($opticSheet->exam->exam_date)->format('d-m-Y');
+        $exam_place =$opticSheet->exam->exam_place->name;
+        
+        $name = $opticSheet->description_type . ' - ' . $exam_place .'-'.$date.'.dat';
+
+        return Storage::disk('archivos')->download($url, $name);
+    }
+
+    public function store(OpticSheetRequest $request)
+    {
+        ini_set('max_execution_time', 1000);
+
+        if($request->type === 'identification')
+        {
+            if($request->hasFile('file')){
+
+                DB::beginTransaction();
+
+                try {
+                    $exam_id = $request->exam_id;
+
+                    $file = $request->file('file');
+                    $imagePath = $file->getRealPath();
+
+                    $handle = fopen( $imagePath , 'r+');
+
+                    $startCadena = 40;
+                    $tamIdentificacion = 6;
+                    $tamndoc = 8;
+
+                    $data = array(); 
+                    $now = Carbon::now();
+
+                    while($dataIdentificacion = fgets($handle)){
+                        $identificacion = substr($dataIdentificacion, $startCadena , $tamIdentificacion);
+                        if($identificacion != "" && $identificacion != " "){
+                            $exam_code = substr($dataIdentificacion, $startCadena + $tamIdentificacion, $tamndoc);
+                            $data[] = array(
+                                'data' => $dataIdentificacion,
+                                'identification' => $identificacion,
+                                'exam_code' => $exam_code,
+                                'exam_id' => $exam_id,
+                                'user_id' => auth()->id(),
+                                'optic_sheet_id' => null,
+                                'created_at' => $now,
+                                'updated_at' => $now
+                            );
+                        }
+                    }
+
+                    fclose($handle);
+
+                    $optic_sheet = OpticSheet::create([
+                        'type' => $request->type,
+                        'total' => count($data),
+                        'path_file' => $file->store('fichas_opticas', 'archivos'),
+                        'exam_id' => $exam_id,
+                    ]);
+
+                    foreach ($data as &$record) {
+                        $record['optic_sheet_id'] = $optic_sheet->id;
+                    }
+
+
+                    $dataChunks = array_chunk($data, 500);
+
+                    foreach ($dataChunks as $chunk) {
+                        IdentificationSheet::insert($chunk);
+                    }
+
+                    DB::commit();
+                    
+                    return response()->json(['message' => 'Se guardó con éxito!']);
+                    
+                } catch (\Exception $e) {
+                    DB::rollBack();
+                    return $e;
+                }
+            }
+        }
+    }
+
+    public function destroy(OpticSheet $opticSheet)
+    {
+        $opticSheet->delete();
+        return response()->json(['message' => 'Se eliminó con éxito!'], 200);
+    }
+}
