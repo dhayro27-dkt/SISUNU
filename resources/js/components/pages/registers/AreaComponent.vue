@@ -35,6 +35,7 @@
                                         <th>#</th>
                                         <th style="text-align: justify">Nombre de área</th>
                                         <th style="text-align: justify">Denominación</th>
+                                        <th>Tipo de prueba</th>
                                         <th>Estado</th>
                                         <th>Carreras profesionales</th>
                                         <th>Acciones</th>
@@ -48,6 +49,7 @@
                                         <td> {{ i + 1 }} </td>
                                         <td style="text-align: justify"> {{ area.name }} </td>
                                         <td style="text-align: justify"> {{ area.denomination }} </td>
+                                        <td> {{ area.exam_type }} </td>
                                         <td>
                                             <span class="badge badge-success-light" v-if="area.state">ACTIVO</span>
                                             <span class="badge badge-danger-light" v-else>NO ACTIVO</span>
@@ -133,6 +135,13 @@
                                         {{ errors.denomination[0] }}
                                     </div>
                                 </div>
+                                <div class="mb-3 col-md-12">
+                                    <label for="exam_type" class="form-label">Tipo de prueba</label>
+                                    <input type="text" v-model="area.exam_type" class="form-control" id="exam_type" :class="{ 'is-invalid': errors.exam_type }"/>
+                                    <div class="invalid-feedback" v-if="errors.exam_type">
+                                        {{ errors.exam_type[0] }}
+                                    </div>
+                                </div>
                                 <div class="mb-3 col-md-12" v-if="condition">
                                     <label for="state" class="form-label">Estado:</label>
                                     <select class="form-select" v-model="area.state"  :class="{ 'is-invalid': errors.state }">
@@ -171,6 +180,7 @@ export default {
             id: null,
             name: null,
             denomination: null,
+            exam_type: null,
             state: 1,
             indice: null,
         });
@@ -238,6 +248,7 @@ export default {
                 area.value.id = data.id;
                 area.value.name = data.name;
                 area.value.denomination = data.denomination;
+                area.value.exam_type = data.exam_type;
                 area.value.state = data.state;
                 area.value.indice = i;
             }
@@ -249,17 +260,14 @@ export default {
             area.value.id = null;
             area.value.name = null;
             area.value.denomination = null;
+            area.value.exam_type = null;
             area.value.state = 1;
             area.value.indice = null;
         };
 
         const getData = () => {
             const loader = loading(false, tableContainer.value);
-            axios
-                .get(
-                    "/registers/areas/alldata?page=" +
-                        pagination.value.current_page
-                )
+            axios.get("/registers/areas/alldata?page=" + pagination.value.current_page)
                 .then((response) => {
                     areas.value = response.data.data;
                     updatePagination(response.data);
@@ -287,8 +295,7 @@ export default {
         const store = () => {
             let data = area.value;
             const loader = loading(false, formContainer.value);
-            axios
-                .post("/registers/areas", data)
+            axios.post("/registers/areas", data)
                 .then((response) => {
                     pagination.value.current_page = 1;
                     getData();

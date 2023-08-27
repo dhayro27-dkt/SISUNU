@@ -25,7 +25,8 @@ class AreaRequest extends FormRequest
     {
         return [
             'name' => 'required',
-            'denomination' => 'required'
+            'denomination' => 'required',
+            'exam_type' => 'required',
         ];
     }
 
@@ -39,6 +40,7 @@ class AreaRequest extends FormRequest
         return [
             'name.required' => 'El :attribute es obligatorio',
             'denomination.required' => 'La :attribute es obligatoria',
+            'exam_type.required' => 'El :attribute es obligatorio',
         ];
     }
 
@@ -51,7 +53,8 @@ class AreaRequest extends FormRequest
     {
         return [
             'name' => 'nombre de área',
-            'denomination' => 'denominación'
+            'denomination' => 'denominación',
+            'exam_type' => 'tipo de prueba',
         ];
     }
 }

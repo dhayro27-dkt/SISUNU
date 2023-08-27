@@ -12,7 +12,7 @@ class Area extends Model implements Auditable
     use HasFactory;
     use \OwenIt\Auditing\Auditable;
 
-    protected $fillable = ['name', 'denomination', 'state'];
+    protected $fillable = ['name', 'denomination', 'exam_type', 'state'];
 
     /**
      * Interact with the user's first name.

@@ -4,7 +4,10 @@ namespace App\Http\Controllers\Evaluation;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\OpticSheetRequest;
+use App\Models\AnswerSheet;
+use App\Models\Area;
 use App\Models\IdentificationSheet;
+use App\Models\KeySheet;
 use App\Models\OpticSheet;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
@@ -48,17 +51,17 @@ class OpticSheetController extends Controller
 
                     $handle = fopen( $imagePath , 'r+');
 
-                    $startCadena = 40;
-                    $tamIdentificacion = 6;
+                    $startString = 40;
+                    $tamIdentification = 6;
                     $tamndoc = 8;
 
                     $data = array(); 
                     $now = Carbon::now();
 
                     while($dataIdentificacion = fgets($handle)){
-                        $identificacion = substr($dataIdentificacion, $startCadena , $tamIdentificacion);
+                        $identificacion = substr($dataIdentificacion, $startString , $tamIdentification);
                         if($identificacion != "" && $identificacion != " "){
-                            $exam_code = substr($dataIdentificacion, $startCadena + $tamIdentificacion, $tamndoc);
+                            $exam_code = substr($dataIdentificacion, $startString + $tamIdentification, $tamndoc);
                             $data[] = array(
                                 'data' => $dataIdentificacion,
                                 'identification' => $identificacion,
@@ -90,6 +93,160 @@ class OpticSheetController extends Controller
 
                     foreach ($dataChunks as $chunk) {
                         IdentificationSheet::insert($chunk);
+                    }
+
+                    DB::commit();
+                    
+                    return response()->json(['message' => 'Se guardó con éxito!']);
+                    
+                } catch (\Exception $e) {
+                    DB::rollBack();
+                    return $e;
+                }
+            }
+        }else if($request->type === 'answer')
+        {
+            if($request->hasFile('file')){
+
+                DB::beginTransaction();
+
+                try {
+                    $exam_id = $request->exam_id;
+
+                    $file = $request->file('file');
+                    $imagePath = $file->getRealPath();
+
+                    $handle = fopen( $imagePath , 'r+');
+
+                    $startString = 40;
+                    $tamIdentification = 6;
+                    $tamAnswer = 100;
+
+                    $data = array(); 
+                    $now = Carbon::now();
+
+                    while($dataRespuesta = fgets($handle)){
+                        $identificacion = substr($dataRespuesta, $startString , $tamIdentification);
+                        if($identificacion != "" && $identificacion != " "){
+                            $respuesta = substr($dataRespuesta, $startString + $tamIdentification + 1, $tamAnswer);
+        
+                            $data[] = array(
+                                'data' => $dataRespuesta,
+                                'identification' => $identificacion,
+                                'answer' => $respuesta,
+                                'exam_id' => $exam_id,
+                                'user_id' => auth()->id(),
+                                'optic_sheet_id' => null,
+                                'created_at' => $now,
+                                'updated_at' => $now
+                            );
+        
+                        }
+                    }
+
+                    fclose($handle);
+
+                    $optic_sheet = OpticSheet::create([
+                        'type' => $request->type,
+                        'total' => count($data),
+                        'path_file' => $file->store('fichas_opticas', 'archivos'),
+                        'exam_id' => $exam_id,
+                    ]);
+
+                    foreach ($data as &$record) {
+                        $record['optic_sheet_id'] = $optic_sheet->id;
+                    }
+
+
+                    $dataChunks = array_chunk($data, 500);
+
+                    foreach ($dataChunks as $chunk) {
+                        AnswerSheet::insert($chunk);
+                    }
+
+                    DB::commit();
+                    
+                    return response()->json(['message' => 'Se guardó con éxito!']);
+                    
+                } catch (\Exception $e) {
+                    DB::rollBack();
+                    return $e;
+                }
+            }
+        }else if($request->type === 'key')
+        {
+            if($request->hasFile('file')){
+
+                DB::beginTransaction();
+
+                try {
+                    $exam_id = $request->exam_id;
+
+                    $file = $request->file('file');
+                    $imagePath = $file->getRealPath();
+
+                    $handle = fopen( $imagePath , 'r+');
+
+                    $startString = 40;
+                    $startExamType = 46;
+                    $tamIdentification = 6;
+                    $tamExamType = 1;
+                    $tamKey = 100;
+
+                    $data = array(); 
+                    $now = Carbon::now();
+
+                    $areas = Area::pluck('id', 'exam_type');
+
+                    while($dataKey = fgets($handle)){
+
+                        $identificacion = substr($dataKey, $startString , $tamIdentification);
+                        $exam_type = substr($dataKey, $startExamType, $tamExamType);
+
+                        if($identificacion != "" && $identificacion != " "){
+                            $area_id = 0;
+
+                            if (isset($areas[$exam_type])) {
+                                $area_id = $areas[$exam_type];
+                            }else{
+                                return response()->json(['message' => 'El tipo de prueba es incorrecto'], 500);
+                            }
+
+                            if($area_id != 0){
+                                $clave = substr($dataKey, $startString  + $tamIdentification + $tamExamType, $tamKey);
+                                $data[] = array(
+                                    'data' => $dataKey,
+                                    'identification' => $identificacion,
+                                    'answer' => $clave,
+                                    'area_id' => $area_id,
+                                    'exam_id' => $exam_id,
+                                    'user_id' => auth()->id(),
+                                    'optic_sheet_id' => null,
+                                    'created_at' => $now,
+                                    'updated_at' => $now
+                                );
+                            }
+                        }
+                    }
+
+                    fclose($handle);
+
+                    $optic_sheet = OpticSheet::create([
+                        'type' => $request->type,
+                        'total' => count($data),
+                        'path_file' => $file->store('fichas_opticas', 'archivos'),
+                        'exam_id' => $exam_id,
+                    ]);
+
+                    foreach ($data as &$record) {
+                        $record['optic_sheet_id'] = $optic_sheet->id;
+                    }
+
+
+                    $dataChunks = array_chunk($data, 500);
+
+                    foreach ($dataChunks as $chunk) {
+                        KeySheet::insert($chunk);
                     }
 
                     DB::commit();

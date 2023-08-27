@@ -316,9 +316,9 @@ export default {
             });
         }
 
-        const notyfError = () => {
+        const notyfError = (error = "Sucedió un error...") => {
             notyf.error({
-                message: "Sucedió un error...",
+                message: error,
                 position: {
                     x: "right",
                     y: "top",
@@ -405,6 +405,8 @@ export default {
             condition.value = null;
             errors.value = {};
             opticSheet.value.id = null;
+            opticSheet.value.type = null;
+            opticSheet.value.file = null;
             opticSheet.value.ruc = null;
             opticSheet.value.class_code = null;
             opticSheet.value.type_currency = null;
@@ -420,7 +422,6 @@ export default {
             opticSheet.value.opticSheet_details = null;
             opticSheet.value.pe_index = null;
             opticSheet.value.account_id = null;
-            opticSheet.value.file = null;
             opticSheet.value.indice = null;
         };
 
@@ -475,6 +476,7 @@ export default {
                 })
                 .catch((error) => {
                     if (error.response.status === 422) errors.value = error.response.data.errors;
+                    if(error.response.data.message) notyfError(error.response.data.message);
                     else notyfError();
                     loader.hide();
                 });
