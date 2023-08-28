@@ -151,7 +151,7 @@
 
                         <div class="modal-body" ref="tableDetailContainer">
                             <div class="row d-flex justify-content-end mb-2">
-                                <div class="col-md-6">
+                                <div class="col-12 col-md-7 col-lg-6 mb-2 mb-md-0">
                                     <select v-model="totalForPages" class="form-select w-25" @change="getDataPage(1)">
                                         <option value="10">10</option>
                                         <option value="25">25</option>
@@ -160,54 +160,57 @@
                                         <option value="100">100</option>
                                     </select>
                                 </div>
-                                <div class="col-md-6">
-                                    <div class="input-group mb-3">
+                                <div class="col-12 col-md-5 col-lg-6">
+                                    <div class="input-group">
                                         <div class="input-group">
-                                            <input type="text" class="form-control" placeholder="Buscar por N° Operación / DNI / Nombres" v-model="searchopticSheet" @input="getDataPage(1)">
+                                            <input type="text" class="form-control" :placeholder="optic_sheet_type === 'identification' ? 'Buscar por Código de Ficha / DNI' : 'Buscar por Código de Ficha'" v-model="searchopticSheet" @input="getDataPage(1)">
                                             <button class="btn btn-secondary disabled" type="button">Buscar</button>
                                         </div>
                                     </div>
+                                </div>
+                            </div>
+                            <div class="row my-3">
+                                <div class="col-md-12 mb-2">
+                                    <a class="" @click.prevent="showErrorsSheets(duplicateIdentificationSheets)"><span class="number_warning">{{ duplicateIdentificationSheets.length }}</span> Fichas duplicadas por código de ficha</a>
+                                </div>
+                                <div class="col-md-12 mb-2" v-if="optic_sheet_type === 'identification'">
+                                    <a class="" @click.prevent="showErrorsSheets(duplicateExamCodeSheets)"><span class="number_warning">{{ duplicateExamCodeSheets.length }}</span> Fichas duplicadas por código de examen</a>
+                                </div>
+                                <div class="col-md-12 mb-2" v-if="optic_sheet_type === 'identification'">
+                                    <a class="" @click.prevent="showErrorsSheets(unidentifiedExamCodeSheets)"><span class="number_warning">{{ unidentifiedExamCodeSheets.length }}</span> Fichas no identificadas por código de examen</a>
+                                </div>
+                                <div class="col-md-12 mb-2" v-if="optic_sheet_type === 'identification'">
+                                    <a class="" @click.prevent="showErrorsSheets(unidentifiedAnswerOrIdentificationSheets)"><span class="number_warning">{{ unidentifiedAnswerOrIdentificationSheets.length }}</span> Fichas no relacionadas con hojas de respuestas</a>
+                                </div>
+                                <div class="col-md-12 mb-2" v-else-if="optic_sheet_type === 'answer'">
+                                    <a class="" @click.prevent="showErrorsSheets(unidentifiedAnswerOrIdentificationSheets)"><span class="number_warning">{{ unidentifiedAnswerOrIdentificationSheets.length }}</span> Fichas no relacionadas con hojas de identificación</a>
                                 </div>
                             </div>
                             <template v-if="condition">
                             <div class="table-responsive">
                                 <table class="table table-hover table-sm" width="100%">
                                     <thead>
-                                        <tr class="table-secondary">
-                                            <th class="text-center">Referencia</th>
-                                            <th class="text-center">N° Movimiento</th>
-                                            <th class="text-center">Fecha pago</th>
-                                            <th class="text-center">Monto</th>
-                                            <th class="text-center">Estado</th>
-                                            <th class="text-center" v-if="userPermissions.includes('disable_detail_opticSheets')"></th>
+                                        <tr class="table-secondary" v-if="optic_sheet_type === 'identification'">
+                                            <th class="text-center">Código de Ficha</th>
+                                            <th class="text-center">Código de Examen del Postulante</th>
+                                        </tr>
+                                        <tr class="table-secondary" v-else-if="optic_sheet_type === 'answer'">
+                                            <th class="text-center">Código de Ficha</th>
+                                            <th style="text-align: justify;">Respuestas de postulantes</th>
+                                        </tr>
+                                        <tr class="table-secondary" v-else-if="optic_sheet_type === 'key'">
+                                            <th class="text-center">Código de Ficha</th>
+                                            <th style="text-align: justify;">Respuestas de claves</th>
                                         </tr>
                                     </thead>
                                     <tbody class="text-center">
-                                        <tr v-for="(detail, i) in opticSheetsPaginated" :key="i" :class="{'table-warning': (detail.state == 4), 'table-secondary': (detail.state == 3)}">
-                                            <td style="text-align: justify;">{{ detail.references }}</td>
-                                            <td>{{ detail.movement_number }}</td>
-                                            <td>{{ dateFormat(detail.payment_date, 'DD/MM/Y') }}</td>
-                                            <td>S/ {{ detail.amount_deposited_format }}</td>
-                                            <td>
-                                                <span class="badge badge-success-light" v-if="detail.state == 1">DISPONIBLE</span>
-                                                <span class="badge badge-danger-light" v-else-if="detail.state == 2">UTILIZADO</span>
-                                                <span class="badge badge-secondary-light" v-else-if="detail.state == 3">INHABILITADO</span>
-                                                <span class="badge badge-warning-light" v-else-if="detail.state == 4">DUPLICADO</span>
-                                            </td>
-                                            <td class="table-action" v-if="detail.state == 1 && userPermissions.includes('disable_detail_opticSheets')">
-                                                <a
-                                                    href="#"
-                                                    title="Inhabilitar"
-                                                    @click.prevent="
-                                                        disable(detail.id, i, detail.movement_number)
-                                                    "
-                                                >
-                                                    <vue-feather
-                                                        type="lock"
-                                                    ></vue-feather>
-                                                </a>
-                                            </td>
-                                            <td v-else></td>
+                                        <tr v-for="(detail, i) in opticSheetsPaginated" :key="i" v-if="optic_sheet_type === 'identification'">
+                                            <td>{{ detail.identification }}</td>
+                                            <td>{{ detail.exam_code }}</td>
+                                        </tr>
+                                        <tr v-for="(detail, j) in opticSheetsPaginated" :key="j" v-else-if="optic_sheet_type === 'answer' || optic_sheet_type === 'key'">
+                                            <td>{{ detail.identification }}</td>
+                                            <td style="text-align: justify;">{{ detail.answer }}</td>
                                         </tr>
                                         <tr v-if="opticSheetsPaginated.length == 0" class="text-center">
                                             <td colspan="6">No se encontraron registros</td>
@@ -216,13 +219,25 @@
                                 </table>
                                 <nav aria-label="Page navigation example">
                                     <ul class="pagination justify-content-end">
-                                        <li class="page-item" :class="{'disabled': pageActual == 1}">
+                                        <li class="page-item" :class="{'disabled': pageActual === 1}">
                                             <a class="page-link" @click="getPreviousPage()">Previous</a>
                                         </li>
-                                        <li class="page-item" v-for="page in totalPages" :key="page" @click="getDataPage(page)">
-                                            <a class="page-link" :class="{'active': page == pageActual}" href="#">{{ page }}</a>
+                                        <li class="page-item" v-if="showFirstEllipsis">
+                                            <a class="page-link" @click="getDataPage(1)">1</a>
                                         </li>
-                                        <li class="page-item" @click="getNextPage()" :class="{'disabled': pageActual == totalPages}">
+                                        <li class="page-item" v-if="showFirstEllipsis">
+                                            <a class="page-link" href="#">...</a>
+                                        </li>
+                                        <li class="page-item" v-for="page in visiblePages" :key="page">
+                                            <a class="page-link" :class="{'active': page === pageActual}" @click="getDataPage(page)">{{ page }}</a>
+                                        </li>
+                                        <li class="page-item" v-if="showLastEllipsis">
+                                            <a class="page-link" href="#">...</a>
+                                        </li>
+                                        <li class="page-item" v-if="showLastEllipsis">
+                                            <a class="page-link" @click="getDataPage(totalPages)">{{ totalPages }}</a>
+                                        </li>
+                                        <li class="page-item" @click="getNextPage()" :class="{'disabled': pageActual === totalPages}">
                                             <a class="page-link" href="#">Next</a>
                                         </li>
                                     </ul>
@@ -253,11 +268,7 @@ export default {
         exam_id: Number,
     },
     setup(props) {
-        const optic_sheet_type = {
-            identification: 'HOJAS DE IDENTIFICACIÓN',
-            answer: 'HOJAS DE RESPUESTAS',
-            key: 'HOJAS DE CLAVES'
-        }
+        const optic_sheet_type = ref(null);
         const userPermissions = ref([]);
         const { fetchUserPermissions } = usePermissions();
         const opticSheets = ref({});
@@ -267,8 +278,17 @@ export default {
             total: null,
             file: null,
             exam_id: null,
+            identification_sheets: [],
+            answer_sheets: [],
+            key_sheets: [],
             indice: null,
         });
+
+        const duplicateIdentificationSheets = ref([]);
+        const duplicateExamCodeSheets = ref([]);
+        const unidentifiedExamCodeSheets = ref([]);
+        const unidentifiedAnswerOrIdentificationSheets = ref([]);
+
         const pagination = ref({
             current_page: null,
             last_page: null,
@@ -297,6 +317,11 @@ export default {
         const opticSheetsPaginated = ref([]);
         const pageActual = ref(1);
         const searchopticSheet = ref("");
+        const maxVisiblePages = ref(3);
+
+        const visiblePages = ref([]);
+        const showFirstEllipsis = ref(false);
+        const showLastEllipsis = ref(false);
 
         onMounted(async () => {
             userPermissions.value = await fetchUserPermissions();
@@ -341,11 +366,16 @@ export default {
             let search = searchopticSheet.value;
             let list = opticSheet.value.opticSheet_details;
             if(search){
-                list = list.filter(e => (e.movement_number.includes(search) || (e.references).toLowerCase().includes(search.toLowerCase())));
+                if(optic_sheet_type.value === 'identification') list = list.filter(e => (e.identification.includes(search) || (e.exam_code.includes(search))));
+                else list = list.filter(e => e.identification.includes(search));
             }
-
             return Math.ceil(list.length / totalForPages.value);
         });
+
+        const showErrorsSheets = (data) => {
+            opticSheet.value.opticSheet_details = data;
+            getDataPage(1);
+        }
 
         const getDataPage = (noPage) => {
             pageActual.value = noPage;
@@ -353,47 +383,62 @@ export default {
             let init = (noPage * totalForPages.value) - totalForPages.value;
             let end = (noPage * totalForPages.value);
             let search = searchopticSheet.value;
-
             if(search){
-                opticSheetsPaginated.value = list.filter(e => (e.movement_number.includes(search) || (e.references).toLowerCase().includes(search.toLowerCase())));
+                if(optic_sheet_type.value === 'identification') opticSheetsPaginated.value = list.filter(e => (e.identification.includes(search) || (e.exam_code.includes(search))));
+                else opticSheetsPaginated.value = list.filter(e => e.identification.includes(search));
                 opticSheetsPaginated.value = opticSheetsPaginated.value.slice(init, end);
             }else{
                 opticSheetsPaginated.value = list.slice(init, end);
             }
+            updateVisiblePages();
         }
 
         const getPreviousPage = () => {
             if(pageActual.value > 1) pageActual.value--;
             getDataPage(pageActual.value);
+            updateVisiblePages();
         }
 
         const getNextPage = () => {
             if(pageActual.value < totalPages.value) pageActual.value++;
             getDataPage(pageActual.value);
+            updateVisiblePages();
         }
+
+        const updateVisiblePages = () => {
+            const halfMaxVisible = Math.floor(maxVisiblePages.value / 2);
+            const startPage = Math.max(pageActual.value - halfMaxVisible, 1);
+            const endPage = Math.min(startPage + maxVisiblePages.value - 1, totalPages.value);
+
+            visiblePages.value = Array.from({ length: endPage - startPage + 1 }, (_, i) => startPage + i);
+
+            showFirstEllipsis.value = startPage > 2 ;
+            showLastEllipsis.value = endPage < totalPages.value - 1;
+        };
 
         const showModal = (c, data = null, i = null, details = 0) => {
             clear();
             condition.value = c;
+
             if(details) thisDetailModal.show();
             else thisModal.show();
 
             if(c){
-                let details = data.opticSheet_details;
+                let data_details;
+                if(data.type === 'identification') data_details = data.identification_sheets;
+                else if(data.type === 'answer') data_details = data.answer_sheets;
+                else if(data.type === 'key') data_details = data.key_sheets;
+                
+                optic_sheet_type.value = data.type;
+
+                duplicateIdentificationSheets.value = data.duplicateIdentificationSheets;
+                duplicateExamCodeSheets.value = data.duplicateExamCodeSheets;
+                unidentifiedExamCodeSheets.value = data.unidentifiedExamCodeSheets;
+                unidentifiedAnswerOrIdentificationSheets.value = data.unidentifiedAnswerOrIdentificationSheets;
+
                 opticSheet.value.id = data.id;
-                opticSheet.value.ruc = data.ruc;
-                opticSheet.value.class_code = data.class_code;
-                opticSheet.value.type_currency = data.type_currency;
-                opticSheet.value.date_process = dateFormat(data.date_process, 'dd/mm/Y');
-                opticSheet.value.opticSheet_account = data.opticSheet_account;
-                opticSheet.value.data_headboard = data.data_headboard;
-                opticSheet.value.total_records = data.total_records;
-                opticSheet.value.total_payments = data.total_payments;
-                opticSheet.value.total_deposits = data.total_deposits;
-                opticSheet.value.total_arrears = data.total_arrears;
-                opticSheet.value.data_totals = data.data_totals;
-                opticSheet.value.total_validated = data.total_validated;
-                opticSheet.value.opticSheet_details = details;
+                opticSheet.value.type = data.type;
+                opticSheet.value.opticSheet_details = data_details;
                 opticSheet.value.indice = i;
                 searchopticSheet.value = "";
                 getDataPage(1);
@@ -407,21 +452,7 @@ export default {
             opticSheet.value.id = null;
             opticSheet.value.type = null;
             opticSheet.value.file = null;
-            opticSheet.value.ruc = null;
-            opticSheet.value.class_code = null;
-            opticSheet.value.type_currency = null;
-            opticSheet.value.date_process = null;
-            opticSheet.value.opticSheet_account = null;
-            opticSheet.value.data_headboard = null;
-            opticSheet.value.total_records = null;
-            opticSheet.value.total_payments = null;
-            opticSheet.value.total_deposits = null;
-            opticSheet.value.total_arrears = null;
-            opticSheet.value.data_totals = null;
-            opticSheet.value.total_validated = null;
             opticSheet.value.opticSheet_details = null;
-            opticSheet.value.pe_index = null;
-            opticSheet.value.account_id = null;
             opticSheet.value.indice = null;
         };
 
@@ -615,6 +646,15 @@ export default {
             totalForPages,
             totalPages,
             pageActual,
+            showFirstEllipsis,
+            showLastEllipsis,
+            visiblePages,
+            duplicateIdentificationSheets,
+            duplicateExamCodeSheets,
+            unidentifiedExamCodeSheets,
+            unidentifiedAnswerOrIdentificationSheets,
+            showErrorsSheets,
+            updateVisiblePages,
             getDataPage,
             getPreviousPage,
             getNextPage,
@@ -633,3 +673,12 @@ export default {
     },
 };
 </script>
+<style scoped>
+    .number_warning{
+        padding: 2px 10px;
+        margin: 2px;
+        background: #EC7063; /*#45B39D*/
+        color: #fff;
+        border-radius: 5px;
+    }
+</style>

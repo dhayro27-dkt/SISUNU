@@ -6,6 +6,8 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\OpticSheetRequest;
 use App\Models\AnswerSheet;
 use App\Models\Area;
+use App\Models\Enrollment;
+use App\Models\Exam;
 use App\Models\IdentificationSheet;
 use App\Models\KeySheet;
 use App\Models\OpticSheet;
@@ -19,8 +21,91 @@ class OpticSheetController extends Controller
 
     public function getAllData($exam_id)
     {
-        $optic_sheets = OpticSheet::with(['identification_sheets', 'answer_sheets', 'key_sheets'])->where('exam_id', $exam_id)->get();
+        $optic_sheets = OpticSheet::with(['identification_sheets', 'answer_sheets', 'key_sheets'])
+                                    ->where('exam_id', $exam_id)->get();
+
+        // Obteniendo los enrollments
+        $convocatoryModalityPlaceIds = Exam::findOrFail($exam_id)
+                        ->modality_variable_exams()
+                        ->pluck('convocatory_modality_place_id')
+                        ->toArray();
+        
+        $enrollments = Enrollment::whereIn('convocatory_modality_place_id', $convocatoryModalityPlaceIds)
+                                    ->get();
+
+        $data_answer_sheets = AnswerSheet::where('exam_id', $exam_id)->get();
+        $data_identification_sheets = IdentificationSheet::where('exam_id', $exam_id)->get();
+
+        $optic_sheets = $optic_sheets->map(function ($optic_sheet) use($data_identification_sheets, $data_answer_sheets, $enrollments){
+
+            $duplicateIdentification = collect();
+            $duplicateExamCode = collect();
+            $identification_sheets = $optic_sheet->identification_sheets;
+            $answer_sheets = $optic_sheet->answer_sheets;
+
+            if($optic_sheet->type === 'identification'){
+                //Obteniendo fichas no identificadas desde las Hojas de Identificación
+                $data_identifications = collect($data_answer_sheets)->pluck('identification')->toArray();
+                //guardando...
+                $optic_sheet->unidentifiedAnswerOrIdentificationSheets = $this->convertToArray($identification_sheets->filter(function ($identification_sheet) use ($data_identifications) {
+                    return !in_array($identification_sheet->identification, $data_identifications);
+                }));
+
+                //Verificamos fichas no identificadas según el exam_code
+                $data_exam_codes = collect($enrollments)->pluck('exam_code')->toArray();
+                //guardando...
+                $optic_sheet->unidentifiedExamCodeSheets = $this->convertToArray($identification_sheets->filter(function ($identification_sheet) use ($data_exam_codes) {
+                    return !in_array($identification_sheet->exam_code, $data_exam_codes);
+                }));
+
+                //Obteniendo fichas de identificacion duplicadas por identification
+                $data_identification = collect($identification_sheets)->groupBy('identification');
+                $duplicateIdentification = $data_identification->filter(function ($di) {
+                    return $di->count() > 1;
+                });
+
+                //Obteniendo fichas de identificación duplicadas por exam_code
+                $data_exam_code = collect($identification_sheets)->groupBy('exam_code');
+                $duplicateExamCode = $data_exam_code->filter(function ($dec) {
+                    return $dec->count() > 1;
+                });
+            }else if($optic_sheet->type === 'answer'){
+                //Obteniendo fichas no identificadas desde las Hojas de Respuestas
+                $data_answers = collect($data_answer_sheets)->pluck('identification')->toArray();
+                //guardando...
+                $optic_sheet->unidentifiedAnswerOrIdentificationSheets = $this->convertToArray($answer_sheets->filter(function ($answer_sheet) use ($data_answers) {
+                    return !in_array($answer_sheet->identification, $data_answers);
+                }));
+                
+                //obteniendo fichas de indentificacion duplicados
+                $data_identification = collect($answer_sheets)->groupBy('identification');
+                $duplicateIdentification = $data_identification->filter(function ($di) {
+                    return $di->count() > 1;
+                });
+            }else if($optic_sheet->type === 'key'){
+                $data_identification = collect($optic_sheet->key_sheets)->groupBy('identification');
+                $duplicateIdentification = $data_identification->filter(function ($di) {
+                    return $di->count() > 1;
+                });
+            }
+
+            $optic_sheet->duplicateIdentificationSheets = $duplicateIdentification->flatten();
+            $optic_sheet->duplicateExamCodeSheets = $duplicateExamCode->flatten();
+
+            return $optic_sheet;
+        });
+        
         return response()->json($optic_sheets, 200);
+    }
+
+    public function convertToArray($data){
+        $arrayOfArrays = [];
+
+        foreach ($data as $sheet) {
+            $arrayOfArrays[] = $sheet;
+        }
+
+        return $arrayOfArrays;
     }
 
     public function getFile(OpticSheet $opticSheet){
