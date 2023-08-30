@@ -15,8 +15,14 @@ class Enrollment extends Model implements Auditable
     
     use HasFactory;
 
+    const WITHDRAWN = 0; // RETIRADO
+    const PENDING = 1; // PENDIENTE
+    const IN_PROGRESS = 2; // EN PROGRESO
+    const COMPLETED = 3; // COMPLETADO
+
     protected $fillable = ['code', 'exam_code', 'convocatory_modality_id', 'convocatory_modality_place_id', 'convocatory_modality_vacancy_id', 'payment_type_id',
-        'other_modality_id', 'preparation', 'university', 'university_type', 'cycle', 'inscription_type', 'file', 'studied_university', 'updated_photo', 'state', 'description', 'person_id',
+        'other_modality_id', 'preparation', 'university', 'university_type', 'cycle', 'inscription_type', 'file', 'studied_university', 'updated_photo', 'state', 
+        'description', 'state_evaluation', 'withdrawal_reason', 'withdrawal_datetime', 'person_id',
         // 'user_id', 'percentage'
     ];
 

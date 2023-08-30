@@ -8,10 +8,10 @@
 
         <div class="row">
             <div class="col-5 col-md-6">
-                <!-- <button class="btn btn-primary mb-3" @click="showModal(0)">
+                <button class="btn btn-primary mb-3" @click="showModal(0)">
                      <i class="fas fa-circle-plus"></i>
                      NUEVO
-                </button> -->
+                </button>
             </div>
 
             <div class="col-7 col-md-6">

@@ -18,9 +18,6 @@
                         <a class="list-group-item list-group-item-action active" data-bs-toggle="list" href="#classroom_location" role="tab" @click="menu = 1">
                             ubicación de aulas
                         </a>
-                        <a class="list-group-item list-group-item-action" data-bs-toggle="list" href="#postulants" role="tab" @click="menu = 2">
-                            Postulantes
-                        </a>
                         <!-- <a class="list-group-item list-group-item-action" data-bs-toggle="list" href="#pavilions" role="tab" @click="menu = 2">
                             Pabellones
                         </a>
@@ -33,15 +30,9 @@
                         <a class="list-group-item list-group-item-action" data-bs-toggle="list" href="#opticSheet" role="tab" @click="menu = 5">
                             Fichas ópticas
                         </a>
-                        <!-- <a class="list-group-item list-group-item-action" data-bs-toggle="list" href="#hojaIdent" role="tab" @click="menu = 5">
-                            Hojas de Identificación
+                        <a class="list-group-item list-group-item-action" data-bs-toggle="list" href="#evaluationExam" role="tab" @click="menu = 6">
+                            Evaluar Examen
                         </a>
-                        <a class="list-group-item list-group-item-action" data-bs-toggle="list" href="#hojaResp" role="tab" @click="menu = 6">
-                            Hojas de Respuestas
-                        </a>
-                        <a class="list-group-item list-group-item-action" data-bs-toggle="list" href="#claves" role="tab" @click="menu = 7">
-                            Claves
-                        </a> -->
                     </div>
                 </div>
             </div>
@@ -50,9 +41,6 @@
                 <div class="tab-content">
                     <div class="tab-pane fade show active" id="classroom_location" role="tabpanel">
                         <exam-classroom-location-component :exam_id="exam.id" v-if="menu == 1"> </exam-classroom-location-component>
-                    </div>
-                    <div class="tab-pane fade" id="postulants" role="tabpanel">
-
                     </div>
                     <!-- <div class="tab-pane fade" id="pavilions" role="tabpanel">
                     </div>
@@ -63,12 +51,9 @@
                     <div class="tab-pane fade" id="opticSheet" role="tabpanel">
                         <exam-optic-sheet-component :exam_id="exam.id" v-if="menu == 5"></exam-optic-sheet-component>
                     </div>
-                    <!-- <div class="tab-pane fade" id="hojaIdent" role="tabpanel">
+                    <div class="tab-pane fade" id="evaluationExam" role="tabpanel">
+                        <exam-evaluation-component :exam_id="exam.id" v-if="menu == 6"></exam-evaluation-component>
                     </div>
-                    <div class="tab-pane fade" id="hojaResp" role="tabpanel">
-                    </div>
-                    <div class="tab-pane fade" id="claves" role="tabpanel">
-                    </div> -->
                 </div>
             </div>
         </div>
@@ -82,12 +67,14 @@ import { useLoading } from "vue-loading-overlay";
 import moment from 'moment';
 import ExamClassroomLocationComponent from './ExamClassroomLocationComponent.vue';
 import ExamOpticSheetComponent from './ExamOpticSheetComponent.vue'
+import ExamEvaluationComponent from "./ExamEvaluationComponent.vue";
 
 export default {
     name: "ExamManageComponent",
     components: {
         ExamClassroomLocationComponent,
         ExamOpticSheetComponent,
+        ExamEvaluationComponent
     },
     props: {
         exam: Object

@@ -13,14 +13,14 @@
                         </button>
                     </div>
 
-                    <div class="col-7 col-md-6">
+                    <!-- <div class="col-7 col-md-6">
                         <div class="input-group mb-3 d-flex justify-content-end">
                             <div class="input-group">
                                 <input type="text" class="form-control" placeholder="Buscar por N° Operación / DNI / Nombres" v-model="searchData" @keyup.enter="search()">
                                 <button class="btn btn-primary" type="button" @click="search()">BUSCAR</button>
                             </div>
                         </div>
-                    </div>
+                    </div> -->
                 </div>
 
                 <div class="row">
@@ -30,7 +30,7 @@
                                 <div class="table-responsive" ref="tableContainer">
                                     <table class="table table-hover table-sm">
                                         <thead>
-                                            <tr class="text-center">
+                                            <tr class="text-center" style="vertical-align: middle;">
                                                 <th>#</th>
                                                 <th style="text-align: justify">Tipo de Ficha</th>
                                                 <th>Total</th>
@@ -171,19 +171,19 @@
                             </div>
                             <div class="row my-3">
                                 <div class="col-md-12 mb-2">
-                                    <a class="" @click.prevent="showErrorsSheets(duplicateIdentificationSheets)"><span class="number_warning">{{ duplicateIdentificationSheets.length }}</span> Fichas duplicadas por código de ficha</a>
+                                    <a class="" @click.prevent="showErrorsSheets(duplicateIdentificationSheets)"><span class="number_warning" :class="{'success_sheets': !duplicateIdentificationSheets.length, 'error_sheets': duplicateIdentificationSheets.length}">{{ duplicateIdentificationSheets.length }}</span> Fichas duplicadas por código de ficha</a>
                                 </div>
                                 <div class="col-md-12 mb-2" v-if="optic_sheet_type === 'identification'">
-                                    <a class="" @click.prevent="showErrorsSheets(duplicateExamCodeSheets)"><span class="number_warning">{{ duplicateExamCodeSheets.length }}</span> Fichas duplicadas por código de examen</a>
+                                    <a class="" @click.prevent="showErrorsSheets(duplicateExamCodeSheets)"><span class="number_warning" :class="{'success_sheets': !duplicateExamCodeSheets.length, 'error_sheets': duplicateExamCodeSheets.length}">{{ duplicateExamCodeSheets.length }}</span> Fichas duplicadas por código de examen del postulante</a>
                                 </div>
                                 <div class="col-md-12 mb-2" v-if="optic_sheet_type === 'identification'">
-                                    <a class="" @click.prevent="showErrorsSheets(unidentifiedExamCodeSheets)"><span class="number_warning">{{ unidentifiedExamCodeSheets.length }}</span> Fichas no identificadas por código de examen</a>
+                                    <a class="" @click.prevent="showErrorsSheets(unidentifiedExamCodeSheets)"><span class="number_warning" :class="{'success_sheets': !unidentifiedExamCodeSheets.length, 'error_sheets': unidentifiedExamCodeSheets.length}">{{ unidentifiedExamCodeSheets.length }}</span> Fichas no identificadas por código de examen del postulante</a>
                                 </div>
                                 <div class="col-md-12 mb-2" v-if="optic_sheet_type === 'identification'">
-                                    <a class="" @click.prevent="showErrorsSheets(unidentifiedAnswerOrIdentificationSheets)"><span class="number_warning">{{ unidentifiedAnswerOrIdentificationSheets.length }}</span> Fichas no relacionadas con hojas de respuestas</a>
+                                    <a class="" @click.prevent="showErrorsSheets(unidentifiedAnswerOrIdentificationSheets)"><span class="number_warning" :class="{'success_sheets': !unidentifiedAnswerOrIdentificationSheets.length, 'error_sheets': unidentifiedAnswerOrIdentificationSheets.length}">{{ unidentifiedAnswerOrIdentificationSheets.length }}</span> Fichas no relacionadas con hojas de respuestas</a>
                                 </div>
                                 <div class="col-md-12 mb-2" v-else-if="optic_sheet_type === 'answer'">
-                                    <a class="" @click.prevent="showErrorsSheets(unidentifiedAnswerOrIdentificationSheets)"><span class="number_warning">{{ unidentifiedAnswerOrIdentificationSheets.length }}</span> Fichas no relacionadas con hojas de identificación</a>
+                                    <a class="" @click.prevent="showErrorsSheets(unidentifiedAnswerOrIdentificationSheets)"><span class="number_warning" :class="{'success_sheets': !unidentifiedAnswerOrIdentificationSheets.length, 'error_sheets': unidentifiedAnswerOrIdentificationSheets.length}">{{ unidentifiedAnswerOrIdentificationSheets.length }}</span> Fichas no relacionadas con hojas de identificación</a>
                                 </div>
                             </div>
                             <template v-if="condition">
@@ -545,53 +545,6 @@ export default {
                 });
         };
 
-        const disable = (id, i, number) => {
-            Swal.fire({
-                title: '¿Seguro que desea inhabilitar? Mov. N°. ' + number,
-                input: 'text',
-                inputPlaceholder: 'Ingrese un motivo',
-                inputAttributes: {
-                    autocapitalize: 'off'
-                },
-                showCancelButton: true,
-                cancelButtonColor: "#909497",
-                cancelButtonText: "Cancelar",
-                confirmButtonColor: "#E74C3C",
-                confirmButtonText: "Inhabilitar",
-                showLoaderOnConfirm: true,
-                reverseButtons: true,
-                preConfirm: (observation) => {
-                    if (!observation) {
-                        Swal.showValidationMessage(`Por favor ingrese un motivo`)
-                    }
-                    return { observation: observation }
-                },
-                allowOutsideClick: false
-            }).then((result) => {
-                if (result.isConfirmed) {
-                    condition.value = 0;
-                    let observation = result.value.observation;
-                    const loader = loading(false, tableDetailContainer.value);
-                    axios
-                        .post("/payments/opticSheets/opticSheet-details/"+id+"/disable", {state: 3, observation: observation})
-                        .then((response) => {
-                            let indice = opticSheet.value.indice;
-                            opticSheet.value.opticSheet_details[i].state = response.data.data.state;
-                            opticSheet.value.total_validated = response.data.data.total_validated;
-                            opticSheet.value.percentage = response.data.data.percentage;
-                            opticSheets.value[indice].percentage = response.data.data.percentage;
-                            notyfSuccess(response.data.message);
-                            loader.hide();
-                            condition.value = 1;
-                        })
-                        .catch((error) => {
-                            notyfError();
-                            loader.hide();
-                        });
-                }
-            })
-        };
-
         const destroy = (id) => {
             Swal.fire({
                 title: "Seguro que desea eliminar?",
@@ -658,7 +611,6 @@ export default {
             getDataPage,
             getPreviousPage,
             getNextPage,
-            disable,
             dateFormat,
             fileChanged,
             notyfError,
@@ -677,8 +629,15 @@ export default {
     .number_warning{
         padding: 2px 10px;
         margin: 2px;
-        background: #EC7063; /*#45B39D*/
         color: #fff;
         border-radius: 5px;
+    }
+
+    .success_sheets{
+        background: #45B39D;
+    }
+
+    .error_sheets{
+        background: #EC7063;
     }
 </style>

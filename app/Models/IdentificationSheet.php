@@ -16,6 +16,11 @@ class IdentificationSheet extends Model
         return $this->belongsTo(OpticSheet::class);
     }
 
+    public function answer_sheets()
+    {
+        return $this->hasMany(AnswerSheet::class, 'identification', 'identification');
+    }
+
     public function user(){
         return $this->belongsTo(User::class);
     }

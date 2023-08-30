@@ -17,7 +17,7 @@ class OpticSheet extends Model
     protected function descriptionType(): Attribute
     {
         return Attribute::make(
-            get: fn ($value, $attributes) => $attributes['type'] === 'identification' ? 'HOJAS DE IDENTIFICACION' : ($attributes['type'] === 'answer' ? 'HOJAS DE RESPUESTAS' : ($attributes['type'] === 'key' ? 'HOJAS DE CLAVES' : ''))
+            get: fn ($value, $attributes) => $attributes['type'] === 'identification' ? 'HOJAS DE IDENTIFICACIÓN' : ($attributes['type'] === 'answer' ? 'HOJAS DE RESPUESTAS' : ($attributes['type'] === 'key' ? 'HOJAS DE CLAVES' : ''))
         );
     }
 

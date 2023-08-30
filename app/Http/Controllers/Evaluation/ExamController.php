@@ -5,10 +5,15 @@ namespace App\Http\Controllers\Evaluation;
 use App\Http\Controllers\Controller;
 use App\Models\Convocatory;
 use App\Models\ConvocatoryModality;
+use App\Models\Enrollment;
 use App\Models\Exam;
+use App\Models\IdentificationSheet;
+use App\Models\KeySheet;
 use App\Models\ModalityVariableExam;
+use App\Models\Score;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 
 class ExamController extends Controller
 {
@@ -140,4 +145,187 @@ class ExamController extends Controller
         return response()->json(['message' => 'Se guardó con éxito!', 'data' => $exam], 200);
     }
 
+    public function show($exam_id)
+    {
+        $exam = Exam::withCount('identification_sheets', 'answer_sheets', 'attendances')->find($exam_id);
+        $unidentifiedExamCodeSheetsTotal = $this->unidentifiedExamCodeSheetsTotal($exam_id);
+
+        $evaluation_count = Score::where('exam_id', $exam_id)->count();
+
+        $data = array(
+            'identification_sheets_count' => $exam->identification_sheets_count,
+            'answer_sheets_count' => $exam->answer_sheets_count,
+            'attendances_count' => $exam->attendances_count,
+            'unidentified_exam_code_sheets_count' => $unidentifiedExamCodeSheetsTotal,
+            'evaluation_total' => $evaluation_count
+        );
+        
+        return response()->json(['data' => $data], 200);
+    }
+
+
+    public function evaluation(Request $request)
+    {
+        DB::beginTransaction();
+
+        try {
+            $exam_id = $request->exam_id;
+            
+            $evaluation = $this->getDataEvaluation($exam_id);
+            
+            $dataChunks = array_chunk($evaluation, 500);
+
+            foreach ($dataChunks as $chunk) {
+                Score::insert($chunk);
+            }
+
+            DB::commit();
+
+            return response()->json(['message' => 'Se evaluó con éxito!'], 200);
+
+        } catch (\Exception $e) {
+            DB::rollBack();
+            return response()->json(['message' => $e->__toString()], 500);
+        }
+    }
+
+    public function destroyEvaluation($exam_id)
+    {
+        Score::where('exam_id', $exam_id)->delete();
+        return response()->json(['message' => 'Se eliminó con éxito!'], 200);
+    }
+
+    public function unidentifiedExamCodeSheetsTotal($exam_id)
+    {
+        $convocatoryModalityPlaceIds = Exam::findOrFail($exam_id)
+                            ->modality_variable_exams()
+                            ->pluck('convocatory_modality_place_id')
+                            ->toArray();
+
+        $enrollments = Enrollment::whereIn('convocatory_modality_place_id', $convocatoryModalityPlaceIds)->get();
+        $identification_sheets = IdentificationSheet::where('exam_id', $exam_id)->get();
+        //Verificamos fichas no identificadas según el exam_code
+        $data_exam_codes = collect($enrollments)->pluck('exam_code')->toArray();
+        $unidentifiedExamCodeSheets = $identification_sheets->filter(function ($identification_sheet) use ($data_exam_codes) {
+            return !in_array($identification_sheet->exam_code, $data_exam_codes);
+        });
+
+        return count($unidentifiedExamCodeSheets);
+    }
+
+    public function getDataEvaluation($exam_id)
+    {
+        $exam = Exam::find($exam_id);
+        $enrollments = $this->getEnrollmentsOfExam($exam_id);
+        $key_sheets = KeySheet::where('exam_id', $exam_id)->get()->keyBy('area_id');
+
+        $scores = [];
+        $dateTime = Carbon::now();
+        
+        foreach($enrollments as $e)
+        {
+            $correct_score_total = 0;
+            $incorrect_score_total = 0;
+            $blank_score_total = 0;
+
+            $key_sheet = $key_sheets[$e->area_id];
+            $score_value = 0;
+
+            for($i = 0; $i < $exam->total_questions; $i++) {
+                
+                //if($j == 1 ){$correct_score_total++;}
+                //else if(($e->idarea === 3 || $e->idarea === 5) && $j === 35 ){ $correct_score_total++; }
+                //else if($e->idarea === 2 && $j === 36 ){ $correct_score_total++; }
+                //else if(($e->idarea === 1 || $e->idarea === 4) && $j === 38 ){ $correct_score_total++; }
+                //else{
+                    if($e->answer[$i] === $key_sheet->answer[$i]) $correct_score_total++;
+                    else if($e->answer[$i] === " ") $blank_score_total++;
+                    else $incorrect_score_total++;
+                //}
+
+                //$j++;
+
+            }
+            
+            $score_value = $correct_score_total*$exam->correct_score + $incorrect_score_total*$exam->incorrect_score + $blank_score_total*$exam->blank_score;
+            $score_value = floatval(number_format($score_value, 4));
+
+            $scores[] = [
+                'correct_score_total' => $this->encryptScore($correct_score_total),
+                'incorrect_score_total' => $this->encryptScore($incorrect_score_total),
+                'blank_score_total' => $this->encryptScore($blank_score_total),
+                'score_value' => $this->encryptScore($score_value),
+                'enrollment_id' => $e->enrollment_id,
+                'evaluation_variable_id' => $e->evaluation_variable_id,
+                'exam_id' => $exam_id,
+                'created_at' => $dateTime,
+                'updated_at' => $dateTime,
+            ];
+        }
+
+        return $scores;
+    }
+
+    public function getEnrollmentsOfExam($exam_id)
+    {
+        $convocatoryModalityPlaceIds = Exam::find($exam_id)
+                            ->modality_variable_exams()
+                            ->pluck('convocatory_modality_place_id')
+                            ->toArray();
+
+        $enrollments = Enrollment::select('id', 'exam_code', 'convocatory_modality_place_id', 'convocatory_modality_vacancy_id')
+                                    ->with('convocatory_modality_vacancy.career')
+                                    ->whereIn('convocatory_modality_place_id', $convocatoryModalityPlaceIds)
+                                    ->where('state_evaluation', Enrollment::PENDING)
+                                    ->get();
+        
+        $identification_sheets = IdentificationSheet::with([
+                                        'answer_sheets' => function ($q) use ($exam_id){
+                                            $q->where('exam_id', $exam_id);
+                                        }
+                                    ])
+                                    ->whereHas('answer_sheets', function ($q) use ($exam_id) {
+                                        $q->where('exam_id', $exam_id);
+                                    })
+                                    ->where('exam_id', $exam_id)
+                                    ->get()
+                                    ->keyBy('exam_code');
+
+        $cmp = $this->getEvaluationVariableByExam($exam_id);
+        $data = array();
+
+        foreach($enrollments as $e){
+            if(isset($identification_sheets[$e->exam_code]))
+            {
+                $identification_sheet = $identification_sheets[$e->exam_code];
+                if(isset($identification_sheet->answer_sheets[0]))
+                {
+                    $data[] = (Object)[
+                        'enrollment_id' => $e->id,
+                        'exam_code' => $e->exam_code,
+                        'answer' => $identification_sheet->answer_sheets[0]->answer,
+                        'area_id' => $e->convocatory_modality_vacancy->career->area_id,
+                        'evaluation_variable_id' => $cmp[$e->convocatory_modality_place_id],
+                    ];
+                }
+            }
+        }
+
+        return $data;
+    }
+
+    public function getEvaluationVariableByExam($exam_id)
+    {
+        $convocatoryModalityPlaces = Exam::findOrFail($exam_id)
+                            ->modality_variable_exams()
+                            ->pluck('evaluation_variable_id', 'convocatory_modality_place_id')
+                            ->toArray();
+
+        return $convocatoryModalityPlaces;
+    }
+
+    public function encryptScore($value)
+    {
+        return encrypt($value);
+    }
 }

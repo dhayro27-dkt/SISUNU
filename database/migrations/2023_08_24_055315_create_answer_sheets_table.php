@@ -14,7 +14,7 @@ return new class extends Migration
         Schema::create('answer_sheets', function (Blueprint $table) {
             $table->id();
             $table->text('data');
-            $table->string('identification');
+            $table->char('identification', 6)->index();
             $table->string('answer');
             $table->foreignId('exam_id')->constrained();
             $table->foreignId('user_id')->constrained();

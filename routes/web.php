@@ -35,6 +35,7 @@ use App\Http\Controllers\Registers\AlternativeController;
 use App\Http\Controllers\Registers\AreaController;
 use App\Http\Controllers\Registers\CareerController;
 use App\Http\Controllers\Registers\CareerHeadquarterController;
+use App\Http\Controllers\Registers\CategoryController;
 use App\Http\Controllers\Registers\CountryController;
 use App\Http\Controllers\Registers\DisabilityController;
 use App\Http\Controllers\Registers\DocumentTypeController;
@@ -97,6 +98,11 @@ Route::group(['middleware' => ['auth']], function () {
     Route::get('/registers/countries/allDataEnable', [CountryController::class, 'getDataEnable']);
     Route::get('/registers/countries/search', [CountryController::class, 'search']);
     Route::resource('/registers/countries', CountryController::class);
+
+    Route::get('/registers/categories/alldata', [CategoryController::class, 'getAllData']);
+    Route::get('/registers/categories/allDataEnable', [CategoryController::class, 'getDataEnable']);
+    Route::get('/registers/categories/search', [CategoryController::class, 'search']);
+    Route::resource('/registers/categories', CategoryController::class);
 
     Route::get('/registers/nationalities/alldata', [NationalityController::class, 'getAllData']);
     Route::get('/registers/nationalities/allDataEnable', [NationalityController::class, 'getDataEnable']);
@@ -418,11 +424,14 @@ Route::group(['middleware' => ['auth']], function () {
     /* ================ EVALUACIÓN ================ */
     // =========== ADMISIÓN =========
     //------- EXAMEN -------
-    Route::get('/exams', [ExamController::class, 'index'])->name('evaluation.exams.index');
+    Route::get('/exams', [ExamController::class, 'index'])->name('exams.index');
     Route::get('/exams/getAllData', [ExamController::class, 'getAllData']);
-    Route::get('/exams/{type}/get-places', [ExamController::class, 'getExamPlaces'])->where('type', '(admission|cepreunu|simulacrum)')->name('evaluation.exams.places');
-    Route::post('/exams', [ExamController::class, 'store'])->name('evaluation.store');
+    Route::get('/exams/{type}/get-places', [ExamController::class, 'getExamPlaces'])->where('type', '(admission|cepreunu|simulacrum)')->name('exams.places');
+    Route::post('/exams', [ExamController::class, 'store'])->name('exams.store');
     Route::get('/exams/{exam_id}/manage', [ExamController::class, 'manage']);
+    Route::get('/exams/{exam_id}/evaluation', [ExamController::class, 'show'])->name('exams.show');
+    Route::post('/exams/evaluation', [ExamController::class, 'evaluation'])->name('exams.evaluation');
+    Route::delete('/exams/evaluation/{exam_id}/delete', [ExamController::class, 'destroyEvaluation'])->name('exams.destroyEvaluation');
 
     //----- UBICACIÓN DE AULA -------
     Route::get('/classroom_locations/{exam_id}', [ClassroomLocationController::class, 'getDataForReports'])->name('classroom_location.reports');

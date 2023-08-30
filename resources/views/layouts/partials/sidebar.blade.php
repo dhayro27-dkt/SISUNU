@@ -115,6 +115,9 @@
                 </a>
                 <ul id="registers" class="sidebar-dropdown list-unstyled collapse" data-bs-parent="#sidebar"> {{--show--}}
                     <li class="sidebar-item">
+                        <a class="sidebar-link" href="{{ route('categories.index') }}">Categorías</a>
+                    </li>
+                    <li class="sidebar-item">
                         <a class="sidebar-link" href="{{ route('payment-entities.index') }}">Entidad de Pagos</a>
                     </li>
                     <li class="sidebar-item">
@@ -209,40 +212,27 @@
             </li>
 
             <li class="sidebar-item">
-                <a class="sidebar-link" href="{{ route('evaluation.exams.index') }}">
+                <a class="sidebar-link" href="{{ route('exams.index') }}">
                     <i class="align-middle" data-feather="file-text"></i> <span class="align-middle">Exámenes</span>
                 </a>
             </li>
 
-            <li class="sidebar-item {{ active('') }}">
-                <a href="#evaluation_simulacrum" data-bs-toggle="collapse" class="sidebar-link collapsed">
-                    <i class="align-middle" data-feather="file"></i> <span class="align-middle">Simulacro</span>
+            <li class="sidebar-item">
+                <a class="sidebar-link" href="">
+                    <i class="align-middle" data-feather="file-text"></i> <span class="align-middle">Simulacro</span>
                 </a>
-                <ul id="evaluation_simulacrum" class="sidebar-dropdown list-unstyled collapse" data-bs-parent="#sidebar"> {{--show--}}
-                    <li class="sidebar-item">
-                        <a class="sidebar-link" href="{{ route('bulk-uploads.index') }}">Examen</a>
-                    </li>
-                    <li class="sidebar-item">
-                        <a class="sidebar-link" href="">Calificación</a>
-                    </li>
-                </ul>
             </li>
 
-            <li class="sidebar-item {{ active('') }}">
-                <a href="#evaluation_admission" data-bs-toggle="collapse" class="sidebar-link collapsed">
-                    <i class="align-middle" data-feather="file"></i> <span class="align-middle">Admisión</span>
+            <li class="sidebar-item">
+                <a class="sidebar-link" href="">
+                    <i class="align-middle" data-feather="file-text"></i> <span class="align-middle">Cepreunu</span>
                 </a>
-                <ul id="evaluation_admission" class="sidebar-dropdown list-unstyled collapse" data-bs-parent="#sidebar"> {{--show--}}
-                    <li class="sidebar-item">
-                        <a class="sidebar-link" href="{{ route('evaluation.exams.index', ['admission']) }}">Examen</a>
-                    </li>
-                    <li class="sidebar-item">
-                        <a class="sidebar-link" href="">Expedientes</a>
-                    </li>
-                    <li class="sidebar-item">
-                        <a class="sidebar-link" href="">Calificación</a>
-                    </li>
-                </ul>
+            </li>
+
+            <li class="sidebar-item">
+                <a class="sidebar-link" href="">
+                    <i class="align-middle" data-feather="file-text"></i> <span class="align-middle">Admisión</span>
+                </a>
             </li>
 
             {{-- <li class="sidebar-item">

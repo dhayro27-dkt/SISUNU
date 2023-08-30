@@ -71,7 +71,7 @@ class OpticSheetController extends Controller
                 });
             }else if($optic_sheet->type === 'answer'){
                 //Obteniendo fichas no identificadas desde las Hojas de Respuestas
-                $data_answers = collect($data_answer_sheets)->pluck('identification')->toArray();
+                $data_answers = collect($data_identification_sheets)->pluck('identification')->toArray();
                 //guardando...
                 $optic_sheet->unidentifiedAnswerOrIdentificationSheets = $this->convertToArray($answer_sheets->filter(function ($answer_sheet) use ($data_answers) {
                     return !in_array($answer_sheet->identification, $data_answers);

@@ -14,8 +14,8 @@ return new class extends Migration
         Schema::create('identification_sheets', function (Blueprint $table) {
             $table->id();
             $table->text('data');
-            $table->string('identification');
-            $table->string('exam_code');
+            $table->char('identification', 6)->index();
+            $table->char('exam_code', 8)->index();
             $table->foreignId('exam_id')->constrained();
             $table->foreignId('user_id')->constrained();
             $table->foreignId('optic_sheet_id')->constrained();

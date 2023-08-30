@@ -57,4 +57,24 @@ class Exam extends Model implements Auditable
     public function modality_variable_exams(){
         return $this->hasMany(ModalityVariableExam::class);
     }
+
+    public function identification_sheets()
+    {
+        return $this->hasMany(IdentificationSheet::class);
+    }
+
+    public function answer_sheets()
+    {
+        return $this->hasMany(AnswerSheet::class);
+    }
+
+    public function key_sheets()
+    {
+        return $this->hasMany(KeySheet::class);
+    }
+
+    public function attendances()
+    {
+        return $this->hasMany(Attendance::class);
+    }
 }

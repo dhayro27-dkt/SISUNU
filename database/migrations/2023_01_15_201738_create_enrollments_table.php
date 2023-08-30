@@ -1,5 +1,6 @@
 <?php
 
+use App\Models\Enrollment;
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
@@ -34,6 +35,9 @@ return new class extends Migration
             $table->string('description')->nullable();
             $table->string('file')->nullable();
             $table->foreignId('person_id')->constrained();
+            $table->integer('state_evaluation')->default(Enrollment::PENDING);
+            $table->text('withdrawal_reason')->nullable();
+            $table->timestamp('withdrawal_datetime')->nullable();
             $table->softDeletes();
             $table->timestamps();
         });
