@@ -162,7 +162,7 @@ class EvaluationModalityFactorController extends Controller
             $maxScore = isset($maxScores[$cmv->id]) ? $maxScores[$cmv->id] : 0.0;
 
             $percentageAvailable = ($available / $total) * 100;
-            $applyFactor = $percentageAvailable >= 40;
+            $applyFactor = $percentageAvailable >= 40 && $maxScore > 0;
 
             $factorValue = null;
             if($applyFactor)
