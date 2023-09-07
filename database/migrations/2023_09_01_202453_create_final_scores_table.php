@@ -19,6 +19,7 @@ return new class extends Migration
             $table->integer('order_merit_area');
             $table->integer('state_evaluation'); //1 => Ingreso - 2 => No ingreso - 3 => NSP
             $table->integer('state_regulation'); //1 => Ingreso - 2 => No ingreso - 3 => Renunció - 4 => Abandonó - 5 => No se matriculó
+            $table->foreignId('convocatory_modality_id')->unique()->constrained();
             $table->foreignId('enrollment_id')->unique()->constrained();
             $table->timestamps();
         });

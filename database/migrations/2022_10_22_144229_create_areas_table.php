@@ -17,7 +17,7 @@ return new class extends Migration
             $table->id();
             $table->string('name');
             $table->string('denomination');
-            $table->string('exam_type')->unique();
+            $table->char('exam_type', 1)->unique();
             $table->boolean('state')->default(1);
             $table->timestamps();
         });

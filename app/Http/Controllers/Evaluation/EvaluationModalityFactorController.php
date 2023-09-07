@@ -100,10 +100,12 @@ class EvaluationModalityFactorController extends Controller
             ];
         }
 
-        $sumTotals['percentage_available'] = $this->getPercentage($sumTotals['available'], $sumTotals['total']);
-        $sumTotals['percentage_cover'] = $this->getPercentage($sumTotals['cover'], $sumTotals['total']);
-
         $transformedData = array_values($transformedData);
+
+        if(count($transformedData)){
+            $sumTotals['percentage_available'] = $this->getPercentage($sumTotals['available'], $sumTotals['total']);
+            $sumTotals['percentage_cover'] = $this->getPercentage($sumTotals['cover'], $sumTotals['total']);
+        }
 
         return response()->json(['factors' => $transformedData, 'totals' => $sumTotals], 200);
     }
