@@ -72,6 +72,11 @@ import SettingRoleComponent from "./components/pages/settings/RoleComponent.vue"
 import EvaluationExamComponent from "./components/pages/evaluation/ExamComponent.vue";
 import EvaluationExamManageComponent from "./components/pages/evaluation/ExamManageComponent.vue";
 
+import EvaluationModalityComponent from "./components/pages/evaluation/ModalityComponent.vue";
+import EvaluationModalityManageComponent from "./components/pages/evaluation/ModalityManageComponent.vue";
+
+import IncomingStudentComponent from "./components/pages/entering/IncomingStudentComponent.vue";
+
 const app = createApp({});
 window.Swal = swal;
 window.notyf = new Notyf({
@@ -180,5 +185,10 @@ app.component('settings-roles', SettingRoleComponent);
 
 app.component('evaluation-exams-index', EvaluationExamComponent);
 app.component('evaluation-exams-manage', EvaluationExamManageComponent);
+
+app.component('evaluation-modalities', EvaluationModalityComponent);
+app.component('evaluation-modalities-manage', EvaluationModalityManageComponent);
+
+app.component('incoming-students', IncomingStudentComponent);
 
 app.mount('#app');

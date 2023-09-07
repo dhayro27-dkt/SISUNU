@@ -77,7 +77,6 @@ export default {
             fullname: null,
             payment_type_id: null,
             description: null,
-            convocatory_modality_id: props.exam_id,
             state: 1,
             indice: null,
         });

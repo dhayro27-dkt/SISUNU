@@ -27,6 +27,11 @@ class Score extends Model
         return Attribute::make(get: fn ($value) => decrypt($value));
     }
 
+    protected function scoreValue(): Attribute
+    {
+        return Attribute::make(get: fn ($value) => decrypt($value));
+    }
+
     public function enrollment()
     {
         return $this->belongsTo(Enrollment::class);

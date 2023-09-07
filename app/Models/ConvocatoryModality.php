@@ -56,8 +56,17 @@ class ConvocatoryModality extends Model implements Auditable
         return $this->hasMany(Enrollment::class);
     }
 
+    public function final_scores()
+    {
+        return $this->hasMany(FinalScore::class);
+    }
+
     public function places(){
         return $this->belongsToMany(Place::class, 'convocatory_modality_places');
+    }
+
+    public function exam_places(){
+        return $this->belongsToMany(Place::class, 'convocatory_modality_places', 'convocatory_modality_id', 'exam_place_id');
     }
 
     public function convocatory_modality_places(){

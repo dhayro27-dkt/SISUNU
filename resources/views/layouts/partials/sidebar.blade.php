@@ -109,6 +109,13 @@
                 GESTIÓN
             </li>
 
+            <li class="sidebar-item">
+                <a class="sidebar-link" href="{{ route('incoming_students.index') }}">
+                    <i class="align-middle" data-feather="users"></i> 
+                    <span class="align-middle">Ingresantes</span>
+                </a>
+            </li>
+
             <li class="sidebar-item {{ active('') }}">
                 <a href="#registers" data-bs-toggle="collapse" class="sidebar-link collapsed">
                     <i class="align-middle" data-feather="file-text"></i> <span class="align-middle">Registros</span>
@@ -207,6 +214,7 @@
                 </ul>
             </li>
 
+
             <li class="sidebar-header">
                 EVALUACIÓN
             </li>
@@ -218,20 +226,14 @@
             </li>
 
             <li class="sidebar-item">
+                <a class="sidebar-link" href="{{ route('evaluation.modality.index') }}">
+                    <i class="align-middle" data-feather="file-text"></i> <span class="align-middle">Admisión</span>
+                </a>
+            </li>
+
+            <li class="sidebar-item">
                 <a class="sidebar-link" href="">
                     <i class="align-middle" data-feather="file-text"></i> <span class="align-middle">Simulacro</span>
-                </a>
-            </li>
-
-            <li class="sidebar-item">
-                <a class="sidebar-link" href="">
-                    <i class="align-middle" data-feather="file-text"></i> <span class="align-middle">Cepreunu</span>
-                </a>
-            </li>
-
-            <li class="sidebar-item">
-                <a class="sidebar-link" href="">
-                    <i class="align-middle" data-feather="file-text"></i> <span class="align-middle">Admisión</span>
                 </a>
             </li>
 

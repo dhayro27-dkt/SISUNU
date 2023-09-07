@@ -13,13 +13,13 @@ return new class extends Migration
     {
         Schema::create('scores', function (Blueprint $table) {
             $table->id();
-            $table->text('correct_score_total');
-            $table->text('incorrect_score_total');
-            $table->text('blank_score_total');
+            $table->text('correct_score_total')->nullable();
+            $table->text('incorrect_score_total')->nullable();
+            $table->text('blank_score_total')->nullable();
             $table->text('score_value');
             $table->foreignId('evaluation_variable_id')->constrained();
-            $table->foreignId('exam_id')->constrained();
             $table->foreignId('enrollment_id')->constrained();
+            $table->foreignId('exam_id')->nullable()->constrained();
             $table->timestamps();
         });
     }

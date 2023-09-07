@@ -76,4 +76,12 @@ class Enrollment extends Model implements Auditable
     public function requirements(){
         return $this->belongsToMany(Requirement::class, 'enrollment_requirements');
     }
+
+    public function scores(){
+        return $this->hasMany(Score::class);
+    }
+
+    public function final_score(){
+        return $this->hasOne(FinalScore::class);
+    }
 }

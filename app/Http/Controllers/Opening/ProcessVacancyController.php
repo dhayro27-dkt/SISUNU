@@ -63,6 +63,7 @@ class ProcessVacancyController extends Controller
         $vacants = $request->vacants;
         $modalities = $request->modalities;
         $headquarters = $request->headquarters;
+        $vacancies = $process->vacancies;
     	
         DB::beginTransaction();
 
@@ -71,20 +72,35 @@ class ProcessVacancyController extends Controller
             foreach ($vacants as $v => $careers) {
                 foreach ($careers as $ic => $c) {
                     foreach ($c['modalities'] as $k => $m) {
-                        // if($modalities[$k]['active'] && $headquarters[$v][$ic]['active'])
-                        if($m['edit']){
-                            $vacancy = ProcessVacancy::find($m['vacancy_id']);
-                            if($m['total']){
+
+                        $headquarter_id = $c['headquarter_id'];
+                        $career_id = $c['career_id'];
+                        $modality_id = $m['id'];
+                        $total = $m['total'];
+                        
+                        $dataVacancy = collect($vacancies)->first(function ($item) use ($headquarter_id, $career_id, $modality_id) {
+                            return $item->modality_id == $modality_id &&
+                                   $item->career_id == $career_id &&
+                                   $item->headquarter_id == $headquarter_id;
+                        });
+
+                        
+                        if($dataVacancy){
+
+                            $vacancy = ProcessVacancy::find($dataVacancy->id);
+                            
+                            if($total){
 
                                 $totalCovered = $vacancy->total - $vacancy->available;
-                                $newAvailable = intval($m['total']) - $totalCovered;
+                                $newAvailable = intval($total) - $totalCovered;
 
                                 if($newAvailable < 0) {
+                                    DB::rollBack();
                                     $message = 'Ingresó incorrectamente la vacante de la carrera profesional de ' . $headquarters[$v][$ic]['career_name'] . ' modalidad ' . $modalities[$k]['abbreviature'];
                                     return response()->json(['message' => $message], 500);
                                 }
 
-                                $vacancy->total = $m['total'];
+                                $vacancy->total = $total;
                                 $vacancy->available = $newAvailable;
                                 $vacancy->save();
                             }else{
@@ -92,12 +108,12 @@ class ProcessVacancyController extends Controller
                             }
                         }else{
                             $process->vacancies()->create([
-                                'total' => $m['total'],
-                                'available' => $m['total'],
+                                'total' => $total,
+                                'available' => $total,
                                 'process_id' => $process->id,
-                                'headquarter_id' => $c['headquarter_id'],
-                                'career_id' => $c['career_id'],
-                                'modality_id' => $m['id']
+                                'headquarter_id' => $headquarter_id,
+                                'career_id' => $career_id,
+                                'modality_id' => $modality_id
                             ]);
                         }
                     }
@@ -110,7 +126,7 @@ class ProcessVacancyController extends Controller
         
         } catch (\Exception $e) {
             DB::rollBack();
-            return response()->json(['message' => 'Sucedió un error en el servidor'], 500);
+            return response()->json(['message' => 'Sucedió un error en el servidor: ' . $e->__toString()], 500);
         }
     }
 
@@ -154,8 +170,6 @@ class ProcessVacancyController extends Controller
                 'abbreviature' => $m->abbreviature,
                 'active' => true,
                 'total' => 0,
-                'edit' => false,
-                'vacancy_id' => null,
             );
             if(count($vacancies)) $codeModalities[$m->id] = $m->id;
         }
@@ -187,8 +201,6 @@ class ProcessVacancyController extends Controller
 
         if(count($vacancies)){
             foreach ($vacancies as $v) {
-                $vacants[$v->headquarter_id][$v->career_id]['modalities'][$v->modality_id]['vacancy_id'] = $v->id;
-                $vacants[$v->headquarter_id][$v->career_id]['modalities'][$v->modality_id]['edit'] = true;
                 $vacants[$v->headquarter_id][$v->career_id]['modalities'][$v->modality_id]['total'] = $v->total;
                 $codeModalitiesVacancy[$v->modality_id] = $v->modality_id;
                 $codeCareersVacancy[$v->headquarter_id.$v->career_id] = $v->headquarter_id.','.$v->career_id;

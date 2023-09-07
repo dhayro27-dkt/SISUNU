@@ -18,8 +18,12 @@ class ConvocatoryModalityVacancyController extends Controller
         $convocatory_modality = ConvocatoryModality::with('vacancies')->find($request->cm_id);
         $cmv = $convocatory_modality->vacancies;
 
-        $vacancies = ProcessVacancy::with('headquarter', 'career')->where('process_id', $process_id)->where('modality_id', $modality_id)
-                        ->orderBy('headquarter_id')->orderBy('career_id')->get();
+        $vacancies = ProcessVacancy::with('headquarter', 'career')
+                                    ->where('process_id', $process_id)
+                                    ->where('modality_id', $modality_id)
+                                    ->orderBy('headquarter_id')
+                                    ->orderBy('career_id')
+                                    ->get();
         $data = [];
 
         $headquarter_id = 0;
@@ -27,7 +31,7 @@ class ConvocatoryModalityVacancyController extends Controller
 
         foreach($vacancies as $v){
             if($v->available) {
-                if($headquarter_id == $v->headquarter_id){
+                if($headquarter_id === $v->headquarter_id){
                     $data[$headquarter_id]['careers'][$v->career_id] = array(
                         'id' => null,
                         'max' => $v->available,
@@ -115,8 +119,10 @@ class ConvocatoryModalityVacancyController extends Controller
                         $cmv = ConvocatoryModalityVacancy::find($c['id']);
 
                         if($c['total']) {
-                            $cmv->total = $c['total'];
-                            $cmv->save();
+                            $cmv->update([
+                                'total' => $c['total'],
+                                'available' => $c['total'],
+                            ]);
                         }else $cmv->delete();
                     }else{
                         ConvocatoryModalityVacancy::create([

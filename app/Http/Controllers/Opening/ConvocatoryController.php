@@ -29,14 +29,18 @@ class ConvocatoryController extends Controller
                                     ->where('end_date', '>=', $now)
                                     ->orderBy('id', 'desc')
                                     ->first();
+                                    
+        $examPlaces = [];
 
-        $places = ConvocatoryModalityPlace::with('exam_place')
-                                            ->whereRelation('convocatory_modality', 'convocatory_id', $convocatory->id)
-                                            ->get();
+        if($convocatory){
+            $places = ConvocatoryModalityPlace::with('exam_place')
+                                                ->whereRelation('convocatory_modality', 'convocatory_id', $convocatory->id)
+                                                ->get();
 
-        $examPlaces = $places->pluck('exam_place')->unique('id')->map(function ($examPlace) {
-            return ['id' => $examPlace->id, 'name' => $examPlace->name];
-        })->values();
+            $examPlaces = $places->pluck('exam_place')->unique('id')->map(function ($examPlace) {
+                return ['id' => $examPlace->id, 'name' => $examPlace->name];
+            })->values();
+        }
         
         return response()->json(['exam_places' => $examPlaces], 200);
     }
