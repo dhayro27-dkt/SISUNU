@@ -147,17 +147,46 @@ class ExamController extends Controller
 
     public function show($exam_id)
     {
+        $convocatoryModalityPlaceIds = Exam::findOrFail($exam_id)
+                            ->modality_variable_exams()
+                            ->pluck('convocatory_modality_place_id')
+                            ->toArray();
+            
+        $enrollments_count = Enrollment::where('state', 1)
+                                        ->whereIn('convocatory_modality_place_id', $convocatoryModalityPlaceIds)
+                                        ->count();
+
+        $enrollments_withdrawn = Enrollment::where('state', Enrollment::ACTIVE)
+                                                    ->where('state_evaluation', Enrollment::WITHDRAWN)
+                                                    ->whereIn('convocatory_modality_place_id', $convocatoryModalityPlaceIds)
+                                                    ->get();
+        
         $exam = Exam::withCount('identification_sheets', 'answer_sheets', 'attendances')->find($exam_id);
-        $unidentifiedExamCodeSheetsTotal = $this->unidentifiedExamCodeSheetsTotal($exam_id);
+
+        $unidentifiedExamCodeSheets = $this->unidentifiedExamCodeSheets($exam_id);
+        $enrollmentsWithdrawnTotal = $this->enrollmentsWithdrawnTotal($unidentifiedExamCodeSheets, $enrollments_withdrawn);
+
+        $unidentifiedExamCodeSheetsTotal = count($unidentifiedExamCodeSheets);
 
         $evaluation_count = Score::where('exam_id', $exam_id)->count();
 
+        $color_state = 'danger';
+
+        if($exam->identification_sheets_count === $evaluation_count) $color_state = 'success';
+        else {
+            $total = $exam->identification_sheets_count - $unidentifiedExamCodeSheetsTotal - $enrollmentsWithdrawnTotal;
+            if($total === $evaluation_count) $color_state = 'warning';
+        }
+
         $data = array(
-            'identification_sheets_count' => $exam->identification_sheets_count,
-            'answer_sheets_count' => $exam->answer_sheets_count,
-            'attendances_count' => $exam->attendances_count,
-            'unidentified_exam_code_sheets_count' => $unidentifiedExamCodeSheetsTotal,
-            'evaluation_total' => $evaluation_count
+            'enrollments_count' => $enrollments_count, // total de postulantes
+            'identification_sheets_count' => $exam->identification_sheets_count, // total de fichas de indentificación
+            'answer_sheets_count' => $exam->answer_sheets_count, //total de fichas de respuestas
+            'attendances_count' => $exam->attendances_count, //total de asistentes
+            'unidentified_exam_code_sheets_count' => $unidentifiedExamCodeSheetsTotal, //total de fichas no evaluadas
+            'enrollments_withdrawn_count' => count($enrollments_withdrawn), //total retirados del examen
+            'evaluation_total' => $evaluation_count,
+            'color_state_evaluation' => $color_state
         );
         
         return response()->json(['data' => $data], 200);
@@ -195,14 +224,19 @@ class ExamController extends Controller
         return response()->json(['message' => 'Se eliminó con éxito!'], 200);
     }
 
-    public function unidentifiedExamCodeSheetsTotal($exam_id)
+    public function unidentifiedExamCodeSheets($exam_id)
     {
         $convocatoryModalityPlaceIds = Exam::findOrFail($exam_id)
                             ->modality_variable_exams()
                             ->pluck('convocatory_modality_place_id')
                             ->toArray();
 
-        $enrollments = Enrollment::whereIn('convocatory_modality_place_id', $convocatoryModalityPlaceIds)->get();
+        $enrollments = Enrollment::whereIn('convocatory_modality_place_id', $convocatoryModalityPlaceIds)
+                                    ->whereRelation('scores', 'exam_id', $exam_id)
+                                    ->where('state', 1)
+                                    ->where('state_evaluation', Enrollment::ACTIVE)
+                                    ->get();
+                                    
         $identification_sheets = IdentificationSheet::where('exam_id', $exam_id)->get();
         //Verificamos fichas no identificadas según el exam_code
         $data_exam_codes = collect($enrollments)->pluck('exam_code')->toArray();
@@ -210,7 +244,17 @@ class ExamController extends Controller
             return !in_array($identification_sheet->exam_code, $data_exam_codes);
         });
 
-        return count($unidentifiedExamCodeSheets);
+        return $unidentifiedExamCodeSheets;
+    }
+
+    public function enrollmentsWithdrawnTotal($exam_code_sheets, $withdrawns)
+    {
+        $data_exam_codes = collect($exam_code_sheets)->pluck('exam_code')->toArray();
+        $withdrawns_data = $withdrawns->filter(function ($wd) use ($data_exam_codes) {
+            return !in_array($wd->exam_code, $data_exam_codes);
+        });
+
+        return count($withdrawns_data);
     }
 
     public function getDataEvaluation($exam_id)
@@ -276,7 +320,8 @@ class ExamController extends Controller
         $enrollments = Enrollment::select('id', 'exam_code', 'convocatory_modality_place_id', 'convocatory_modality_vacancy_id')
                                     ->with('convocatory_modality_vacancy.career')
                                     ->whereIn('convocatory_modality_place_id', $convocatoryModalityPlaceIds)
-                                    ->where('state_evaluation', Enrollment::PENDING)
+                                    ->where('state', 1)
+                                    ->where('state_evaluation', Enrollment::ACTIVE)
                                     ->get();
         
         $identification_sheets = IdentificationSheet::with([

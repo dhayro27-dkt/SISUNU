@@ -20,40 +20,59 @@
                     </div>
                 </div>
 
-                
-                <div class="table-responsive">
-                    <table class="table table-hover table-bordered">
-                        <thead>
-                            <tr class="text-center" style="vertical-align: middle;">
-                                <th>Total Fichas de Identificación</th>
-                                <th>Total Fichas de Respuestas</th>
-                                <th>Total Asistentes</th>
-                                <th>Total Fichas no Identificadas</th>
-                                <th>Total Postulantes retirados</th>
-                                <th>Total Evaluados</th>
-                            </tr>
-                        </thead>
-                        <tbody class="text-center">
-                            <tr>
-                                <td>{{ exam.identification_sheets_count }}</td>
-                                <td>{{ exam.answer_sheets_count }}</td>
-                                <td>{{ exam.attendances_count }}</td>
-                                <td>
-                                    <span class="badge badge-danger-light" v-if="exam.unidentified_exam_code_sheets_count" style="font-size: 15px;">{{ exam.unidentified_exam_code_sheets_count }}</span>
-                                    <span v-else>0</span>
-                                </td>
-                                <td>
-                                    <span class="badge badge-danger-light" v-if="exam.attendances_count" style="font-size: 15px;">{{ exam.attendances_count }}</span>
-                                    <span v-else>0</span>
-                                </td>
-                                <td class="table-success">
-                                    <span class="badge badge-success-light text-dark"  style="font-size: 15px;"> {{ exam.evaluation_total }} </span>
-                                </td>
-                            </tr>
-                        </tbody>
-                    </table>
+                <div class="row">
+                    <div class="col-md-12">
+                        <div class="table-responsive">
+                            <table class="table table-hover table-bordered">
+                                <thead>
+                                    <tr class="text-center" style="vertical-align: middle;">
+                                        <th colspan="7">TOTAL</th>
+                                    </tr>
+                                    <tr class="text-center" style="vertical-align: middle;">
+                                        <th>Postulantes</th>
+                                        <th>Asistentes</th>
+                                        <th>Fichas de Identificación</th>
+                                        <th>Fichas de Respuestas</th>
+                                        <th>Postulantes retirados</th>
+                                        <th>Fichas no Evaluados</th>
+                                        <th>Postulantes Evaluados</th>
+                                    </tr>
+                                </thead>
+                                <tbody class="text-center">
+                                    <tr>
+                                        <td>{{ exam.enrollments_count }}</td>
+                                        <td>{{ exam.attendances_count }}</td>
+                                        <td>{{ exam.identification_sheets_count }}</td>
+                                        <td>{{ exam.answer_sheets_count }}</td>
+                                        <td>
+                                            <span class="badge badge-danger-light" v-if="exam.enrollments_withdrawn_count" style="font-size: 15px;">{{ exam.enrollments_withdrawn_count }}</span>
+                                            <span v-else>0</span>
+                                        </td>
+                                        <td>
+                                            <span class="badge badge-danger-light" v-if="exam.unidentified_exam_code_sheets_count" style="font-size: 15px;">{{ exam.unidentified_exam_code_sheets_count }}</span>
+                                            <span v-else>0</span>
+                                        </td>
+                                        <td :class="'table-' + exam.color_state_evaluation">
+                                            <span class="badge text-dark" :class="'badge-' + exam.color_state_evaluation + '-light'"  style="font-size: 15px;"> {{ exam.evaluation_total }} </span>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
                 </div>
 
+                <div class="row mt-4">
+                    <div class="col-md-4">
+                        <i class="fas fa-circle text-success"></i> Total de evaluación correcta
+                    </div>
+                    <div class="col-md-4 text-md-center">
+                        <i class="fas fa-circle text-warning"></i> Total de evaluación requiere verificación
+                    </div>
+                    <div class="col-md-4 text-md-end">
+                        <i class="fas fa-circle text-danger"></i> Total de evaluación incorrecta
+                    </div>
+                </div>
             </div>
         </div>
     </div>

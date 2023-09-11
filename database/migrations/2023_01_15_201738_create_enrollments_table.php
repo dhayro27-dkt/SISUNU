@@ -31,11 +31,11 @@ return new class extends Migration
             $table->string('cycle')->nullable();
             $table->integer('inscription_type'); //1->presencial / 2->virtual
             $table->boolean('updated_photo')->default(0);
-            $table->boolean('state')->default(1);
+            $table->boolean('state')->default(1); // 1: Inscrito | 2: Pre Inscrito | 0: Abandonó
             $table->string('description')->nullable();
             $table->string('file')->nullable();
             $table->foreignId('person_id')->constrained();
-            $table->integer('state_evaluation')->default(Enrollment::PENDING);
+            $table->integer('state_evaluation')->default(Enrollment::ACTIVE);
             $table->text('withdrawal_reason')->nullable();
             $table->timestamp('withdrawal_datetime')->nullable();
             $table->softDeletes();

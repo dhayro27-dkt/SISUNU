@@ -12,6 +12,7 @@ use App\Http\Controllers\Evaluation\EvaluationModalityFactorController;
 use App\Http\Controllers\Evaluation\EvaluationModalityVacancyController;
 use App\Http\Controllers\Evaluation\ExamSettingsController;
 use App\Http\Controllers\Evaluation\ExamController;
+use App\Http\Controllers\Evaluation\ExamExcludeApplicantController;
 use App\Http\Controllers\Evaluation\OpticSheetController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\Opening\CepreunuEnrollmentController;
@@ -475,6 +476,11 @@ Route::group(['middleware' => ['auth']], function () {
 
     Route::get('/evaluation/exams/settings', [ExamSettingsController::class, 'settings'])->name('exam.settings');
     Route::get('/exams/get-places/{convocatory_id}', [ConvocatoryModalityController::class, 'getPlacesForExams']);
+
+    // POSTULANTES RETIRADOS
+    Route::get('/exams/exclude-applicants/{exam_id}/alldata', [ExamExcludeApplicantController::class, 'getAllData']);
+    Route::post('/exams/exclude-applicants/store', [ExamExcludeApplicantController::class, 'store']);
+    Route::delete('/exams/exclude-applicants/{enrollment}/destroy', [ExamExcludeApplicantController::class, 'destroy']);
 
     // REPORTS RESULTADOS DE ADMISIÓN
     Route::get('/reports/results/{cm_id}/by-career', [ResultsController::class, 'byCareer'])->name('reports.results.career');

@@ -244,6 +244,7 @@ class EvaluationModalityController extends Controller
         $enrollments = Enrollment::select('id', 'exam_code', 'convocatory_modality_id', 'convocatory_modality_vacancy_id')
                                 ->with('scores.evaluation_variable', 'convocatory_modality_vacancy.career')
                                 ->withCount('scores')
+                                ->where('state', 1)
                                 ->where('convocatory_modality_id', $cm_id)
                                 ->get();
 
