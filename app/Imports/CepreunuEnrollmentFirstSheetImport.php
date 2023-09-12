@@ -39,9 +39,9 @@ class CepreunuEnrollmentFirstSheetImport implements ToCollection, WithHeadingRow
             if(!$exist){
                 $person->document_type_id = $row['codigo_tipo_documento'];
                 $person->document_number = $row['numero_documento'];
-            }
+            // }
 
-            if(!$exist || ($exist && !$person->validated)){
+            // if(!$exist || ($exist && !$person->validated)){
                 $person->only_one_lastname = $row['codigo_solo_un_apellido'];
                 $person->first_surname = $row['primer_apellido'];
                 if($row['codigo_solo_un_apellido'] == 0) $person->second_surname = $row['segundo_apellido'];
@@ -58,30 +58,31 @@ class CepreunuEnrollmentFirstSheetImport implements ToCollection, WithHeadingRow
                 } else {
                     $person->birthdate = Carbon::createFromFormat('Y-m-d', $birthdate);
                 }
+            // }
+
+                $person->civil_status = $row['estado_civil'];
+                $person->married_name = $row['apellido_casada'];
+                $person->disabling_condition = $row['condicion_discapacidad'];
+                if($row['condicion_discapacidad']) $person->disability_id = $row['tipo_discapacidad'];
+                $person->cellphone = $row['celular'];
+                $person->phone = $row['telefono'];
+                $person->email = $row['correo_electronico'];
+                $person->ubigeo_address_id = $row['codigo_ubigeo_direccion'];
+                $person->address = $row['direccion'];
+                $person->graduation_year = $row['graduacion'];
+                $person->country_school_id = $row['codigo_pais_colegio'];
+
+                if($row['codigo_colegio']) $person->school_id = $row['codigo_colegio'];
+                else $person->school_name = $row['nombre_colegio'];
+
+                $person->post_unu = $row['veces_post_unu'];
+                $person->post_others = $row['veces_post_otros'];
+                $person->mother_tongue = $row['lengua_materna'];
+                $person->ethnic_identity = $row['identidad_etnica'];
+                $person->native_language_id = $row['lengua_nativa'];
+                $person->foreign_language_id = $row['lengua_extranjera'];
+                $person->save();
             }
-
-            $person->civil_status = $row['estado_civil'];
-            $person->married_name = $row['apellido_casada'];
-            $person->disabling_condition = $row['condicion_discapacidad'];
-            if($row['condicion_discapacidad']) $person->disability_id = $row['tipo_discapacidad'];
-            $person->cellphone = $row['celular'];
-            $person->phone = $row['telefono'];
-            $person->email = $row['correo_electronico'];
-            $person->ubigeo_address_id = $row['codigo_ubigeo_direccion'];
-            $person->address = $row['direccion'];
-            $person->graduation_year = $row['graduacion'];
-            $person->country_school_id = $row['codigo_pais_colegio'];
-
-            if($row['codigo_colegio']) $person->school_id = $row['codigo_colegio'];
-            else $person->school_name = $row['nombre_colegio'];
-
-            $person->post_unu = $row['veces_post_unu'];
-            $person->post_others = $row['veces_post_otros'];
-            $person->mother_tongue = $row['lengua_materna'];
-            $person->ethnic_identity = $row['identidad_etnica'];
-            $person->native_language_id = $row['lengua_nativa'];
-            $person->foreign_language_id = $row['lengua_extranjera'];
-            $person->save();
 
             $enrollment = new CepreunuEnrollment();
             $enrollment->convocatory_modality_place_id = $row['codigo_lugar_inscripcion'];
