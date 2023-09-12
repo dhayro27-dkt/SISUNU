@@ -15,7 +15,6 @@ use App\Http\Controllers\Evaluation\ExamController;
 use App\Http\Controllers\Evaluation\ExamExcludeApplicantController;
 use App\Http\Controllers\Evaluation\OpticSheetController;
 use App\Http\Controllers\HomeController;
-use App\Http\Controllers\Opening\CepreunuEnrollmentController;
 use App\Http\Controllers\Opening\ConvocatoryController;
 use App\Http\Controllers\Opening\ConvocatoryModalityController;
 use App\Http\Controllers\Opening\ConvocatoryModalityPetitionerController;
@@ -345,6 +344,8 @@ Route::group(['middleware' => ['auth']], function () {
     Route::get('/cepreunu/bulk-uploads', [BulkUploadController::class, 'index'])->name('bulk-uploads.index');
     Route::post('/cepreunu/bulk-uploads/{convocatory_id}/store', [BulkUploadController::class, 'store']);
     Route::get('/cepreunu/bulk-uploads/{convocatory_id}/export-format', [BulkUploadController::class, 'downloadExcel']);
+    Route::get('/cepreunu/bulk-uploads/{bulkUpload}/getFile', [BulkUploadController::class, 'getFile']);
+
     Route::get('/cepreunu/bulk-uploads/{convocatory_id}/getAllData', [BulkUploadController::class, 'getAllData']);
 
     Route::get('/enrollments/postulants', [PostulantEnrollmentController::class, 'index'])->name('enrollments_postulants.index')->middleware('permission:view_postulants');

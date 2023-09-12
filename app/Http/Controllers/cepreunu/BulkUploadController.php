@@ -4,19 +4,13 @@ namespace App\Http\Controllers\cepreunu;
 
 use App\Exports\Cepreunu\Upload\FormatExport;
 use App\Http\Controllers\Controller;
-use App\Imports\CepreunuEnrollmentImport;
 use App\Jobs\ProcessCepreunuEnrollmentImport;
 use App\Models\BulkUpload;
-use App\Models\CepreunuEnrollment;
 use App\Models\Convocatory;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Maatwebsite\Excel\Facades\Excel;
-use Maatwebsite\Excel\Validators\ValidationException;
-use PhpOffice\PhpSpreadsheet\IOFactory;
-use PhpOffice\PhpSpreadsheet\Style\Alignment;
 
 class BulkUploadController extends Controller
 {
@@ -39,6 +33,11 @@ class BulkUploadController extends Controller
 
     public function downloadExcel($convocatory_id){
 		return Excel::download(new FormatExport($convocatory_id), 'format-cepreunu.xlsx');
+    }
+
+    public function getFile(BulkUpload $bulkUpload){
+        $url = $bulkUpload->file_path;
+        return Storage::disk('archivos')->download($url);
     }
 
     public function store(Request $request){

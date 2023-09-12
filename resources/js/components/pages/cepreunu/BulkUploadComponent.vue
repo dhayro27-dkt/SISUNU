@@ -7,7 +7,7 @@
         </div>
 
         <div class="row">
-            <div class="col-5 col-md-6">
+            <div class="col-md-12 mb-3">
                 <div class="d-flex justify-content-between">
                     <div class="d-flex justify-content-between align-items-center" style="width: 200px">
                         <div data-bs-toggle="popover" data-bs-content="Descargar formato Excel" data-bs-placement="top" class="d-inline-block me-2">
@@ -27,14 +27,14 @@
                 </div>
             </div>
 
-            <div class="col-7 col-md-6">
+            <!-- <div class="col-7 col-md-6">
                 <div class="input-group mb-3">
                     <div class="input-group d-flex justify-content-end">
                         <input type="date" class="form-control" placeholder="Buscar por documento de identidad / nombres" v-model="searchData" @keyup.enter="search()" style="max-width: 200px;">
                         <button class="btn btn-primary" type="button" @click="search()">BUSCAR</button>
                     </div>
                 </div>
-            </div>
+            </div> -->
         </div>
 
         <div class="row">
@@ -85,7 +85,7 @@
                                             <div class="spinner-border spinner-border-sm text-primary me-2" role="status" v-if="bulkUpload.state == 2">
                                                 <span class="visually-hidden">Loading...</span>
                                             </div>
-                                            <a href="#" v-else>
+                                            <a :href="'/cepreunu/bulk-uploads/'+bulkUpload.id+'/getFile'" v-else>
                                                 <i class="fa fa-file-excel" style="color: #17A589; font-size: 18px;"></i>
                                             </a>
                                         </td>

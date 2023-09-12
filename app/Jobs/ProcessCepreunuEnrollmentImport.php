@@ -22,7 +22,7 @@ class ProcessCepreunuEnrollmentImport implements ShouldQueue
 {
     use Dispatchable, InteractsWithQueue, Queueable, SerializesModels;
 
-    public $timeout = 300;
+    public $timeout = 1800;
 
     protected $filePath;
     protected $processId;

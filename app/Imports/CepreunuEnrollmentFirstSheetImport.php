@@ -4,6 +4,9 @@ namespace App\Imports;
 
 use App\Models\CepreunuEnrollment;
 use App\Models\Person;
+use App\Models\Ubigeo;
+use Carbon\Carbon;
+use Exception;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Validation\Rule;
@@ -19,6 +22,8 @@ class CepreunuEnrollmentFirstSheetImport implements ToCollection, WithHeadingRow
     use Importable;
 
     protected $documentType = array();
+    protected $documentNumber = array();
+    protected $birthCountry = array();
     
     public function collection(Collection $rows)
     {
@@ -46,8 +51,13 @@ class CepreunuEnrollmentFirstSheetImport implements ToCollection, WithHeadingRow
                 $person->nationality_id = $row['codigo_nacionalidad'];
                 $person->ubigeo_birth_id = $row['codigo_nacimiento_ubigeo'];
 
-                $d = explode('/',$row['fecha_nacimiento']);
-                $person->birthdate = $d[2] . "/" . $d[1] . "/" . $d[0];
+                $birthdate = $row['fecha_nacimiento'];
+
+                if (is_numeric($birthdate)) {
+                    $person->birthdate = Carbon::createFromTimestampUTC(($birthdate - 25569) * 86400)->format('Y-m-d');
+                } else {
+                    $person->birthdate = Carbon::createFromFormat('Y-m-d', $birthdate);
+                }
             }
 
             $person->civil_status = $row['estado_civil'];
@@ -98,6 +108,8 @@ class CepreunuEnrollmentFirstSheetImport implements ToCollection, WithHeadingRow
             '*.numero_documento' => [
                 'required',
                 function ($attribute, $value, $fail) {
+                    $this->documentNumber[$attribute] = $value;
+
                     $codigoTipoDocumento = $this->documentType[explode('.', $attribute)[0] . ".codigo_tipo_documento"];
                     
                     if ($codigoTipoDocumento == 1 && strlen($value) !== 8) {
@@ -114,15 +126,49 @@ class CepreunuEnrollmentFirstSheetImport implements ToCollection, WithHeadingRow
             '*.segundo_apellido' => 'required_if:codigo_solo_un_apellido,==,0',
             '*.nombres' => 'required',
             '*.sexo' => 'required|in:M,F',
-            '*.codigo_nacimiento_pais' => 'required|exists:countries,id',
+            '*.codigo_nacimiento_pais' => [
+                'required',
+                'exists:countries,id',
+                function ($attribute, $value, $fail) {
+                    $this->birthCountry[$attribute] = $value;
+                }
+            ],
             '*.codigo_nacionalidad' => 'required|exists:nationalities,id',
             '*.codigo_nacimiento_ubigeo' => [
                 'required_if:codigo_nacimiento_pais,==,1',
-                Rule::exists('ubigeos', 'id')->where(function ($query) {
-                    return $query->where('type', 'reniec');
-                }),
+                function ($attribute, $value, $fail) {
+                    $codigoNacimientoPais = $this->birthCountry[explode('.', $attribute)[0] . ".codigo_nacimiento_pais"];
+
+                    if ($codigoNacimientoPais == 1) {
+
+                        $exists = Ubigeo::find($value);
+
+                        if (!$exists) {
+                            $fail('El ubigeo de nacimiento no existe o no cumple con los requisitos.');
+                        }
+                        
+                    }
+                },
             ],
-            '*.fecha_nacimiento' => 'required|date_format:d/m/Y',
+            '*.fecha_nacimiento' => [
+                'required',
+                function ($attribute, $value, $fail) {
+                    $fechaNacimiento = null;
+                    try{
+                        if (is_numeric($value)) {
+                            $fechaNacimiento = Carbon::createFromTimestampUTC(($value - 25569) * 86400);
+                        } else {
+                            $fechaNacimiento = Carbon::createFromFormat('d/m/Y', $value);
+                        }
+
+                        if (!$fechaNacimiento) {
+                            $fail('El campo ' . $attribute . ' no es una fecha válida en el formato d/m/Y.');
+                        }
+                    }catch(Exception $e){
+                        $fail('El campo ' . $attribute . ' no es una fecha válida en el formato d/m/Y.');
+                    }
+                },
+            ],
             '*.estado_civil' => 'required',
             '*.apellido_casada' => 'nullable',
             '*.condicion_discapacidad' => 'required|in:0,1',
@@ -147,7 +193,30 @@ class CepreunuEnrollmentFirstSheetImport implements ToCollection, WithHeadingRow
             '*.identidad_etnica' => 'nullable',
             '*.lengua_nativa' => 'nullable|exists:native_languages,id',
             '*.lengua_extranjera' => 'nullable|exists:foreign_languages,id',
-            '*.codigo_lugar_inscripcion' => 'required|exists:convocatory_modality_places,id',
+            '*.codigo_lugar_inscripcion' => [
+                'required',
+                'exists:convocatory_modality_places,id',
+                function ($attribute, $value, $fail) {
+                    try{
+                        $indice = explode('.', $attribute)[0];
+                        $document_type = $this->documentType[$indice . ".codigo_tipo_documento"];
+                        $document_number = $this->documentNumber[$indice . ".numero_documento"];
+
+                        $ce = CepreunuEnrollment::whereHas('person', function($q) use($document_type, $document_number){
+                                                    $q->where('document_type_id', $document_type)
+                                                    ->where('document_number', $document_number);
+                                                })
+                                                ->where('convocatory_modality_place_id', $value)
+                                                ->first();
+
+                        if ($ce) {
+                            $fail('El postulante ya se encuentra registrado!');
+                        }
+                    }catch(Exception $e){
+                        $fail('El campo ' . $attribute . ' no es válido.');
+                    }
+                },
+            ],
             '*.codigo_carrera' => 'required|exists:convocatory_modality_vacancies,id',
         ];
     }
