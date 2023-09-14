@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Reports;
 
 use App\Http\Controllers\Controller;
 use App\Http\Controllers\Reports\Layouts\OneVariable;
+use App\Models\CepreunuEnrollment;
 use App\Models\ConvocatoryModality;
 use App\Models\Enrollment;
 use Illuminate\Http\Request;
@@ -14,9 +15,16 @@ class ResultsController extends Controller
     public function byCareer($cm_id)
     {
         $convocatory_modality = ConvocatoryModality::with('convocatory.process', 'modality', 'convocatory_modality_places.exam_place')->find($cm_id);
-        $enrollments = Enrollment::with('final_score', 'person', 'convocatory_modality_vacancy.headquarter', 'convocatory_modality_vacancy.career')
-                                ->where('convocatory_modality_id', $cm_id)
-                                ->get();
+        
+        if($convocatory_modality->modality->type === 'admission'){
+            $enrollments = Enrollment::with('final_score', 'person', 'convocatory_modality_vacancy.headquarter', 'convocatory_modality_vacancy.career')
+                                    ->where('convocatory_modality_id', $cm_id)
+                                    ->get();
+        }else if($convocatory_modality->modality->type === 'cepreunu'){
+            $enrollments = CepreunuEnrollment::with('final_score', 'person', 'convocatory_modality_vacancy.headquarter', 'convocatory_modality_vacancy.career')
+                                    ->whereRelation('convocatory_modality_vacancy', 'convocatory_modality_id', $cm_id)
+                                    ->get();
+        }
         
         $exam_places = $convocatory_modality->convocatory_modality_places->pluck('exam_place.name')->unique()->values()->all();
         $exam_place = implode(', ', $exam_places);
@@ -106,9 +114,16 @@ class ResultsController extends Controller
     public function byOrderMerito($cm_id)
     {
         $convocatory_modality = ConvocatoryModality::with('convocatory.process', 'modality', 'convocatory_modality_places.exam_place')->find($cm_id);
-        $enrollments = Enrollment::with('final_score', 'person', 'convocatory_modality_vacancy.headquarter', 'convocatory_modality_vacancy.career')
-                                ->where('convocatory_modality_id', $cm_id)
-                                ->get();
+        
+        if($convocatory_modality->modality->type === 'admission'){
+            $enrollments = Enrollment::with('final_score', 'person', 'convocatory_modality_vacancy.headquarter', 'convocatory_modality_vacancy.career')
+                                    ->where('convocatory_modality_id', $cm_id)
+                                    ->get();
+        }else if($convocatory_modality->modality->type === 'cepreunu'){
+            $enrollments = CepreunuEnrollment::with('final_score', 'person', 'convocatory_modality_vacancy.headquarter', 'convocatory_modality_vacancy.career')
+                                    ->whereRelation('convocatory_modality_vacancy', 'convocatory_modality_id', $cm_id)
+                                    ->get();
+        }
         
         $exam_places = $convocatory_modality->convocatory_modality_places->pluck('exam_place.name')->unique()->values()->all();
         $exam_place = implode(', ', $exam_places);
@@ -194,9 +209,16 @@ class ResultsController extends Controller
     public function byOrderAlphabetical($cm_id)
     {
         $convocatory_modality = ConvocatoryModality::with('convocatory.process', 'modality', 'convocatory_modality_places.exam_place')->find($cm_id);
-        $enrollments = Enrollment::with('final_score', 'person', 'convocatory_modality_vacancy.headquarter', 'convocatory_modality_vacancy.career')
-                                ->where('convocatory_modality_id', $cm_id)
-                                ->get();
+        if($convocatory_modality->modality->type === 'admission'){
+            $enrollments = Enrollment::with('final_score', 'person', 'convocatory_modality_vacancy.headquarter', 'convocatory_modality_vacancy.career')
+                                        ->where('convocatory_modality_id', $cm_id)
+                                        ->get();
+        }else if($convocatory_modality->modality->type === 'cepreunu'){
+            $enrollments = CepreunuEnrollment::with('final_score', 'person', 'convocatory_modality_vacancy.headquarter', 'convocatory_modality_vacancy.career')
+                                        ->whereRelation('convocatory_modality_vacancy', 'convocatory_modality_id', $cm_id)
+                                        ->get();
+        }
+        
         
         $exam_places = $convocatory_modality->convocatory_modality_places->pluck('exam_place.name')->unique()->values()->all();
         $exam_place = implode(', ', $exam_places);

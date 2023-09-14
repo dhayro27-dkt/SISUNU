@@ -11,7 +11,7 @@ class FinalScore extends Model
     use HasFactory;
 
     protected $fillable = ['final_score_value', 'order_merit_general', 'order_merit_career', 'order_merit_area', 
-                            'state_evaluation', 'state_regulation', 'enrollment_id'];
+                            'state_evaluation', 'state_regulation', 'convocatory_modality_id', 'enrollment_id', 'cepreunu_enrollment_id'];
 
     protected $appends = ['state_evaluation_value', 'state_regulation_value'];
 
@@ -41,8 +41,18 @@ class FinalScore extends Model
         return Attribute::make(get: fn ($value) => decrypt($value));
     }
 
+    public function convocatory_modality()
+    {
+        return $this->belongsTo(ConvocatoryModality::class);
+    }
+
     public function enrollment()
     {
         return $this->belongsTo(Enrollment::class);
+    }
+
+    public function cepreunu_enrollment()
+    {
+        return $this->belongsTo(CepreunuEnrollment::class);
     }
 }

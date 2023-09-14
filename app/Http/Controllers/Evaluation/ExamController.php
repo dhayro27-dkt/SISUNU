@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Evaluation;
 
 use App\Http\Controllers\Controller;
+use App\Models\CepreunuEnrollment;
 use App\Models\Convocatory;
 use App\Models\ConvocatoryModality;
 use App\Models\Enrollment;
@@ -147,23 +148,38 @@ class ExamController extends Controller
 
     public function show($exam_id)
     {
+        $exam = Exam::find($exam_id);
+
         $convocatoryModalityPlaceIds = Exam::findOrFail($exam_id)
                             ->modality_variable_exams()
                             ->pluck('convocatory_modality_place_id')
                             ->toArray();
-            
-        $enrollments_count = Enrollment::where('state', 1)
-                                        ->whereIn('convocatory_modality_place_id', $convocatoryModalityPlaceIds)
-                                        ->count();
 
-        $enrollments_withdrawn = Enrollment::where('state', Enrollment::ACTIVE)
-                                                    ->where('state_evaluation', Enrollment::WITHDRAWN)
-                                                    ->whereIn('convocatory_modality_place_id', $convocatoryModalityPlaceIds)
-                                                    ->get();
+        if($exam->type === 'admission')
+        {
+            $enrollments_count = Enrollment::where('state', 1)
+                                            ->whereIn('convocatory_modality_place_id', $convocatoryModalityPlaceIds)
+                                            ->count();
+
+            $enrollments_withdrawn = Enrollment::where('state', Enrollment::ACTIVE)
+                                                        ->where('state_evaluation', Enrollment::WITHDRAWN)
+                                                        ->whereIn('convocatory_modality_place_id', $convocatoryModalityPlaceIds)
+                                                        ->get();
+        }else if($exam->type === 'cepreunu')
+        {
+            $enrollments_count = CepreunuEnrollment::where('state', 1)
+                                            ->whereIn('convocatory_modality_place_id', $convocatoryModalityPlaceIds)
+                                            ->count();
+
+            $enrollments_withdrawn = CepreunuEnrollment::where('state', CepreunuEnrollment::ACTIVE)
+                                                        ->where('state_evaluation', CepreunuEnrollment::WITHDRAWN)
+                                                        ->whereIn('convocatory_modality_place_id', $convocatoryModalityPlaceIds)
+                                                        ->get();
+        }
         
         $exam = Exam::withCount('identification_sheets', 'answer_sheets', 'attendances')->find($exam_id);
 
-        $unidentifiedExamCodeSheets = $this->unidentifiedExamCodeSheets($exam_id);
+        $unidentifiedExamCodeSheets = $this->unidentifiedExamCodeSheets($exam);
         $enrollmentsWithdrawnTotal = $this->enrollmentsWithdrawnTotal($unidentifiedExamCodeSheets, $enrollments_withdrawn);
 
         $unidentifiedExamCodeSheetsTotal = count($unidentifiedExamCodeSheets);
@@ -224,18 +240,29 @@ class ExamController extends Controller
         return response()->json(['message' => 'Se eliminó con éxito!'], 200);
     }
 
-    public function unidentifiedExamCodeSheets($exam_id)
+    public function unidentifiedExamCodeSheets($exam)
     {
+        $exam_id = $exam->id;
         $convocatoryModalityPlaceIds = Exam::findOrFail($exam_id)
                             ->modality_variable_exams()
                             ->pluck('convocatory_modality_place_id')
                             ->toArray();
 
-        $enrollments = Enrollment::whereIn('convocatory_modality_place_id', $convocatoryModalityPlaceIds)
-                                    ->whereRelation('scores', 'exam_id', $exam_id)
-                                    ->where('state', 1)
-                                    ->where('state_evaluation', Enrollment::ACTIVE)
-                                    ->get();
+        if($exam->type === 'admission')
+        {
+            $enrollments = Enrollment::whereIn('convocatory_modality_place_id', $convocatoryModalityPlaceIds)
+                                        ->whereRelation('scores', 'exam_id', $exam_id)
+                                        ->where('state', 1)
+                                        ->where('state_evaluation', Enrollment::ACTIVE)
+                                        ->get();
+        }else if($exam->type === 'cepreunu')
+        {
+            $enrollments = CepreunuEnrollment::whereIn('convocatory_modality_place_id', $convocatoryModalityPlaceIds)
+                                        ->whereRelation('scores', 'exam_id', $exam_id)
+                                        ->where('state', 1)
+                                        ->where('state_evaluation', CepreunuEnrollment::ACTIVE)
+                                        ->get();
+        }
                                     
         $identification_sheets = IdentificationSheet::where('exam_id', $exam_id)->get();
         //Verificamos fichas no identificadas según el exam_code
@@ -260,7 +287,7 @@ class ExamController extends Controller
     public function getDataEvaluation($exam_id)
     {
         $exam = Exam::find($exam_id);
-        $enrollments = $this->getEnrollmentsOfExam($exam_id);
+        $enrollments = $this->getEnrollmentsOfExam($exam);
         $key_sheets = KeySheet::where('exam_id', $exam_id)->get()->keyBy('area_id');
 
         $scores = [];
@@ -294,35 +321,60 @@ class ExamController extends Controller
             $score_value = $correct_score_total*$exam->correct_score + $incorrect_score_total*$exam->incorrect_score + $blank_score_total*$exam->blank_score;
             $score_value = floatval(number_format($score_value, 4));
 
-            $scores[] = [
-                'correct_score_total' => $this->encryptScore($correct_score_total),
-                'incorrect_score_total' => $this->encryptScore($incorrect_score_total),
-                'blank_score_total' => $this->encryptScore($blank_score_total),
-                'score_value' => $this->encryptScore($score_value),
-                'enrollment_id' => $e->enrollment_id,
-                'evaluation_variable_id' => $e->evaluation_variable_id,
-                'exam_id' => $exam_id,
-                'created_at' => $dateTime,
-                'updated_at' => $dateTime,
-            ];
+            if($exam->type === 'admission'){
+                $scores[] = [
+                    'correct_score_total' => $this->encryptScore($correct_score_total),
+                    'incorrect_score_total' => $this->encryptScore($incorrect_score_total),
+                    'blank_score_total' => $this->encryptScore($blank_score_total),
+                    'score_value' => $this->encryptScore($score_value),
+                    'enrollment_id' => $e->enrollment_id,
+                    'evaluation_variable_id' => $e->evaluation_variable_id,
+                    'exam_id' => $exam_id,
+                    'created_at' => $dateTime,
+                    'updated_at' => $dateTime,
+                ];
+            }else if($exam->type === 'cepreunu'){
+                $scores[] = [
+                    'correct_score_total' => $this->encryptScore($correct_score_total),
+                    'incorrect_score_total' => $this->encryptScore($incorrect_score_total),
+                    'blank_score_total' => $this->encryptScore($blank_score_total),
+                    'score_value' => $this->encryptScore($score_value),
+                    'cepreunu_enrollment_id' => $e->enrollment_id,
+                    'evaluation_variable_id' => $e->evaluation_variable_id,
+                    'exam_id' => $exam_id,
+                    'created_at' => $dateTime,
+                    'updated_at' => $dateTime,
+                ];
+            }
         }
 
         return $scores;
     }
 
-    public function getEnrollmentsOfExam($exam_id)
+    public function getEnrollmentsOfExam($exam)
     {
+        $exam_id = $exam->id;
+
         $convocatoryModalityPlaceIds = Exam::find($exam_id)
                             ->modality_variable_exams()
                             ->pluck('convocatory_modality_place_id')
                             ->toArray();
 
-        $enrollments = Enrollment::select('id', 'exam_code', 'convocatory_modality_place_id', 'convocatory_modality_vacancy_id')
-                                    ->with('convocatory_modality_vacancy.career')
-                                    ->whereIn('convocatory_modality_place_id', $convocatoryModalityPlaceIds)
-                                    ->where('state', 1)
-                                    ->where('state_evaluation', Enrollment::ACTIVE)
-                                    ->get();
+        if($exam->type === 'admission'){
+            $enrollments = Enrollment::select('id', 'exam_code', 'convocatory_modality_place_id', 'convocatory_modality_vacancy_id')
+                                        ->with('convocatory_modality_vacancy.career')
+                                        ->whereIn('convocatory_modality_place_id', $convocatoryModalityPlaceIds)
+                                        ->where('state', 1)
+                                        ->where('state_evaluation', Enrollment::ACTIVE)
+                                        ->get();
+        }else if($exam->type === 'cepreunu'){
+            $enrollments = CepreunuEnrollment::select('id', 'exam_code', 'convocatory_modality_place_id', 'convocatory_modality_vacancy_id')
+                                        ->with('convocatory_modality_vacancy.career')
+                                        ->whereIn('convocatory_modality_place_id', $convocatoryModalityPlaceIds)
+                                        ->where('state', 1)
+                                        ->where('state_evaluation', CepreunuEnrollment::ACTIVE)
+                                        ->get();
+        }
         
         $identification_sheets = IdentificationSheet::with([
                                         'answer_sheets' => function ($q) use ($exam_id){

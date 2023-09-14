@@ -20,7 +20,8 @@ return new class extends Migration
             $table->integer('state_evaluation'); //1 => Ingreso - 2 => No ingreso - 3 => NSP
             $table->integer('state_regulation'); //1 => Ingreso - 2 => No ingreso - 3 => Renunció - 4 => Abandonó - 5 => No se matriculó
             $table->foreignId('convocatory_modality_id')->constrained();
-            $table->foreignId('enrollment_id')->unique()->constrained();
+            $table->foreignId('enrollment_id')->unique()->nullable()->constrained();
+            $table->foreignId('cepreunu_enrollment_id')->unique()->nullable()->constrained();
             $table->timestamps();
         });
     }

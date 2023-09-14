@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\OpticSheetRequest;
 use App\Models\AnswerSheet;
 use App\Models\Area;
+use App\Models\CepreunuEnrollment;
 use App\Models\Enrollment;
 use App\Models\Exam;
 use App\Models\IdentificationSheet;
@@ -29,9 +30,16 @@ class OpticSheetController extends Controller
                         ->modality_variable_exams()
                         ->pluck('convocatory_modality_place_id')
                         ->toArray();
+
+        $exam = Exam::find($exam_id);
         
-        $enrollments = Enrollment::whereIn('convocatory_modality_place_id', $convocatoryModalityPlaceIds)
+        if($exam->type === 'admission'){
+            $enrollments = Enrollment::whereIn('convocatory_modality_place_id', $convocatoryModalityPlaceIds)
                                     ->get();
+        }else if($exam->type === 'cepreunu'){
+            $enrollments = CepreunuEnrollment::whereIn('convocatory_modality_place_id', $convocatoryModalityPlaceIds)
+                                    ->get();
+        }
 
         $data_answer_sheets = AnswerSheet::where('exam_id', $exam_id)->get();
         $data_identification_sheets = IdentificationSheet::where('exam_id', $exam_id)->get();

@@ -11,6 +11,14 @@ class CepreunuEnrollment extends Model implements Auditable
     use HasFactory;
     use \OwenIt\Auditing\Auditable;
 
+    const WITHDRAWN = 0; // RETIRADO
+    const ACTIVE = 1; // ACTIVO
+
+    protected $fillable = ['exam_code', 'convocatory_modality_place_id', 'convocatory_modality_vacancy_id', 'state', 
+        'description', 'state_evaluation', 'withdrawal_reason', 'withdrawal_datetime', 'person_id',
+        // 'user_id', 'percentage'
+    ];
+
     public function person(){
         return $this->belongsTo(Person::class);
     }
@@ -21,5 +29,13 @@ class CepreunuEnrollment extends Model implements Auditable
 
     public function convocatory_modality_vacancy(){
         return $this->belongsTo(ConvocatoryModalityVacancy::class);
+    }
+
+    public function scores(){
+        return $this->hasMany(Score::class);
+    }
+
+    public function final_score(){
+        return $this->hasOne(FinalScore::class);
     }
 }

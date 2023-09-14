@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Evaluation;
 
 use App\Http\Controllers\Controller;
 use App\Models\CareerHeadquarter;
+use App\Models\CepreunuEnrollment;
 use App\Models\ConvocatoryModality;
 use App\Models\ConvocatoryModalityVacancy;
 use App\Models\Enrollment;
@@ -146,7 +147,7 @@ class EvaluationModalityController extends Controller
 
     public function storeFinalEvaluation($cm_id)
     {
-        $convocatory_modality = ConvocatoryModality::with('evaluation_formula')->find($cm_id);
+        $convocatory_modality = ConvocatoryModality::with('evaluation_formula', 'modality')->find($cm_id);
         $enrollments = $this->getEnrollmentsWithScoreTotal($cm_id, $convocatory_modality);
         $vacancies = ConvocatoryModalityVacancy::where('convocatory_modality_id', $cm_id)->get()->keyBy('id');
         $career_headquarter = CareerHeadquarter::where('state', 1)->get();
@@ -208,18 +209,34 @@ class EvaluationModalityController extends Controller
 
         foreach($enrollments as $e)
         {
-            $finalScore[] = [
-                'final_score_value' => $this->encryptScore($e->score),
-                'order_merit_general' => $e->order_merit_general,
-                'order_merit_career' => $e->order_merit_career,
-                'order_merit_area' => $e->order_merit_area,
-                'state_evaluation' => $e->state,
-                'state_regulation' => $e->state === 1 ? 1 : 2,
-                'convocatory_modality_id' => $e->convocatory_modality_id,
-                'enrollment_id' => $e->id,
-                'created_at' => $now,
-                'updated_at' => $now,
-            ];
+            if($convocatory_modality->modality->type === 'admission') {
+                $finalScore[] = [
+                    'final_score_value' => $this->encryptScore($e->score),
+                    'order_merit_general' => $e->order_merit_general,
+                    'order_merit_career' => $e->order_merit_career,
+                    'order_merit_area' => $e->order_merit_area,
+                    'state_evaluation' => $e->state,
+                    'state_regulation' => $e->state === 1 ? 1 : 2,
+                    'convocatory_modality_id' => $e->convocatory_modality_id,
+                    'enrollment_id' => $e->id,
+                    'created_at' => $now,
+                    'updated_at' => $now,
+                ];
+            }else if($convocatory_modality->modality->type === 'cepreunu'){
+                $finalScore[] = [
+                    'final_score_value' => $this->encryptScore($e->score),
+                    'order_merit_general' => $e->order_merit_general,
+                    'order_merit_career' => $e->order_merit_career,
+                    'order_merit_area' => $e->order_merit_area,
+                    'state_evaluation' => $e->state,
+                    'state_regulation' => $e->state === 1 ? 1 : 2,
+                    'convocatory_modality_id' => $e->convocatory_modality_id,
+                    'cepreunu_enrollment_id' => $e->id,
+                    'created_at' => $now,
+                    'updated_at' => $now,
+                ];
+            }
+
         }
 
         $dataChunks = array_chunk($finalScore, 1000);
@@ -241,12 +258,22 @@ class EvaluationModalityController extends Controller
     public function getEnrollmentsWithScoreTotal($cm_id, $convocatory_modality)
     {
         $formulaFromDatabase = $convocatory_modality->evaluation_formula;
-        $enrollments = Enrollment::select('id', 'exam_code', 'convocatory_modality_id', 'convocatory_modality_vacancy_id')
-                                ->with('scores.evaluation_variable', 'convocatory_modality_vacancy.career')
-                                ->withCount('scores')
-                                ->where('state', 1)
-                                ->where('convocatory_modality_id', $cm_id)
-                                ->get();
+
+        if($convocatory_modality->modality->type === 'admission'){
+            $enrollments = Enrollment::select('id', 'exam_code', 'convocatory_modality_id', 'convocatory_modality_vacancy_id')
+                                    ->with('scores.evaluation_variable', 'convocatory_modality_vacancy.career')
+                                    ->withCount('scores')
+                                    ->where('state', 1)
+                                    ->where('convocatory_modality_id', $cm_id)
+                                    ->get();
+        }else if($convocatory_modality->modality->type === 'cepreunu'){
+            $enrollments = CepreunuEnrollment::select('id', 'exam_code', 'convocatory_modality_vacancy_id')
+                                    ->with('scores.evaluation_variable', 'convocatory_modality_vacancy.career', 'convocatory_modality_vacancy.convocatory_modality')
+                                    ->withCount('scores')
+                                    ->whereRelation('convocatory_modality_vacancy.convocatory_modality', 'id', $cm_id)
+                                    ->where('state', 1)
+                                    ->get();
+        }
 
         $dataFactors = Factor::whereRelation('convocatory_modality_vacancy.convocatory_modality', 'id', $cm_id)->get();
         $factors = [];
@@ -265,11 +292,14 @@ class EvaluationModalityController extends Controller
         {
             $cmv_id = $e->convocatory_modality_vacancy_id;
             $score = $this->getFinalScore($e->scores, $formulaFromDatabase, $cmv_id, $factors);
+
+            if($convocatory_modality->modality->type === 'admission') $convocatory_modality_id = $e->convocatory_modality_id;
+            else if($convocatory_modality->modality->type === 'cepreunu') $convocatory_modality_id = $e->convocatory_modality_vacancy->convocatory_modality->id;
  
             $dataEnrollments[] = (Object)[
                 'id' => $e->id,
                 'exam_code' => $e->exam_code,
-                'convocatory_modality_id' => $e->convocatory_modality_id,
+                'convocatory_modality_id' => $convocatory_modality_id,
                 'convocatory_modality_vacancy_id' => $cmv_id,
                 'headquarter_id' => $e->convocatory_modality_vacancy->headquarter_id,
                 'career_id' => $e->convocatory_modality_vacancy->career_id,

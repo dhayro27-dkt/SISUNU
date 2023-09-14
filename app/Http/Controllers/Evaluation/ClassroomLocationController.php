@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Evaluation;
 
 use App\Http\Controllers\Controller;
+use App\Models\CepreunuEnrollment;
 use App\Models\Classroom;
 use App\Models\Desk;
 use App\Models\Enrollment;
@@ -54,6 +55,8 @@ class ClassroomLocationController extends Controller
 
         try {
             $exam_id = $request->exam_id;
+            $exam = Exam::find($exam_id);
+
             $classroom_locations = $request->classroom_locations;
 
             $convocatoryModalityPlaceIds = Exam::findOrFail($exam_id)
@@ -61,27 +64,54 @@ class ClassroomLocationController extends Controller
                             ->pluck('convocatory_modality_place_id')
                             ->toArray();
             
-            $enrollments = Enrollment::whereHas('person', function ($query) {
-                $query->where('disabling_condition', 1);
-            })
-            ->where('state', 1)
-            ->whereIn('convocatory_modality_place_id', $convocatoryModalityPlaceIds)
-            ->inRandomOrder()
-            ->get()
-            ->sortBy(function ($enrollment) {
-                return $enrollment->convocatory_modality_vacancy->career->area_id;
-            });
+            if($exam->type === 'admission')
+            {
+                $enrollments = Enrollment::whereHas('person', function ($query) {
+                    $query->where('disabling_condition', 1);
+                })
+                ->where('state', 1)
+                ->whereIn('convocatory_modality_place_id', $convocatoryModalityPlaceIds)
+                ->inRandomOrder()
+                ->get()
+                ->sortBy(function ($enrollment) {
+                    return $enrollment->convocatory_modality_vacancy->career->area_id;
+                });
+                
+                $enrollmentsWithoutDisability = Enrollment::whereHas('person', function ($query) {
+                    $query->where('disabling_condition', 0);
+                })
+                ->where('state', 1)
+                ->whereIn('convocatory_modality_place_id', $convocatoryModalityPlaceIds)
+                ->inRandomOrder()
+                ->get()
+                ->sortBy(function ($enrollment) {
+                    return $enrollment->convocatory_modality_vacancy->career->area_id;
+                });
             
-            $enrollmentsWithoutDisability = Enrollment::whereHas('person', function ($query) {
-                $query->where('disabling_condition', 0);
-            })
-            ->where('state', 1)
-            ->whereIn('convocatory_modality_place_id', $convocatoryModalityPlaceIds)
-            ->inRandomOrder()
-            ->get()
-            ->sortBy(function ($enrollment) {
-                return $enrollment->convocatory_modality_vacancy->career->area_id;
-            });
+            }else if($exam->type === 'cepreunu')
+            {
+                $enrollments = CepreunuEnrollment::whereHas('person', function ($query) {
+                    $query->where('disabling_condition', 1);
+                })
+                ->where('state', 1)
+                ->whereIn('convocatory_modality_place_id', $convocatoryModalityPlaceIds)
+                ->inRandomOrder()
+                ->get()
+                ->sortBy(function ($enrollment) {
+                    return $enrollment->convocatory_modality_vacancy->career->area_id;
+                });
+                
+                $enrollmentsWithoutDisability = CepreunuEnrollment::whereHas('person', function ($query) {
+                    $query->where('disabling_condition', 0);
+                })
+                ->where('state', 1)
+                ->whereIn('convocatory_modality_place_id', $convocatoryModalityPlaceIds)
+                ->inRandomOrder()
+                ->get()
+                ->sortBy(function ($enrollment) {
+                    return $enrollment->convocatory_modality_vacancy->career->area_id;
+                });
+            }
             
             $enrollments = $enrollments->concat($enrollmentsWithoutDisability);
             $enrollmentsArray = $enrollments->toArray();
@@ -127,11 +157,21 @@ class ClassroomLocationController extends Controller
                         if (!empty($enrollmentsArray)) {
                             $enrollment = array_shift($enrollmentsArray);
                             
-                            $desks = Desk::create([
-                                'classroom_id' => $classroom->id,
-                                'enrollment_id' => $enrollment['id'],
-                                'number' => $deskNumber,
-                            ]);
+                            if($exam->type === 'admission')
+                            {
+                                $desks = Desk::create([
+                                    'classroom_id' => $classroom->id,
+                                    'enrollment_id' => $enrollment['id'],
+                                    'number' => $deskNumber,
+                                ]);
+                            }else if($exam->type === 'cepreunu')
+                            {
+                                $desks = Desk::create([
+                                    'classroom_id' => $classroom->id,
+                                    'cepreunu_enrollment_id' => $enrollment['id'],
+                                    'number' => $deskNumber,
+                                ]);
+                            }
                         }
                     }
                 }

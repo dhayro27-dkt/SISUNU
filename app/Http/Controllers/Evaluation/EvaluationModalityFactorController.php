@@ -198,15 +198,28 @@ class EvaluationModalityFactorController extends Controller
 
     public function getMaxScoresByCareers($cm_id)
     {
-        $final_scores = FinalScore::with('enrollment')->where('convocatory_modality_id', $cm_id)->get();
+        $convocatory_modality = ConvocatoryModality::with('modality')->find($cm_id);
+
+        if($convocatory_modality->modality->type === 'admission'){
+            $final_scores = FinalScore::with('enrollment')
+                                        ->where('convocatory_modality_id', $cm_id)
+                                        ->get();
+        }else if($convocatory_modality->modality->type === 'cepreunu'){
+            $final_scores = FinalScore::with('cepreunu_enrollment')
+                                        ->where('convocatory_modality_id', $cm_id)
+                                        ->get();
+        }
 
         $scores = [];
         foreach($final_scores as $fs)
         {
+            if($convocatory_modality->modality->type === 'admission') $cmv_id = $fs->enrollment->convocatory_modality_vacancy_id;
+            else if($convocatory_modality->modality->type === 'cepreunu') $cmv_id = $fs->cepreunu_enrollment->convocatory_modality_vacancy_id;
+
             $scores[] = [
                 'score_value' => $fs->final_score_value,
                 'convocatory_modality_id' => $fs->convocatory_modality_id,
-                'convocatory_modality_vacancy_id' => $fs->enrollment->convocatory_modality_vacancy_id,
+                'convocatory_modality_vacancy_id' => $cmv_id,
             ];
         }
 

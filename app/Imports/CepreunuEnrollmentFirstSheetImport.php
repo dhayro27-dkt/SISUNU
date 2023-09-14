@@ -85,6 +85,7 @@ class CepreunuEnrollmentFirstSheetImport implements ToCollection, WithHeadingRow
             }
 
             $enrollment = new CepreunuEnrollment();
+            $enrollment->exam_code = str_pad(substr($row['numero_documento'], -8), 8, "0", STR_PAD_LEFT);
             $enrollment->convocatory_modality_place_id = $row['codigo_lugar_inscripcion'];
             $enrollment->convocatory_modality_vacancy_id = $row['codigo_carrera'];
             $enrollment->description = $row['observacion'];
