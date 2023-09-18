@@ -25,7 +25,9 @@ class EvaluationModalityController extends Controller
 
     public function getAllData()
     {
+        $now = Carbon::now()->format('Y-m-d');
         $modalities = ConvocatoryModality::with('convocatory.process', 'modality', 'evaluation_formula', 'exam_places')
+                                        ->where('exam_date', '<=', $now)
                                         ->orderBy('exam_date', 'desc')
                                         ->paginate();
         return response()->json($modalities, 200);
