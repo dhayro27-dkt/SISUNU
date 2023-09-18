@@ -14,7 +14,8 @@ return new class extends Migration
         Schema::create('modality_variable_exams', function (Blueprint $table) {
             $table->id();
             $table->foreignId('exam_id')->constrained();
-            $table->foreignId('convocatory_modality_place_id')->constrained();
+            $table->foreignId('convocatory_modality_place_id')->nullable()->constrained();
+            $table->foreignId('simulacrum_place_id')->nullable()->constrained();
             $table->foreignId('evaluation_variable_id')->constrained();
             $table->timestamps();
         });

@@ -15,7 +15,7 @@ class ExcludeApplicantResource extends JsonResource
     public function toArray(Request $request): array
     {
         $person = $this->person;
-        $convocatory_modality = $this->convocatory_modality;
+        $convocatory_modality = $this->convocatory_modality_vacancy->convocatory_modality;
         $convocatory_modality_vacancy = $this->convocatory_modality_vacancy;
 
         return [

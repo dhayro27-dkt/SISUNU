@@ -53,7 +53,7 @@ class CareerController extends Controller
      */
     public function store(CareerRequest $request)
     {
-        $areas = Career::create($request->all());
+        $areas = Career::create($request->only(['name', 'abbreviature', 'minimum_score']));
         return response()->json(['data' => $areas, 'message' => 'Se guardó con éxito!'], 200);
     }
 
@@ -88,7 +88,7 @@ class CareerController extends Controller
      */
     public function update(CareerRequest $request, Career $career)
     {
-        $career->update($request->only(['name', 'abbreviature']));
+        $career->update($request->only(['name', 'abbreviature', 'minimum_score']));
         return response()->json(['data' => $career, 'message' => 'Se guardó con éxito!'], 200);
     }
 

@@ -32,11 +32,11 @@
                             <table class="table table-hover table-bordered text-center table-sm">
                                 <thead style="vertical-align: middle;">
                                     <tr>
-                                        <th>Proceso de admisión</th>
+                                        <th>Proceso de Admisión</th>
                                         <th>Modalidad de Admisión</th>
-                                        <th>Lugares de examen</th>
-                                        <th>Fecha de examen</th>
-                                        <th>Fórmula de evaluación</th>
+                                        <th>Lugares de Examen</th>
+                                        <th>Fecha de Examen</th>
+                                        <th>Fórmula de Evaluación</th>
                                         <th>Administrar</th>
                                     </tr>
                                 </thead>

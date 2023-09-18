@@ -232,7 +232,7 @@
             </li>
 
             <li class="sidebar-item">
-                <a class="sidebar-link" href="">
+                <a class="sidebar-link" href="{{ route('evaluation.simulacrum.index') }}">
                     <i class="align-middle" data-feather="file-text"></i> <span class="align-middle">Simulacro</span>
                 </a>
             </li>

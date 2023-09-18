@@ -49,6 +49,11 @@ class Simulacrum extends Model implements Auditable
         return $this->hasMany(SimulacrumPlace::class);
     }
 
+    public function simulacrum_final_scores()
+    {
+        return $this->hasMany(SimulacrumFinalScore::class);
+    }
+
     protected $casts = [
         'state' => CheckStateSimulacrum::class,
     ];

@@ -48,7 +48,7 @@
                                         <td> {{ excludeApplicant.exam_code }} </td>
                                         <td style="text-align: justify"> {{ excludeApplicant.fullname }} </td>
                                         <td> {{ excludeApplicant.career }} </td>
-                                        <td style="text-align: justify" v-html="excludeApplicant.withdrawal_reason">
+                                        <td style="text-align: justify;" v-html="excludeApplicant.withdrawal_reason">
                                         </td>
                                         <td class="table-action">
                                             <a href="#" title="Eliminar" @click.prevent="destroy(excludeApplicant.id)">
@@ -280,7 +280,7 @@ export default {
 
         const destroy = (id) => {
             const loader = loading(false, tableContainer.value);
-            axios.delete("/exams/exclude-applicants/" + id + "/destroy")
+            axios.delete("/exams/exclude-applicants/"+props.exam_id+"/" + id + "/destroy")
                 .then((response) => {
                     clear();
                     getData();

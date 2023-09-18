@@ -15,6 +15,7 @@ use App\Models\ModalityPaymentType;
 use App\Models\PaymentType;
 use App\Models\Person;
 use App\Models\AlternativePerson;
+use App\Models\CepreunuEnrollment;
 use App\Models\Petitioner;
 use App\Models\SanctionedPerson;
 use App\Models\Simulacrum;
@@ -587,16 +588,25 @@ class InscriptionController extends Controller
                 );
             }
 
-            // Verificando si el postulante participa en la modalidad de cepreunu
+            // Verificando si el postulante es ingresante de la modalidad de cepreunu
             if($payment_type->modality->type == 'cepreunu'){
                 //verificar
+                $cepreunuEnrollment = CepreunuEnrollment::whereRelation('final_score', 'convocatory_modality_id', $cmp->convocatory_modality_id)
+                                                        ->whereRelation('final_score', 'state_evaluation', 1)
+                                                        ->whereHas('people', function($q) use ($document_type_id, $document_number){
+                                                            $q->where('document_type_id', $document_type_id)
+                                                            ->where('document_number', $document_number);
+                                                        })
+                                                        ->first();
 
                 // mensaje de error
-                // return response()->json([
-                //     'state' => false,
-                //     'message_header' => '¡Modalidad Incorrecta!',
-                //     'message_body' => 'Lo sentimos, usted no pertenece a esta modalidad'
-                // ], 403);
+                if(!$cepreunuEnrollment){
+                    return response()->json([
+                        'state' => false,
+                        'message_header' => '¡Modalidad Incorrecta!',
+                        'message_body' => 'Lo sentimos, usted no pertenece a esta modalidad'
+                    ], 403);
+                }
             }
 
             if($amountPostulant >= $amountRequired){

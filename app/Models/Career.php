@@ -12,7 +12,7 @@ class Career extends Model implements Auditable
     use HasFactory;
     use \OwenIt\Auditing\Auditable;
 
-    protected $fillable = ['code', 'name', 'abbreviature', 'area_id'];
+    protected $fillable = ['code', 'name', 'abbreviature', 'minimum_score', 'area_id'];
 
     protected function name(): Attribute
     {

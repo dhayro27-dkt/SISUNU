@@ -9,7 +9,7 @@ class Desk extends Model
 {
     use HasFactory;
 
-    protected $fillable = ['number', 'classroom_id', 'cepreunu_enrollment_id', 'enrollment_id'];
+    protected $fillable = ['number', 'classroom_id', 'simulacrum_enrollment_id', 'cepreunu_enrollment_id', 'enrollment_id'];
 
     public function classroom()
     {
@@ -24,5 +24,10 @@ class Desk extends Model
     public function cepreunu_enrollment()
     {
         return $this->belongsTo(CepreunuEnrollment::class);
+    }
+
+    public function simulacrum_enrollment()
+    {
+        return $this->belongsTo(SimulacrumEnrollment::class);
     }
 }

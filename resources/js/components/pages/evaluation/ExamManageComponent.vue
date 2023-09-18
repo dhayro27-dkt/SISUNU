@@ -36,6 +36,9 @@
                         <a class="list-group-item list-group-item-action" data-bs-toggle="list" href="#evaluationExam" role="tab" @click="menu = 7">
                             Evaluar Examen
                         </a>
+                        <a class="list-group-item list-group-item-action" data-bs-toggle="list" href="#evaluationEnrollments" role="tab" @click="menu = 8">
+                            Postulantes Evaluados
+                        </a>
                     </div>
                 </div>
             </div>
@@ -60,6 +63,9 @@
                     <div class="tab-pane fade" id="evaluationExam" role="tabpanel">
                         <exam-evaluation-component :exam_id="exam.id" v-if="menu == 7"></exam-evaluation-component>
                     </div>
+                    <div class="tab-pane fade" id="evaluationEnrollments" role="tabpanel">
+                        <evaluation-enrollment-component :exam_id="exam.id" v-if="menu == 8"></evaluation-enrollment-component>
+                    </div>
                 </div>
             </div>
         </div>
@@ -75,6 +81,7 @@ import ExamClassroomLocationComponent from './ExamClassroomLocationComponent.vue
 import ExamOpticSheetComponent from './ExamOpticSheetComponent.vue'
 import ExamEvaluationComponent from "./ExamEvaluationComponent.vue";
 import ExcludeApplicantComponent from "./ExcludeApplicantComponent.vue";
+import EvaluationEnrollmentComponent from "./EvaluationEnrollmentComponent.vue";
 
 export default {
     name: "ExamManageComponent",
@@ -82,7 +89,8 @@ export default {
         ExamClassroomLocationComponent,
         ExamOpticSheetComponent,
         ExamEvaluationComponent,
-        ExcludeApplicantComponent
+        ExcludeApplicantComponent,
+        EvaluationEnrollmentComponent
     },
     props: {
         exam: Object

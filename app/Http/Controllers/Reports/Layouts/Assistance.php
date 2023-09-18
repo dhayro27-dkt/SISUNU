@@ -15,14 +15,16 @@ class Assistance extends TCPDF
     protected $headquarter_name = "";
     protected $modalities;
     protected $exam_date = '';
+    protected $exam_type = '';
     protected $pavilion_number = '';
     protected $classroom_number = '';
     protected $total_desk_number = '';
 
-	public function __construct($convocatory_name, $exam_place_name, $exam_date, $orientation='P', $unit='mm', $format='A4'){
+	public function __construct($convocatory_name, $exam_place_name, $exam_date, $exam_type, $orientation='P', $unit='mm', $format='A4'){
         $this->convocatory_name = $convocatory_name;
         $this->exam_place_name = $exam_place_name;
         $this->exam_date = $exam_date;
+        $this->exam_type = $exam_type;
         
         parent::__construct($orientation,$unit,$format);
     }
@@ -106,14 +108,20 @@ class Assistance extends TCPDF
 
 	    $this->ln(2);
 
-
 		$this->SetFont('helvetica','B',8);
 	    $this->SetFillColor(231,231,231);
 	    $this->Cell(22,12,'N° CARPETA',1,0,'C', true);
 	    $this->Cell(18,12,'CODIGO',1,0,'C', true);
-	    $this->Cell(60,12,'APELLIDOS Y NOMBRES',1,0,'C', true);
-	    $this->Cell(40,12,'MODALIDAD',1,0,'C', true);
-	    $this->Cell(40,12,'CARRERA PROFESIONAL',1,0,'C', true);
+
+        if($this->exam_type === 'simulacrum'){
+            $this->Cell(67,12,'APELLIDOS Y NOMBRES',1,0,'C', true);
+            $this->Cell(73,12,'CARRERA PROFESIONAL',1,0,'C', true);
+        }else{
+            $this->Cell(60,12,'APELLIDOS Y NOMBRES',1,0,'C', true);
+            $this->Cell(40,12,'MODALIDAD',1,0,'C', true);
+            $this->Cell(40,12,'CARRERA PROFESIONAL',1,0,'C', true);
+        }
+	    
 	    $this->Cell(20,12,'FOTO',1,0,'C', true);
 	    $this->Cell(38,12,'FIRMA',1,0,'C', true);
 	    $this->Cell(38,12,'HUELLA DIGITAL',1,1,'C', true);

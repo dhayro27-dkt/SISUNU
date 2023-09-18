@@ -42,6 +42,11 @@ class Score extends Model
         return $this->belongsTo(CepreunuEnrollment::class);
     }
 
+    public function simulacrum_enrollment()
+    {
+        return $this->belongsTo(SimulacrumEnrollment::class);
+    }
+
     public function evaluation_variable()
     {
         return $this->belongsTo(EvaluationVariable::class);

@@ -18,8 +18,9 @@ return new class extends Migration
             $table->text('blank_score_total')->nullable();
             $table->text('score_value');
             $table->foreignId('evaluation_variable_id')->constrained();
-            $table->foreignId('cepreunu_enrollment_id')->nullable()->constrained();
             $table->foreignId('enrollment_id')->nullable()->constrained();
+            $table->foreignId('cepreunu_enrollment_id')->nullable()->constrained();
+            $table->foreignId('simulacrum_enrollment_id')->nullable()->constrained();
             $table->foreignId('exam_id')->nullable()->constrained();
             $table->timestamps();
         });

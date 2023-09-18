@@ -35,17 +35,16 @@
                                         <th>#</th>
                                         <th style="text-align: justify">Carrera profesional</th>
                                         <th style="text-align: justify">Abreviatura</th>
+                                        <th>Puntaje mínimo</th>
                                         <th>Acciones</th>
                                     </tr>
                                 </thead>
                                 <tbody class="text-center">
-                                    <tr
-                                        v-for="(career, i) in careers"
-                                        :key="i"
-                                    >
+                                    <tr v-for="(career, i) in careers" :key="i">
                                         <td> {{ i + 1 }} </td>
                                         <td style="text-align: justify"> {{ career.name }} </td>
                                         <td style="text-align: justify"> {{ career.abbreviature }} </td>
+                                        <td> {{ career.minimum_score }} </td>
                                         <td class="table-action">
                                             <a
                                                 href="#"
@@ -120,6 +119,13 @@
                                         {{ errors.abbreviature[0] }}
                                     </div>
                                 </div>
+                                <div class="mb-3 col-md-12">
+                                    <label for="minimum_score" class="form-label">Puntaje mínimo</label>
+                                    <input type="text" v-model="career.minimum_score" class="form-control" id="minimum_score" :class="{ 'is-invalid': errors.minimum_score }"/>
+                                    <div class="invalid-feedback" v-if="errors.minimum_score">
+                                        {{ errors.minimum_score[0] }}
+                                    </div>
+                                </div>
                             </div>
                         </div>
                         <div class="modal-footer">
@@ -155,6 +161,7 @@ export default {
             id: null,
             name: null,
             abbreviature: null,
+            minimum_score: null,
             area_id: props.area.id,
             indice: null,
         });
@@ -221,6 +228,7 @@ export default {
                 career.value.id = data.id;
                 career.value.name = data.name;
                 career.value.abbreviature = data.abbreviature;
+                career.value.minimum_score = data.minimum_score;
                 career.value.indice = i;
             }
         };
@@ -231,6 +239,7 @@ export default {
             career.value.id = null;
             career.value.name = null;
             career.value.abbreviature = null;
+            career.value.minimum_score = null;
             career.value.indice = null;
         };
 

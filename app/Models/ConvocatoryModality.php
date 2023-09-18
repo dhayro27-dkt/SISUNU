@@ -13,7 +13,7 @@ class ConvocatoryModality extends Model implements Auditable
     use \OwenIt\Auditing\Auditable;
 
     protected $fillable = ['min_year_graduation', 'max_year_graduation', 'exam_date', 'goal', 'start_date_documents', 'end_date_documents',
-    'start_date_constancies', 'end_date_constancies', 'evaluation_formula_id', 'order', 'convocatory_id', 'modality_id'];
+    'start_date_constancies', 'end_date_constancies', 'evaluation_formula_id', 'admission_type', 'order', 'convocatory_id', 'modality_id'];
 
     protected $appends = ['state'];
 

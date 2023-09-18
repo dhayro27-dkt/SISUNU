@@ -10,6 +10,7 @@ use App\Models\Enrollment;
 use App\Models\Exam;
 use App\Models\Floor;
 use App\Models\Pavilion;
+use App\Models\SimulacrumEnrollment;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
@@ -24,25 +25,27 @@ class ClassroomLocationController extends Controller
             $reports = [
                 'padron_general' => [
                                         'name' => 'PADRÓN GENERAL',
-                                        'url' => '/reports/classroom-locations/' . $exam_id . '/general-registers',
+                                        'url' => route('reports.general-registers', $exam_id),
+                                    ],
+                'lista_asistencia_calidad' => [
+                                        'name' => 'LISTA DE ASISTENCIA / CALIDAD',
+                                        'url' => route('reports.assistance-calidad', $exam_id),
                                     ],
                 'lista_asistencia' => [
-                                        'name' => 'LISTA DE ASISTENCIA / CALIDAD',
-                                        'url' => '/reports/classroom-locations/' . $exam_id . '/assistance-calidad',
-                                    ],
-                'lista_asistencia_2' => [
                                         'name' => 'LISTA DE ASISTENCIA',
-                                        'url' => '/reports/classroom-locations/' . $exam_id . '/assistance',
+                                        'url' => route('reports.assistance', $exam_id),
                                     ],
                 'ubicacion_aulas' => [
                                         'name' => 'PADRÓN POR AULAS',
-                                        'url' => '/reports/classroom-locations/' . $exam_id . '/classroom-registers',
+                                        'url' => route('reports.classroom-registers', $exam_id),
                                     ],
                 'distribucion_aulas' => [
                                         'name' => 'DISTRIBUCIÓN DE EXÁMENES POR AULA Y ÁREA',
-                                        'url' => '/reports/classroom-locations/' . $exam_id . '/classroom-distribution',
+                                        'url' => route('reports.classroom-distribution', $exam_id),
                                     ],
             ];
+
+            if($exam->type === 'simulacrum') unset($reports['lista_asistencia_calidad']);
         }
         
         return response()->json(['reports' => $reports], 200);
@@ -59,13 +62,14 @@ class ClassroomLocationController extends Controller
 
             $classroom_locations = $request->classroom_locations;
 
-            $convocatoryModalityPlaceIds = Exam::findOrFail($exam_id)
-                            ->modality_variable_exams()
-                            ->pluck('convocatory_modality_place_id')
-                            ->toArray();
             
             if($exam->type === 'admission')
             {
+                $convocatoryModalityPlaceIds = Exam::findOrFail($exam_id)
+                            ->modality_variable_exams()
+                            ->pluck('convocatory_modality_place_id')
+                            ->toArray();
+
                 $enrollments = Enrollment::whereHas('person', function ($query) {
                     $query->where('disabling_condition', 1);
                 })
@@ -90,6 +94,11 @@ class ClassroomLocationController extends Controller
             
             }else if($exam->type === 'cepreunu')
             {
+                $convocatoryModalityPlaceIds = Exam::findOrFail($exam_id)
+                            ->modality_variable_exams()
+                            ->pluck('convocatory_modality_place_id')
+                            ->toArray();
+
                 $enrollments = CepreunuEnrollment::whereHas('person', function ($query) {
                     $query->where('disabling_condition', 1);
                 })
@@ -110,6 +119,34 @@ class ClassroomLocationController extends Controller
                 ->get()
                 ->sortBy(function ($enrollment) {
                     return $enrollment->convocatory_modality_vacancy->career->area_id;
+                });
+            }else if($exam->type === 'simulacrum')
+            {
+                $SimulacrumPlaceIds = Exam::findOrFail($exam_id)
+                            ->modality_variable_exams()
+                            ->pluck('simulacrum_place_id')
+                            ->toArray();
+
+                $enrollments = SimulacrumEnrollment::whereHas('person', function ($query) {
+                    $query->where('disabling_condition', 1);
+                })
+                ->where('state', 1)
+                ->whereIn('simulacrum_place_id', $SimulacrumPlaceIds)
+                ->inRandomOrder()
+                ->get()
+                ->sortBy(function ($enrollment) {
+                    return $enrollment->career->area_id;
+                });
+                
+                $enrollmentsWithoutDisability = SimulacrumEnrollment::whereHas('person', function ($query) {
+                    $query->where('disabling_condition', 0);
+                })
+                ->where('state', 1)
+                ->whereIn('simulacrum_place_id', $SimulacrumPlaceIds)
+                ->inRandomOrder()
+                ->get()
+                ->sortBy(function ($enrollment) {
+                    return $enrollment->career->area_id;
                 });
             }
             
@@ -169,6 +206,13 @@ class ClassroomLocationController extends Controller
                                 $desks = Desk::create([
                                     'classroom_id' => $classroom->id,
                                     'cepreunu_enrollment_id' => $enrollment['id'],
+                                    'number' => $deskNumber,
+                                ]);
+                            }else if($exam->type === 'simulacrum')
+                            {
+                                $desks = Desk::create([
+                                    'classroom_id' => $classroom->id,
+                                    'simulacrum_enrollment_id' => $enrollment['id'],
                                     'number' => $deskNumber,
                                 ]);
                             }

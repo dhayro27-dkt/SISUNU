@@ -12,6 +12,7 @@ use App\Models\Exam;
 use App\Models\IdentificationSheet;
 use App\Models\KeySheet;
 use App\Models\OpticSheet;
+use App\Models\SimulacrumEnrollment;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -25,20 +26,37 @@ class OpticSheetController extends Controller
         $optic_sheets = OpticSheet::with(['identification_sheets', 'answer_sheets', 'key_sheets'])
                                     ->where('exam_id', $exam_id)->get();
 
-        // Obteniendo los enrollments
-        $convocatoryModalityPlaceIds = Exam::findOrFail($exam_id)
-                        ->modality_variable_exams()
-                        ->pluck('convocatory_modality_place_id')
-                        ->toArray();
-
         $exam = Exam::find($exam_id);
         
-        if($exam->type === 'admission'){
-            $enrollments = Enrollment::whereIn('convocatory_modality_place_id', $convocatoryModalityPlaceIds)
-                                    ->get();
-        }else if($exam->type === 'cepreunu'){
-            $enrollments = CepreunuEnrollment::whereIn('convocatory_modality_place_id', $convocatoryModalityPlaceIds)
-                                    ->get();
+        if($exam->type === 'admission')
+        {
+            // Obteniendo los enrollments
+            $convocatoryModalityPlaceIds = Exam::findOrFail($exam_id)
+                            ->modality_variable_exams()
+                            ->pluck('convocatory_modality_place_id')
+                            ->toArray();
+            $enrollments = Enrollment::whereIn('convocatory_modality_place_id', $convocatoryModalityPlaceIds)->get();
+            
+        }else if($exam->type === 'cepreunu')
+        {
+            // Obteniendo los enrollments
+            $convocatoryModalityPlaceIds = Exam::findOrFail($exam_id)
+                            ->modality_variable_exams()
+                            ->pluck('convocatory_modality_place_id')
+                            ->toArray();
+
+            $enrollments = CepreunuEnrollment::whereIn('convocatory_modality_place_id', $convocatoryModalityPlaceIds)->get();
+            
+        }else if($exam->type === 'simulacrum')
+        {
+            // Obteniendo los enrollments
+            $convocatoryModalityPlaceIds = Exam::findOrFail($exam_id)
+                            ->modality_variable_exams()
+                            ->pluck('simulacrum_place_id')
+                            ->toArray();
+
+            $enrollments = SimulacrumEnrollment::whereIn('simulacrum_place_id', $convocatoryModalityPlaceIds)->get();
+            
         }
 
         $data_answer_sheets = AnswerSheet::where('exam_id', $exam_id)->get();

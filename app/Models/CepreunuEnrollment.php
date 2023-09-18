@@ -32,7 +32,7 @@ class CepreunuEnrollment extends Model implements Auditable
     }
 
     public function scores(){
-        return $this->hasMany(Score::class);
+        return $this->hasMany(Score::class, 'cepreunu_enrollment_id');
     }
 
     public function final_score(){

@@ -7,9 +7,11 @@ use App\Http\Controllers\Enrollments\PostulantEnrollmentController;
 use App\Http\Controllers\Enrollments\SimulacrumEnrollmentFormController;
 use App\Http\Controllers\Entering\IncomingStudentController;
 use App\Http\Controllers\Evaluation\ClassroomLocationController;
+use App\Http\Controllers\Evaluation\EvaluationEnrollmentController;
 use App\Http\Controllers\Evaluation\EvaluationModalityController;
 use App\Http\Controllers\Evaluation\EvaluationModalityFactorController;
 use App\Http\Controllers\Evaluation\EvaluationModalityVacancyController;
+use App\Http\Controllers\Evaluation\EvaluationSimulacrumController;
 use App\Http\Controllers\Evaluation\ExamSettingsController;
 use App\Http\Controllers\Evaluation\ExamController;
 use App\Http\Controllers\Evaluation\ExamExcludeApplicantController;
@@ -60,6 +62,8 @@ use App\Http\Controllers\Registers\SchoolTypeController;
 use App\Http\Controllers\Registers\UbigeoController;
 use App\Http\Controllers\Reports\EstatisticsController;
 use App\Http\Controllers\Reports\ReportClassroomLocationController;
+use App\Http\Controllers\Reports\ReportSimulacrumClassroomLocationController;
+use App\Http\Controllers\Reports\ReportSimulacrumResultsController;
 use App\Http\Controllers\Reports\ResultsController;
 use App\Http\Controllers\Service\PersonController;
 use App\Http\Controllers\Settings\PermissionController;
@@ -440,6 +444,9 @@ Route::group(['middleware' => ['auth']], function () {
     Route::post('/exams/evaluation', [ExamController::class, 'evaluation'])->name('exams.evaluation');
     Route::delete('/exams/evaluation/{exam_id}/delete', [ExamController::class, 'destroyEvaluation'])->name('exams.destroyEvaluation');
 
+    Route::get('/exams/{exam}/evaluation/enrollments', [EvaluationEnrollmentController::class, 'enrollments'])->name('exams.evaluation.enrollments');
+    Route::post('/exams/{exam}/evaluation/enrollments/search', [EvaluationEnrollmentController::class, 'search'])->name('exams.evaluation.enrollments-search');
+
     //EVALUATION FINAL
     Route::get('/evaluations/modalities', [EvaluationModalityController::class, 'index'])->name('evaluation.modality.index');
     Route::get('/evaluations/modalities/getalldata', [EvaluationModalityController::class, 'getAllData']);
@@ -448,6 +455,12 @@ Route::group(['middleware' => ['auth']], function () {
     Route::post('/evaluations/modalities', [EvaluationModalityController::class, 'store']);
     Route::post('/evaluations/modalities/withfactor', [EvaluationModalityController::class, 'storeEvaluationWithFactor']);
     Route::delete('/evaluations/modalities/{cm_id}/delete', [EvaluationModalityController::class, 'destroy']);
+
+    Route::get('/evaluations/simulacrums', [EvaluationSimulacrumController::class, 'index'])->name('evaluation.simulacrum.index');
+    Route::get('/evaluations/simulacrums/getalldata', [EvaluationSimulacrumController::class, 'getAllData']);
+    Route::get('/evaluations/simulacrums/{sId}/getresults', [EvaluationSimulacrumController::class, 'getResults']);
+    Route::get('/evaluations/simulacrums/{sId}/manage', [EvaluationSimulacrumController::class, 'manage']);
+    Route::post('/evaluations/simulacrums', [EvaluationSimulacrumController::class, 'store'])->name('evaluation.simulacrum.store');
 
     //EVALUATION FINAL - FACTOR
     Route::post('/evaluations/modalities/factor/getallfactor', [EvaluationModalityFactorController::class, 'getAllFactor']);
@@ -462,10 +475,10 @@ Route::group(['middleware' => ['auth']], function () {
     Route::post('/classroom_locations', [ClassroomLocationController::class, 'store'])->name('classroom_location.store');
     Route::delete('/classroom_locations/{exam}', [ClassroomLocationController::class, 'destroy']);
 
-    // REPORTS UBICACIÓN DE AULAS
+    // REPORTS UBICACIÓN DE AULAS ADMISIÓN - CEPREUNU
     Route::get('/reports/classroom-locations/{exam_id}/general-registers', [ReportClassroomLocationController::class, 'generalRegisters'])->name('reports.general-registers');
-    Route::get('/reports/classroom-locations/{exam_id}/assistance-calidad', [ReportClassroomLocationController::class, 'assistanceCalidad']);
-    Route::get('/reports/classroom-locations/{exam_id}/assistance', [ReportClassroomLocationController::class, 'assistance']);
+    Route::get('/reports/classroom-locations/{exam_id}/assistance-calidad', [ReportClassroomLocationController::class, 'assistanceCalidad'])->name('reports.assistance-calidad');
+    Route::get('/reports/classroom-locations/{exam_id}/assistance', [ReportClassroomLocationController::class, 'assistance'])->name('reports.assistance');
     Route::get('/reports/classroom-locations/{exam_id}/classroom-registers', [ReportClassroomLocationController::class, 'classroomRegisters'])->name('reports.classroom-registers');
     Route::get('/reports/classroom-locations/{exam_id}/classroom-distribution', [ReportClassroomLocationController::class, 'classroomDistribution'])->name('reports.classroom-distribution');
 
@@ -481,13 +494,15 @@ Route::group(['middleware' => ['auth']], function () {
     // POSTULANTES RETIRADOS
     Route::get('/exams/exclude-applicants/{exam_id}/alldata', [ExamExcludeApplicantController::class, 'getAllData']);
     Route::post('/exams/exclude-applicants/store', [ExamExcludeApplicantController::class, 'store']);
-    Route::delete('/exams/exclude-applicants/{enrollment}/destroy', [ExamExcludeApplicantController::class, 'destroy']);
+    Route::delete('/exams/exclude-applicants/{exam}/{enrollment_id}/destroy', [ExamExcludeApplicantController::class, 'destroy']);
 
     // REPORTS RESULTADOS DE ADMISIÓN
     Route::get('/reports/results/{cm_id}/by-career', [ResultsController::class, 'byCareer'])->name('reports.results.career');
     Route::get('/reports/results/{cm_id}/by-order-merit', [ResultsController::class, 'byOrderMerito'])->name('reports.results.order-merit');
     Route::get('/reports/results/{cm_id}/by-order-alphabetical', [ResultsController::class, 'byOrderAlphabetical'])->name('reports.results.order-alphabetical');
 
+    // REPORTS RESULTADOS DE SIMULACRO
+    Route::get('/reports/simulacrums/results/{sId}/by-order-merit', [ReportSimulacrumResultsController::class, 'byOrderMerito'])->name('reports.simulacrum-results.career');
 
     // INCOMING STUDENTS
     Route::get('/incoming-students', [IncomingStudentController::class, 'index'])->name('incoming_students.index');

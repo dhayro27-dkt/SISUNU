@@ -32,6 +32,7 @@
                                 <th>Lugares de Inscripción</th>
                                 <!-- <th>Fecha de Examen</th> -->
                                 <th>Año de graduación</th>
+                                <th>Tipo de evaluación</th>
                                 <th>Detalles</th>
                                 <!-- <th colspan="2">Fecha de regularización de documentos</th>
                                 <th colspan="2">Fecha de entrega de constancia de ingreso</th> -->
@@ -61,6 +62,10 @@
                                 </td>
                                 <!-- <td>{{ dateFormat(m.exam_date, 'DD/MM/YYYY') }}</td> -->
                                 <td>[{{ m.min_year_graduation }} , {{ m.max_year_graduation }}]</td>
+                                <td>
+                                    <span v-if="m.admission_type"> Por puntaje mínimo </span>
+                                    <span v-else> Por orden de mérito </span>
+                                </td>
                                 <td class="table-action">
                                     <a href="#" title="Editar" @click.prevent="showModal(2, m, i)">
                                         <vue-feather

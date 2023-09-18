@@ -15,7 +15,10 @@ class SimulacrumEnrollment extends Model implements Auditable
 
     use SoftDeletes;
 
-    protected $fillable = ['code', 'exam_code', 'person_id', 'career_id', 'simulacrum_place_id', 'state', 'description'];
+    const WITHDRAWN = 0; // RETIRADO
+    const ACTIVE = 1; // ACTIVO
+
+    protected $fillable = ['code', 'exam_code', 'person_id', 'career_id', 'simulacrum_place_id', 'state', 'description', 'state_evaluation', 'withdrawal_reason', 'withdrawal_datetime'];
 
     protected static function boot()
     {
@@ -50,5 +53,13 @@ class SimulacrumEnrollment extends Model implements Auditable
 
     public function requirements(){
         return $this->belongsToMany(Requirement::class, 'simulacrum_enrollment_requirements', 'simulacrum_enrollment_id', 'requirement_id');
+    }
+
+    public function scores(){
+        return $this->hasMany(Score::class, 'simulacrum_enrollment_id');
+    }
+
+    public function simulacrum_final_score(){
+        return $this->hasOne(SimulacrumFinalScore::class);
     }
 }

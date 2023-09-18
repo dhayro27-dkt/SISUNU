@@ -41,6 +41,15 @@ class ReportClassroomLocationController extends Controller
                                 ])
                                 ->whereRelation('classroom.floor.pavilion', 'exam_id', $exam_id)
                                 ->get();
+        }else if($exam->type === 'simulacrum')
+        {
+            $desks = Desk::with([
+                'simulacrum_enrollment.person',
+                'simulacrum_enrollment.career',
+                'classroom.floor.pavilion'
+            ])
+            ->whereRelation('classroom.floor.pavilion', 'exam_id', $exam_id)
+            ->get();
         }
 
         $enrollments = [];
@@ -48,24 +57,33 @@ class ReportClassroomLocationController extends Controller
 
         foreach($desks as $d)
         {
-            if($exam->type === 'admission') $enrollment = $d->enrollment;
-            else if($exam->type === 'cepreunu') $enrollment = $d->cepreunu_enrollment;
+            if($exam->type === 'simulacrum'){
+                $enrollment = $d->simulacrum_enrollment;
+                $headquarter_name = "";
+                $career_name = $enrollment->career->abbreviature;
+            }else{
+
+                if($exam->type === 'admission') $enrollment = $d->enrollment;
+                else $enrollment = $d->cepreunu_enrollment;
+
+                $headquarter_name = $this->getInitialsFromText($enrollment->convocatory_modality_vacancy->headquarter->name);
+                $career_name = $enrollment->convocatory_modality_vacancy->career->abbreviature;
+                $headquarter = $enrollment->convocatory_modality_vacancy->headquarter;
+
+                if (!isset($headquarters[$headquarter->id])) {
+                    $headquarters[$headquarter->id] = (Object)[
+                        'name'=> $headquarter->name,
+                        'abreviature'=> $this->getInitialsFromText($headquarter->name),
+                    ];
+                }
+            }
 
             $exam_code = $enrollment->exam_code;
             $fullname = $enrollment->person->first_surname . ' ' . $enrollment->person->second_surname . ', ' . $enrollment->person->name;
-            $headquarter_name = $this->getInitialsFromText($enrollment->convocatory_modality_vacancy->headquarter->name);
-            $career_name = $enrollment->convocatory_modality_vacancy->career->abbreviature;
             $desk_number = $d->number;
             $classroom_number = $d->classroom->number;
             $pavilion_number = $d->classroom->floor->pavilion->number;
-            $headquarter = $enrollment->convocatory_modality_vacancy->headquarter;
 
-            if (!isset($headquarters[$headquarter->id])) {
-                $headquarters[$headquarter->id] = (Object)[
-                    'name'=> $headquarter->name,
-                    'abreviature'=> $this->getInitialsFromText($headquarter->name),
-                ];
-            }
 
             $enrollments[] = (Object)[
                 'exam_code' => $exam_code,
@@ -95,10 +113,11 @@ class ReportClassroomLocationController extends Controller
         $i = 0;
         foreach ($enrollments as $e) {
             $i++;
+            $career_name = $e->headquarter_name ? $e->headquarter_name . ' - ' . $e->career_name : $e->career_name;
             $pdf->Cell(10,4,$i,1,0,'C',true);
             $pdf->Cell(15,4,$e->exam_code,1,0,'C');
             $pdf->Cell(60,4,$e->fullname,1,0);
-            $pdf->Cell(70,4,$e->headquarter_name . ' - ' . $e->career_name,1,0,'C');
+            $pdf->Cell(70,4,$career_name,1,0,'C');
             //$pdf->Cell(10,4,$p->idarea,1,0,'C');
             $pdf->Cell(13,4,$e->pavilion_number,1,0,'C');
             $pdf->Cell(10,4,$e->classroom_number,1,0,'C');
@@ -292,15 +311,26 @@ class ReportClassroomLocationController extends Controller
 
             $modality = [];
 
-            if($exam->type === 'admission') 
-            {
-                $enrollment = $d->enrollment;
-                $modality = $enrollment->convocatory_modality->modality;
+            if($exam->type === 'simulacrum'){
+                $enrollment = $d->simulacrum_enrollment;
+                $modality = [];
+                $headquarter = [];
+                $headquarter_name = "";
+                $career_name = $enrollment->career->abbreviature;
+                $area_name = $enrollment->career->area->name;
+            }else{
+                if($exam->type === 'admission'){
+                    $enrollment = $d->enrollment;
+                    $modality = $enrollment->convocatory_modality->modality;
+                }else{
+                    $enrollment = $d->cepreunu_enrollment;
+                    $modality = $enrollment->convocatory_modality_vacancy->convocatory_modality->modality;
+                }
 
-            }else if($exam->type === 'cepreunu')
-            {
-                $enrollment = $d->cepreunu_enrollment;
-                $modality = $enrollment->convocatory_modality_vacancy->convocatory_modality->modality;
+                $headquarter_name = $this->getInitialsFromText($enrollment->convocatory_modality_vacancy->headquarter->name);
+                $career_name = $enrollment->convocatory_modality_vacancy->career->abbreviature;
+                $headquarter = $enrollment->convocatory_modality_vacancy->headquarter;
+                $area_name = $enrollment->convocatory_modality_vacancy->career->area->name;
             }
 
             $exam_code = $enrollment->exam_code;
@@ -309,13 +339,9 @@ class ReportClassroomLocationController extends Controller
             $second_surname = $enrollment->person->second_surname;
             $name = $enrollment->person->name;
             $fullname = $first_surname . ' ' . $second_surname . ', ' . $name;
-            $headquarter_name = $this->getInitialsFromText($enrollment->convocatory_modality_vacancy->headquarter->name);
-            $career_name = $enrollment->convocatory_modality_vacancy->career->abbreviature;
             $desk_number = intval($d->number);
             $classroom_number = intval($d->classroom->number);
             $pavilion_number = $d->classroom->floor->pavilion->number;
-            $headquarter = $enrollment->convocatory_modality_vacancy->headquarter;
-            $area_name = $enrollment->convocatory_modality_vacancy->career->area->name;
             $imagePath = $enrollment->person->photo_src;
 
             $enrollments[] = (Object)[
@@ -350,6 +376,8 @@ class ReportClassroomLocationController extends Controller
         $data = [];
         $modalities = [];
         $classroom_number = 0;
+        $headquarters = [];
+
         foreach($enrollments as $j => $e)
         {
             $i++;
@@ -358,14 +386,14 @@ class ReportClassroomLocationController extends Controller
                 $i = 1;
             }
 
-            if (!isset($headquarters[$e->headquarter->id])) {
+            if (isset($e->headquarter->id) && !isset($headquarters[$e->headquarter->id])) {
                 $headquarters[$e->headquarter->id] = (Object)[
                     'name'=> $e->headquarter->name,
                     'abreviature'=> $this->getInitialsFromText($e->headquarter->name),
                 ];
             }
 
-            if (!isset($modalities[$e->modality->id])) {
+            if (isset($e->modality->id) && !isset($modalities[$e->modality->id])) {
                 $modalities[$e->modality->id] = $e->modality->name;
             }
 
@@ -402,7 +430,7 @@ class ReportClassroomLocationController extends Controller
         }
 
 
-        $pdf = new Assistance($convocatory_name, $exam_place_name, $exam->exam_date, 'L');
+        $pdf = new Assistance($convocatory_name, $exam_place_name, $exam->exam_date, $exam->type, 'L');
 
         $pdf->setTitle("Control de Asistencia");
 
@@ -458,10 +486,17 @@ class ReportClassroomLocationController extends Controller
             $pdf->Cell(22,20,$e->desk_number,1,0,'C',true);
             $pdf->Cell(18,20,$e->exam_code,1,0,'C');
             $pdf->SetFont('Arial','',6.5);
-            $pdf->Cell(60,20,$e->fullname,1,0);
-            $pdf->Cell(40,20,$e->modality->name,1,0,'C');
-            $pdf->SetFont('Arial','',5);
-            $pdf->Cell(40,20,$e->area_name.' - '.$e->headquarter_name . "-" . $e->career_name,1,0,'C');
+            
+            if($exam->type === 'simulacrum'){
+                $pdf->Cell(67,20,$e->fullname,1,0);
+                $pdf->Cell(73,20,$e->area_name.' - '. $e->career_name,1,0,'C');
+            }else{
+                $pdf->Cell(60,20,$e->fullname,1,0);
+                $pdf->Cell(40,20,$e->modality->name,1,0,'C');
+                $pdf->SetFont('Arial','',5);
+                $pdf->Cell(40,20,$e->area_name.' - '.$e->headquarter_name . "-" . $e->career_name,1,0,'C');
+            }
+            
             $pdf->SetFont('Arial','',6.5);
         
             if ($e->photo_src) {
@@ -489,24 +524,25 @@ class ReportClassroomLocationController extends Controller
         $headquarters = [];
 
         foreach($desks as $d){
-            if($exam->type === 'admission') $enrollment = $d->enrollment;
-            else if($exam->type === 'cepreunu') $enrollment = $d->cepreunu_enrollment;
+
+            if($exam->type === 'simulacrum'){
+                $enrollment = $d->simulacrum_enrollment;
+                $headquarter_name = "";
+                $career_name = $enrollment->career->abbreviature;
+            }else{
+                if($exam->type === 'admission') $enrollment = $d->enrollment;
+                else if($exam->type === 'cepreunu') $enrollment = $d->cepreunu_enrollment;
+
+                $headquarter_name = $this->getInitialsFromText($enrollment->convocatory_modality_vacancy->headquarter->name);
+                $career_name = $enrollment->convocatory_modality_vacancy->career->abbreviature;
+            }
 
             $exam_code = $enrollment->exam_code;
             $fullname = $enrollment->person->first_surname . ' ' . $enrollment->person->second_surname . ', ' . $enrollment->person->name;
-            $headquarter_name = $this->getInitialsFromText($enrollment->convocatory_modality_vacancy->headquarter->name);
-            $career_name = $enrollment->convocatory_modality_vacancy->career->abbreviature;
+            
             $desk_number = intval($d->number);
             $classroom_number = intval($d->classroom->number);
             $pavilion_number = $d->classroom->floor->pavilion->number;
-            $headquarter = $enrollment->convocatory_modality_vacancy->headquarter;
-
-            if (!isset($headquarters[$headquarter->id])) {
-                $headquarters[$headquarter->id] = (Object)[
-                    'name'=> $headquarter->name,
-                    'abreviature'=> $this->getInitialsFromText($headquarter->name),
-                ];
-            }
 
             $enrollments[] = (Object)[
                 'exam_code' => $exam_code,
@@ -589,26 +625,27 @@ class ReportClassroomLocationController extends Controller
 
         foreach($desks as $d){
             
-            if($exam->type === 'admission') $enrollment = $d->enrollment;
-            else if($exam->type === 'cepreunu') $enrollment = $d->cepreunu_enrollment;
+            if($exam->type === 'simulacrum'){
+                $enrollment = $d->simulacrum_enrollment;
+
+                $headquarter_name = "";
+                $area_name = $enrollment->career->area->name;
+                $career_name = $enrollment->career->abbreviature;
+            }else{
+                if($exam->type === 'admission') $enrollment = $d->enrollment;
+                else if($exam->type === 'cepreunu') $enrollment = $d->cepreunu_enrollment;
+
+                $headquarter_name = $this->getInitialsFromText($enrollment->convocatory_modality_vacancy->headquarter->name);
+                $area_name = $enrollment->convocatory_modality_vacancy->career->area->name;
+                $career_name = $enrollment->convocatory_modality_vacancy->career->abbreviature;
+            }
 
             $exam_code = $enrollment->exam_code;
             $fullname = $enrollment->person->first_surname . ' ' . $enrollment->person->second_surname . ', ' . $enrollment->person->name;
-            $headquarter_name = $this->getInitialsFromText($enrollment->convocatory_modality_vacancy->headquarter->name);
-            $area_name = $enrollment->convocatory_modality_vacancy->career->area->name;
-            $career_name = $enrollment->convocatory_modality_vacancy->career->abbreviature;
             $desk_number = intval($d->number);
             $classroom_number = intval($d->classroom->number);
             $floor_number = $d->classroom->floor->number;
             $pavilion_number = $d->classroom->floor->pavilion->number;
-            $headquarter = $enrollment->convocatory_modality_vacancy->headquarter;
-
-            if (!isset($headquarters[$headquarter->id])) {
-                $headquarters[$headquarter->id] = (Object)[
-                    'name'=> $headquarter->name,
-                    'abreviature'=> $this->getInitialsFromText($headquarter->name),
-                ];
-            }
 
             $enrollments[] = (Object)[
                 'exam_code' => $exam_code,
@@ -780,6 +817,15 @@ class ReportClassroomLocationController extends Controller
                             'cepreunu_enrollment.convocatory_modality_vacancy.convocatory_modality.modality',
                             'cepreunu_enrollment.convocatory_modality_vacancy.headquarter',
                             'cepreunu_enrollment.convocatory_modality_vacancy.career.area',
+                            'classroom.floor.pavilion'
+                        ])
+                        ->whereRelation('classroom.floor.pavilion', 'exam_id', $exam->id)
+                        ->get();
+        }else if($exam->type === 'simulacrum'){
+            $desks = Desk::with([
+                            'simulacrum_enrollment.person',
+                            'simulacrum_enrollment.simulacrum_place.simulacrum',
+                            'simulacrum_enrollment.career.area',
                             'classroom.floor.pavilion'
                         ])
                         ->whereRelation('classroom.floor.pavilion', 'exam_id', $exam->id)

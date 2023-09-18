@@ -75,11 +75,14 @@ import EvaluationExamManageComponent from "./components/pages/evaluation/ExamMan
 import EvaluationModalityComponent from "./components/pages/evaluation/ModalityComponent.vue";
 import EvaluationModalityManageComponent from "./components/pages/evaluation/ModalityManageComponent.vue";
 
+import EvaluationSimulacrumComponent from "./components/pages/evaluation/SimulacrumComponent.vue";
+import EvaluationSimulacrumManageComponent from "./components/pages/evaluation/SimulacrumManageComponent.vue";
+
 import IncomingStudentComponent from "./components/pages/entering/IncomingStudentComponent.vue";
 
 const app = createApp({});
-window.Swal = swal;
-window.notyf = new Notyf({
+  window.Swal = swal;
+  window.notyf = new Notyf({
     duration: 5000,
     position: {
       x: "right",
@@ -188,6 +191,9 @@ app.component('evaluation-exams-manage', EvaluationExamManageComponent);
 
 app.component('evaluation-modalities', EvaluationModalityComponent);
 app.component('evaluation-modalities-manage', EvaluationModalityManageComponent);
+
+app.component('evaluation-simulacrums', EvaluationSimulacrumComponent);
+app.component('evaluation-simulacrums-manage', EvaluationSimulacrumManageComponent);
 
 app.component('incoming-students', IncomingStudentComponent);
 

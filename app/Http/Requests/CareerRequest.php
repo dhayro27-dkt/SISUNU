@@ -26,6 +26,7 @@ class CareerRequest extends FormRequest
         return [
             'name' => 'required',
             'abbreviature' => 'required',
+            'minimum_score' => 'required|integer',
         ];
     }
 
@@ -39,6 +40,8 @@ class CareerRequest extends FormRequest
         return [
             'name.required' => 'El :attribute es obligatorio',
             'abbreviature.required' => 'La :attribute es obligatoria',
+            'minimum_score.required' => 'El :attribute es obligatorio',
+            'minimum_score.integer' => 'El :attribute debe ser un número',
         ];
     }
 
@@ -52,6 +55,7 @@ class CareerRequest extends FormRequest
         return [
             'name' => 'nombre de la carrera profesional',
             'abbreviature' => 'abreviatura',
+            'minimum_score' => 'puntaje mínimo',
         ];
     }
 }
