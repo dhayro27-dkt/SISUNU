@@ -6,7 +6,7 @@
             </div>
         </div>
 
-        <div class="row">            
+        <div class="row">
             <div class="col-md-12">
                 <div class="card">
                     <div class="card-header pb-0">
@@ -32,7 +32,7 @@
                     </div>
                     <div class="card-body">
                         <div class="table-responsive" ref="tableContainer">
-                            <table class="table table-striped table-bordered" style="width:100%">
+                            <table class="table table-bordered table-hover" style="width:100%">
                                 <thead>
                                     <tr class="text-center align-middle">
                                         <th class="text-center">FICHA</th>
@@ -51,7 +51,14 @@
                                 </thead>
                                 <tbody>
                                     <tr class="align-middle" v-for="(e, i) in enrollments">
-                                        <td class="text-center" title="(CTRL + CLICK) para eliminar ficha escaneada">
+                                        <td class="text-center" v-if="e.state === 2" style="cursor: pointer;" @click="confirmEnrollment(e)">
+                                            <vue-feather
+                                                type="check-circle"
+                                                style="color: #2471A3;"
+                                            ></vue-feather>
+                                            <!-- <i class="fas fa-user-check" style="font-size: 20px;"></i> -->
+                                        </td>
+                                        <td class="text-center" title="(CTRL + CLICK) para eliminar ficha escaneada" v-else>
                                             <a :href="e.file_url" target="_blank" @click="event => handleClick(event, e.id)">
                                                 <i class="fas fa-file-pdf fa-2x" style="color: #DE3C21;"></i>
                                             </a>
@@ -68,7 +75,7 @@
                                         <td>{{ e.career }}</td>
                                         <td class="text-center">{{ e.exam_place }}</td>
                                         <td class="text-center">
-                                            <span class="badge bg-success" v-if="e.state == 1">ACTIVO</span>
+                                            <span class="badge bg-success" v-if="e.state">ACTIVO</span>
                                             <span class="badge bg-danger" v-else>NO ACTIVO</span>
                                         </td>
                                         <td class="table-action text-center">
@@ -108,6 +115,74 @@
                 </div>
             </div>
         </div>
+
+        <!-- Modal -->
+        <div class="modal fade" id="enrollmentIdModal" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1"  aria-labelledby="enrollmentModalLabel" aria-hidden="true" ref="verifyEnrollmentModal">
+            <div class="modal-dialog">
+                <div class="modal-content">
+                    <form @submit.prevent="confirmEnrollmentStore()" ref="formContainer">
+                        <div class="modal-header">
+                            <h5 class="modal-title" id="enrollmentModalLabel"><strong>PRE-INSCRIPCIÓN DEL POSTULANTE</strong></h5>
+                            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                        </div>
+                        <div class="modal-body">
+                            <div class="mb-2 row">
+                                <label class="col-sm-4 text-sm-end">
+                                    <strong>Documento de Identidad: </strong>
+                                </label>
+                                <div class="col-sm-8"> {{ enrollment.identification_document }} </div>
+                            </div>
+                            <div class="mb-2 row">
+                                <label class="col-sm-4 text-sm-end">
+                                    <strong>Nombre Completo: </strong>
+                                </label>
+                                <div class="col-sm-8"> {{ enrollment.fullname }} </div>
+                            </div>
+                            <div class="mb-2 row">
+                                <label class="col-sm-4 text-sm-end">
+                                    <strong>Contacto: </strong>
+                                </label>
+                                <div class="col-sm-8"> {{ enrollment.contact }} </div>
+                            </div>
+                            <div class="mb-2 row">
+                                <label class="col-sm-4 text-sm-end">
+                                    <strong>Año de egreso (I.E.): </strong>
+                                </label>
+                                <div class="col-sm-8"> {{ enrollment.graduation_year }} </div>
+                            </div>
+                            <div class="mb-2 row">
+                                <label class="col-sm-4 text-sm-end">
+                                    <strong>Postula por su: </strong>
+                                </label>
+                                <div class="col-sm-8"> {{ enrollment.studied_university_value }} </div>
+                            </div>
+                            <div class="mb-2 row">
+                                <label class="col-sm-4 text-sm-end">
+                                    <strong>Modalidad de Admisión: </strong>
+                                </label>
+                                <div class="col-sm-8"> {{ enrollment.modality }} </div>
+                            </div>
+                            <div class="mb-2 row">
+                                <label class="col-sm-4 text-sm-end">
+                                    <strong>Carrera Profesional: </strong>
+                                </label>
+                                <div class="col-sm-8"> {{ enrollment.career }} </div>
+                            </div>
+                            <div class="mb-2 row">
+                                <label class="col-sm-4 text-sm-end">
+                                    <strong>Lugar de Examen: </strong>
+                                </label>
+                                <div class="col-sm-8"> {{ enrollment.exam_place }} </div>
+                            </div>
+                        </div>
+                        <div class="modal-footer">
+                            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                            <button type="submit" class="btn btn-primary">Confirmar</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
     </div>
 </template>
 
@@ -130,6 +205,8 @@ export default {
         const exam_places = ref([]);
         const tableContainer = ref(null);
 
+        const enrollment = ref({});
+
         const searchData = ref(null);
         const search_exam_place_id = ref("");
 
@@ -142,14 +219,18 @@ export default {
             to: null,
             total: null,
         });
+
         let thisModal = null;
+        const verifyEnrollmentModal = ref(null);
+        const formContainer = ref(null);
+
         const errors = ref({});
 
         onMounted(async () => {
             userPermissions.value = await fetchUserPermissions();
             getDataExamPlaces();
             getData();
-            thisModal = new Modal(tableContainer.value);
+            thisModal = new Modal(verifyEnrollmentModal.value);
         });
 
         const handleClick = (event, id) => {
@@ -230,6 +311,26 @@ export default {
 
             pagination.value = data;
         };
+
+        const confirmEnrollment = (e) => {
+            enrollment.value = e;
+            thisModal.show();
+        };
+
+        const confirmEnrollmentStore = (e) => {
+            const loader = loading(false, formContainer.value);
+            axios.post("/enrollments/postulants/confirm", {id: enrollment.value.id})
+                .then((response) => {
+                    notyfSuccess(response.data.message);
+                    searchData === '' ? getData() : search()
+                    thisModal.hide();
+                    loader.hide();
+                }).catch((error) => {
+                    console.log(error);
+                    notyfError();
+                    loader.hide();
+                });
+        }
 
         const getDataExamPlaces = () => {
             axios.get("/opening/convocatories/getDataExamPlaces")
@@ -332,15 +433,41 @@ export default {
         return {
             userPermissions,
             enrollments,
+            enrollment,
             exam_places,
             search_exam_place_id,
             pagination,
             searchData,
             tableContainer,
+            verifyEnrollmentModal,
+            formContainer,
             handleClick,
             search,
+            confirmEnrollment,
+            confirmEnrollmentStore,
             deleteEnrollment
         };
     },
 };
 </script>
+<style>
+    .blue-table > thead > tr > th{
+        color: #000;
+        background-color: #AED6F1 !important;
+        border: 1px solid #85C1E9 !important;
+    }
+
+    .blue-table > tbody > tr > td{
+        border: 1px solid #D6EAF8 !important;
+    }
+
+    .green-table > thead > tr > th{
+        color: #000;
+        background-color: #45B39D !important;
+        border: 1px solid #138D75 !important;
+    }
+
+    .green-table > tbody > tr > td{
+        border: 1px solid #A2D9CE !important;
+    }
+</style>

@@ -232,7 +232,7 @@
                                     </div>
                                 </div>
                                 <div class="mb-3 col-md-6" v-if="convocatory.change_file_prospect">
-                                    <label for="file" class="form-label">Resolución de prospecto</label>
+                                    <label for="file" class="form-label">Prospecto de Admisión</label>
                                     <input type="file" @change="fileChangedProspect" class="form-control" id="file" :class="{ 'is-invalid': errors.file_prospect }"/>
                                     <div class="invalid-feedback" v-if="errors.file_prospect">
                                         {{ errors.file_prospect[0] }}

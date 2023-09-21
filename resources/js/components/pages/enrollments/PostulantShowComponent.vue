@@ -49,13 +49,11 @@
             <div class="col-md-8 col-xl-9">
                 <div class="card" ref="enrollmentContainer">
                     <div class="card-header">
-
-                        <h5 class="card-title mb-0">Activities</h5>
+                        <h5 class="card-title mb-0">Datos de la postulación</h5>
                     </div>
                     <div class="card-body h-100">
-
                         <div class="d-grid">
-                            <a href="#" class="btn btn-primary">Load more</a>
+                            <!-- <a href="#" class="btn btn-primary">Load more</a> -->
                         </div>
                     </div>
                 </div>
@@ -87,6 +85,7 @@ export default {
 
         onMounted(() => {
             getData();
+            
         });
 
         const loading = (fullpage, container = null) => {

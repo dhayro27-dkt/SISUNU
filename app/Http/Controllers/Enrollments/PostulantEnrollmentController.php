@@ -72,6 +72,7 @@ class PostulantEnrollmentController extends Controller
                                                     ->orWhere(DB::raw("CONCAT(first_surname, ' ', second_surname, ' ', name)"), 'LIKE', "%{$search}%");
                                             });
                                         })
+                                        ->where('inscription_type', Enrollment::INPERSON)
                                         ->orderBy('id', 'desc')
                                         ->paginate();
         }else if($user->hasAnyRole(['admin'])){
@@ -98,6 +99,7 @@ class PostulantEnrollmentController extends Controller
                                                     ->orWhere(DB::raw("CONCAT(first_surname, ' ', second_surname, ' ', name)"), 'LIKE', "%{$search}%");
                                             });
                                         })
+                                        ->where('inscription_type', Enrollment::INPERSON)
                                         ->orderBy('id', 'desc')
                                         ->paginate();
         }else{
@@ -129,6 +131,7 @@ class PostulantEnrollmentController extends Controller
                                         ->whereHas('convocatory_modality_place', function ($query) use ($places) {
                                             $query->whereIn('place_id', $places->pluck('id'));
                                         })
+                                        ->where('inscription_type', Enrollment::INPERSON)
                                         ->orderBy('id', 'desc')
                                         ->paginate();
         }
@@ -198,6 +201,7 @@ class PostulantEnrollmentController extends Controller
                                             'deposits',
                                             'requirements'
                                             )
+                                            ->where('inscription_type', Enrollment::INPERSON)
                                             ->whereRelation('convocatory_modality.convocatory.process', 'id', $process)
                                             ->orderBy('id', 'desc')
                                             ->paginate();
@@ -218,6 +222,7 @@ class PostulantEnrollmentController extends Controller
                                             'deposits',
                                             'requirements'
                                             )
+                                            ->where('inscription_type', Enrollment::INPERSON)
                                             ->whereRelation('convocatory_modality.convocatory.process', 'id', $process)
                                             ->whereHas('convocatory_modality_place', function ($query) use ($places) {
                                                 $query->whereIn('place_id', $places->pluck('id'));
@@ -226,6 +231,16 @@ class PostulantEnrollmentController extends Controller
                                             ->paginate();
         }
             return new EnrollmentResourceCollection($inscriptions);
+    }
+
+    public function confirm(Request $request)
+    {
+        $enrollment = Enrollment::find($request->id);
+        $enrollment->state = Enrollment::INSCRITO;
+        $enrollment->user_id = auth()->id();
+        $enrollment->save();
+
+        return response()->json(['message' => 'Se confirmó con éxito!'], 200);
     }
 
     public function edit($id)

@@ -15,14 +15,23 @@ class Enrollment extends Model implements Auditable
     
     use HasFactory;
 
+    const INPERSON = 1;
+    const VIRTUAL = 2;
+
     const WITHDRAWN = 0; // RETIRADO
     const ACTIVE = 1; // ACTIVO
+
+    const ABANDONO = 0;
+    const INSCRITO = 1;
+    const PREINSCRITO = 2;
 
     protected $fillable = ['code', 'exam_code', 'convocatory_modality_id', 'convocatory_modality_place_id', 'convocatory_modality_vacancy_id', 'payment_type_id',
         'other_modality_id', 'preparation', 'university', 'university_type', 'cycle', 'inscription_type', 'file', 'studied_university', 'updated_photo', 'state', 
         'description', 'state_evaluation', 'withdrawal_reason', 'withdrawal_datetime', 'person_id',
         // 'user_id', 'percentage'
     ];
+
+    protected $append = ['studied_university_value'];
 
     protected static function boot()
     {
@@ -36,6 +45,24 @@ class Enrollment extends Model implements Auditable
     private static function generateUniqueSecretCode()
     {
         return Uuid::uuid4()->toString();
+    }
+
+    public function getStudiedUniversityValueAttribute()
+    {
+        switch ($this->studied_university) {
+            case 1:
+                return 'PRIMERA CARRERA UNIVERSITARIA';
+            case 2:
+                return 'SEGUNDA CARRERA UNIVERSITARIA';
+            case 3:
+                return 'TERCERA CARRERA UNIVERSITARIA';
+            case 4:
+                return 'CUARTA CARRERA UNIVERSITARIA';
+            case 5:
+                return 'QUINTA CARRERA UNIVERSITARIA';
+            default:
+                return 'Valor Desconocido';
+        }
     }
 
     public function desks() {

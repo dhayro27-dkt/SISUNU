@@ -52,6 +52,8 @@ class EnrollmentResource extends JsonResource
             'identification_document' => $this->person->document_type->abbreviation . " N° " . $this->person->document_number,
             'fullname' => $this->person->first_surname . " " . $this->person->second_surname . " " . $this->person->name,
             'contact' => $this->person->cellphone . " / " . $this->person->phone,
+            'graduation_year' => $this->person->graduation_year,
+            'studied_university_value' => $this->studied_university_value,
             'convocatory' => $this->convocatory_modality->convocatory->name,
             'modality' => $this->convocatory_modality->modality->abbreviature,
             'career' => $this->convocatory_modality_vacancy->headquarter->name . " - " . $this->convocatory_modality_vacancy->career->abbreviature,
