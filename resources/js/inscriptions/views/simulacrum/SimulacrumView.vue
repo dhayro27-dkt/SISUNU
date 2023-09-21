@@ -1,6 +1,6 @@
 <template>
     <div class="row p-5">
-        <div class="col-md-6 col-lg-5 col-xl-4 mb-3 text-white">
+        <div class="col-md-6 col-lg-5 col-xl-4 mb-3 text-intense-green">
             <p><strong>PERFIL DEL PARTICIPANTE</strong></p>
             <div class="card">
                 <div class="card-body">
@@ -152,11 +152,13 @@ export default {
     }
 
     .card{
-        border: 2px solid #000;
+        border: 1px solid #73C6B6;
+        border-radius: 4px;
+        box-shadow: 2px 3px 20px 2px rgba(115, 198, 182, .4);
     }
 
     .card .card-header{
-        background: #000;
+        background: #73C6B6;
     }
 
     .progreso .progress{
@@ -179,10 +181,17 @@ export default {
     }
 
     .close-inscription{
-        border: 1px solid #ccc;
+        border: 1px solid #EC7063;
         padding: 8px;
+        color: #fff;
         background: #E74C3C;
+        opacity: .9;
         text-align: center;
         cursor: pointer;
+    }
+
+    .close-inscription:hover{
+        opacity: 1;
+        background: #E74C3C;
     }
 </style>

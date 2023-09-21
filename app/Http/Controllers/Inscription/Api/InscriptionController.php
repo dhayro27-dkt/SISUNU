@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Inscription\Api;
 
 use App\Http\Controllers\Controller;
+use App\Http\Controllers\Service\PersonController;
 use App\Models\Convocatory;
 use App\Models\ConvocatoryModality;
 use App\Models\ConvocatoryModalityPlace;
@@ -611,13 +612,16 @@ class InscriptionController extends Controller
 
             if($amountPostulant >= $amountRequired){
                 if(!$person){
-                    $res = new DniService;
-                    $response = $res->getPersonByDni($document_number);
-                    $statusCode = $response->getStatusCode();
-                    if($statusCode == 200) {
-                        $dataPerson['first_surname'] = $response->getData()->apellidoPaterno;
-                        $dataPerson['second_surname'] = $response->getData()->apellidoMaterno;
-                        $dataPerson['name'] = $response->getData()->nombres;
+                    $dniService = new DniService;
+                    $person = new PersonController($dniService);
+                    $resp = $person->getAllDataReniec($document_number);
+
+                    if($resp['exists']) {
+                        $data = $resp['data'];
+                        
+                        $dataPerson['first_surname'] = $data->apellidoPaterno;
+                        $dataPerson['second_surname'] = $data->apellidoMaterno;
+                        $dataPerson['name'] = $data->nombres;
                     }
                 }
 

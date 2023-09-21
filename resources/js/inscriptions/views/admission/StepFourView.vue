@@ -234,10 +234,6 @@ export default {
         color: #fff;
     }
 
-    .card, .card-header{
-        border-radius: 0;
-    }
-
     .card{
         border: 1px solid #73C6B6;
         border-radius: 4px;

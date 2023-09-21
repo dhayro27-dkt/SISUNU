@@ -34,7 +34,7 @@
                                 </Field>
                                 <span class="invalid-feedback">{{ errors.school_type_id }}</span>
                             </div>
-                            <div class="mb-3 col-md-8">
+                            <div class="mb-3 col-md-12">
                                 <label for="school_name" class="form-label"> {{ data.country_school_id == 1 ? 'Selecciona tu colegio' : 'Nombre de tu colegio' }} <span class="isrequired">*</span></label>
                                 <Field type="text"
                                         class="form-control"
@@ -47,8 +47,8 @@
                                 />
                                 <span class="invalid-feedback">{{ errors.school_name }}</span>
                             </div>
-                            <div class="mb-3 col-md-4">
-                                <label for="graduation_year" class="form-label">Año de graduación <span class="isrequired">*</span></label>
+                            <div class="mb-3 col-md-12">
+                                <label for="graduation_year" class="form-label">Ingresa el año en que terminaste o terminarás el colegio <span class="isrequired">*</span></label>
                                 <Field as="select" class="form-select" :class="{'is-invalid': errors.graduation_year}" v-model="data.graduation_year" id="graduation_year" name="graduation_year">
                                     <option v-for="(y, i) in years" :value="y.year" :key="i">{{ y.description }}</option>
                                 </Field>

@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Service;
 
 use App\Http\Controllers\Controller;
+use App\Models\ReniecConsultation;
 use App\Services\DniService;
 use Illuminate\Http\Request;
 
@@ -16,20 +17,54 @@ class PersonController extends Controller
     }
 
     public function getPersonByDni($dni){
-        $response = $this->dniService->getPersonByDni($dni);
-        $statusCode = $response->getStatusCode();
-        $exists = false;
-        if($statusCode === 200) $exists = true;
-        return response()->json(['person' => $response->getData(), 'exists' => $exists], $statusCode);
+        $consultation = $this->getAllDataReniec($dni);
+        return response()->json(['person' => $consultation['data'], 'exists' => $consultation['exists']], 200);
     }
 
     public function getDataPersonByDni(Request $request){
         $dni = $request->document_number;
-        
-        $response = $this->dniService->getPersonByDni($dni);
-        $statusCode = $response->getStatusCode();
+        $consultation = $this->getAllDataReniec($dni);
+
+        return response()->json(['person' => $consultation['data'], 'exists' => $consultation['exists']], 200);
+    }
+
+    public function getAllDataReniec($dni)
+    {
+        $person = ReniecConsultation::where('dni', $dni)->first();
+
         $exists = false;
-        if(isset($response->getData()->nombres) && $response->getData()->nombres != '' ) $exists = true;
-        return response()->json(['person' => $response->getData(), 'exists' => $exists], 200);
+
+        if($person){
+            $data = (Object)[
+                'numeroDocumento' => $person->dni,
+                'apellidoPaterno' => $person->first_surname,
+                'apellidoMaterno' => $person->second_surname,
+                'nombres' => $person->name,
+            ];
+            $exists = true;
+        }else{
+            $response = $this->dniService->getPersonByDni($dni);
+            $statusCode = $response->getStatusCode();
+            $exists = false;
+
+            $data = $response->getData();
+
+            if(isset($response->getData()->nombres) && $response->getData()->nombres != '' && $statusCode == 200) {
+
+                ReniecConsultation::create([
+                    'dni' => $data->numeroDocumento,
+                    'first_surname' => $data->apellidoPaterno,
+                    'second_surname' => $data->apellidoMaterno,
+                    'name' => $data->nombres,
+                ]);
+
+                $exists = true;
+            }
+        }
+
+        return [
+            'data' => $data,
+            'exists' => $exists
+        ];
     }
 }
