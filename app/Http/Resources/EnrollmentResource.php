@@ -21,7 +21,7 @@ class EnrollmentResource extends JsonResource
             $name = md5($this->person->document_number);
             $tempFilePath = Storage::disk('local')->path('temp/fotos/' . $name . '.jpg');
 
-            $route = $this->convocatory_modality->convocatory->process_id . '/fotos';
+            $route = $this->convocatory_modality->convocatory->process->year_study . '/fotos';
             $file_photo =  $route . '/' . $name . '.jpg';
 
             $photoFilePath = Storage::disk('archivos')->path($file_photo);

@@ -49,7 +49,7 @@ class PostulantEnrollmentController extends Controller
             $inscriptions = Enrollment::with('person',
                                             'payment_type',
                                             'other_modality',
-                                            'convocatory_modality.convocatory',
+                                            'convocatory_modality.convocatory.process',
                                             'convocatory_modality.modality',
                                             'convocatory_modality_vacancy',
                                             'convocatory_modality_vacancy.headquarter',
@@ -79,7 +79,7 @@ class PostulantEnrollmentController extends Controller
             $inscriptions = Enrollment::with('person',
                                             'payment_type',
                                             'other_modality',
-                                            'convocatory_modality.convocatory',
+                                            'convocatory_modality.convocatory.process',
                                             'convocatory_modality.modality',
                                             'convocatory_modality_vacancy',
                                             'convocatory_modality_vacancy.headquarter',
@@ -108,7 +108,7 @@ class PostulantEnrollmentController extends Controller
             $inscriptions = Enrollment::with('person',
                                             'payment_type',
                                             'other_modality',
-                                            'convocatory_modality.convocatory',
+                                            'convocatory_modality.convocatory.process',
                                             'convocatory_modality.modality',
                                             'convocatory_modality_vacancy',
                                             'convocatory_modality_vacancy.headquarter',
@@ -189,7 +189,7 @@ class PostulantEnrollmentController extends Controller
             $inscriptions = Enrollment::with('person',
                                             'payment_type',
                                             'other_modality',
-                                            'convocatory_modality.convocatory',
+                                            'convocatory_modality.convocatory.process',
                                             'convocatory_modality.modality',
                                             'convocatory_modality_vacancy',
                                             'convocatory_modality_vacancy.headquarter',
@@ -210,7 +210,7 @@ class PostulantEnrollmentController extends Controller
              $inscriptions = Enrollment::with('person',
                                             'payment_type',
                                             'other_modality',
-                                            'convocatory_modality.convocatory',
+                                            'convocatory_modality.convocatory.process',
                                             'convocatory_modality.modality',
                                             'convocatory_modality_vacancy',
                                             'convocatory_modality_vacancy.headquarter',
@@ -245,7 +245,7 @@ class PostulantEnrollmentController extends Controller
 
     public function edit($id)
     {
-        $enrollment = Enrollment::with('convocatory_modality.convocatory', 'convocatory_modality.convocatory.process')->where('id', $id)->first();
+        $enrollment = Enrollment::with('convocatory_modality.convocatory.process')->where('id', $id)->first();
         $convocatory = [
             'id' => $enrollment->convocatory_modality->convocatory->id,
             'fullname' => $enrollment->convocatory_modality->convocatory->process->name . " - " . $enrollment->convocatory_modality->convocatory->name
@@ -256,7 +256,7 @@ class PostulantEnrollmentController extends Controller
 
     public function viewEnrollment($id)
     {
-        $enrollment = Enrollment::with('convocatory_modality.convocatory', 'convocatory_modality.convocatory.process')->where('id', $id)->first();
+        $enrollment = Enrollment::with('convocatory_modality.convocatory.process')->where('id', $id)->first();
         $convocatory = [
             'id' => $enrollment->convocatory_modality->convocatory->id,
             'fullname' => $enrollment->convocatory_modality->convocatory->process->name . " - " . $enrollment->convocatory_modality->convocatory->name
@@ -586,14 +586,14 @@ class PostulantEnrollmentController extends Controller
             $enrollment = Enrollment::with(['convocatory_modality', 'convocatory_modality.convocatory'])->find($request->enrollment_id);
 
             if($request->photo_file){
-                $process_id = $enrollment->convocatory_modality->convocatory->process_id;
+                $year_study = $enrollment->convocatory_modality->convocatory->process->year_study;
                 $name = md5($person->document_number);
                 $image = $request->file('photo_file');
 
-                $url = Storage::disk('archivos')->path($process_id. "/fotos");
+                $url = Storage::disk('archivos')->path($year_study. "/fotos");
                 if(!file_exists($url)) mkdir($url, 0777, true);
                 
-                $photo_src = $process_id . "/fotos/" . $name . ".jpg";
+                $photo_src = $year_study . "/fotos/" . $name . ".jpg";
                 $route = Storage::disk('archivos')->path($photo_src);
 
                 Image::make($image)->resize(240, 288)->encode('jpg', 75)->save($route);

@@ -139,6 +139,7 @@ class ConvocatoryController extends Controller
             'process_id' => $request->process_id,
             'convocatory_id' => $request->convocatory_id,
         ]);
+
         return response()->json(['message' => 'Se guardó con éxito!'], 200);
     }
 

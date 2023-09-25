@@ -3,8 +3,10 @@
 namespace App\Http\Controllers\Opening;
 
 use App\Http\Controllers\Controller;
+use App\Models\CepreunuEnrollment;
 use App\Models\Convocatory;
 use App\Models\Person;
+use Carbon\Carbon;
 use Exception;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
@@ -121,7 +123,7 @@ class PhotoController extends Controller
 
     public function store(Request $request, $convocatory_id){
 
-        $convocatory = Convocatory::find($convocatory_id);
+        $convocatory = Convocatory::with('process')->find($convocatory_id);
 
         $files = array();
         $count = 0;
@@ -133,11 +135,12 @@ class PhotoController extends Controller
         foreach ($lotes as $lote) {
             foreach ($lote as $image) {
                 try{
-                    $this->proccessImage($image, $convocatory->process_id."/cepreunu/");
+                    $this->proccessImage($image, $convocatory->process->year_study . "/cepreunu/fotos/");
                     $count++;
                 }catch(Exception $e){
                     $files[] = array(
-                        'file' => $image->getClientOriginalName()
+                        'file' => $image->getClientOriginalName(),
+                        'error' => $e->getMessage(),
                     );
                 }
             }
@@ -150,6 +153,14 @@ class PhotoController extends Controller
     {
         $name = explode(".",$image->getClientOriginalName())[0];
         $name = md5($name) . ".jpg";
+
+        if (!$image->isValid() || !in_array($image->getClientOriginalExtension(), ['jpeg', 'jpg', 'png', 'gif', 'JPG', 'PNG', 'JPEG', 'GIF'])) {
+            throw new Exception('Este archivo no es una imagen');
+        }
+
+        if($this->verifyPostulant($name)) {
+            throw new Exception('El postulante de esta foto no esta registrado!');
+        }
         
         $path = Storage::disk('archivos')->path($route . $name);
 
@@ -157,5 +168,23 @@ class PhotoController extends Controller
         $img->resize(240, 288);
         $img->encode('jpg', 75);
         $img->save($path);
+    }
+
+    public function verifyPostulant($name)
+    {
+        $date = Carbon::now()->format('Y-m-d');
+        $convocatory = Convocatory::with('process')
+                        ->where('start_date', '<=', $date)
+                        ->where('end_date', '>=', $date)
+                        ->orderBy('id', 'DESC')
+                        ->first();
+
+        $postulant = CepreunuEnrollment::whereRelation('convocatory_modality_place.convocatory_modality', 'convocatory_id', $convocatory->id)
+                            ->where('exam_code', $date)
+                            ->first();
+
+        if($postulant) return 0;
+        
+        return 1;
     }
 }

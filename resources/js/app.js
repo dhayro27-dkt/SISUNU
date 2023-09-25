@@ -78,6 +78,8 @@ import EvaluationModalityManageComponent from "./components/pages/evaluation/Mod
 import EvaluationSimulacrumComponent from "./components/pages/evaluation/SimulacrumComponent.vue";
 import EvaluationSimulacrumManageComponent from "./components/pages/evaluation/SimulacrumManageComponent.vue";
 
+import EvaluationAssistControlComponent from "./components/pages/evaluation/EvaluationAssistControlComponent.vue";
+
 import IncomingStudentComponent from "./components/pages/entering/IncomingStudentComponent.vue";
 
 const app = createApp({});
@@ -194,6 +196,8 @@ app.component('evaluation-modalities-manage', EvaluationModalityManageComponent)
 
 app.component('evaluation-simulacrums', EvaluationSimulacrumComponent);
 app.component('evaluation-simulacrums-manage', EvaluationSimulacrumManageComponent);
+
+app.component('evaluation-assist-control', EvaluationAssistControlComponent);
 
 app.component('incoming-students', IncomingStudentComponent);
 

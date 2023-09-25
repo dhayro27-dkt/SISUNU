@@ -41,11 +41,11 @@ class SimulacrumEnrollmentFormController extends Controller
       $pdfFile = $request->file('file');
       $enrollment_id = explode(".",$pdfFile->getClientOriginalName())[0];
       
-      $enrollment = Enrollment::with('convocatory_modality', 'convocatory_modality.convocatory')->find($enrollment_id);
+      $enrollment = Enrollment::with('convocatory_modality', 'convocatory_modality.convocatory.process')->find($enrollment_id);
       
       if($enrollment)
       {
-        $path = $enrollment->convocatory_modality->convocatory->process_id . "/fichas/" . $enrollment->code . ".pdf";
+        $path = $enrollment->convocatory_modality->convocatory->process->year_study . "/fichas/" . $enrollment->code . ".pdf";
 
         $outputPdfPath = Storage::disk('archivos')->path($path);
         $outputPath = Storage::disk('public')->path('temp/'.$enrollment->id);

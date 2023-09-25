@@ -495,17 +495,17 @@ class ParticipantEnrollmentController extends Controller
 
             $person->update($data);
 
-            $enrollment = SimulacrumEnrollment::with(['convocatory_modality', 'convocatory_modality.convocatory'])->find($request->enrollment_id);
+            $enrollment = SimulacrumEnrollment::with(['convocatory_modality.convocatory.process'])->find($request->enrollment_id);
 
             if($request->photo_file){
-                $process_id = $enrollment->convocatory_modality->convocatory->process_id;
+                $year_study = $enrollment->convocatory_modality->convocatory->process->year_study;
                 $name = md5($person->document_number);
                 $image = $request->file('photo_file');
 
-                $url = Storage::disk('archivos')->path($process_id. "/fotos");
+                $url = Storage::disk('archivos')->path($year_study. "/fotos");
                 if(!file_exists($url)) mkdir($url, 0777, true);
                 
-                $photo_src = $process_id . "/fotos/" . $name . ".jpg";
+                $photo_src = $year_study . "/fotos/" . $name . ".jpg";
                 $route = Storage::disk('archivos')->path($photo_src);
 
                 Image::make($image)->resize(240, 288)->encode('jpg', 75)->save($route);

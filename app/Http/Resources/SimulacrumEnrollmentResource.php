@@ -22,7 +22,7 @@ class SimulacrumEnrollmentResource extends JsonResource
         
         if (File::exists($tempFilePath)) {
 
-            $route = $this->simulacrum_place->simulacrum->convocatory->process_id . '/fotos';
+            $route = $this->simulacrum_place->simulacrum->convocatory->process->year_study . '/fotos';
             $file_photo =  $route . '/' . $name . '.jpg';
     
             $photoFilePath = Storage::disk('archivos')->path($file_photo);

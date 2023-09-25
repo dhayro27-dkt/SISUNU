@@ -6,6 +6,7 @@ use App\Http\Controllers\Enrollments\ParticipantEnrollmentController;
 use App\Http\Controllers\Enrollments\PostulantEnrollmentController;
 use App\Http\Controllers\Enrollments\SimulacrumEnrollmentFormController;
 use App\Http\Controllers\Entering\IncomingStudentController;
+use App\Http\Controllers\Evaluation\AssistControlController;
 use App\Http\Controllers\Evaluation\ClassroomLocationController;
 use App\Http\Controllers\Evaluation\EvaluationEnrollmentController;
 use App\Http\Controllers\Evaluation\EvaluationModalityController;
@@ -514,10 +515,14 @@ Route::group(['middleware' => ['auth']], function () {
     Route::post('/person/getdatabydni', [PersonController::class, 'getDataPersonByDni']);
 });
 
+Route::get('/reports/classroom-locations/{exam_id}/assistance2', [ReportClassroomLocationController::class, 'assistance2'])->name('reports.assistance2');
+
+
 /* ================ INSCRIPCIÓN =============== */
 Route::view('/inscription/{any?}', 'inscriptions.index')->where('any', '.*');
 /* ================= CONSULTAS ================ */
 Route::view('/consulta/{any?}', 'queries.index')->where('any', '.*');
+Route::view('/asistencia/{any?}', 'assists.index')->where('any', '.*');
 
 /* ============== FICHA DE INSCRIPCIÓN DEL POSTULANTE POR CODIGO QR ============ */
 Route::view('/report/enrollments/form/{code}', 'inscriptions.form');

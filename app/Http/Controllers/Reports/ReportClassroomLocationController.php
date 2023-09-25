@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Reports;
 
 use App\Http\Controllers\Controller;
 use App\Http\Controllers\Reports\Layouts\Assistance;
+use App\Http\Controllers\Reports\Layouts\Assistance2;
 use App\Http\Controllers\Reports\Layouts\AssistanceCalidad;
 use App\Http\Controllers\Reports\Layouts\ClassroomDistribution;
 use App\Http\Controllers\Reports\Layouts\ClassroomRegisters;
@@ -512,6 +513,300 @@ class ReportClassroomLocationController extends Controller
         return $pdf->Output('Control de asistencia.pdf', 'I');
     }
 
+    public function assistance2($exam_id)
+    {
+        $exam = Exam::with(['convocatory.process', 'exam_place', 'modality_variable_exams.convocatory_modality_place.convocatory_modality.modality'])->find($exam_id);
+        $convocatory_name = $exam->convocatory->process->name . " - " . $exam->convocatory->name;
+        $exam_place_name = $exam->exam_place->name;
+
+        $desks = $this->getDataDesk($exam);
+
+        $enrollments = [];
+
+        foreach($desks as $d){
+
+            $modality = [];
+
+            if($exam->type === 'simulacrum'){
+                $enrollment = $d->simulacrum_enrollment;
+                $modality = [];
+                $headquarter = [];
+                $headquarter_name = "";
+                $career_name = $enrollment->career->abbreviature;
+                $area_name = $enrollment->career->area->name;
+                $process_year_study = $enrollment->simulacrum_place->simulacrum->convocatory->process->year_study;
+            }else{
+                if($exam->type === 'admission'){
+                    $enrollment = $d->enrollment;
+                    $modality = $enrollment->convocatory_modality->modality;
+                }else{
+                    $enrollment = $d->cepreunu_enrollment;
+                    $modality = $enrollment->convocatory_modality_vacancy->convocatory_modality->modality;
+                }
+
+                $headquarter_name = $this->getInitialsFromText($enrollment->convocatory_modality_vacancy->headquarter->name);
+                $career_name = $enrollment->convocatory_modality_vacancy->career->abbreviature;
+                $headquarter = $enrollment->convocatory_modality_vacancy->headquarter;
+                $area_name = $enrollment->convocatory_modality_vacancy->career->area->name;
+                $process_year_study = $enrollment->convocatory_modality_vacancy->convocatory_modality->convocatory->process->year_study;
+            }
+
+            $exam_code = $enrollment->exam_code;
+            $document_number = $enrollment->person->document_number;
+            $first_surname = $enrollment->person->first_surname;
+            $second_surname = $enrollment->person->second_surname;
+            $name = $enrollment->person->name;
+            $fullname = $first_surname . ' ' . $second_surname . ', ' . $name;
+            $desk_number = intval($d->number);
+            $classroom_number = intval($d->classroom->number);
+            $pavilion_number = $d->classroom->floor->pavilion->number;
+            $imagePath = $enrollment->person->photo_src;
+
+            $enrollments[] = (Object)[
+                'id' => $enrollment->id,
+                'exam_type' => $exam->type,
+                'document_number' => $document_number,
+                'exam_code' => $exam_code,
+                'fullname' => $fullname,
+                'first_surname' => $first_surname,
+                'second_surname' => $second_surname,
+                'name' => $name,
+                'modality' => $modality,
+                'headquarter' => $headquarter,
+                'headquarter_name' => $headquarter_name,
+                'career_name' => $career_name,
+                'area_name' => $area_name,
+                'desk_number' => $desk_number,
+                'classroom_number' => $classroom_number,
+                'pavilion_number' => $pavilion_number,
+                'process_year_study' => $process_year_study,
+                'photo_src' => $imagePath,
+            ];
+        }
+
+        usort($enrollments, function ($a, $b) {
+            if ($a->classroom_number === $b->classroom_number) {
+                return $a->desk_number - $b->desk_number;
+            }
+
+            return $a->classroom_number - $b->classroom_number;
+        });
+
+
+        $i = 0;
+        $data = [];
+        $modalities = [];
+        $classroom_number = 0;
+        $headquarters = [];
+
+        foreach($enrollments as $j => $e)
+        {
+            $i++;
+            if($classroom_number != $e->classroom_number){
+                $classroom_number = $e->classroom_number;
+                $i = 1;
+            }
+
+            if (isset($e->headquarter->id) && !isset($headquarters[$e->headquarter->id])) {
+                $headquarters[$e->headquarter->id] = (Object)[
+                    'name'=> $e->headquarter->name,
+                    'abreviature'=> $this->getInitialsFromText($e->headquarter->name),
+                ];
+            }
+
+            if (isset($e->modality->id) && !isset($modalities[$e->modality->id])) {
+                $modalities[$e->modality->id] = $e->modality->name;
+            }
+
+            if(isset($enrollments[$j + 1]) && $classroom_number != $enrollments[$j + 1]->classroom_number){
+                $data[] = [
+                    'index' => $i,
+                    'headquarters' => $headquarters,
+                    'modalities' => $modalities,
+                    'classroom_number' => $classroom_number
+                ];
+                $i = 0;
+                $headquarters = [];
+                $modalities = [];
+            }else if($i == 10){
+                $data[] = [
+                    'index' => 10,
+                    'headquarters' => $headquarters,
+                    'modalities' => $modalities,
+                    'classroom_number' => $classroom_number
+                ];
+                $i = 0;
+                $headquarters = [];
+                $modalities = [];
+            }elseif(!isset($enrollments[$j + 1])){
+                $data[] = [
+                    'index' => $i,
+                    'headquarters' => $headquarters,
+                    'modalities' => $modalities,
+                    'classroom_number' => $classroom_number
+                ];
+                $headquarters = [];
+                $modalities = [];
+            }
+        }
+
+
+        $pdf = new Assistance2($convocatory_name, $exam_place_name, $exam->exam_date, $exam->type);
+
+        $pdf->setTitle("Control de Asistencia");
+
+        $pdf->SetFont('helvetica', '', 6);
+        $pdf->SetFillColor(231,231,231);
+
+        $groupedData = [];
+
+        foreach ($enrollments as $enrollment) {
+            $pavilionNumber = $enrollment->pavilion_number;
+            $classroomNumber = $enrollment->classroom_number;
+            
+            if (!isset($groupedData[$classroomNumber])) {
+                $groupedData[$classroomNumber] = [
+                    'pavilion_number' => $pavilionNumber,
+                    'total_desk' => 0,
+                ];
+            }
+
+            $groupedData[$classroomNumber]['total_desk']++;
+        }
+
+        // $pdf->AddPage();
+
+        $i = 0;
+        $k = -1;
+        $classroom_number = 0;
+
+        $x = 10;
+        $y = 50;
+        $j = 1;
+        
+        foreach ($enrollments as $w => $e) {
+            // $i++;
+
+            if($classroom_number != $e->classroom_number){
+                $k++;
+                $classroom_number = $e->classroom_number;
+                if($e->exam_type != 'simulacrum'){
+                    $pdf->setHeadquarters($data[$k]['headquarters']);
+                    $pdf->setFooterHeadquarters($data[$k]['headquarters']);
+                }
+
+                $pdf->setPavilionNumber($groupedData[$classroom_number]['pavilion_number']);
+                $pdf->setClassroomNumber($classroom_number);
+                $pdf->setTotalDeskNumber($groupedData[$classroom_number]['total_desk']);
+                $pdf->startPageGroup();
+                $pdf->AddPage();
+                $j = 1;
+            }
+            // else if($i === (intval($data[$k]['index']) + 1)){
+            //     $k++;
+            //     $pdf->setHeadquarters($data[$k]['headquarters']);
+                
+            //     $pdf->setFooterHeadquarters($data[$k - 1]['headquarters']);
+            //     $pdf->AddPage();
+            //     $i = 1;
+            // }
+
+            if($j <= 5) $_x = $x;
+            else if($j > 5) $_x = $x + 95;
+
+            if($j == 1 || $j == 6) $_y = $y;
+
+            $this->printAssistance($pdf, $_x, $_y, $e);
+
+            $_y += 40;
+            if($j === 10) {
+                $j = 0;
+                $k++;
+                if($e->exam_type != 'simulacrum'){
+                    $pdf->setHeadquarters($data[$k]['headquarters']);
+                    $pdf->setFooterHeadquarters($data[$k - 1]['headquarters']);
+                }
+                $pdf->AddPage();
+            }
+
+            $j++;
+        }
+
+        return $pdf->Output('Control de asistencia.pdf', 'I');
+    }
+
+    public function printAssistance($pdf, $x, $y, $e)
+    {
+        $width = 95;
+        $height = 40;
+
+        $pdf->setXY($x, $y);
+        $pdf->Cell($width, $height, '', 1, 0, 'C');
+
+        $hCode = 9;
+        $wPhoto = 20;
+        $hPhoto = $height - $hCode;
+
+        $style = array(
+            'position' => '',
+            'align' => 'C',
+        );
+        
+        $pdf->write1DBarcode($e->exam_code." ".$e->id." ".$e->exam_type, 'C128', $x + $wPhoto, $y+1, 50, 7, 0.7, $style, 'N');
+
+        $pdf->setXY($x, $y);
+        $pdf->SetFont('helvetica', 'B', 15);
+        $pdf->Cell($wPhoto - 10, $hCode, ' ' . $e->desk_number, 0, 1, 'L');
+        // $pdf->Cell($wPhoto, $hCode / 2, ' 74500488', 1, 1, 'L');
+        $pdf->SetFont('helvetica', 'B', 10);
+        $pdf->setXY($x, $y + $hCode);
+        $pdf->Cell($wPhoto, 5, ' ' . $e->exam_code, 1, 1, 'L');
+        $pdf->SetFont('helvetica', 'B', 10);
+
+        $pdf->setXY($x, $y + $hCode);
+        if($e->photo_src){
+            if($e->exam_type === 'cepreunu'){
+                $namePhoto = $e->process_year_study . '/cepreunu/fotos/' . md5($e->exam_code) .'.jpg';
+                $imageFullPath = Storage::disk('archivos')->path($namePhoto);
+            }else{
+                $imageFullPath = Storage::disk('archivos')->path($e->photo_src);
+            }
+            
+            $pdf->Image($imageFullPath,$x, $y + $hCode + 7, 20);
+        }
+
+        $pdf->Cell($wPhoto, $hPhoto, '', 1, 1, 'C');
+
+        $wName = 50;
+        $hName = 17;
+
+        $pdf->setXY($x + $wPhoto, $y + $hCode);
+        $pdf->Cell($wName, $hName , '', 1, 1, 'C');
+
+        $pdf->SetFont('helvetica', 'B', 9);
+        $pdf->setXY($x + $wPhoto + 1, $y + $hCode + 0.6);
+        $pdf->Cell($wName, 4, $e->first_surname . " " . $e->second_surname, 0, 1, 'L');
+        $pdf->setX($x + $wPhoto + 1);
+        $pdf->Cell($wName, 4, $e->name, 0, 1, 'L');
+
+        $pdf->SetFont('helvetica', '', 7);
+        $pdf->setX($x + $wPhoto + 1);
+        $pdf->MultiCell($wName - 2, 3, $e->area_name . ': ' . $e->headquarter_name . ' - ' . $e->career_name, 0, 'L');
+        
+        $pdf->SetFont('helvetica', 'B', 7);
+        $pdf->setXY($x + $wPhoto + $wName, $y + $hCode + $hName - 4);
+        $pdf->setFontSpacing(-0.09);
+        $pdf->Cell($width - $wPhoto - $wName, 4, 'HUELLA DACTILAR', 0, 1, 'C');
+
+        $pdf->setXY($x + $wPhoto, $y + $hCode + $hName);
+        $pdf->Cell($width - $wPhoto, $height - $hCode - $hName, '', 1, 1, 'C');
+
+        $pdf->setFontSpacing(0);
+        $pdf->SetFont('helvetica', 'B', 8);
+        $pdf->setXY($x + $wPhoto + 1, $y + $hCode + $height - $hCode - 4);
+        $pdf->Cell($width - $wPhoto, 4, 'FIRMA', 0, 1, 'L');
+    }
+
     public function classroomRegisters($exam_id)
     {
         $exam = Exam::with(['convocatory.process', 'exam_place'])->find($exam_id);
@@ -807,6 +1102,7 @@ class ReportClassroomLocationController extends Controller
                             'enrollment.convocatory_modality.modality',
                             'enrollment.convocatory_modality_vacancy.headquarter', 
                             'enrollment.convocatory_modality_vacancy.career.area',
+                            'enrollment.convocatory_modality_vacancy.convocatory_modality.convocatory.process', 
                             'classroom.floor.pavilion'
                         ])
                         ->whereRelation('classroom.floor.pavilion', 'exam_id', $exam->id)
@@ -815,6 +1111,7 @@ class ReportClassroomLocationController extends Controller
             $desks = Desk::with([
                             'cepreunu_enrollment.person',
                             'cepreunu_enrollment.convocatory_modality_vacancy.convocatory_modality.modality',
+                            'cepreunu_enrollment.convocatory_modality_vacancy.convocatory_modality.convocatory.process',
                             'cepreunu_enrollment.convocatory_modality_vacancy.headquarter',
                             'cepreunu_enrollment.convocatory_modality_vacancy.career.area',
                             'classroom.floor.pavilion'
@@ -824,7 +1121,7 @@ class ReportClassroomLocationController extends Controller
         }else if($exam->type === 'simulacrum'){
             $desks = Desk::with([
                             'simulacrum_enrollment.person',
-                            'simulacrum_enrollment.simulacrum_place.simulacrum',
+                            'simulacrum_enrollment.simulacrum_place.simulacrum.convocatory.process',
                             'simulacrum_enrollment.career.area',
                             'classroom.floor.pavilion'
                         ])

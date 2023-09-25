@@ -150,13 +150,13 @@
                             <div class="row">
                                 <div class="mb-3 col-md-12">
                                     <p>Las fotos deben estar con el número de documento de identidad del postulante.</p>
-                                    <div class="alert alert-dismissible" :class="{'alert-success': upload_observation == 0, 'alert-warning': upload_observation > 0}" role="alert" v-if="upload_observation != null && upload_success != null">
-                                        <button type="button" class="btn-close" @click.prevent="(() => {upload_success = null; upload_observation = null})"></button>
+                                    <div class="alert alert-dismissible" :class="{'alert-success': upload_observation_count == 0, 'alert-warning': upload_observation_count > 0}" role="alert" v-if="upload_observation != null && upload_success != null">
+                                        <button type="button" class="btn-close" @click.prevent="(() => {upload_success = null; upload_observation_count = null})"></button>
                                         <div class="alert-icon">
                                             <i class="far fa-fw fa-bell"></i>
                                         </div>
                                         <div class="alert-message">
-                                            {{ upload_success }} fotos fueron subidos correctamente y <a href="" title="Exportar a Excel" class="observation_photos"><strong>{{ upload_observation }} fotos tuvieron problemas</strong></a>
+                                            {{ upload_success }} fotos fueron subidos correctamente ys <span class="observation_photos" @click.prevent="downloadErrorsPhotosNotUploaded()"><strong>{{ upload_observation_count }} fotos tuvieron problemas</strong></span>
                                         </div>
                                     </div>
                                     <label for="file" class="form-label">Seleccionar imagenes</label>
@@ -245,6 +245,7 @@ export default {
         const uploadfiles = ref(null);
         const upload_success = ref(null);
         const upload_observation = ref(null);
+        const upload_observation_count = ref(null);
 
         let thisModal = null;
         let thisDetailModal = null;
@@ -295,6 +296,7 @@ export default {
         const closeModalUploadPhotos = () => {
             upload_success.value = null;
             upload_observation.value = null;
+            upload_observation_count.value = null;
             thisUploadPhotoModal.hide();
         }
 
@@ -303,6 +305,7 @@ export default {
 
             upload_success.value = null;
             upload_observation.value = null;
+            upload_observation_count.value = null;
 
             let formData = new FormData();
 
@@ -316,7 +319,9 @@ export default {
             axios.post("/opening/photos/"+props.convocatory.id+"/store", formData, {headers: {"Content-Type": "multipart/form-data"}})
             .then(function (response) {
                 upload_success.value = response.data.upload_count;
-                upload_observation.value = response.data.observation_count;
+                upload_observation_count.value = response.data.observation_count;
+                upload_observation.value = response.data.observation;
+                downloadErrorsPhotosNotUploaded();
                 loader.hide();
             })
             .catch(function (error) {
@@ -325,6 +330,24 @@ export default {
             });
 
         }
+
+        const downloadErrorsPhotosNotUploaded = () => {
+            const texto = upload_observation.value.map(item => `${item.file}: ${item.error}`).join('\n');
+            console.log(upload_observation.value);
+            const blob = new Blob([texto], { type: 'text/plain' });
+
+            // Crear un enlace de descarga
+            const url = window.URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'observaciones-subida-fotos.txt';
+
+            // Simular un clic en el enlace para iniciar la descarga
+            a.click();
+
+            // Liberar recursos después de la descarga
+            window.URL.revokeObjectURL(url);
+        };
 
         const showModal = (c, data = null, i = null, details = 0) => {
             clear();
@@ -562,7 +585,7 @@ export default {
             tableContainer,
             uploadfiles,
             upload_success,
-            upload_observation,
+            upload_observation_count,
             disable,
             dateFormat,
             getAccounts,
@@ -571,6 +594,7 @@ export default {
             notyfError,
             showModal,
             closeModalUploadPhotos,
+            downloadErrorsPhotosNotUploaded,
             clear,
             getData,
             store,
