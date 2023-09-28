@@ -139,6 +139,7 @@ export default createStore({
             }
             state.deposits = payload.deposits;
             state.data_stepone = payload.data;
+            state.convocatory_modality_id = payload.data.cm_id;
             if(payload.simulacrum) state.requirements = payload.data.sp_requirements;
 
             if(payload.person){
@@ -218,7 +219,7 @@ export default createStore({
             state.data_stepsix = state.modalities[payload].requirements;
             state.payment_types = state.modalities[payload].payment_types;
             state.places = state.modalities[payload].places;
-            state.convocatory_modality_id = state.modalities[payload].cm_id;
+            // state.convocatory_modality_id = state.modalities[payload].cm_id;
             state.min_graduation = state.modalities[payload].min_graduation;
             state.max_graduation = state.modalities[payload].max_graduation;
             state.university_origin = state.modalities[payload].university_origin;
@@ -297,13 +298,18 @@ export default createStore({
             };
             
             if(ruta[2] == 'private'){
-                rutas.cmp_id = ruta[5];
-                rutas.m_slug = ruta[6];
+                if(sessionStorage.getItem("cmp") && sessionStorage.getItem("modality")){
+                    rutas.cmp_id = sessionStorage.getItem("cmp");
+                    rutas.m_slug = sessionStorage.getItem("modality");
+                }else{
+                    rutas.cmp_id = ruta[5];
+                    rutas.m_slug = ruta[6];
+                }
             }
-
+            
             try {
                 commit('setLoading', true);
-                axios.post("/api/inscriptions/opening", rutas)
+                await axios.post("/api/inscriptions/opening", rutas)
                 .then((response) => {
                     commit('setOpening', response.data.date);
                     commit('setConvocatory', response.data.convocatory);

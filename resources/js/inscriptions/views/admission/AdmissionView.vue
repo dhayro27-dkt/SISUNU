@@ -129,7 +129,16 @@ export default {
 	  		}).then((result) => {
 	  		  	if (result.value){
                     store.dispatch("resetState");
-                    router.push({ name: 'admission-step-one', params: { mode: modeParam.value.mode, type: modeParam.value.type } });
+
+                    if(sessionStorage.getItem("mode") === 'private'){
+                        router.push({ name: 'step-one-private', params: { mode: modeParam.value.mode, 
+                                                                            type: modeParam.value.type,
+                                                                            cmp: sessionStorage.getItem("cmp"),
+                                                                            modality: sessionStorage.getItem("modality"),
+                                                                        } });
+                    }else{
+                        router.push({ name: 'admission-step-one', params: { mode: modeParam.value.mode, type: modeParam.value.type } });
+                    }
                 }
 			})
         };

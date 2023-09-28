@@ -364,7 +364,7 @@ export default {
             provinces.value = [];
             districts.value = [];
             if(i >= 0){
-                console.log("provinces: ", departments.value[i].code);
+                // console.log("provinces: ", departments.value[i].code);
                 school.value.department_code = departments.value[i].code;
                 provinces.value = departments.value[i];
             }

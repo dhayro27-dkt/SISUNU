@@ -9,7 +9,37 @@
     @vite(['resources/sass/main_assist.scss'])
 </head>
 <body>
+    {{-- <button id="active-fullscreen">Activar Pantalla Completa</button> --}}
     <div id="app"></div>
     @vite(['resources/js/assists/main_assist.js'])
+
+    <script>
+        const botonAlternar = document.getElementById('active-fullscreen');
+
+        botonAlternar.addEventListener('click', () => {
+            if (document.fullscreenElement || document.mozFullScreenElement || document.webkitFullscreenElement || document.msFullscreenElement) {
+                if (document.exitFullscreen) {
+                    document.exitFullscreen();
+                } else if (document.mozCancelFullScreen) {
+                    document.mozCancelFullScreen();
+                } else if (document.webkitExitFullscreen) {
+                    document.webkitExitFullscreen();
+                } else if (document.msExitFullscreen) {
+                    document.msExitFullscreen();
+                }
+            } else {
+                const elemento = document.documentElement;
+                if (elemento.requestFullscreen) {
+                    elemento.requestFullscreen();
+                } else if (elemento.mozRequestFullScreen) {
+                    elemento.mozRequestFullScreen();
+                } else if (elemento.webkitRequestFullscreen) {
+                    elemento.webkitRequestFullscreen();
+                } else if (elemento.msRequestFullscreen) {
+                    elemento.msRequestFullscreen();
+                }
+            }
+        });
+    </script>
 </body>
 </html>

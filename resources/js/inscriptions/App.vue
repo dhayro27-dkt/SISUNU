@@ -60,7 +60,7 @@
                         <h1 class="text-intense-green"><strong>UNIVERSIDAD NACIONAL DE UCAYALI</strong></h1>
                         <h3 class="text-intense-green"><strong>INSCRIPCIÓN {{ ruta_text }} DE POSTULANTES</strong></h3>
                         <div v-if="opening.finally">
-                            <div class="enrollment_finally">
+                            <div class="enrollment_finally" style="color: #117A65;">
                                 <h4><strong>LAS INSCRIPCIONES YA SE CERRARON</strong></h4>
                             </div>
                         </div>
@@ -127,12 +127,12 @@
 
             const ruta_text = ref(null);
 
-            onMounted (() => {
+            onMounted (async () => {
                 let ruta = window.location.pathname;
                 ruta = ruta.split('/');
                 ruta_text.value = ruta[2] == 'presentially' ? 'PRESENCIAL' : (ruta[2] == 'virtual' ? 'VIRTUAL' : '');
 
-                store.dispatch('getOpeningConvocatory');
+                await store.dispatch('getOpeningConvocatory');
             });
 
             const getDayNames = (days) => {

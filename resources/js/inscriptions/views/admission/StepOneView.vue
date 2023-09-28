@@ -33,7 +33,7 @@
                         </div>
                         <div class="mb-3 col-md-12">
                             <label for="place_id" class="form-label">Lugar de examen</label>
-                            <Field as="select" class="form-select" :class="{ 'is-invalid': errors.cmp_id }" name="cmp_id" id="cmp_id" v-model="data.cmp_id" :disabled="btnLoading">
+                            <Field as="select" class="form-select" :class="{ 'is-invalid': errors.cmp_id }" name="cmp_id" id="cmp_id" v-model="data.cmp_id" :disabled="btnLoading" @change="getConvocatoryModalityId()">
                                 <option v-for="(p, i) in places" :value="p.cmp_id" :key="i">{{ p.name }}</option>
                             </Field>
                             <span class="invalid-feedback">{{ errors.cmp_id }}</span>
@@ -160,15 +160,20 @@ export default {
             store.dispatch("getPaymentTypes", {});
             store.dispatch("getPlaces", {});
 
+            sessionStorage.removeItem("cmp");
+            sessionStorage.removeItem("modality");
+
             if(route.params.mode == 'private'){
                 const keys = Object.keys(modalities.value);
                 let i = keys[0];
-                console.log(keys);
 
                 getPaymentTypePlaces(i);
                 data.value.cmp_id = route.params.cmp;
                 data.value.cm_id = modalities.value[i].cm_id;
                 data.value.modality_id = i;
+
+                sessionStorage.setItem("cmp", route.params.cmp);
+                sessionStorage.setItem("modality", route.params.modality);
             }
         };
 
@@ -178,6 +183,12 @@ export default {
 
             await store.dispatch("getPaymentTypesPlaces", modality_id);
         };
+
+        const getConvocatoryModalityId = () => {
+            let cmp_id = data.value.cmp_id;
+            let p = places.value.find(item => item.cmp_id === cmp_id);
+            data.value.cm_id = p.cm_id;
+        }
 
         const getDataDocumentType = () => {
             data.value.document_type_id = document_types.value[dt_index.value].id;
@@ -228,6 +239,7 @@ export default {
             messageModal,
             message_header,
             message_body,
+            getConvocatoryModalityId,
             getDocumentTypes,
             getPaymentTypePlaces,
             getDataDocumentType,

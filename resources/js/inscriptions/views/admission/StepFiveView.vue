@@ -127,7 +127,7 @@ export default {
                     }
                 });
 
-                console.log(questions.value);
+                // console.log(questions.value);
             }
         }
     

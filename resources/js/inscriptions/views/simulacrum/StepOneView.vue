@@ -155,7 +155,7 @@ export default {
         };
 
         const onSubmit = () => {
-            console.log("ingreso...");
+            // console.log("ingreso...");
             btnLoading.value = true;
             axios.post("/api/inscriptions/verify/payment-simulacrum", data.value)
                 .then((response) => {

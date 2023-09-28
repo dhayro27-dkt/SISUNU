@@ -32,7 +32,7 @@ class ConvocatoryRequest extends FormRequest
             'name_resolution_prospect' => ($this->method() === 'PUT' ? ($this->change_file_prospect == 'true' ? 'required' : '') : 'required'),
             'file_vacant' =>  ($this->method() === 'PUT' ? ($this->change_file_vacant == 'true' ? 'required|mimes:pdf|max:2000' : '') : 'required|mimes:pdf|max:2000'),
             'file_cronogram' =>  ($this->method() === 'PUT' ? ($this->change_file_cronogram == 'true' ? 'required|mimes:pdf|max:2000' : '') : 'required|mimes:pdf|max:2000'),
-            'file_prospect' =>  ($this->method() === 'PUT' ? ($this->change_file_prospect == 'true' ? 'required|mimes:pdf|max:2000' : '') : 'required|mimes:pdf|max:2000'),
+            'file_prospect' =>  ($this->method() === 'PUT' ? ($this->change_file_prospect == 'true' ? 'required|mimes:pdf|max:25000' : '') : 'required|mimes:pdf|max:2000'),
             'process_id' => 'required',
         ];
     }

@@ -4,7 +4,7 @@ namespace App\Http\Controllers\Reports;
 
 use App\Http\Controllers\Controller;
 use App\Http\Controllers\Reports\Layouts\Assistance;
-use App\Http\Controllers\Reports\Layouts\Assistance2;
+use App\Http\Controllers\Reports\Layouts\AssistanceAfter;
 use App\Http\Controllers\Reports\Layouts\AssistanceCalidad;
 use App\Http\Controllers\Reports\Layouts\ClassroomDistribution;
 use App\Http\Controllers\Reports\Layouts\ClassroomRegisters;
@@ -298,7 +298,7 @@ class ReportClassroomLocationController extends Controller
         return $pdf->Output('Control de asistencia.pdf', 'I');
     }
 
-    public function assistance($exam_id)
+    public function assistanceAfter($exam_id)
     {
         $exam = Exam::with(['convocatory.process', 'exam_place', 'modality_variable_exams.convocatory_modality_place.convocatory_modality.modality'])->find($exam_id);
         $convocatory_name = $exam->convocatory->process->name . " - " . $exam->convocatory->name;
@@ -431,7 +431,7 @@ class ReportClassroomLocationController extends Controller
         }
 
 
-        $pdf = new Assistance($convocatory_name, $exam_place_name, $exam->exam_date, $exam->type, 'L');
+        $pdf = new AssistanceAfter($convocatory_name, $exam_place_name, $exam->exam_date, $exam->type, 'L');
 
         $pdf->setTitle("Control de Asistencia");
 
@@ -513,7 +513,7 @@ class ReportClassroomLocationController extends Controller
         return $pdf->Output('Control de asistencia.pdf', 'I');
     }
 
-    public function assistance2($exam_id)
+    public function assistance($exam_id)
     {
         $exam = Exam::with(['convocatory.process', 'exam_place', 'modality_variable_exams.convocatory_modality_place.convocatory_modality.modality'])->find($exam_id);
         $convocatory_name = $exam->convocatory->process->name . " - " . $exam->convocatory->name;
@@ -651,7 +651,7 @@ class ReportClassroomLocationController extends Controller
         }
 
 
-        $pdf = new Assistance2($convocatory_name, $exam_place_name, $exam->exam_date, $exam->type);
+        $pdf = new Assistance($convocatory_name, $exam_place_name, $exam->exam_date, $exam->type);
 
         $pdf->setTitle("Control de Asistencia");
 

@@ -50,6 +50,28 @@
                     </div>
                 </div>
                 
+                <div class="col-md-12 mb-3">
+                    <div class="card">
+                      <div class="card-body">
+                        <div class="row text-center">
+                          <label for="" class="col-md-12">
+                            <strong>HORA: 08:25:00</strong>
+                          </label>
+                        </div>
+                        <div class="text-center">
+                          <img src="/74500487.JPG" class="img-thumbnail" style="width: 200px;"/>
+                        </div>
+                        <div class="row text-center">
+                          <label for="" class="col-md-12">
+                            <strong>JOSE LUIS POLO QUISPE</strong>
+                          </label>
+                          <label for="" style="font-size: 14px;" class="col-md-12">
+                            <strong>DNI N° 74500488</strong>
+                          </label>
+                        </div>
+                      </div>
+                    </div>
+                </div>
               </div>
             </div>
           </div>
