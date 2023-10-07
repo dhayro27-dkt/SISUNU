@@ -24,6 +24,7 @@ class Exam extends Model implements Auditable
         'incorrect_score',
         'blank_score',
         'total_questions',
+        'academic_aptitude',
         'type',
         'state',
     ];

@@ -10,7 +10,7 @@ class Score extends Model
 {
     use HasFactory;
 
-    protected $fillable = ['correct_score_total', 'incorrect_score_total', 'blank_score_total', 'score_value', 'evaluation_variable_id', 'cepreunu_enrollment_id', 'enrollment_id', 'exam_id'];
+    protected $fillable = ['correct_score_total', 'incorrect_score_total', 'blank_score_total', 'academic_aptitude_value', 'score_value', 'evaluation_variable_id', 'cepreunu_enrollment_id', 'enrollment_id', 'exam_id'];
 
     protected function correctScoreTotal(): Attribute
     {
@@ -23,6 +23,11 @@ class Score extends Model
     }
 
     protected function blankScoreTotal(): Attribute
+    {
+        return Attribute::make(get: fn ($value) => decrypt($value));
+    }
+
+    protected function academicAptitudeValue(): Attribute
     {
         return Attribute::make(get: fn ($value) => decrypt($value));
     }

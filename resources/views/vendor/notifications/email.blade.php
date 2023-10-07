@@ -4,9 +4,9 @@
 # {{ $greeting }}
 @else
 @if ($level === 'error')
-# {{ __('woops') }}
+# @lang('Whoops!')
 @else
-# {{ __('hello') }}
+# @lang('Hello!')
 @endif
 @endif
 
@@ -39,7 +39,7 @@
 @if (! empty($salutation))
 {{ $salutation }}
 @else
-{{ __('regards') }},<br>
+@lang('Regards'),<br>
 {{ config('app.name') }}
 @endif
 

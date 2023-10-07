@@ -53,7 +53,7 @@
                                         </td>
                                     </tr>
                                     <tr v-if="enrollments.length == 0">
-                                        <td colspan="2">No hay registros</td>
+                                        <td colspan="3">No hay registros</td>
                                     </tr>
                                 </tbody>
                             </table>
@@ -167,7 +167,7 @@ export default {
             const loader = loading(false, tableContainer.value);
             axios.get('/enrollments/forms/get-missing-file')
                 .then((response) => {
-                    enrollments.value = response.data.enrollments.data;
+                    enrollments.value = response.data.enrollments;
                     total_enrollments.value = response.data.total;
                     loader.hide();
                 }).catch((error) => {

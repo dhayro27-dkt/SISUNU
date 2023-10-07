@@ -133,6 +133,7 @@ class ExamController extends Controller
             'incorrect_score' => $request->incorrect_score,
             'blank_score' => $request->blank_score,
             'total_questions' => $request->total_questions,
+            'academic_aptitude' => $request->academic_aptitude,
             'type' => $request->type,
         ]);
 
@@ -342,6 +343,7 @@ class ExamController extends Controller
 
             $key_sheet = $key_sheets[$e->area_id];
             $score_value = 0;
+            $academic_aptitude = 0;
 
             for($i = 0; $i < $exam->total_questions; $i++) {
                 
@@ -357,16 +359,22 @@ class ExamController extends Controller
 
                 //$j++;
 
+                if($i == ($exam->academic_aptitude - 1)){
+                    $academic_aptitude = $correct_score_total*$exam->correct_score + $incorrect_score_total*$exam->incorrect_score + $blank_score_total*$exam->blank_score;
+                }
+
             }
             
             $score_value = $correct_score_total*$exam->correct_score + $incorrect_score_total*$exam->incorrect_score + $blank_score_total*$exam->blank_score;
             $score_value = floatval(number_format($score_value, 4));
+            $academic_aptitude = floatval(number_format($academic_aptitude, 4));
 
             if($exam->type === 'admission'){
                 $scores[] = [
                     'correct_score_total' => $this->encryptScore($correct_score_total),
                     'incorrect_score_total' => $this->encryptScore($incorrect_score_total),
                     'blank_score_total' => $this->encryptScore($blank_score_total),
+                    'academic_aptitude_value' => $this->encryptScore($academic_aptitude),
                     'score_value' => $this->encryptScore($score_value),
                     'enrollment_id' => $e->enrollment_id,
                     'evaluation_variable_id' => $e->evaluation_variable_id,
@@ -379,6 +387,7 @@ class ExamController extends Controller
                     'correct_score_total' => $this->encryptScore($correct_score_total),
                     'incorrect_score_total' => $this->encryptScore($incorrect_score_total),
                     'blank_score_total' => $this->encryptScore($blank_score_total),
+                    'academic_aptitude_value' => $this->encryptScore($academic_aptitude),
                     'score_value' => $this->encryptScore($score_value),
                     'cepreunu_enrollment_id' => $e->enrollment_id,
                     'evaluation_variable_id' => $e->evaluation_variable_id,
@@ -391,6 +400,7 @@ class ExamController extends Controller
                     'correct_score_total' => $this->encryptScore($correct_score_total),
                     'incorrect_score_total' => $this->encryptScore($incorrect_score_total),
                     'blank_score_total' => $this->encryptScore($blank_score_total),
+                    'academic_aptitude_value' => $this->encryptScore($academic_aptitude),
                     'score_value' => $this->encryptScore($score_value),
                     'simulacrum_enrollment_id' => $e->enrollment_id,
                     'evaluation_variable_id' => $e->evaluation_variable_id,

@@ -1,6 +1,13 @@
-@extends('layouts.app')
+@extends('layouts.authenticate')
 
 @section('content')
+<div class="text-center mt-4 mb-4">
+    <h1 class="h2">UNIVERSIDAD NACIONAL DE UCAYALI</h1>
+    <h3>
+        DIRECCIÓN DE ADMISIÓN
+    </h3>
+</div>
+
 <div class="card">
     <div class="card-body">
         <div class="m-sm-4">
@@ -26,18 +33,18 @@
                             <strong>{{ $message }}</strong>
                         </span>
                     @enderror
-                    {{-- <small>
-                        <a href="pages-reset-password.html">Olvidaste tu contraseña?</a>
-                    </small> --}}
+                    <div class="mt-2 mb-3">
+                        <a href="{{ route('password.request') }}">Olvidaste tu contraseña?</a>
+                    </div>
                 </div>
-                <div>
-                    <label class="form-check">
+                {{-- <div>
+                    <label class="form-check mt-0">
                         <input class="form-check-input" type="checkbox" value="true" name="remember" {{ old('remember') ? 'checked' : '' }}>
                         <span class="form-check-label">
                             Recordarme
                         </span>
                     </label>
-                </div>
+                </div> --}}
                 <div class="text-center mt-3">
                     <button type="submit" class="btn btn-lg btn-primary">Iniciar sesión</button>
                     <!-- <button type="submit" class="btn btn-lg btn-primary">Sign in</button> -->

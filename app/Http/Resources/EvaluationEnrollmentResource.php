@@ -51,6 +51,7 @@ class EvaluationEnrollmentResource extends JsonResource
             'correct_score' => $this->correct_score_total,
             'incorrect_score' => $this->incorrect_score_total,
             'blank_score' => $this->blank_score_total,
+            'academic_aptitude_value' => $this->academic_aptitude_value,
             'score_value' => $this->score_value,
         ];
     }

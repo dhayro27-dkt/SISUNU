@@ -260,12 +260,18 @@
                                         {{ errors.blank_score[0] }}
                                     </div>
                                 </div>
-
-                                <div class="mb-3 col-md-12">
+                                <div class="mb-3 col-md-6">
                                     <label for="total_questions" class="form-label">Total de preguntas del examen</label>
                                     <input type="text" v-model="exam.total_questions" class="form-control" id="total_questions" :class="{ 'is-invalid': errors.total_questions }"/>
                                     <div class="invalid-feedback" v-if="errors.total_questions">
                                         {{ errors.total_questions[0] }}
+                                    </div>
+                                </div>
+                                <div class="mb-3 col-md-6">
+                                    <label for="academic_aptitude" class="form-label">Total de preguntas de aptitud académica</label>
+                                    <input type="text" v-model="exam.academic_aptitude" class="form-control" id="academic_aptitude" :class="{ 'is-invalid': errors.academic_aptitude }"/>
+                                    <div class="invalid-feedback" v-if="errors.academic_aptitude">
+                                        {{ errors.academic_aptitude[0] }}
                                     </div>
                                 </div>
                             </div>
@@ -310,6 +316,7 @@ export default {
             blank_score: null,
             total_questions: null,
             type: null,
+            academic_aptitude: null,
             cm_places: [],
             indice: null,
             state: 1,
@@ -400,6 +407,7 @@ export default {
                 exam.value.incorrect_score = data.incorrect_score;
                 exam.value.blank_score = data.blank_score;
                 exam.value.total_questions = data.total_questions;
+                exam.value.academic_aptitude = data.academic_aptitude;
                 exam.value.state = data.state;
                 exam.value.indice = i;
             }
@@ -418,6 +426,7 @@ export default {
             exam.value.incorrect_score = null;
             exam.value.blank_score = null;
             exam.value.total_questions = null;
+            exam.value.academic_aptitude = null;
             exam.value.cm_places = [];
             exam.value.state = 1;
             exam.value.indice = null;

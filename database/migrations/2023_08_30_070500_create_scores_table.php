@@ -16,6 +16,7 @@ return new class extends Migration
             $table->text('correct_score_total')->nullable();
             $table->text('incorrect_score_total')->nullable();
             $table->text('blank_score_total')->nullable();
+            $table->text('academic_aptitude_value');
             $table->text('score_value');
             $table->foreignId('evaluation_variable_id')->constrained();
             $table->foreignId('enrollment_id')->nullable()->constrained();

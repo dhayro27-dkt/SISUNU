@@ -3,14 +3,14 @@
       <div class="row">
         <div class="col-md-12">
           <div class="text-center mb-4">
-            <strong style="font-size: 20px; color: #0B5345;">CONTROL DE ASISTENCIA</strong>
+            <strong style="font-size: 20px; color: #0B5345;">CONTROL DE ASISTENCIA DEL POSTULANTE</strong>
           </div>
         </div>
 
         <div class="col-md-12">
           <div class="row">
             <div class="mb-3 col-md-9">
-              <div class="card">
+              <div class="card mb-3">
                 <div class="card-body">
                   <div class="row">
                     <Form @submit="onSubmit" :validation-schema="schema" v-slot="{ errors }">
@@ -22,6 +22,62 @@
                       </Form>
                     </div>
                   </div>
+              </div>
+              <div class="card">
+                <div class="card-body">
+                  <div class="row">
+                    <div class="col-md-6">
+                      <div class="text-center">
+                        <img src="/74500487.JPG" class="img-thumbnail" style="width: 100%;"/>
+                      </div>
+                    </div>
+                    <div class="col-md-6">
+                      <div class="row">
+                        <div class="col-md-12">
+                          <div class="mb-4 titleDataPostulant text-center" style="font-size: 18px; border: 0; background-color: #fff;">
+                            <strong>DATOS DEL POSTULANTE</strong>
+                          </div>
+                        </div>
+                        <div class="col-md-12">
+                          <div class="dataFramePostulant">
+                            <div class="titleDataPostulant">APELLIDOS Y NOMBRES </div>
+                            <div class="dataPostulant p-2"> POLO QUISPE, JOSE LUIS </div>
+                          </div>
+                        </div>
+                        <div class="col-md-12">
+                          <div class="dataFramePostulant">
+                            <div class="titleDataPostulant">CARRERA PROFESIONAL </div>
+                            <div class="dataPostulant p-2"> SEDE CORONEL PORTILLO - CALLERIA - EDUC. SEC: MATEMÁTICA, FÍSICA E INFORMÁTICA </div>
+                          </div>
+                        </div>
+                        <div class="col-md-6">
+                          <div class="dataFramePostulant text-center">
+                            <div class="titleDataPostulant">PABELLÓN </div>
+                            <div class="dataPostulant dataAssistant"> I </div>
+                          </div>
+                        </div>
+                        <div class="col-md-6">
+                          <div class="dataFramePostulant text-center">
+                            <div class="titleDataPostulant">PISO </div>
+                            <div class="dataPostulant dataAssistant"> 1 </div>
+                          </div>
+                        </div>
+                        <div class="col-md-6">
+                          <div class="dataFramePostulant text-center">
+                            <div class="titleDataPostulant">AULA </div>
+                            <div class="dataPostulant dataAssistant"> 56 </div>
+                          </div>
+                        </div>
+                        <div class="col-md-6">
+                          <div class="dataFramePostulant text-center">
+                            <div class="titleDataPostulant">CARPETA </div>
+                            <div class="dataPostulant dataAssistant"> 30 </div>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
               </div>
             </div>
 
@@ -36,7 +92,7 @@
                           </label>
                         </div>
                         <div class="text-center">
-                          <img src="/74500487.JPG" class="img-thumbnail" style="width: 200px;"/>
+                          <img src="/74500487.JPG" class="img-thumbnail" style="width: 170px;"/>
                         </div>
                         <div class="row text-center">
                           <label for="" class="col-md-12">
@@ -178,6 +234,30 @@ export default {
 </style>
 
 <style scoped>
+  .dataFramePostulant{
+    margin-bottom: 25px;
+    border: 2px solid #A2D9CE;
+  }
+  .titleDataPostulant{
+    font-weight: bold;
+    font-size: 18px;
+    background-color: #D0ECE7;
+    color: #0B5345;
+    padding-left: 5px;
+    border-bottom: 2px solid #A2D9CE;
+  }
+
+  .dataPostulant{
+    font-size: 17px;
+    padding-left: 5px;
+    color: #0B5345;
+  }
+
+  .dataAssistant{
+    padding: 10px 0px;
+    font-size: 20px;
+    font-weight: bold;
+  }
 
   label{
     color: #044839;

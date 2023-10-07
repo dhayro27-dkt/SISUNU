@@ -1,5 +1,12 @@
 {
-    "hello": "Hola!",
-    "regards": "Saludos",
-    "woops": "Ups!"
+    "passwords.password": "Las contraseñas deben coincidir y contener al menos 6 caracteres",
+    "passwords.reset": "¡Tu contraseña ha sido restablecida!",
+    "passwords.sent": "¡Te hemos enviado por correo el enlace para restablecer tu contraseña!",
+    "passwords.throttled": "Espere antes de volver a intentarlo.",
+    "passwords.token": "El token de recuperación de contraseña es inválido.",
+    "passwords.user": "No podemos encontrar ningún usuario con ese correo electrónico.",
+    "pagination.previous": "&laquo; Anterior",
+    "pagination.next": "Siguiente &raquo;",
+    "failed": "Estas credenciales no coinciden con nuestros registros o no te encuentras activo.",
+    "throttle": "Demasiados intentos de acceso. Por favor intente nuevamente en :seconds segundos."
 }

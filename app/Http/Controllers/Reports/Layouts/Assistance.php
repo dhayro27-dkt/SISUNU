@@ -81,6 +81,9 @@ class Assistance extends TCPDF
         $this->SetFont('helvetica', 'B', 16);
         $this->Cell(0, 5, 'LISTA DE ASISTENCIA DE POSTULANTES', $line, 1, 'C');
 
+        $this->SetFont('helvetica', '', 10);
+        $this->Cell(0, 5, 'Pucallpa, ' . $date_now, $line, 1, 'R');
+
         $this->ln(2);
         $this->SetFont('helvetica', '', 12);
         $this->Cell(63, 5, 'N° PABELLÓN', $line, 0, 'C');
@@ -99,7 +102,7 @@ class Assistance extends TCPDF
     // Pie de página personalizado
     public function Footer() {
         $x = 10;
-        $y = -43;
+        $y = -40;
         $this->setXY($x, $y);
         $this->Cell(0, 21, '', 1, 0, 'C');
 
@@ -114,16 +117,16 @@ class Assistance extends TCPDF
         $this->Line(12, $this->GetY() + 15, $this->getPageWidth() - 15, $this->GetY() + 15);
 
         // Agregar una línea debajo del contenido del pie de página
-        $this->SetY(-19); // Posiciona el cursor a 25 unidades desde el borde inferior
+        $this->SetY(-16); // Posiciona el cursor a 25 unidades desde el borde inferior
         $this->Line(10, $this->GetY(), $this->getPageWidth() - 10, $this->GetY());
 
         // Agregar la paginación alineada a la derecha
         $this->SetFont('helvetica', '', 10);
 
-        $this->SetY(-15);
+        $this->SetY(-14);
         $this->Cell(0, 3, 'Página ' . $this->getPageNumGroupAlias() . ' de ' . $this->getPageGroupAlias(), 0, 0, 'C');
 
-        $this->SetY(-18);
+        $this->SetY(-15);
         $this->SetFont('helvetica', '', 6);
         foreach($this->footerHeadquarters as $h){
             $this->Cell(0, 3, $h->abreviature . " => " . $h->name, 0, 1);

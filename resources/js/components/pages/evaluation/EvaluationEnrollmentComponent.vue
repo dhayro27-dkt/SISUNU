@@ -28,18 +28,20 @@
                         <div class="table-responsive" ref="tableContainer">
                             <table class="table table-hover table-bordered">
                                 <thead>
-                                    <tr class="text-center" style="vertical-align: middle;">
+                                    <tr class="text-center">
                                         <th rowspan="2">Foto</th>
                                         <th rowspan="2">Código de examen</th>
                                         <th rowspan="2">Nombre Completo</th>
                                         <th rowspan="2">Carrera profesional</th>
                                         <th colspan="3">Total de preguntas</th>
-                                        <th rowspan="2">Puntaje Obtenido</th>
+                                        <th colspan="2">Puntajes</th>
                                     </tr>
-                                    <tr>
+                                    <tr class="text-center" style="vertical-align: middle;">
                                         <th>Correcto</th>
                                         <th>Incorrecto</th>
                                         <th>Blanco</th>
+                                        <th>Aptitud Académica</th>
+                                        <th>Total</th>
                                     </tr>
                                 </thead>
                                 <tbody class="text-center">
@@ -56,6 +58,7 @@
                                         <td> {{ enrollment.correct_score }} </td>
                                         <td> {{ enrollment.incorrect_score }} </td>
                                         <td> {{ enrollment.blank_score }} </td>
+                                        <td> {{ enrollment.academic_aptitude_value }} </td>
                                         <td> {{ enrollment.score_value }} </td>
                                     </tr>
                                     <tr v-if="enrollments.length == 0">

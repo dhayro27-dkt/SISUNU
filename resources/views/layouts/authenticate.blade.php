@@ -17,7 +17,7 @@
     <link rel="shortcut icon" href="/img/logo-unu.png" />
 
     <!-- Scripts -->
-    @vite(['resources/sass/app.scss', 'resources/js/app.js'])
+    @vite(['resources/sass/app.scss'])
 </head>
 <body>
     <div id="app">
@@ -26,14 +26,7 @@
                 <div class="row vh-100">
                     <div class="col-sm-10 col-md-8 col-lg-5 mx-auto d-table h-100">
                         <div class="d-table-cell align-middle">
-    
-                            <div class="text-center mt-4 mb-4">
-                                <h1 class="h2">UNIVERSIDAD NACIONAL DE UCAYALI</h1>
-                                <h3>
-                                    DIRECCIÓN DE ADMISIÓN
-                                </h3>
-                            </div>
-    
+                            
                             @yield('content')
     
                         </div>

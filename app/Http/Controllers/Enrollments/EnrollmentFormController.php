@@ -3,10 +3,13 @@
 namespace App\Http\Controllers\Enrollments;
 
 use App\Http\Controllers\Controller;
+use App\Models\Convocatory;
 use App\Models\Enrollment;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Elibyy\TCPDF\Facades\TCPDF;
+use Illuminate\Pagination\Paginator;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Storage;
@@ -25,43 +28,52 @@ class EnrollmentFormController extends Controller
       
       $user = Auth::user();
 
+      $date = Carbon::now()->format('Y-m-d');
+      $convocatory = Convocatory::where('start_date', '<=', $date)->where('end_date', '>=', $date)->orderBy('id', 'DESC')->first();
+      
+      $enrollments = [];
       $total_enrollments = 0;
 
-      if($user->hasAnyRole(['admin', 'superadmin'])){
-        $enrollments = Enrollment::with(['deposits', 'deposits.user'])
-                                    ->select('id', 'code')
-                                    ->where(function ($query) {
-                                        $query->where('file', '')
-                                              ->orWhereNull('file');
-                                    })
-                                    ->paginate();
+      if($convocatory){
+        if($user->hasAnyRole(['admin', 'superadmin'])){
+          $enrollments = Enrollment::with(['deposits', 'deposits.user'])
+                                      ->select('id', 'code', 'convocatory_modality_id')
+                                      ->whereRelation('convocatory_modality', 'convocatory_id', $convocatory->id)
+                                      ->where(function ($query) {
+                                          $query->where('file', '')
+                                                ->orWhereNull('file');
+                                      })
+                                      ->limit(20);
 
-        $total_enrollments = Enrollment::where(function ($query) {
-                                        $query->where('file', '')
-                                              ->orWhereNull('file');
-                                    })
-                                    ->count();
-                                    
-        return response()->json(['enrollments' => $enrollments, 'total' => $total_enrollments], 200);
-      }else{
-        $enrollments = Enrollment::with(['deposits', 'deposits.user'])
-                                    ->select('id', 'code')
-                                    ->whereRelation('deposits', 'user_id', auth()->id())
-                                    ->where(function ($query) {
-                                        $query->where('file', '')
-                                              ->orWhereNull('file');
-                                    })
-                                    ->paginate();
+          $total_enrollments = Enrollment::where(function ($query) {
+                                          $query->where('file', '')
+                                                ->orWhereNull('file');
+                                      })
+                                      ->whereRelation('convocatory_modality', 'convocatory_id', $convocatory->id)
+                                      ->count();
 
-        $total_enrollments = Enrollment::whereRelation('deposits', 'user_id', auth()->id())
-                                    ->where(function ($query) {
-                                        $query->where('file', '')
-                                              ->orWhereNull('file');
-                                    })
-                                    ->count();
+        }else{
+          $enrollments = Enrollment::with(['deposits', 'deposits.user'])
+                                      ->select('id', 'code', 'convocatory_modality_id')
+                                      ->whereRelation('deposits', 'user_id', auth()->id())
+                                      ->whereRelation('convocatory_modality', 'convocatory_id', $convocatory->id)
+                                      ->where(function ($query) {
+                                          $query->where('file', '')
+                                                ->orWhereNull('file');
+                                      })
+                                      ->limit(20);
 
-        return response()->json(['enrollments' => $enrollments, 'total' => $total_enrollments], 200);
+          $total_enrollments = Enrollment::whereRelation('deposits', 'user_id', auth()->id())
+                                      ->whereRelation('convocatory_modality', 'convocatory_id', $convocatory->id)
+                                      ->where(function ($query) {
+                                          $query->where('file', '')
+                                                ->orWhereNull('file');
+                                      })
+                                      ->count();
+        }
       }
+
+      return response()->json(['enrollments' => $enrollments, 'total' => $total_enrollments], 200);
     }
 
     public function upload(Request $request)

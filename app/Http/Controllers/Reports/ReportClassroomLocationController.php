@@ -681,7 +681,7 @@ class ReportClassroomLocationController extends Controller
         $classroom_number = 0;
 
         $x = 10;
-        $y = 50;
+        $y = 54;
         $j = 1;
         
         foreach ($enrollments as $w => $e) {
