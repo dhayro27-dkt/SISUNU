@@ -27,7 +27,7 @@
                     <div class="col-md-12 order-2 order-sm-1" id="tableId">
                         <div class="table-responsive" ref="tableContainer">
                             <table class="table table-hover table-bordered">
-                                <thead>
+                                <thead style="vertical-align: middle;">
                                     <tr class="text-center">
                                         <th rowspan="2">Foto</th>
                                         <th rowspan="2">Código de examen</th>

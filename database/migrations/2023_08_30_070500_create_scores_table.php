@@ -13,9 +13,9 @@ return new class extends Migration
     {
         Schema::create('scores', function (Blueprint $table) {
             $table->id();
-            $table->text('correct_score_total')->nullable();
-            $table->text('incorrect_score_total')->nullable();
-            $table->text('blank_score_total')->nullable();
+            $table->text('correct_score_total');
+            $table->text('incorrect_score_total');
+            $table->text('blank_score_total');
             $table->text('academic_aptitude_value');
             $table->text('score_value');
             $table->foreignId('evaluation_variable_id')->constrained();

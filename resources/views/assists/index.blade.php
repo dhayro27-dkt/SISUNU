@@ -13,7 +13,7 @@
     <div id="app"></div>
     @vite(['resources/js/assists/main_assist.js'])
 
-    <script>
+    {{-- <script>
         const botonAlternar = document.getElementById('active-fullscreen');
 
         botonAlternar.addEventListener('click', () => {
@@ -40,6 +40,6 @@
                 }
             }
         });
-    </script>
+    </script> --}}
 </body>
 </html>

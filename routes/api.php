@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Enrollments\EnrollmentFormController;
+use App\Http\Controllers\Evaluation\AssistControlController;
 use App\Http\Controllers\Inscription\Api\InscriptionController;
 use App\Http\Controllers\Inscription\Api\InscriptionSimulacrumController;
 use App\Http\Controllers\Opening\ConvocatoryController;
@@ -67,6 +68,10 @@ Route::get('/modality/vacancies/{cm_id}/getalldata', [ConvocatoryModalityVacancy
 
 Route::get('/questions/all-data-for-production', [QuestionController::class, 'getAllDataforProduction']);
 Route::get('/questions/{mode}/{inscription_type}/all-data-question-with-alternatives', [QuestionController::class, 'getAllQuestionWithAlternatives']);
+
+//ASISTENCIA
+Route::post('/assists/getData', [AssistControlController::class, 'getData']);
+Route::post('/assists/store', [AssistControlController::class, 'store']);
 
 // CONSULTAS
 Route::post('/consulta/verify/enrollments', [EnrollmentQueryController::class, 'verifyEnrollments']);

@@ -1,5 +1,5 @@
 <template>
-    <div class="row p-4">
+    <div class="row pt-4">
       <div class="row">
         <div class="col-md-12">
           <div class="text-center mb-4">
@@ -9,26 +9,27 @@
 
         <div class="col-md-12">
           <div class="row">
-            <div class="mb-3 col-md-9">
+            <div class="mb-3 col-md-12 col-lg-9">
               <div class="card mb-3">
                 <div class="card-body">
                   <div class="row">
-                    <Form @submit="onSubmit" :validation-schema="schema" v-slot="{ errors }">
-                        <label for="document_number" class="form-label">Código de examen</label>
-                        <div class="input-group">
-                          <Field type="text" class="form-control" placeholder="Ingresa el código del examen del postulante" name="document_number" id="document_number" v-model="query.document_number" />
-                          <button class="btn btn-secondary" type="button">Registrar</button>
-                        </div>
-                      </Form>
+                    <form @submit.prevent="onSubmit">
+                      <label for="code" class="form-label">Código de examen</label>
+                      <div class="input-group">
+                        <input type="text" class="form-control" placeholder="Ingresa el código del examen del postulante" name="code" id="code" v-model="code"/>
+                        <button class="btn btn-secondary" type="submit">Registrar</button>
+                      </div>
+                    </form>
                     </div>
                   </div>
               </div>
-              <div class="card">
+
+              <div class="card" v-if="enrollment.id">
                 <div class="card-body">
                   <div class="row">
                     <div class="col-md-6">
                       <div class="text-center">
-                        <img src="/74500487.JPG" class="img-thumbnail" style="width: 100%;"/>
+                        <img class="img-thumbnail" style="width: 100%;" :src="enrollment.photo_src" alt="Foto del postulante">
                       </div>
                     </div>
                     <div class="col-md-6">
@@ -40,38 +41,38 @@
                         </div>
                         <div class="col-md-12">
                           <div class="dataFramePostulant">
-                            <div class="titleDataPostulant">APELLIDOS Y NOMBRES </div>
-                            <div class="dataPostulant p-2"> POLO QUISPE, JOSE LUIS </div>
+                            <div class="titleDataPostulant">APELLIDOS Y NOMBRES</div>
+                            <div class="dataPostulant p-2"> {{ enrollment.fullname }} </div>
                           </div>
                         </div>
                         <div class="col-md-12">
                           <div class="dataFramePostulant">
                             <div class="titleDataPostulant">CARRERA PROFESIONAL </div>
-                            <div class="dataPostulant p-2"> SEDE CORONEL PORTILLO - CALLERIA - EDUC. SEC: MATEMÁTICA, FÍSICA E INFORMÁTICA </div>
+                            <div class="dataPostulant p-2"> {{ enrollment.career }} </div>
                           </div>
                         </div>
                         <div class="col-md-6">
                           <div class="dataFramePostulant text-center">
                             <div class="titleDataPostulant">PABELLÓN </div>
-                            <div class="dataPostulant dataAssistant"> I </div>
+                            <div class="dataPostulant dataAssistant"> {{ enrollment.pavilion }} </div>
                           </div>
                         </div>
                         <div class="col-md-6">
                           <div class="dataFramePostulant text-center">
                             <div class="titleDataPostulant">PISO </div>
-                            <div class="dataPostulant dataAssistant"> 1 </div>
+                            <div class="dataPostulant dataAssistant"> {{ enrollment.floor }} </div>
                           </div>
                         </div>
                         <div class="col-md-6">
                           <div class="dataFramePostulant text-center">
                             <div class="titleDataPostulant">AULA </div>
-                            <div class="dataPostulant dataAssistant"> 56 </div>
+                            <div class="dataPostulant dataAssistant"> {{ enrollment.classroom }} </div>
                           </div>
                         </div>
                         <div class="col-md-6">
                           <div class="dataFramePostulant text-center">
                             <div class="titleDataPostulant">CARPETA </div>
-                            <div class="dataPostulant dataAssistant"> 30 </div>
+                            <div class="dataPostulant dataAssistant"> {{ enrollment.desk }} </div>
                           </div>
                         </div>
                       </div>
@@ -79,61 +80,26 @@
                   </div>
                 </div>
               </div>
-            </div>
 
-            <div class="mb-3 col-md-3">
-              <div class="row">
-                <div class="col-md-12 mb-3">
-                    <div class="card">
-                      <div class="card-body">
-                        <div class="row text-center">
-                          <label for="" class="col-md-12">
-                            <strong>HORA: 08:25:00</strong>
-                          </label>
-                        </div>
-                        <div class="text-center">
-                          <img src="/74500487.JPG" class="img-thumbnail" style="width: 170px;"/>
-                        </div>
-                        <div class="row text-center">
-                          <label for="" class="col-md-12">
-                            <strong>JOSE LUIS POLO QUISPE</strong>
-                          </label>
-                          <label for="" style="font-size: 14px;" class="col-md-12">
-                            <strong>DNI N° 74500488</strong>
-                          </label>
-                        </div>
+              <div class="card" v-else-if="btnLoading">
+                <div class="card-body">
+                  <div class="row">
+                    <div class="col-md-12 text-center">
+                      <div class="spinner-border text-success me-2" role="status">
+                        <span class="visually-hidden">Cargando...</span>
                       </div>
                     </div>
-                </div>
-                
-                <div class="col-md-12 mb-3">
-                    <div class="card">
-                      <div class="card-body">
-                        <div class="row text-center">
-                          <label for="" class="col-md-12">
-                            <strong>HORA: 08:25:00</strong>
-                          </label>
-                        </div>
-                        <div class="text-center">
-                          <img src="/74500487.JPG" class="img-thumbnail" style="width: 200px;"/>
-                        </div>
-                        <div class="row text-center">
-                          <label for="" class="col-md-12">
-                            <strong>JOSE LUIS POLO QUISPE</strong>
-                          </label>
-                          <label for="" style="font-size: 14px;" class="col-md-12">
-                            <strong>DNI N° 74500488</strong>
-                          </label>
-                        </div>
-                      </div>
-                    </div>
+                  </div>
                 </div>
               </div>
             </div>
+
+            
+            <AttendanceComponent :attendances="attendances" v-if="!btnLoadingAttendance"></AttendanceComponent>
           </div>
         </div>
         <div class="col-md-12">
-          <div class="text-center" style="margin-top: 50px; color: #0E6655;">
+          <div class="text-center" style="margin-top: 20px; color: #0E6655;">
             <p class="copyright">&copy; 2023 Universidad Nacional de Ucayali. Todos los derechos reservados.</p>
           </div>
         </div>
@@ -142,85 +108,147 @@
 </template>
 
 <script>
-import { ref, onMounted } from "vue";
-import { useRoute, useRouter } from "vue-router";
-import { Form, Field } from 'vee-validate';
-import * as yup from 'yup';
+  import { ref, onMounted } from "vue";
+  import { useRoute, useRouter } from "vue-router";
+  import AttendanceComponent from '../components/AttendanceComponent.vue';
 
-export default {
+  export default {
+    components: { AttendanceComponent },
     name: 'HomeView',
-    components: {
-        Form,
-        Field
-    },
     setup(){
+      const route = useRoute();
       const router = useRouter();
 
-      const document_types = ref([]);
-      const query = ref({
-        document_type_id: '',
-        document_number: ''
+      const attendances = ref([]);
+
+      const enrollment = ref({
+        id: null,
+        exam_code: null,
+        fullname: null,
+        photo_src: null,
+        modality: null,
+        career: null,
+        pavilion: null,
+        floor: null,
+        classroom: null,
+        desk: null
       });
+      const code = ref(null);
 
       const btnLoading = ref(false);
+      const btnLoadingAttendance = ref(false);
 
       onMounted(() => {
-        getDocumentTypes();
+        assignFocus();
+        getAssistants();
       });
 
-      const notyfError = () => {
+      const assignFocus = () => {
+        const codefocus = document.getElementById('code');
+        codefocus.focus();
+      }
+
+      const swalSuccess = (text) => {
+        const Toast = Swal.mixin({
+          toast: true,
+          position: 'top-end',
+          showConfirmButton: false,
+          timer: 1500,
+          timerProgressBar: true,
+          didOpen: (toast) => {
+            toast.addEventListener('mouseenter', Swal.stopTimer)
+            toast.addEventListener('mouseleave', Swal.resumeTimer)
+          }
+        })
+
+        Toast.fire({
+          icon: 'success',
+          title: text
+        })
+      }
+
+      const notyfError = (text = "Sucedió un error...") => {
         notyf.error({
-          message: "Sucedió un error...",
-          position: {
-            x: "right",
-            y: "top",
-          },
+            message: text,
+            position: {
+                x: "right",
+                y: "top",
+            },
         });
       };
 
-      const schema = yup.object({
-        document_type_id: yup.string().required('El tipo de documento es obligatorio'),
-        document_number: yup.string().required('El número de documento es obligatorio'),
-      });
+      const clear = () => {
+        enrollment.value.id = null;
+        enrollment.value.exam_code = null;
+        enrollment.value.fullname = null;
+        enrollment.value.photo_src = null;
+        enrollment.value.modality = null;
+        enrollment.value.career = null;
+        enrollment.value.pavilion = null;
+        enrollment.value.floor = null;
+        enrollment.value.classroom = null;
+        enrollment.value.desk = null;
+      }
 
-      const getDocumentTypes = () => {
-        axios.get("/api/document-types/getDataEnable")
+      const getAssistants = () => {
+        btnLoadingAttendance.value = true;
+        axios.post("/api/assists/getData", {codeExam: route.params.code})
         .then((response) => {
-          document_types.value = response.data;
+          attendances.value = response.data;
+          btnLoadingAttendance.value = false;
         }).catch((error) => {
-          console.log(error);
+          if(error.response.data.state)
+          {
+            router.push({ name: 'NotFoundIndex' });
+          }
+          else notyfError();
+          btnLoadingAttendance.value = false;
         });
       };
 
       const onSubmit = () => {
+        clear();
+        getAssistants();
         btnLoading.value = true;
-        axios.post("/api/consulta/verify/enrollments", query.value)
+        axios.post("/api/assists/store", {code: code.value, codeExam: route.params.code})
           .then((response) => {
-            if(response.data.state){
-              btnLoading.value = false;
-              router.push({ name: 'admission'});
+            if(response.data.exist){
+              if(response.data.assist){
+                Swal.fire({
+                  icon: 'warning',
+                  title: response.data.message,
+                  showConfirmButton: false,
+                  timer: 1500,
+                });
+              }else{
+                enrollment.value = response.data.data;
+                swalSuccess(response.data.message);
+              }
             }else{
-              btnLoading.value = false;
               Swal.fire({
                 icon: 'error',
-                title: 'Postulante no registrado!',
-                text: 'Usted no se encuentra registrado en esta convocatoria',
-                confirmButtonColor: '#138D75',
-                confirmButtonText: 'Cerrar'
-              })
+                title: response.data.message,
+                showConfirmButton: false,
+                timer: 1500,
+              });
             }
+
+            btnLoading.value = false;
+            assignFocus();
           })
           .catch((error) => {
             notyfError();
             btnLoading.value = false;
           });
+        code.value = null;
       }
 
       return {
-        document_types,
-        query,
-        schema,
+        enrollment,
+        code,
         btnLoading,
+        attendances,
+        btnLoadingAttendance,
         onSubmit
       }
     }
@@ -233,7 +261,7 @@ export default {
   }
 </style>
 
-<style scoped>
+<style>
   .dataFramePostulant{
     margin-bottom: 25px;
     border: 2px solid #A2D9CE;

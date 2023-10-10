@@ -237,16 +237,20 @@
                 </a>
             </li>
 
-            {{-- <li class="sidebar-item">
+            <li class="sidebar-header">
+                HISTÓRICO
+            </li>
+
+            <li class="sidebar-item">
                 <a class="sidebar-link" href="{{ route('exams.index') }}">
-                    <i class="align-middle" data-feather="inbox"></i> 
-                    <span class="align-middle">Examenes</span>
+                    <i class="align-middle fas fa-users"></i> 
+                    <span class="align-middle">Postulantes</span>
                 </a>
                 <a class="sidebar-link" href="">
-                    <i class="align-middle" data-feather="award"></i> 
-                    <span class="align-middle">Competencia</span>
+                    <i class="align-middle fas fa-users"></i> 
+                    <span class="align-middle">Ingresantes</span>
                 </a>
-            </li> --}}
+            </li>
 
             @endrole
             @role(['superadmin'])

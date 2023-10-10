@@ -81,10 +81,11 @@ class Assistance extends TCPDF
         $this->SetFont('helvetica', 'B', 16);
         $this->Cell(0, 5, 'LISTA DE ASISTENCIA DE POSTULANTES', $line, 1, 'C');
 
+        $this->ln(1);
         $this->SetFont('helvetica', '', 10);
         $this->Cell(0, 5, 'Pucallpa, ' . $date_now, $line, 1, 'R');
 
-        $this->ln(2);
+        $this->ln(1);
         $this->SetFont('helvetica', '', 12);
         $this->Cell(63, 5, 'N° PABELLÓN', $line, 0, 'C');
         $this->Cell(64, 5, 'N° AULA', $line, 0, 'C');

@@ -39,7 +39,8 @@
                                         <th colspan="2">Horario de ingreso</th>
                                         <th colspan="3">Puntaje de preguntas</th>
                                         <th rowspan="2">Estado</th>
-                                        <th rowspan="2">Administrar</th>
+                                        <th rowspan="2">Control de Asistencia</th>
+                                        <th rowspan="2">Gestionar</th>
                                         <th rowspan="2">Acciones</th>
                                     </tr>
                                     <tr>
@@ -74,35 +75,22 @@
                                             <span class="badge badge-danger-light" v-else>NO ACTIVO</span>
                                         </td>
                                         <td class="table-action">
-                                            <a :href="'/exams/'+exam.id+'/manage'">
-                                                <vue-feather
-                                                    type="settings"
-                                                ></vue-feather>
+                                            <a :href="'/asistencia/examen/' + exam.code" target="_blank">
+                                                <vue-feather type="link-2"></vue-feather>
                                             </a>
                                         </td>
                                         <td class="table-action">
-                                            <a
-                                                href="#"
-                                                title="Editar"
-                                                @click.prevent="
-                                                    showModal(1, exam, i)
-                                                "
-                                            >
-                                                <vue-feather
-                                                    type="edit-2"
-                                                ></vue-feather>
+                                            <a :href="'/exams/'+exam.id+'/manage'">
+                                                <vue-feather type="settings"></vue-feather>
+                                            </a>
+                                        </td>
+                                        <td class="table-action">
+                                            <a href="#" title="Editar" @click.prevent="showModal(1, exam, i)">
+                                                <vue-feather type="edit-2"></vue-feather>
                                             </a>
                                             <span aria-hidden="true">&nbsp;</span>
-                                            <a
-                                                href="#"
-                                                title="Eliminar"
-                                                @click.prevent="
-                                                    destroy(exam.id)
-                                                "
-                                            >
-                                                <vue-feather
-                                                    type="trash"
-                                                ></vue-feather>
+                                            <a href="#" title="Eliminar" @click.prevent="destroy(exam.id)">
+                                                <vue-feather type="trash"></vue-feather>
                                             </a>
                                         </td>
                                     </tr>

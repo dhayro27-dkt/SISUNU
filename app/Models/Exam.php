@@ -2,9 +2,11 @@
 
 namespace App\Models;
 
+use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use OwenIt\Auditing\Contracts\Auditable;
+use Ramsey\Uuid\Uuid;
 
 class Exam extends Model implements Auditable
 {
@@ -29,7 +31,7 @@ class Exam extends Model implements Auditable
         'state',
     ];
 
-    protected $appends = ['exam_type'];
+    protected $appends = ['exam_type', 'state_attendance'];
 
     public function getExamTypeAttribute(){
 
@@ -38,6 +40,28 @@ class Exam extends Model implements Auditable
        else if($this->attributes['type'] === 'simulacrum') return 'SIMULACRO';
 
        return 'Error, Not Found!';
+    }
+
+    public function getStateAttendanceAttribute(){
+        $date = Carbon::parse($this->attributes['exam_date']);
+        $now = Carbon::now();
+        
+        if ($date->isSameDay($now)) return true;
+        return false;
+    }
+
+    protected static function boot()
+    {
+        parent::boot();
+
+        static::creating(function ($exam) {
+            $exam->code = self::generateUniqueSecretCode();
+        });
+    }
+
+    private static function generateUniqueSecretCode()
+    {
+        return Uuid::uuid4()->toString();
     }
 
     public function pavilions()

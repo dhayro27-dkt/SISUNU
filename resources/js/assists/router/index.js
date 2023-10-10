@@ -10,7 +10,7 @@ const routes = [
         component: NotFoundView,
     },
     {
-        path: '/asistencia/:id/examen',
+        path: '/asistencia/examen/:code',
         name: 'home',
         component: HomeView,
     },

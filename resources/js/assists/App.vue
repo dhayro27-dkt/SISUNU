@@ -23,21 +23,10 @@
 </template>
 
 <script>
-    import { ref, onMounted, computed } from "vue";
-    import { useStore } from "vuex";
-    import { Modal } from "bootstrap";
-    import { Form, Field } from 'vee-validate';
-    import * as yup from 'yup';
-    import 'simplycountdown.js/dev/simplyCountdown.js';
-    import simplyCountdown from "./components/simplyCountdown.vue";
+    import { ref, onMounted } from "vue";
 
     export default {
         name: 'HomeView',
-        components: {
-            Form,
-            Field,
-            simplyCountdown
-        },
         setup(){
             
             const loading = ref(false);

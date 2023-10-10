@@ -35,6 +35,7 @@
             <li class="nav-item dropdown">
                 <a class="nav-icon pe-md-0 dropdown-toggle" href="#" data-bs-toggle="dropdown">
                     <i class="align-middle me-1" data-feather="settings"></i>
+                    {{-- <img src="/img/avatars/avatar.jpg" class="avatar img-fluid rounded" alt="Charles Hall" /> --}}
                 </a>
                 <div class="dropdown-menu dropdown-menu-end">
                     <a class="dropdown-item" href="{{ route('user.profile') }}"><i class="align-middle me-1"

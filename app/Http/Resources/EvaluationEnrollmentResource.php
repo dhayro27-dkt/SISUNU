@@ -18,9 +18,7 @@ class EvaluationEnrollmentResource extends JsonResource
             $enrollment = $this->simulacrum_enrollment;
 
             $modality_name = "";
-            $career_name = "";
-
-            $modality_name = "";
+            
             $career_name = $enrollment->career->abbreviature;
             $convocatory_name = $enrollment->simulacrum_place->simulacrum->convocatory->name;
         }else{
