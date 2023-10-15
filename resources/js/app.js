@@ -82,6 +82,8 @@ import EvaluationAssistControlComponent from "./components/pages/evaluation/Eval
 
 import IncomingStudentComponent from "./components/pages/entering/IncomingStudentComponent.vue";
 
+import HistoricalApplicantComponent from "./components/pages/historical/ApplicantComponent.vue";
+
 const app = createApp({});
   window.Swal = swal;
   window.notyf = new Notyf({
@@ -200,5 +202,7 @@ app.component('evaluation-simulacrums-manage', EvaluationSimulacrumManageCompone
 app.component('evaluation-assist-control', EvaluationAssistControlComponent);
 
 app.component('incoming-students', IncomingStudentComponent);
+
+app.component('historical-applicants', HistoricalApplicantComponent);
 
 app.mount('#app');

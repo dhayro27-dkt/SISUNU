@@ -20,6 +20,7 @@ use App\Http\Controllers\Evaluation\ExamSettingsController;
 use App\Http\Controllers\Evaluation\ExamController;
 use App\Http\Controllers\Evaluation\ExamExcludeApplicantController;
 use App\Http\Controllers\Evaluation\OpticSheetController;
+use App\Http\Controllers\Historical\ApplicantController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\Opening\ConvocatoryController;
 use App\Http\Controllers\Opening\ConvocatoryModalityController;
@@ -289,6 +290,7 @@ Route::group(['middleware' => ['auth']], function () {
     Route::delete('/opening/processes/{process}/vacancies', [ProcessVacancyController::class, 'destroy']);
 
     Route::get('/opening/convocatories/getDataEnable', [ConvocatoryController::class, 'getDataEnable']);
+    Route::post('/opening/convocatories/getDataEnableForProcess', [ConvocatoryController::class, 'getDataEnableForProcess']);
     Route::get('/opening/convocatories/getDataExamPlaces', [ConvocatoryController::class, 'getDataExamPlaces']);
     Route::get('/opening/convocatories/{id}/settings', [ConvocatoryController::class, 'settings'])->name('convocatory.settings');
     Route::get('/opening/convocatories/{id}/simulacrums', [ConvocatoryController::class, 'simulacrums'])->name('convocatory.simulacrums');
@@ -311,6 +313,7 @@ Route::group(['middleware' => ['auth']], function () {
     Route::put('/opening/convocatories/modalities/{convocatory_modality}/', [ConvocatoryModalityController::class, 'update'])->name('convocatory_modalities.update');
     Route::get('/opening/convocatories/{id}/modalities/alldata', [ConvocatoryModalityController::class, 'getAllData']);
     Route::get('/opening/convocatories/{id}/modalities/alldataenable', [ConvocatoryModalityController::class, 'getAllDataEnable']);
+    Route::post('/opening/convocatories/modalities/alldataenableforconvocatory', [ConvocatoryModalityController::class, 'getAllDataEnableForConvocatory']);
     Route::delete('/opening/convocatories/{convocatory_modality}/modalities/delete', [ConvocatoryModalityController::class, 'destroy']);
 
     Route::get('/opening/convocatories/modalities/{id}/places/alldata', [ConvocatoryModalityPlaceController::class, 'getAllData']);
@@ -526,15 +529,19 @@ Route::group(['middleware' => ['auth']], function () {
 
     Route::get('/person/{dni}/getdata', [PersonController::class, 'getPersonByDni']);
     Route::post('/person/getdatabydni', [PersonController::class, 'getDataPersonByDni']);
+
+    //HISTORICAL
+    Route::get('/historical/applicants', [ApplicantController::class, 'index'])->name('historical.applicants.index');
+    Route::get('/historical/applicants/download', [ApplicantController::class, 'downloadExcel'])->name('historical.applicants.download');
+    Route::post('/historical/applicants/reports', [ApplicantController::class, 'exportExcel']);
+    Route::post('/historical/applicants/search', [ApplicantController::class, 'search'])->name('historical.applicants.search');
 });
-
-Route::get('/reports/classroom-locations/{exam_id}/assistance2', [ReportClassroomLocationController::class, 'assistance2'])->name('reports.assistance2');
-
 
 /* ================ INSCRIPCIÓN =============== */
 Route::view('/inscription/{any?}', 'inscriptions.index')->where('any', '.*');
 /* ================= CONSULTAS ================ */
 Route::view('/consulta/{any?}', 'queries.index')->where('any', '.*');
+/* ================= ASISTENCIA ================ */
 Route::view('/asistencia/{any?}', 'assists.index')->where('any', '.*');
 
 /* ============== FICHA DE INSCRIPCIÓN DEL POSTULANTE POR CODIGO QR ============ */

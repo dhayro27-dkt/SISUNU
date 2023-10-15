@@ -15,9 +15,9 @@ class FormatExport implements WithMultipleSheets
     public $convocatory_id = null;
 
     public function __construct($convocatory_id)
-        {
-            $this->convocatory_id = $convocatory_id;
-        }
+    {
+        $this->convocatory_id = $convocatory_id;
+    }
 
     public function sheets(): array
     {

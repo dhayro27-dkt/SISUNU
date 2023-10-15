@@ -62,6 +62,16 @@ class ConvocatoryController extends Controller
         return response()->json($data, 200);
     }
 
+    public function getDataEnableForProcess(Request $request){
+        $convocatories = Convocatory::where('process_id', $request->process_id)->get();
+
+        $data = array();
+        
+        foreach($convocatories as $c) $data[] = array('id' => $c->id, 'name' => $c->name);
+        
+        return response()->json($data, 200);
+    }
+
     public function getAllData()
     {
         $convocatories = Convocatory::with('process')->paginate(5);

@@ -242,7 +242,7 @@
             </li>
 
             <li class="sidebar-item">
-                <a class="sidebar-link" href="{{ route('exams.index') }}">
+                <a class="sidebar-link" href="{{ route('historical.applicants.index') }}">
                     <i class="align-middle fas fa-users"></i> 
                     <span class="align-middle">Postulantes</span>
                 </a>

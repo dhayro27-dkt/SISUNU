@@ -49,7 +49,13 @@ class Person extends Model implements Auditable
         'validated'
     ];
 
-    protected $appends = ['state'];
+    protected $appends = ['state', 'photo_url'];
+
+    protected function getPhotoUrlAttribute()
+    {
+        return $this->photo_src ? '/opening/photos/' . $this->id . '/show' : 
+                ($this->gender == 'M' ? '/img/man.png' : '/img/women.png');
+    }
 
     protected function first_surname(): Attribute
     {
@@ -83,8 +89,12 @@ class Person extends Model implements Auditable
         return $this->belongsToMany(Alternative::class)->withPivot('question_id', 'answer_description');
     }
 
-    public function enrollments(){  
+    public function enrollments(){
         return $this->hasMany(Enrollment::class);
+    }
+
+    public function cepreunu_enrollments(){
+        return $this->hasMany(CepreunuEnrollment::class);
     }
 
     public function simulacrum_enrollments(){  
@@ -125,6 +135,14 @@ class Person extends Model implements Auditable
 
     public function school_type(){  
         return $this->belongsTo(SchoolType::class);
+    }
+
+    public function foreign_language(){
+        return $this->belongsTo(ForeignLanguage::class);
+    }
+
+    public function native_language(){
+        return $this->belongsTo(NativeLanguage::class);
     }
 
     protected $casts = [

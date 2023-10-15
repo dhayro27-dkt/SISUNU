@@ -8,6 +8,7 @@ use App\Http\Resources\ConvocatoryModalityResource;
 use App\Models\Convocatory;
 use App\Models\ConvocatoryModality;
 use Carbon\Carbon;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
 class ConvocatoryModalityController extends Controller
@@ -147,6 +148,22 @@ class ConvocatoryModalityController extends Controller
                     'places' => implode(', ',$places)
                 );
             }
+        }
+        return response()->json($data, 200);
+    }
+
+    public function getAllDataEnableForConvocatory(Request $request)
+    {
+        $convocatory_modalities = ConvocatoryModality::with('modality')->where('convocatory_id', $request->convocatory_id)->get();
+        $data = array();
+
+        foreach($convocatory_modalities as $m){
+            $places = $m->places->pluck('name')->toArray();
+            $places_name = implode(',', $places);
+            $data[] = array(
+                'id' => $m->id,
+                'modality_name' => $m->modality->name ." (" . $places_name . ")",
+            );
         }
         return response()->json($data, 200);
     }

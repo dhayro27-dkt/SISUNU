@@ -14,6 +14,9 @@ class CepreunuEnrollment extends Model implements Auditable
     const WITHDRAWN = 0; // RETIRADO
     const ACTIVE = 1; // ACTIVO
 
+    const ABANDONO = 0;
+    const INSCRITO = 1;
+
     protected $fillable = ['exam_code', 'convocatory_modality_place_id', 'convocatory_modality_vacancy_id', 'state', 
         'description', 'state_evaluation', 'withdrawal_reason', 'withdrawal_datetime', 'person_id',
         // 'user_id', 'percentage'
