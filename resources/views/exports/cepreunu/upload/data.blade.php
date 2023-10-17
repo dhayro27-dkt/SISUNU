@@ -1,8 +1,8 @@
 <table>
     <thead>
         <tr>
-            <td>CÓDIGO</td>
-            <td>DESCRIPCIÓN</td>
+            <td>{{ $boolSchool ? 'CÓDIGO MODULAR' : 'CÓDIGO' }}</td>
+            <td>{{ $boolSchool ? 'NOMBRE DEL COLEGIO' : 'DESCRIPCIÓN' }}</td>
         </tr>
     </thead>
     <tbody>

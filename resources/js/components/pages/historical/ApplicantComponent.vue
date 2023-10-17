@@ -449,6 +449,12 @@ export default {
         };
 
         const getProcesses = () => {
+            processes.value = [];
+            convocatories.value = [];
+            convocatory_modalities.value = [];
+            applicant.value.process_id = "";
+            applicant.value.convocatory_id = "";
+            applicant.value.convocatory_modality_id = "";
             axios.get("/opening/processes/getDataEnable")
                 .then((response) => {
                     processes.value = response.data;
@@ -459,6 +465,10 @@ export default {
         }
 
         const getConvocatories = () => {
+            convocatories.value = [];
+            convocatory_modalities.value = [];
+            applicant.value.convocatory_id = "";
+            applicant.value.convocatory_modality_id = "";
             axios.post("/opening/convocatories/getDataEnableForProcess", {process_id: applicant.value.process_id})
                 .then((response) => {
                     convocatories.value = response.data;
@@ -469,6 +479,8 @@ export default {
         }
 
         const getConvocatoryModalities = () => {
+            convocatory_modalities.value = [];
+            applicant.value.convocatory_modality_id = "";
             axios.post("/opening/convocatories/modalities/alldataenableforconvocatory", {convocatory_id: applicant.value.convocatory_id})
                 .then((response) => {
                     convocatory_modalities.value = response.data;
@@ -517,7 +529,7 @@ export default {
                 convocatory_modality_id: applicant.value.convocatory_modality_id,
                 document_type: applicant.value.document_type,
                 document_number: applicant.value.document_number,
-                attributes: {}
+                dataExport: dataExport.value
             };
 
             const loader = loading(false, formContainer.value);

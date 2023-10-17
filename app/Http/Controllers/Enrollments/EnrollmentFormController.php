@@ -326,7 +326,7 @@ class EnrollmentFormController extends Controller
       // $pdf::Cell(130,5,'', 0, 0, 'C');
       $pdf::setY(37);
       $pdf::SetFont('helvetica', '', 10);
-      $pdf::Cell(0,5,$enrollment->created_at, 0, 1, 'R');
+      $pdf::Cell(0,5,$enrollment->created_at->format('d/m/Y H:i:s'), 0, 1, 'R');
       $pdf::Line(10,43,200,43);
       $pdf::ln(5);
     }

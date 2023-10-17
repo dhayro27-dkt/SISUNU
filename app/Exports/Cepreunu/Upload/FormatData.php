@@ -19,18 +19,21 @@ class FormatData implements WithEvents, WithColumnWidths, FromView, WithTitle
     public $data = null;
     public $name_title = null;
     public $widthCode = null;
+    public $boolSchool = null;
 
-    public function __construct($data, $name_title, $widthCode = 10)
+    public function __construct($data, $name_title, $widthCode = 10, $boolSchool = 0)
     {
         $this->data = $data;
         $this->name_title = $name_title;
         $this->widthCode = $widthCode;
+        $this->boolSchool = $boolSchool;
     }
 
     public function view(): View
     {
         return view('exports.cepreunu.upload.data', [
             'data' => $this->data,
+            'boolSchool' => $this->boolSchool,
         ]);
     }
 

@@ -11,19 +11,21 @@ use Maatwebsite\Excel\Concerns\WithTitle;
 
 class FormatData implements FromView, WithTitle
 {
+
+    protected $data;
+    protected $dataHeader;
+
+    public function __construct($data, $dataExport)
+    {
+        $this->data = $data;
+        $this->dataHeader = $dataExport;
+    }
+
     public function view(): View
     {
-    	$modalities = Modality::select('id', 'code', 'name', 'abbreviature')->where('state', 1)->get();
-
-    	$headquarters = Headquarter::with(['careers' => function($query){
-    		$query->where('state', 1);
-    	}])->withCount(['careers' => function($query){
-    		$query->where('state', 1);
-    	}])->where('state', 1)->get();
-
         return view('exports.applicants.data', [
-            'modalities' => $modalities,
-            'headquarters' => $headquarters
+            'dataHeader' => $this->dataHeader,
+            'data' => $this->data
         ]);
     }
 

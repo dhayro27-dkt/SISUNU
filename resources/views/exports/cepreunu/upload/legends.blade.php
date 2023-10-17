@@ -24,7 +24,7 @@
             <th>3</th>
 			<th>CODIGO_SOLO_UN_APELLIDO</th>
             <th>Indicar si el postulante solo tiene un solo apellido</th>
-            <th>- Es obligatorio, los datos están en la hoja MAESTRO GENERAL</th>
+            <th>- Es obligatorio, 1 => si tiene sólo un apellido y 0 => si tiene ambos apellidos</th>
         </tr>
 		<tr>
             <th>4</th>
