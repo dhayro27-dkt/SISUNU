@@ -6,7 +6,7 @@ use Illuminate\Contracts\View\View;
 use Maatwebsite\Excel\Concerns\FromView;
 use Maatwebsite\Excel\Concerns\WithTitle;
 
-class FormatCsv implements FromView, WithTitle
+class FormatExcel implements FromView, WithTitle
 {
     public function view(): View
     {

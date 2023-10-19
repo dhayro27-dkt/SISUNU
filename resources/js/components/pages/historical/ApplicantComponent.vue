@@ -191,6 +191,10 @@ export default {
                 description: "NUMERO_DOCUMENTO",
                 selected: true,
             },
+            only_one_lastname: {
+                description: "TIENE_SOLO_UN_APELLIDO",
+                selected: true
+            },
             first_surname: {
                 description: "PRIMER_APELLIDO",
                 selected: true,
@@ -201,18 +205,6 @@ export default {
             },
             name: {
                 description: "NOMBRES",
-                selected: true,
-            },
-            gender: {
-                description: "SEXO",
-                selected: true,
-            },
-            civil_status: {
-                description: "ESTADO_CIVIL",
-                selected: true,
-            },
-            address: {
-                description: "DIRECCIÓN",
                 selected: true,
             },
             cellphone: {
@@ -227,12 +219,76 @@ export default {
                 description: "CORREO_ELECTRÓNICO",
                 selected: true,
             },
+            civil_status: {
+                description: "ESTADO_CIVIL",
+                selected: true,
+            },
+            married_name: {
+                description: "APELLIDO_CASADA",
+                selected: true
+            },
+            gender: {
+                description: "SEXO",
+                selected: true,
+            },
+            country_birth: {
+                description: "PAIS_NACIMIENTO",
+                selected: true,
+            },
+            nationality: {
+                description: "NACIONALIDAD",
+                selected: true,
+            },
+            ubigeo_birth: {
+                description: "UBIGEO_NACIMIENTO",
+                selected: true,
+            },
+            department_birth: {
+                description: "DEPARTAMENTO_NACIMIENTO",
+                selected: true,
+            },
+            province_birth: {
+                description: "PROVINCIA_NACIMIENTO",
+                selected: true,
+            },
+            district_birth: {
+                description: "DISTRITO_NACIMIENTO",
+                selected: true,
+            },
             birthdate: {
                 description: "FECHA_NACIMIENTO",
                 selected: true,
             },
+            disabling_condition: {
+                description: "CONDICIÓN_DISCAPACIDAD",
+                selected: true,
+            },
+            disability: {
+                description: "DISCAPACIDAD",
+                selected: true,
+            },
+            ubigeo_address: {
+                description: "UBIGEO_DOMICILIO",
+                selected: true,
+            },
+            department_address: {
+                description: "DEPARTAMENTO_DOMICILIO",
+                selected: true,
+            },
+            province_address: {
+                description: "PROVINCIA_DOMICILIO",
+                selected: true,
+            },
+            district_address: {
+                description: "DISTRITO_DOMICILIO",
+                selected: true,
+            },
+            address: {
+                description: "DIRECCIÓN",
+                selected: true,
+            },
             graduation: {
-                description: "FECHA_GRADUACIÓN",
+                description: "AÑO_GRADUACIÓN",
                 selected: true,
             },
             school_country: {
@@ -267,52 +323,44 @@ export default {
                 description: "DISTRITO_COLEGIO",
                 selected: true,
             },
-            country_birth: {
-                description: "PAIS_NACIMIENTO",
-                selected: true,
-            },
-            ubigeo_birth: {
-                description: "UBIGEO_NACIMIENTO",
-                selected: true,
-            },
-            department_birth: {
-                description: "DEPARTAMENTO_NACIMIENTO",
-                selected: true,
-            },
-            province_birth: {
-                description: "PROVINCIA_NACIMIENTO",
-                selected: true,
-            },
-            district_birth: {
-                description: "DISTRITO_NACIMIENTO",
-                selected: true,
-            },
-            ubigeo_address: {
-                description: "UBIGEO_DOMICILIO",
-                selected: true,
-            },
-            department_address: {
-                description: "DEPARTAMENTO_DOMICILIO",
-                selected: true,
-            },
-            province_address: {
-                description: "PROVINCIA_DOMICILIO",
-                selected: true,
-            },
-            district_address: {
-                description: "DISTRITO_DOMICILIO",
-                selected: true,
-            },
-            preparation: {
-                description: "PREPARACIÓN",
-                selected: true,
-            },
             post_unu: {
                 description: "VECES_POSTULÓ_UNU",
                 selected: true,
             },
-            otras_univ: {
-                description: "VECES_POSTULÓ_OTRAS_UNIV",
+            post_others: {
+                description: "VECES_POSTULÓ_OTRAS_UNIVERSIDADES",
+                selected: true
+            },
+            mother_tongue: {
+                description: "LENGUA_MATERNA",
+                selected: true
+            },
+            ethnic_identity: {
+                description: "IDENTIDAD_ETNICA",
+                selected: true
+            },
+            native_language: {
+                description: "LENGUA_NATIVA",
+                selected: true
+            },
+            foreign_language: {
+                description: "LENGUA_EXTRANJERA",
+                selected: true
+            },
+            process: {
+                description: "PROCESO_ADMISIÓN",
+                selected: true,
+            },
+            convocatory: {
+                description: "CONVOCATORIA",
+                selected: true,
+            },
+            modality: {
+                description: "MODALIDAD_ADMISIÓN",
+                selected: true,
+            },
+            exam_place: {
+                description: "LUGAR_EXAMEN",
                 selected: true,
             },
             headquarter: {
@@ -323,23 +371,31 @@ export default {
                 description: "CARRERA_PROFESIONAL",
                 selected: true,
             },
-            exam_place: {
-                description: "LUGAR_EXAMEN",
-                selected: true,
-            },
-            modality: {
-                description: "MODALIDAD_NOMBRE",
-                selected: true,
-            },
             payment_type: {
                 description: "TIPO_PAGO",
                 selected: true,
             },
-            mother_language: {
-                description: "LENGUA_MATERNA",
-                selected: true,
+            studied_university: {
+                description: "ESTUDIÓ_CARRERAS_PROFESIONALES",
+                selected: true
             },
-            exam_date: {
+            preparation: {
+                description: "PREPARACIÓN",
+                selected: true
+            },
+            university: {
+                description: "UNIVERSIDAD",
+                selected: true
+            },
+            university_type: {
+                description: "TIPO_UNIVERSIDAD",
+                selected: true
+            },
+            cycle: {
+                description: "CICLO_ACADÉMICO",
+                selected: true
+            },
+            admission_date: {
                 description: "FECHA_EXAMEN",
                 selected: true,
             },
@@ -355,36 +411,20 @@ export default {
                 description: "ESTADO_REGLAMENTO",
                 selected: true,
             },
-            process: {
-                description: "PROCESO",
-                selected: true,
-            },
-            convocatory: {
-                description: "CONVOCATORIA",
-                selected: true,
-            },
             registration_date: {
                 description: "FECHA_INSCRIPCIÓN",
                 selected: true,
             },
-            order_merit: {
-                description: "ORDEN_MERITO",
+            order_merit_general: {
+                description: "ORDEN_MERITO_GENERAL",
                 selected: true,
             },
-            state: {
-                description: "ESTADO",
+            order_merit_career: {
+                description: "ORDEN_MERITO_CARRERA",
                 selected: true,
             },
-            etnia: {
-                description: "ETNIA",
-                selected: true,
-            },
-            academic_cycle: {
-                description: "CICLO_ACADÉMICO",
-                selected: true,
-            },
-            disability: {
-                description: "DISCAPACIDAD",
+            order_merit_area: {
+                description: "ORDEN_MERITO_AREA",
                 selected: true,
             },
         });
@@ -535,13 +575,18 @@ export default {
             const loader = loading(false, formContainer.value);
             axios.post("/historical/applicants/reports", data)
                 .then((response) => {
-                    console.log(response);
-
-                    const url = response.data.url;
-                    window.location.href = url;
-        
                     loader.hide();
                     thisModal.hide();
+
+                    const downloadLink = document.createElement('a');
+                    downloadLink.href = response.data.url;
+                    downloadLink.target = '_blank';
+                    downloadLink.style.display = 'none';
+                    document.body.appendChild(downloadLink);
+                    downloadLink.click();
+                    document.body.removeChild(downloadLink);
+                    // window.location.href = url;
+                    // window.open(url, "_blank");
                 })
                 .catch((error) => {
                     if (error.response.status === 422) errors.value = error.response.data.errors;

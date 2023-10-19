@@ -35,12 +35,8 @@ class FormatCareers implements WithEvents, WithColumnWidths, FromView, WithTitle
                                             'vacancies.headquarter',
                                             'vacancies.career',
                                         )->withCount('convocatory_modality_places', 'vacancies')
-                                        ->whereHas('convocatory', function (Builder $query) use ($convocatory) {
-                                            $query->where('id', $convocatory->id);
-                                        })
-                                        ->whereHas('modality', function (Builder $query) use ($convocatory) {
-                                            $query->where('type', 'cepreunu');
-                                        })
+                                        ->whereRelation('modality', 'type', 'cepreunu')
+                                        ->where('convocatory_id', $this->convocatory_id)
                                         ->where('exam_date', '>=', now()->format('Y-m-d'))
                                         ->get()
                                         ->toArray();

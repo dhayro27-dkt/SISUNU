@@ -55,7 +55,7 @@ class FormatExport implements WithMultipleSheets
 
         $sheets = [];
 
-        $sheets[0] = new FormatCsv();
+        $sheets[0] = new FormatExcel();
         $sheets[1] = new FormatLegends();
         $sheets[2] = new FormatHelp();
         $sheets[3] = new FormatCareers($id);
