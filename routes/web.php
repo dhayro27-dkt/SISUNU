@@ -21,6 +21,7 @@ use App\Http\Controllers\Evaluation\ExamController;
 use App\Http\Controllers\Evaluation\ExamExcludeApplicantController;
 use App\Http\Controllers\Evaluation\OpticSheetController;
 use App\Http\Controllers\Historical\ApplicantController;
+use App\Http\Controllers\Historical\EnteringController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\Opening\ConvocatoryController;
 use App\Http\Controllers\Opening\ConvocatoryModalityController;
@@ -535,6 +536,11 @@ Route::group(['middleware' => ['auth']], function () {
     Route::get('/historical/applicants/download', [ApplicantController::class, 'downloadExcel'])->name('historical.applicants.download');
     Route::post('/historical/applicants/reports', [ApplicantController::class, 'exportExcel']);
     Route::post('/historical/applicants/search', [ApplicantController::class, 'search'])->name('historical.applicants.search');
+
+    Route::get('/historical/incoming-students', [EnteringController::class, 'index'])->name('historical.incoming_students.index');
+    Route::get('/historical/incoming-students/download', [EnteringController::class, 'downloadExcel'])->name('historical.incoming_students.download');
+    Route::post('/historical/incoming-students/reports', [EnteringController::class, 'exportExcel']);
+    Route::post('/historical/incoming-students/search', [EnteringController::class, 'search'])->name('historical.incoming_students.search');
 });
 
 /* ================ INSCRIPCIÓN =============== */

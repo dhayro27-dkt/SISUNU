@@ -83,6 +83,7 @@ import EvaluationAssistControlComponent from "./components/pages/evaluation/Eval
 import IncomingStudentComponent from "./components/pages/entering/IncomingStudentComponent.vue";
 
 import HistoricalApplicantComponent from "./components/pages/historical/ApplicantComponent.vue";
+import HistoricalIncomingStudentComponent from "./components/pages/historical/IncomingStudentComponent.vue";
 
 const app = createApp({});
   window.Swal = swal;
@@ -204,5 +205,6 @@ app.component('evaluation-assist-control', EvaluationAssistControlComponent);
 app.component('incoming-students', IncomingStudentComponent);
 
 app.component('historical-applicants', HistoricalApplicantComponent);
+app.component('historical-incoming-students', HistoricalIncomingStudentComponent);
 
 app.mount('#app');

@@ -15,7 +15,7 @@ class ApplicantController extends Controller
 {
     public function index()
     {
-        return view('pages.historical.index');
+        return view('pages.historical.applicants');
     }
 
     public function search(Request $request)

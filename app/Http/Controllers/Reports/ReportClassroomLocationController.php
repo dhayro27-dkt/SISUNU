@@ -266,6 +266,7 @@ class ReportClassroomLocationController extends Controller
                 $classroom_number = $e->classroom_number;
                 $pdf->setHeadquarters($data[$k]['headquarters']);
                 $pdf->setModalities(implode(' / ', $data[$k]['modalities']));
+                $pdf->setClassroomNumber($classroom_number);
                 $pdf->setFooterHeadquarters($data[$k]['headquarters']);
                 $pdf->startPageGroup();
                 $pdf->AddPage();

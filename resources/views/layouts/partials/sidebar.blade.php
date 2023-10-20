@@ -246,7 +246,7 @@
                     <i class="align-middle fas fa-users"></i> 
                     <span class="align-middle">Postulantes</span>
                 </a>
-                <a class="sidebar-link" href="">
+                <a class="sidebar-link" href="{{ route('historical.incoming_students.index') }}">
                     <i class="align-middle fas fa-users"></i> 
                     <span class="align-middle">Ingresantes</span>
                 </a>
