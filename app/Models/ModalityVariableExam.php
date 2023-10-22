@@ -12,12 +12,18 @@ class ModalityVariableExam extends Model
     protected $fillable = [
         'exam_id',
         'convocatory_modality_place_id',
+        'simulacrum_place_id',
         'evaluation_variable_id',
     ];
 
     public function convocatory_modality_place()
     {
         return $this->belongsTo(ConvocatoryModalityPlace::class);
+    }
+
+    public function simulacrum_place()
+    {
+        return $this->belongsTo(SimulacrumPlace::class);
     }
 
     public function evaluation_variable()

@@ -13,6 +13,7 @@ return new class extends Migration
     {
         Schema::create('exams', function (Blueprint $table) {
             $table->id();
+            $table->string('description');
             $table->foreignId('convocatory_id')->constrained();
             $table->unsignedBigInteger('exam_place_id');
             $table->foreign('exam_place_id')->references('id')->on('places');

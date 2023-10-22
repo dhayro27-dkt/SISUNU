@@ -95,7 +95,7 @@
                                         </td>
                                     </tr>
                                     <tr v-if="exams.length == 0">
-                                        <td colspan="11" class="text-center">No se encontró ningún registro...</td>
+                                        <td colspan="15" class="text-center">No se encontró ningún registro...</td>
                                     </tr>
                                 </tbody>
                             </table>
@@ -111,7 +111,7 @@
         </div>
 
         <!-- Modal -->
-        <div class="modal fade" id="examIdModal" tabindex="-1" aria-labelledby="examModalLabel" aria-hidden="true" ref="examModal">
+        <div class="modal fade" id="examIdModal" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1" aria-labelledby="examModalLabel" aria-hidden="true" ref="examModal">
             <div class="modal-dialog">
                 <div class="modal-content">
                     <form
@@ -128,7 +128,7 @@
                         </div>
                         <div class="modal-body">
                             <div class="row">
-                                <div class="mb-3 col-md-12">
+                                <div class="mb-3 col-md-4">
                                     <label class="form-label">Tipo de examen</label>
                                     <select class="form-select" v-model="exam.type"  :class="{ 'is-invalid': errors.type }" @change="getExamPlaces()">
                                         <option value="admission">ADMISIÓN</option>
@@ -137,6 +137,13 @@
                                     </select>
                                     <div class="invalid-feedback" v-if="errors.type">
                                         {{ errors.type[0] }}
+                                    </div>
+                                </div>
+                                <div class="mb-3 col-md-8">
+                                    <label for="description" class="form-label">Descripción del examen</label>
+                                    <input type="text" v-model="exam.description" class="form-control" id="description" :class="{ 'is-invalid': errors.description }"/>
+                                    <div class="invalid-feedback" v-if="errors.description">
+                                        {{ errors.description[0] }}
                                     </div>
                                 </div>
                                 <div class="mb-3 col-md-4">
@@ -156,7 +163,7 @@
                                     </div>
                                 </div>
                                 <div class="mb-3 col-md-12" v-if="exam.exam_place_id">
-                                    <label class="form-label">Selecciona las variables para este examen:</label>
+                                    <label class="form-label" :class="{'color_invalid': errors.cm_places}">Selecciona las variables para este examen:</label>
                                     <div class="table-responsive">
                                         <table class="table table-sm table-bordered">
                                             <thead class="text-center">
@@ -292,6 +299,7 @@ export default {
         const total_variables = ref(2);
         const exam = ref({
             id: null,
+            description: null,
             exam_place_id: null,
             exact_location: null,
             exam_date: null,
@@ -386,6 +394,7 @@ export default {
             thisModal.show();
             if(c){
                 exam.value.id = data.id;
+                exam.value.description = data.description;
                 exam.value.exam_place_id = data.exam_place_id;
                 exam.value.exam_start_time = data.exam_start_time;
                 exam.value.exam_end_time = data.exam_end_time;
@@ -405,6 +414,7 @@ export default {
             condition.value = null;
             errors.value = [];
             exam.value.id = null;
+            exam.value.description = null;
             exam.value.exam_place_id = null;
             exam.value.exam_start_time = '09:00:00';
             exam.value.exam_end_time = '12:00:00';
@@ -415,6 +425,7 @@ export default {
             exam.value.blank_score = null;
             exam.value.total_questions = null;
             exam.value.academic_aptitude = null;
+            exam.value.type = null;
             exam.value.cm_places = [];
             exam.value.state = 1;
             exam.value.indice = null;
@@ -423,6 +434,10 @@ export default {
         };
 
         const getExamPlaces = () => {
+            exam.value.exam_place_id = null;
+            cm_places.value = [];
+            exam.value.cm_places = [];
+            exam_places.value = [];
             axios.get("/exams/" + exam.value.type + "/get-places")
                 .then((response) => {
                     exam_places.value = response.data.data;
@@ -444,11 +459,7 @@ export default {
 
         const getData = () => {
             const loader = loading(false, tableContainer.value);
-            axios
-                .get(
-                    "/exams/getAllData?page=" +
-                        pagination.value.current_page
-                )
+            axios.get("/exams/getAllData?page=" + pagination.value.current_page)
                 .then((response) => {
                     exams.value = response.data.data;
                     updatePagination(response.data);
@@ -488,8 +499,7 @@ export default {
         const store = () => {
             let data = exam.value;
             const loader = loading(false, formContainer.value);
-            axios
-                .post("/exams", data)
+            axios.post("/exams", data)
                 .then((response) => {
                     getData();
                     clear();
@@ -516,8 +526,7 @@ export default {
             let data = exam.value;
             data['_method'] = 'PUT';
             const loader = loading(null, formContainer.value);
-            axios
-                .post("/evaluation/exam-types/" + data.id, data, {headers : {'content-type': 'multipart/form-data'}})
+            axios.post("/evaluation/exam-types/" + data.id, data, {headers : {'content-type': 'multipart/form-data'}})
                 .then((response) => {
                     getData();
                     clear();
@@ -561,7 +570,7 @@ export default {
                 if (result.value) {
                     const loader = loading(false, tableContainer.value);
                     axios
-                        .delete("/evaluation/exam-types/" + id)
+                        .delete("/exams/" + id)
                         .then((response) => {
                             clear();
                             getData();
@@ -611,3 +620,8 @@ export default {
     },
 };
 </script>
+<style scoped>
+    .color_invalid{
+        color: #dd4045;
+    }
+</style>

@@ -4,13 +4,6 @@ namespace App\Http\Controllers\Evaluation;
 
 use App\Http\Controllers\Controller;
 use App\Models\Career;
-use App\Models\CareerHeadquarter;
-use App\Models\CepreunuEnrollment;
-use App\Models\ConvocatoryModality;
-use App\Models\ConvocatoryModalityVacancy;
-use App\Models\Enrollment;
-use App\Models\Factor;
-use App\Models\FinalScore;
 use App\Models\Simulacrum;
 use App\Models\SimulacrumEnrollment;
 use App\Models\SimulacrumFinalScore;
@@ -79,13 +72,13 @@ class EvaluationSimulacrumController extends Controller
         }
     }
 
-    public function destroy($cm_id)
+    public function destroy($sId)
     {
         DB::beginTransaction();
 
         try {
 
-            $this->deleteEvaluation($cm_id);
+            $this->deleteEvaluation($sId);
 
             DB::commit();
 
@@ -97,17 +90,12 @@ class EvaluationSimulacrumController extends Controller
         }
     }
 
-    public function deleteEvaluation($cm_id)
+    public function deleteEvaluation($sId)
     {
         DB::beginTransaction();
 
         try {
-            FinalScore::where('convocatory_modality_id', $cm_id)->delete();
-            ConvocatoryModalityVacancy::where('convocatory_modality_id', $cm_id)->update([
-                'available' => DB::raw('total'),
-                'cover' => 0,
-                'tie' => 0,
-            ]);
+            SimulacrumFinalScore::where('simulacrum_id', $sId)->delete();
 
             DB::commit();
 

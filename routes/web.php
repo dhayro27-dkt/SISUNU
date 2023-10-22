@@ -458,6 +458,7 @@ Route::group(['middleware' => ['auth']], function () {
     Route::get('/exams/getAllData', [ExamController::class, 'getAllData']);
     Route::get('/exams/{type}/get-places', [ExamController::class, 'getExamPlaces'])->where('type', '(admission|cepreunu|simulacrum)')->name('exams.places');
     Route::post('/exams', [ExamController::class, 'store'])->name('exams.store');
+    Route::delete('/exams/{exam_id}', [ExamController::class, 'destroy'])->name('exams.destroy');
     Route::get('/exams/{exam_id}/manage', [ExamController::class, 'manage']);
     Route::get('/exams/{exam_id}/evaluation', [ExamController::class, 'show'])->name('exams.show');
     Route::post('/exams/evaluation', [ExamController::class, 'evaluation'])->name('exams.evaluation');
@@ -480,6 +481,7 @@ Route::group(['middleware' => ['auth']], function () {
     Route::get('/evaluations/simulacrums/{sId}/getresults', [EvaluationSimulacrumController::class, 'getResults']);
     Route::get('/evaluations/simulacrums/{sId}/manage', [EvaluationSimulacrumController::class, 'manage']);
     Route::post('/evaluations/simulacrums', [EvaluationSimulacrumController::class, 'store'])->name('evaluation.simulacrum.store');
+    Route::delete('/evaluations/simulacrums/{sId}/delete', [EvaluationSimulacrumController::class, 'destroy']);
 
     //EVALUATION FINAL - FACTOR
     Route::post('/evaluations/modalities/factor/getallfactor', [EvaluationModalityFactorController::class, 'getAllFactor']);

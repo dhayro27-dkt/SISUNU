@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Evaluation;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\ExamRequest;
 use App\Models\CepreunuEnrollment;
 use App\Models\Convocatory;
 use App\Models\ConvocatoryModality;
@@ -12,6 +13,7 @@ use App\Models\IdentificationSheet;
 use App\Models\KeySheet;
 use App\Models\ModalityVariableExam;
 use App\Models\Score;
+use App\Models\Simulacrum;
 use App\Models\SimulacrumEnrollment;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
@@ -52,7 +54,7 @@ class ExamController extends Controller
                                     
         if($type === 'admission' || $type === 'cepreunu'){
             $convocatory_modalities = ConvocatoryModality::with([
-                                                            'modality', 
+                                                            'modality',
                                                             'evaluation_variables' => function ($q){
                                                                 $q->where('examen', true);
                                                             },
@@ -108,10 +110,66 @@ class ExamController extends Controller
             $result = array_values($result);
 
             return response()->json(['data' => $result, 'max_variables' => $num_max_variable], 200);
+        }else if($type = 'simulacrum'){
+            $simulacrums = Simulacrum::with([
+                                                'evaluation_variables' => function ($q){
+                                                    $q->where('examen', true);
+                                                },
+                                                'simulacrum_places.exam_place'
+                                            ])
+                                            ->whereRelation('evaluation_variables', 'examen', true)
+                                            ->where('convocatory_id', $convocatory->id)
+                                            ->get();
+            // return $simulacrums;
+            $num_max_variable = 0;
+            foreach($simulacrums as $s)
+            {
+                if($s->state[1]['value'])
+                {
+                    if($num_max_variable < count($s->evaluation_variables)) $num_max_variable = count($s->evaluation_variables);
+
+                    $variables = [];
+
+                    foreach($s->evaluation_variables as $ev){
+                        $variables[] = [
+                            'v_id' => $ev->id,
+                            'variable' => $ev->variable,
+                            'selected' => false
+                        ];
+                    }
+
+                    foreach($s->simulacrum_places as $sp)
+                    {
+                        $placeId = $sp->exam_place->id;
+                        $placeName = $sp->exam_place->name;
+
+                        $simulacrum = [
+                            'cmp_id' => $sp->id, //sp->id
+                            'modality_name' => $s->description, //simulacrum_name
+                            'variables' => $variables
+                        ];
+
+                        if (!isset($result[$placeId])) {
+                            $result[$placeId] = [
+                                'ep_id' => $placeId,
+                                'exam_place_name' => $placeName,
+                                'modalities' => [] //simulacrums
+                            ];
+                        }
+
+                        $result[$placeId]['modalities'][] = $simulacrum;
+
+                    }
+                }
+            }
+
+            $result = array_values($result);
+
+            return response()->json(['data' => $result, 'max_variables' => $num_max_variable], 200);
         }
     }
 
-    public function store(Request $request)
+    public function store(ExamRequest $request)
     {
         $date = Carbon::now()->format('Y-m-d');
 
@@ -119,8 +177,10 @@ class ExamController extends Controller
                                     ->where('end_date', '>=', $date)
                                     ->orderBy('id', 'DESC')
                                     ->first();
+        $type = $request->type;
 
         $exam = Exam::create([
+            'description' => $request->description,
             'convocatory_id' => $convocatory->id,
             'exam_place_id' => $request->exam_place_id,
             'exact_location' => $request->exact_location,
@@ -134,15 +194,19 @@ class ExamController extends Controller
             'blank_score' => $request->blank_score,
             'total_questions' => $request->total_questions,
             'academic_aptitude' => $request->academic_aptitude,
-            'type' => $request->type,
+            'type' => $type,
         ]);
 
         foreach($request->cm_places as $cmp){
-            $mve = ModalityVariableExam::create([
-                'convocatory_modality_place_id' => $cmp['cmp_id'],
-                'evaluation_variable_id' => $cmp['variable_id'],
-                'exam_id' => $exam->id
-            ]);
+            if($type === 'admission' || $type === 'cepreunu'){
+                $mve = ModalityVariableExam::create([
+                    'convocatory_modality_place_id' => $cmp['cmp_id'],
+                    'evaluation_variable_id' => $cmp['variable_id'],
+                    'exam_id' => $exam->id
+                ]);
+            }else if($type === 'simulacrum'){
+                
+            }
         }
 
         return response()->json(['message' => 'Se guardó con éxito!', 'data' => $exam], 200);
@@ -230,6 +294,26 @@ class ExamController extends Controller
         );
         
         return response()->json(['data' => $data], 200);
+    }
+
+    public function destroy($exam_id)
+    {
+        $exam = Exam::find($exam_id);
+        
+        DB::beginTransaction();
+        try {
+
+            ModalityVariableExam::where('exam_id', $exam->id)->delete();
+            $exam->delete();
+
+            DB::commit();
+
+            return response()->json(['message' => 'Se eliminó con éxito!'], 200);
+
+        } catch (\Exception $e) {
+            DB::rollBack();
+            return response()->json(['message' => $e->__toString()], 500);
+        }
     }
 
 

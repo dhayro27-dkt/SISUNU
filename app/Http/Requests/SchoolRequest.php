@@ -24,7 +24,7 @@ class SchoolRequest extends FormRequest
      */
     public function rules()
     {
-        $rule = Rule::unique('schools');;
+        $rule = Rule::unique('schools');
 
         if ($this->method() === 'PUT') $rule = Rule::unique('schools')->ignore($this->id);
 

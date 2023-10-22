@@ -80,7 +80,7 @@
         </div>
 
         <!-- Modal -->
-        <div class="modal fade" id="examIdModal" tabindex="-1" aria-labelledby="evaluationFormulaModalLabel" aria-hidden="true" ref="evaluationFormulaModal">
+        <div class="modal fade" id="examIdModal" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1" aria-labelledby="evaluationFormulaModalLabel" aria-hidden="true" ref="evaluationFormulaModal">
             <div class="modal-dialog">
                 <div class="modal-content">
                     <div class="modal-header">

@@ -14,6 +14,7 @@ class Exam extends Model implements Auditable
     use \OwenIt\Auditing\Auditable;
 
     protected $fillable = [
+        'description',
         'convocatory_id',
         'exam_place_id', //lugar del examen
         'exact_location', //ubicación exacta del examen

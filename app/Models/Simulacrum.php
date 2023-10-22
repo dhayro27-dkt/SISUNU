@@ -24,6 +24,10 @@ class Simulacrum extends Model implements Auditable
         );
     }
 
+    public function evaluation_variables(){
+        return $this->hasMany(EvaluationVariable::class);
+    }
+
     public function evaluation_formula()
     {
         return $this->belongsTo(EvaluationFormula::class);
