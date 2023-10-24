@@ -37,7 +37,15 @@ class ExamController extends Controller
 
     public function getAllData()
     {
-        $exams = Exam::with(['convocatory.process', 'exam_place'])->orderBy('exam_date', 'desc')->paginate();
+        $exams = Exam::with([
+                            'convocatory.process', 
+                            'exam_place', 
+                            'modality_variable_exams.convocatory_modality_place.convocatory_modality.modality',
+                            'modality_variable_exams.simulacrum_place.simulacrum',
+                        ])
+                        ->orderBy('exam_date', 'desc')
+                        ->paginate();
+                        
         return response()->json($exams, 200);
     }
 
@@ -205,9 +213,38 @@ class ExamController extends Controller
                     'exam_id' => $exam->id
                 ]);
             }else if($type === 'simulacrum'){
-                
+                $mve = ModalityVariableExam::create([
+                    'simulacrum_place_id' => $cmp['cmp_id'],
+                    'evaluation_variable_id' => $cmp['variable_id'],
+                    'exam_id' => $exam->id
+                ]);
             }
         }
+
+        return response()->json(['message' => 'Se guardó con éxito!', 'data' => $exam], 200);
+    }
+
+    public function update(ExamRequest $request, $exam_id)
+    {
+        $type = $request->type;
+
+        $exam = Exam::find($exam_id);
+        
+        $exam->update([
+            'description' => $request->description,
+            'exact_location' => $request->exact_location,
+            'exam_date' => $request->exam_date,
+            'exam_start_time' => $request->exam_start_time,
+            'exam_end_time' => $request->exam_end_time,
+            'entry_start_time' => $request->entry_start_time,
+            'entry_end_time' => $request->entry_end_time,
+            'correct_score' => $request->correct_score,
+            'incorrect_score' => $request->incorrect_score,
+            'blank_score' => $request->blank_score,
+            'total_questions' => $request->total_questions,
+            'academic_aptitude' => $request->academic_aptitude,
+            'type' => $type,
+        ]);
 
         return response()->json(['message' => 'Se guardó con éxito!', 'data' => $exam], 200);
     }

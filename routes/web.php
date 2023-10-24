@@ -458,6 +458,7 @@ Route::group(['middleware' => ['auth']], function () {
     Route::get('/exams/getAllData', [ExamController::class, 'getAllData']);
     Route::get('/exams/{type}/get-places', [ExamController::class, 'getExamPlaces'])->where('type', '(admission|cepreunu|simulacrum)')->name('exams.places');
     Route::post('/exams', [ExamController::class, 'store'])->name('exams.store');
+    Route::put('/exams/{exam_id}', [ExamController::class, 'update'])->name('exams.update');
     Route::delete('/exams/{exam_id}', [ExamController::class, 'destroy'])->name('exams.destroy');
     Route::get('/exams/{exam_id}/manage', [ExamController::class, 'manage']);
     Route::get('/exams/{exam_id}/evaluation', [ExamController::class, 'show'])->name('exams.show');

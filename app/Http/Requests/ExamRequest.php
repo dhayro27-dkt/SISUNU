@@ -38,8 +38,8 @@ class ExamRequest extends FormRequest
             'blank_score' => 'required',
             'total_questions' => 'required',
             'academic_aptitude' => 'required',
-            'type' => 'required',
-            'cm_places' => 'required',
+            'type' => $this->method() === 'PUT' ? '' : 'required',
+            'cm_places' => $this->method() === 'PUT' ? '' : 'required',
         ];
     }
 

@@ -29,47 +29,56 @@
                 <div class="card">
                     <div class="card-body" ref="tableContainer">
                         <div class="table-responsive">
-                            <table class="table table-hover table-bordered text-center">
+                            <table class="table table-hover table-bordered text-center" style="color: #000;">
                                 <thead style="vertical-align: middle;">
                                     <tr>
                                         <th rowspan="2">Proceso de admisión</th>
+                                        <th rowspan="2">Descripción</th>
+                                        <th rowspan="2">Modalidades</th>
                                         <th rowspan="2">Lugar de examen</th>
                                         <th rowspan="2">Tipo de examen</th>
-                                        <th colspan="3">Fecha y hora de examen</th>
-                                        <th colspan="2">Horario de ingreso</th>
+                                        <th rowspan="2">Fecha</th>
+                                        <!-- <th colspan="2">Horario de ingreso</th> -->
                                         <th colspan="3">Puntaje de preguntas</th>
                                         <th rowspan="2">Estado</th>
                                         <th rowspan="2">Control de Asistencia</th>
                                         <th rowspan="2">Gestionar</th>
-                                        <th rowspan="2">Acciones</th>
+                                        <th rowspan="2" colspan="3">Acciones</th>
                                     </tr>
                                     <tr>
-                                        <th>Fecha</th>
-                                        <th>Hora inicio</th>
+                                        <!-- <th>Hora inicio</th>
                                         <th>Hora finalización</th>
                                         <th>Hora inicio</th>
-                                        <th>Hora finalización</th>
+                                        <th>Hora finalización</th> -->
                                         <th>Correctas</th>
                                         <th>Incorrectas</th>
                                         <th>En blanco</th>
                                     </tr>
                                 </thead>
                                 <tbody style="vertical-align: middle;">
-                                    <tr
-                                        v-for="(exam, i) in exams"
-                                        :key="i"
-                                    >
+                                    <tr v-for="(exam, i) in exams" :key="i">
                                         <td> {{ exam.convocatory.process.name }} - {{ exam.convocatory.name }} </td>
+                                        <td> {{ exam.description }} </td>
+                                        <td class="text-start">
+                                            <div v-for="(mve, j) in exam.modality_variable_exams" class="mve">
+                                                {{ mve.convocatory_modality_place.convocatory_modality.modality.abbreviature }}
+                                            </div>
+                                        </td>
                                         <td> {{ exam.exam_place.name }} </td>
                                         <td> {{ exam.exam_type }} </td>
                                         <td> {{ dateFormat(exam.exam_date, 'DD/MM/YYYY') }} </td>
-                                        <td> {{ exam.exam_start_time }} </td>
-                                        <td> {{ exam.exam_end_time }} </td>
+                                        <!-- <td> {{ exam.exam_start_time }} </td> -->
+                                        <!-- <td> {{ exam.exam_end_time }} </td>
                                         <td> {{ exam.entry_start_time }} </td>
-                                        <td> {{ exam.entry_end_time }} </td>
+                                        <td> {{ exam.entry_end_time }} </td> -->
                                         <td> {{ exam.correct_score }} </td>
                                         <td> {{ exam.incorrect_score }} </td>
                                         <td> {{ exam.blank_score }} </td>
+                                        <!-- <td class="table-action">
+                                            <div style="cursor: pointer;" @click="showExamModal(exam)">
+                                                <vue-feather type="eye"></vue-feather>
+                                            </div>
+                                        </td> -->
                                         <td>
                                             <span class="badge badge-success-light" v-if="exam.state">ACTIVO</span>
                                             <span class="badge badge-danger-light" v-else>NO ACTIVO</span>
@@ -85,10 +94,16 @@
                                             </a>
                                         </td>
                                         <td class="table-action">
+                                            <a href="#" title="Ver" @click.prevent="showExamModal(exam)">
+                                                <vue-feather type="eye"></vue-feather>
+                                            </a>
+                                        </td>
+                                        <td class="table-action">
                                             <a href="#" title="Editar" @click.prevent="showModal(1, exam, i)">
                                                 <vue-feather type="edit-2"></vue-feather>
                                             </a>
-                                            <span aria-hidden="true">&nbsp;</span>
+                                        </td>
+                                        <td class="table-action">
                                             <a href="#" title="Eliminar" @click.prevent="destroy(exam.id)">
                                                 <vue-feather type="trash"></vue-feather>
                                             </a>
@@ -128,7 +143,7 @@
                         </div>
                         <div class="modal-body">
                             <div class="row">
-                                <div class="mb-3 col-md-4">
+                                <div class="mb-3 col-md-4" v-if="!condition">
                                     <label class="form-label">Tipo de examen</label>
                                     <select class="form-select" v-model="exam.type"  :class="{ 'is-invalid': errors.type }" @change="getExamPlaces()">
                                         <option value="admission">ADMISIÓN</option>
@@ -139,14 +154,14 @@
                                         {{ errors.type[0] }}
                                     </div>
                                 </div>
-                                <div class="mb-3 col-md-8">
+                                <div class="mb-3" :class="{'col-md-8': !condition, 'col-md-12': condition}">
                                     <label for="description" class="form-label">Descripción del examen</label>
                                     <input type="text" v-model="exam.description" class="form-control" id="description" :class="{ 'is-invalid': errors.description }"/>
                                     <div class="invalid-feedback" v-if="errors.description">
                                         {{ errors.description[0] }}
                                     </div>
                                 </div>
-                                <div class="mb-3 col-md-4">
+                                <div class="mb-3 col-md-4" v-if="!condition">
                                     <label class="form-label">Lugar de examen</label>
                                     <select class="form-select" v-model="exam.exam_place_id"  :class="{ 'is-invalid': errors.exam_place_id }" @change="getModalities()">
                                         <option :value="c.ep_id" v-for="(c, i) in exam_places" :key="i">{{ c.exam_place_name }}</option>
@@ -155,14 +170,14 @@
                                         {{ errors.exam_place_id[0] }}
                                     </div>
                                 </div>
-                                <div class="mb-3 col-md-8">
+                                <div class="mb-3" :class="{'col-md-8': !condition, 'col-md-12': condition}">
                                     <label for="exact_location" class="form-label">Ubicación exacta del examen</label>
                                     <input type="text" v-model="exam.exact_location" class="form-control" id="exact_location" :class="{ 'is-invalid': errors.exact_location }"/>
                                     <div class="invalid-feedback" v-if="errors.exact_location">
                                         {{ errors.exact_location[0] }}
                                     </div>
                                 </div>
-                                <div class="mb-3 col-md-12" v-if="exam.exam_place_id">
+                                <div class="mb-3 col-md-12" v-if="exam.exam_place_id && !condition">
                                     <label class="form-label" :class="{'color_invalid': errors.cm_places}">Selecciona las variables para este examen:</label>
                                     <div class="table-responsive">
                                         <table class="table table-sm table-bordered">
@@ -281,6 +296,115 @@
                 </div>
             </div>
         </div>
+
+        <!-- Modal -->
+        <div class="modal fade" id="modalityIdModal" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1" aria-labelledby="modalityModalLabel" aria-hidden="true" ref="showModalExam">
+            <div class="modal-dialog">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title" id="modalityModalLabel">Examen</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                    </div>
+                    <div class="modal-body">
+                        <div class="row">
+                            <label class="col-4 col-form-label" style="font-weight: bold;">Proceso</label>
+                            <label class="col-1 d-none d-sm-block col-form-label" style="font-weight: bold;">:</label>
+                            <div class="col-sm-7">
+                                <input type="text" readonly class="form-control-plaintext" v-model="exam.process_name">
+                            </div>
+                        </div>
+                        <div class="row">
+                            <label class="col-sm-4 col-form-label" style="font-weight: bold;">Descripción</label>
+                            <label class="col-1 d-none d-sm-block col-form-label" style="font-weight: bold;">:</label>
+                            <div class="col-sm-7">
+                                <input type="text" readonly class="form-control-plaintext" v-model="exam.description">
+                            </div>
+                        </div>
+                        <div class="row">
+                            <label class="col-sm-4 col-form-label" style="font-weight: bold;">Lugar Examen</label>
+                            <label class="col-1 d-none d-sm-block col-form-label" style="font-weight: bold;">:</label>
+                            <div class="col-sm-7">
+                                <input type="text" readonly class="form-control-plaintext" v-model="exam.exam_place">
+                            </div>
+                        </div>
+                        <div class="row">
+                            <label class="col-sm-4 col-form-label" style="font-weight: bold;">Ubicación de examen</label>
+                            <label class="col-1 d-none d-sm-block col-form-label" style="font-weight: bold;">:</label>
+                            <div class="col-sm-7">
+                                <input type="text" readonly class="form-control-plaintext" v-model="exam.exact_location">
+                            </div>
+                        </div>
+                        <div class="row">
+                            <label class="col-sm-4 col-form-label" style="font-weight: bold;">Modalidades</label>
+                            <label class="col-1 d-none d-sm-block col-form-label" style="font-weight: bold;">:</label>
+                            <div class="col-sm-7">
+                                <div v-for="(m, i) in exam.modalities">{{ m }}</div>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <label class="col-sm-4 col-form-label" style="font-weight: bold;">Fecha</label>
+                            <label class="col-1 d-none d-sm-block col-form-label" style="font-weight: bold;">:</label>
+                            <div class="col-sm-7">
+                                <input type="text" readonly class="form-control-plaintext" v-model="exam.exam_date">
+                            </div>
+                        </div>
+                        <div class="row">
+                            <label class="col-sm-4 col-form-label" style="font-weight: bold;">Hora de ingreso</label>
+                            <label class="col-1 d-none d-sm-block col-form-label" style="font-weight: bold;">:</label>
+                            <div class="col-sm-7">
+                                <input type="text" readonly class="form-control-plaintext" v-model="exam.entry_time">
+                            </div>
+                        </div>
+                        <div class="row">
+                            <label class="col-sm-4 col-form-label" style="font-weight: bold;">Hora del examen</label>
+                            <label class="col-1 d-none d-sm-block col-form-label" style="font-weight: bold;">:</label>
+                            <div class="col-sm-7">
+                                <input type="text" readonly class="form-control-plaintext" v-model="exam.exam_time">
+                            </div>
+                        </div>
+                        <div class="row">
+                            <label class="col-sm-4 col-form-label" style="font-weight: bold;">Pregunta correcta</label>
+                            <label class="col-1 d-none d-sm-block col-form-label" style="font-weight: bold;">:</label>
+                            <div class="col-sm-7">
+                                <input type="text" readonly class="form-control-plaintext" v-model="exam.correct_score">
+                            </div>
+                        </div>
+                        <div class="row">
+                            <label class="col-sm-4 col-form-label" style="font-weight: bold;">Pregunta incorrecta</label>
+                            <label class="col-1 d-none d-sm-block col-form-label" style="font-weight: bold;">:</label>
+                            <div class="col-sm-7">
+                                <input type="text" readonly class="form-control-plaintext" v-model="exam.incorrect_score">
+                            </div>
+                        </div>
+                        <div class="row">
+                            <label class="col-sm-4 col-form-label" style="font-weight: bold;">Pregunta en blanco</label>
+                            <label class="col-1 d-none d-sm-block col-form-label" style="font-weight: bold;">:</label>
+                            <div class="col-sm-7">
+                                <input type="text" readonly class="form-control-plaintext" v-model="exam.blank_score">
+                            </div>
+                        </div>
+                        <div class="row">
+                            <label class="col-sm-4 col-form-label" style="font-weight: bold;">Total preguntas</label>
+                            <label class="col-1 d-none d-sm-block col-form-label" style="font-weight: bold;">:</label>
+                            <div class="col-sm-7">
+                                <input type="text" readonly class="form-control-plaintext" v-model="exam.total_questions">
+                            </div>
+                        </div>
+                        <div class="row">
+                            <label class="col-sm-4 col-form-label" style="font-weight: bold;">Total aptitud académica</label>
+                            <label class="col-1 d-none d-sm-block col-form-label" style="font-weight: bold;">:</label>
+                            <div class="col-sm-7">
+                                <input type="text" readonly class="form-control-plaintext" v-model="exam.academic_aptitude">
+                            </div>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Salir</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
     </div>
 </template>
 
@@ -297,13 +421,18 @@ export default {
         const cm_places = ref([]);
         const exam_places  = ref([]);
         const total_variables = ref(2);
+        const modalities = ref([]);
         const exam = ref({
             id: null,
+            process_name: null,
             description: null,
             exam_place_id: null,
+            exam_place: null,
             exact_location: null,
             exam_date: null,
+            exam_time: null,
             exam_start_time: null,
+            entry_time: null,
             exam_end_time: null,
             entry_start_time: null,
             entry_end_time: null,
@@ -314,6 +443,7 @@ export default {
             type: null,
             academic_aptitude: null,
             cm_places: [],
+            modalities: [],
             indice: null,
             state: 1,
         });
@@ -333,13 +463,16 @@ export default {
         const tableContainer = ref(null);
         const $loading = useLoading();
         const examModal = ref(null);
+        const showModalExam = ref(null);
         const fileModal = ref(null);
 
         let thisModal = null;
+        let thisShowModal = null;
 
         onMounted(() => {
             getData();
             thisModal = new Modal(examModal.value);
+            thisShowModal = new Modal(showModalExam.value);
         });
 
         const dataModalities = () => {
@@ -396,6 +529,8 @@ export default {
                 exam.value.id = data.id;
                 exam.value.description = data.description;
                 exam.value.exam_place_id = data.exam_place_id;
+                exam.value.exact_location = data.exact_location;
+                exam.value.exam_date = data.exam_date;
                 exam.value.exam_start_time = data.exam_start_time;
                 exam.value.exam_end_time = data.exam_end_time;
                 exam.value.entry_start_time = data.entry_start_time;
@@ -403,12 +538,48 @@ export default {
                 exam.value.correct_score = data.correct_score;
                 exam.value.incorrect_score = data.incorrect_score;
                 exam.value.blank_score = data.blank_score;
+                exam.value.type = data.type;
                 exam.value.total_questions = data.total_questions;
                 exam.value.academic_aptitude = data.academic_aptitude;
+                //exam.value.cm_places = data.cm_places;
                 exam.value.state = data.state;
                 exam.value.indice = i;
             }
         };
+
+        const showExamModal = (data) => {
+            exam.value.process_name = data.convocatory.process.name + " - " + data.convocatory.name;
+            exam.value.description = data.description;
+            exam.value.exam_place = data.exam_place.name;
+            exam.value.exact_location = data.exact_location;
+            exam.value.exam_date = data.exam_date;
+            exam.value.exam_start_time = data.exam_start_time;
+            exam.value.exam_end_time = data.exam_end_time;
+            exam.value.entry_time = data.entry_start_time + " / " + data.entry_end_time;
+            exam.value.exam_time = data.exam_start_time + " / " + data.exam_end_time;
+            exam.value.correct_score = data.correct_score;
+            exam.value.incorrect_score = data.incorrect_score;
+            exam.value.blank_score = data.blank_score;
+            exam.value.total_questions = data.total_questions;
+            exam.value.academic_aptitude = data.academic_aptitude;
+
+            let dataExam = data.modality_variable_exams;
+            let modalities = [];
+
+            if(exam.type === 'simulacrum') {
+                dataExam.forEach(e => {
+                    modalities.push(e.simulacrum_place.simulacrum.description);
+                });
+            }else{
+                dataExam.forEach(e => {
+                    modalities.push(e.convocatory_modality_place.convocatory_modality.modality.name);
+                });
+            }
+
+            exam.value.modalities = modalities;
+
+            thisShowModal.show();
+        }
 
         const clear = () => {
             condition.value = null;
@@ -416,19 +587,21 @@ export default {
             exam.value.id = null;
             exam.value.description = null;
             exam.value.exam_place_id = null;
-            exam.value.exam_start_time = '09:00:00';
-            exam.value.exam_end_time = '12:00:00';
-            exam.value.entry_start_time = '06:30:00';
-            exam.value.entry_end_time = '08:00:00';
+            exam.value.exact_location = null;
+            exam.value.exam_date = null;
+            exam.value.exam_start_time = '';
+            exam.value.exam_end_time = '';
+            exam.value.entry_start_time = '';
+            exam.value.entry_end_time = '';
             exam.value.correct_score = null;
             exam.value.incorrect_score = null;
             exam.value.blank_score = null;
+            exam.value.type = null;
             exam.value.total_questions = null;
             exam.value.academic_aptitude = null;
-            exam.value.type = null;
             exam.value.cm_places = [];
-            exam.value.state = 1;
             exam.value.indice = null;
+            exam.value.state = 1;
             cm_places.value = [];
             exam_places.value.forEach(ep => ep.modalities.forEach(m => m.variables.forEach(v => v.selected = false)));
         };
@@ -524,9 +697,8 @@ export default {
 
         const update = () => {
             let data = exam.value;
-            data['_method'] = 'PUT';
             const loader = loading(null, formContainer.value);
-            axios.post("/evaluation/exam-types/" + data.id, data, {headers : {'content-type': 'multipart/form-data'}})
+            axios.put("/exams/" + data.id, data)
                 .then((response) => {
                     getData();
                     clear();
@@ -601,6 +773,9 @@ export default {
             condition,
             formContainer,
             tableContainer,
+            modalities,
+            showModalExam,
+            showExamModal,
             getModalities,
             getExamPlaces,
             selectedVariable,
@@ -623,5 +798,16 @@ export default {
 <style scoped>
     .color_invalid{
         color: #dd4045;
+    }
+
+    .mve{
+        border: 1px solid #45B39D;
+        background: #A2D9CE;
+        color: #000;
+        font-size: 12px;
+        font-weight: bold;
+        border-radius: 3px;
+        padding: 2px;
+        margin: 3px;
     }
 </style>
