@@ -199,7 +199,7 @@ class CepreunuEnrollmentFirstSheetImport implements ToCollection, WithHeadingRow
                 'required_if:codigo_pais_colegio,==,1',
                 'exists:schools,id',
                 function ($attribute, $value, $fail) {
-                    if (!isset($this->ubigeos[$value])) {
+                    if (!isset($this->schools[$value])) {
                         $fail('El código modular del colegio del postulante no existe.');
                     }
                 }
