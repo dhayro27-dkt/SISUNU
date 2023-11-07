@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Http\Controllers\cepreunu;
+namespace App\Http\Controllers\Cepreunu;
 
 use App\Exports\Cepreunu\Upload\FormatExport;
 use App\Http\Controllers\Controller;

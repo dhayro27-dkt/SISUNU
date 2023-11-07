@@ -1,6 +1,14 @@
 <template>
     <div class="row pt-4">
-      <div class="row">
+
+      <div v-if="btnDateMissing">
+        <div class="mt-5 text-center" style="color: #044839">
+          <h4>Control de Asistencia No Disponible!</h4>
+          <p class="mt-4">La asistencia aún no está disponible.</p>
+        </div>
+      </div>
+
+      <div class="row" v-else>
         <div class="col-md-12">
           <div class="text-center mb-4">
             <strong style="font-size: 20px; color: #0B5345;">CONTROL DE ASISTENCIA DEL POSTULANTE</strong>
@@ -136,10 +144,10 @@
       const code = ref(null);
 
       const btnLoading = ref(false);
-      const btnLoadingAttendance = ref(false);
+      const btnDateMissing = ref(true);
+      const btnLoadingAttendance = ref(true);
 
       onMounted(() => {
-        assignFocus();
         getAssistants();
       });
 
@@ -196,10 +204,17 @@
         .then((response) => {
           attendances.value = response.data;
           btnLoadingAttendance.value = false;
+          btnDateMissing.value = false;
+          assignFocus();
         }).catch((error) => {
-          if(error.response.data.state)
-          {
-            router.push({ name: 'NotFoundIndex' });
+          if (error.response.status === 422){
+            if(error.response.data.state)
+            {
+              btnDateMissing.value = true;
+            }
+            else{
+              router.push({ name: 'NotFoundIndex' });
+            }
           }
           else notyfError();
           btnLoadingAttendance.value = false;
@@ -248,6 +263,7 @@
         code,
         btnLoading,
         attendances,
+        btnDateMissing,
         btnLoadingAttendance,
         onSubmit
       }

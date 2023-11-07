@@ -68,6 +68,33 @@ class PhotoController extends Controller
         }
     }
 
+    public function showPhotoCepreunu($document_number)
+    {
+        $date = Carbon::now()->format('Y-m-d');
+        $convocatory = Convocatory::with('process')
+                        ->where('start_date', '<=', $date)
+                        ->where('end_date', '>=', $date)
+                        ->orderBy('id', 'DESC')
+                        ->first();
+
+        $img = md5($document_number) . ".jpg";
+        $imagePath = $convocatory->process->year_study . "/cepreunu/fotos/" . $img;
+
+        if (Storage::disk('archivos')->exists($imagePath)) {
+            $imageFullPath = Storage::disk('archivos')->path($imagePath);
+            $mimeType = Storage::disk('archivos')->mimeType($imagePath);
+
+            return response()->file($imageFullPath, [
+                'Content-Type' => $mimeType,
+                'Cache-Control' => 'no-cache, must-revalidate', // Agregar encabezado de control de caché
+                'Expires' => 'Sat, 01 Jan 2000 00:00:00 GMT', // Fecha de expiración pasada para invalidar la caché
+            ]);
+        } else {
+            // La imagen no existe
+            abort(404);
+        }
+    }
+
     public function showTemporary($name_img){
         $directory = 'temp/fotos';
         $imagePath = $directory . '/' . $name_img . '.jpg';
@@ -135,7 +162,7 @@ class PhotoController extends Controller
         foreach ($lotes as $lote) {
             foreach ($lote as $image) {
                 try{
-                    $this->proccessImage($image, $convocatory->process->year_study . "/cepreunu/fotos/");
+                    $this->proccessImage($image, $convocatory->process->year_study . "/cepreunu/fotos/", $convocatory);
                     $count++;
                 }catch(Exception $e){
                     $files[] = array(
@@ -149,16 +176,16 @@ class PhotoController extends Controller
         return response()->json(['observation' => $files, 'upload_count' => $count, 'observation_count' => count($files)], 200);
     }
 
-    function proccessImage($image, $route)
+    function proccessImage($image, $route, $convocatory)
     {
-        $name = explode(".",$image->getClientOriginalName())[0];
-        $name = md5($name) . ".jpg";
+        $exam_code = explode(".",$image->getClientOriginalName())[0];
+        $name = md5($exam_code) . ".jpg";
 
         if (!$image->isValid() || !in_array($image->getClientOriginalExtension(), ['jpeg', 'jpg', 'png', 'gif', 'JPG', 'PNG', 'JPEG', 'GIF'])) {
             throw new Exception('Este archivo no es una imagen');
         }
 
-        if($this->verifyPostulant($name)) {
+        if($this->verifyPostulant($exam_code, $convocatory)) {
             throw new Exception('El postulante de esta foto no esta registrado!');
         }
         
@@ -170,17 +197,10 @@ class PhotoController extends Controller
         $img->save($path);
     }
 
-    public function verifyPostulant($name)
+    public function verifyPostulant($exam_code, $convocatory)
     {
-        $date = Carbon::now()->format('Y-m-d');
-        $convocatory = Convocatory::with('process')
-                        ->where('start_date', '<=', $date)
-                        ->where('end_date', '>=', $date)
-                        ->orderBy('id', 'DESC')
-                        ->first();
-
         $postulant = CepreunuEnrollment::whereRelation('convocatory_modality_place.convocatory_modality', 'convocatory_id', $convocatory->id)
-                            ->where('exam_code', $date)
+                            ->where('exam_code', $exam_code)
                             ->first();
 
         if($postulant) return 0;

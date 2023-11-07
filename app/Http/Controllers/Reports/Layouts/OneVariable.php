@@ -28,7 +28,7 @@ class OneVariable extends TCPDF
 
     public function Header()
     {
-        $date_now = Carbon::now()->isoFormat('DD [de] MMMM [de] YYYY');
+        $date_now = Carbon::now()->isoFormat('LL');
         $date_now = str_replace('septiembre', 'setiembre', $date_now);
 
         $line = 0;

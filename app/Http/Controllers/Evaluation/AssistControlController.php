@@ -17,7 +17,8 @@ class AssistControlController extends Controller
     {
         $exam = Exam::where('code', $request->codeExam)->first();
 
-        if(!$exam->state_attendance) return response()->json(['state' => true], 500);
+        if($exam->state_attendance === 0) return response()->json(['state' => 0], 422);
+        if($exam->state_attendance === 2) return response()->json(['state' => 1], 422);
         
         $attendaces = Attendance::with('desk.enrollment.person', 'desk.cepreunu_enrollment.person', 'desk.simulacrum_enrollment.person')
                                 ->where('exam_id', $exam->id)

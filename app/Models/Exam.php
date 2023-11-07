@@ -47,8 +47,9 @@ class Exam extends Model implements Auditable
         $date = Carbon::parse($this->attributes['exam_date']);
         $now = Carbon::now();
         
-        if ($date->isSameDay($now)) return true;
-        return false;
+        if ($date->isSameDay($now)) return 1;
+        elseif ($date->isPast()) return 0;
+        return 2;
     }
 
     protected static function boot()

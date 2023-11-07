@@ -206,7 +206,7 @@
                         <a class="sidebar-link" href="{{ route('bulk-uploads.index') }}">Carga masíva</a>
                     </li>
                     <li class="sidebar-item">
-                        <a class="sidebar-link" href="">Postulantes</a>
+                        <a class="sidebar-link" href="{{ route('cepreunu.applicants.index') }}">Postulantes</a>
                     </li>
                     <li class="sidebar-item">
                         <a class="sidebar-link" href="">Estadistica</a>

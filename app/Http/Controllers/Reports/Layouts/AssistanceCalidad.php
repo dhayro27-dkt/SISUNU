@@ -51,7 +51,7 @@ class AssistanceCalidad extends TCPDF
 
     public function Header()
     {
-        $date_now = Carbon::parse($this->exam_date)->isoFormat('DD [de] MMMM [de] YYYY');
+        $date_now = Carbon::parse($this->exam_date)->isoFormat('LL');
         
         $line = 0;
 	    // Logo

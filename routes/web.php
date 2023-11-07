@@ -3,7 +3,9 @@
 use App\Http\Controllers\Auth\ForgotPasswordController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\ResetPasswordController;
-use App\Http\Controllers\cepreunu\BulkUploadController;
+use App\Http\Controllers\Cepreunu\ApplicantController as CepreunuApplicantController;
+use App\Http\Controllers\Cepreunu\BulkUploadController;
+use App\Http\Controllers\Cepreunu\CepreunuStatisticController;
 use App\Http\Controllers\Enrollments\EnrollmentFormController;
 use App\Http\Controllers\Enrollments\ParticipantEnrollmentController;
 use App\Http\Controllers\Enrollments\PostulantEnrollmentController;
@@ -362,13 +364,20 @@ Route::group(['middleware' => ['auth']], function () {
     Route::post('/opening/photos/upload', [PhotoController::class, 'upload'])->name('photos.upload')->middleware('permission:upload_photos_temp');
     
     Route::post('/opening/photos/{convocatory_id}/store', [PhotoController::class, 'store'])->name('photos.store'); //CEPREUNU
+    Route::get('/opening/photos/{convocatory_id}/show-cepreunu', [PhotoController::class, 'showPhotoCepreunu'])->name('photos.store'); //CEPREUNU
 
     Route::get('/cepreunu/bulk-uploads', [BulkUploadController::class, 'index'])->name('bulk-uploads.index');
     Route::post('/cepreunu/bulk-uploads/{convocatory_id}/store', [BulkUploadController::class, 'store']);
     Route::get('/cepreunu/bulk-uploads/{convocatory_id}/export-format', [BulkUploadController::class, 'downloadExcel']);
     Route::get('/cepreunu/bulk-uploads/{bulkUpload}/getFile', [BulkUploadController::class, 'getFile']);
-
     Route::get('/cepreunu/bulk-uploads/{convocatory_id}/getAllData', [BulkUploadController::class, 'getAllData']);
+
+    Route::get('/cepreunu/applicants', [CepreunuApplicantController::class, 'index'])->name('cepreunu.applicants.index');
+    Route::post('/cepreunu/applicants/searchdata', [CepreunuApplicantController::class, 'search'])->name('cepreunu.applicants.searchdata');
+    Route::get('/cepreunu/applicants/{convocatory_id}/getAllData', [CepreunuApplicantController::class, 'getEnrollments'])->name('cepreunu.applicants.getAllEnrollments');
+    
+    Route::get('/cepreunu/statistics', [CepreunuStatisticController::class, 'index'])->name('cepreunu.statistics.index');
+    Route::get('/cepreunu/statistics/{convocatory_id}/getApplicants', [CepreunuStatisticController::class, 'getApplicants'])->name('cepreunu.statistics.applicants');
 
     Route::get('/enrollments/postulants', [PostulantEnrollmentController::class, 'index'])->name('enrollments_postulants.index')->middleware('permission:view_postulants');
     Route::get('/enrollments/postulants/{person_id}/{answer_type}/alternatives', [PostulantEnrollmentController::class, 'getPersonAnswers'])->middleware('permission:view_postulants');

@@ -40,7 +40,7 @@ class ClassroomDistribution extends TCPDF
 
     public function Header()
     {
-        $date_now = Carbon::now()->isoFormat('DD [de] MMMM [de] YYYY');
+        $date_now = Carbon::now()->isoFormat('LL');
         
         $line = 0;
 

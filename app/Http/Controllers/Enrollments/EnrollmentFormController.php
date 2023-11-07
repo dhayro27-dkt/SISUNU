@@ -517,7 +517,7 @@ class EnrollmentFormController extends Controller
       $html = 'No haber sido condenado(a) por el delito de terrorismo o apología al terrorismo en cualquiera de sus modalidades.</br>Lo declarado es conforme al principio de Presunción de veracidad que rige los procedimientos administrativos previstos en el numeral 1.7 del IV del Titulo Preliminar de TUO de la Ley N° 27444 "Ley de Procedimiento Administrativo General".</br>En caso de que lo declarado no se ajuste a la verdad, me someto a las sanciones administrativas, civiles y/o penales, <b>PERDIENDO AUTOMÁTICAMENTE MI INGRESO</b> a la UNIVERSIDAD NACIONAL DE UCAYALI.';
       $pdf::writeHTML($html, true, false, true, false, 'J');
       $pdf::ln(5);
-      $pdf::Cell(0,8,'Pucallpa, ' . $dateNow->isoFormat('DD [de] MMMM [de] YYYY'), 0, 0, 'R');
+      $pdf::Cell(0,8,'Pucallpa, ' . $dateNow->isoFormat('LL'), 0, 0, 'R'); //DD [de] MMMM [de] YYYY
 
       $pdf::ln(20);
       $pdf::Cell(0,5,'........................................................................................', 0, 1, 'C');

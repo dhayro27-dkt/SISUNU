@@ -231,7 +231,7 @@ class EvaluationModalityController extends Controller
                     'order_merit_career' => $e->order_merit_career,
                     'order_merit_area' => $e->order_merit_area,
                     'state_evaluation' => $e->state,
-                    'state_regulation' => $e->state === 1 ? 1 : 2,
+                    'state_regulation' => FinalScore::ABANDONO,
                     'convocatory_modality_id' => $e->convocatory_modality_id,
                     'cepreunu_enrollment_id' => $e->id,
                     'created_at' => $now,

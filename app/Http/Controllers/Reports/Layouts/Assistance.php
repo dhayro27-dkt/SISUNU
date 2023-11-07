@@ -66,7 +66,7 @@ class Assistance extends TCPDF
 
     public function Header()
     {
-        $date_now = Carbon::parse($this->exam_date)->isoFormat('DD [de] MMMM [de] YYYY');
+        $date_now = Carbon::parse($this->exam_date)->isoFormat('LL');
         
         $line = 0;
 	    $this->Image(public_path().'/img/logo-unu.png',14,7,16);

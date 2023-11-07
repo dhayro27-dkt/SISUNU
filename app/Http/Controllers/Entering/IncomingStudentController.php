@@ -27,12 +27,19 @@ class IncomingStudentController extends Controller
     {
         $incomingStudents = FinalScore::with(
                                         'enrollment.person.document_type',
-                                        'enrollment.convocatory_modality.convocatory',
+                                        'enrollment.convocatory_modality_vacancy.convocatory_modality.convocatory',
                                         'enrollment.convocatory_modality_vacancy.headquarter',
-                                        'enrollment.convocatory_modality_vacancy.career'
+                                        'enrollment.convocatory_modality_vacancy.career',
+                                        'cepreunu_enrollment.person.document_type',
+                                        'cepreunu_enrollment.convocatory_modality_vacancy.convocatory_modality.convocatory',
+                                        'cepreunu_enrollment.convocatory_modality_vacancy.headquarter',
+                                        'cepreunu_enrollment.convocatory_modality_vacancy.career'
                                     )
-                                    ->whereRelation('enrollment.convocatory_modality.convocatory', 'process_id', $process_id)
-                                    ->where('state_regulation', 1)
+                                    ->where(function ($query) use ($process_id) {
+                                        $query->whereRelation('enrollment.convocatory_modality_vacancy.convocatory_modality.convocatory', 'process_id', $process_id)
+                                            ->orWhereRelation('cepreunu_enrollment.convocatory_modality_vacancy.convocatory_modality.convocatory', 'process_id', $process_id);
+                                    })
+                                    ->where('state_evaluation', 1)
                                     ->orderBy('enrollment_id', 'desc')
                                     ->paginate();
 
@@ -46,22 +53,33 @@ class IncomingStudentController extends Controller
         
         $incomingStudents = FinalScore::with(
             'enrollment.person.document_type',
-            'enrollment.convocatory_modality.convocatory',
+            'enrollment.convocatory_modality_vacancy.convocatory_modality.convocatory',
             'enrollment.convocatory_modality_vacancy.headquarter',
-            'enrollment.convocatory_modality_vacancy.career'
+            'enrollment.convocatory_modality_vacancy.career',
+            'cepreunu_enrollment.person.document_type',
+            'cepreunu_enrollment.convocatory_modality_vacancy.convocatory_modality.convocatory',
+            'cepreunu_enrollment.convocatory_modality_vacancy.headquarter',
+            'cepreunu_enrollment.convocatory_modality_vacancy.career'
         )
-        ->whereRelation('enrollment.convocatory_modality.convocatory', 'process_id', $process_id)
-        ->where('state_regulation', 1)
+        ->where(function ($query) use ($process_id) {
+            $query->whereRelation('enrollment.convocatory_modality_vacancy.convocatory_modality.convocatory', 'process_id', $process_id)
+                ->orWhereRelation('cepreunu_enrollment.convocatory_modality_vacancy.convocatory_modality.convocatory', 'process_id', $process_id);
+        })
+        ->where('state_evaluation', 1)
         ->where(function ($query) use ($search) {
-            $query->whereHas('enrollment', function ($q) use ($search){
-                $q->where('id', 'LIKE', "%{$search}%");
-            })
-            ->orWhereHas('enrollment.person', function ($q) use ($search) {
-                $q->where('document_number', 'LIKE', "%{$search}%")
-                    ->orWhere(DB::raw("CONCAT(first_surname, ' ', second_surname, ' ', name)"), 'LIKE', "%{$search}%");
-            });
+            $query->where('enrollment_id', 'LIKE', "%{$search}%")
+                    ->orWhereHas('enrollment.person', function ($q) use ($search) {
+                        $q->where('document_number', 'LIKE', "%{$search}%")
+                            ->orWhere(DB::raw("CONCAT(first_surname, ' ', second_surname, ' ', name)"), 'LIKE', "%{$search}%");
+                    })
+                    ->orWhereHas('cepreunu_enrollment.person', function ($q) use ($search) {
+                        $q->where('document_number', 'LIKE', "%{$search}%")
+                            ->orWhere(DB::raw("CONCAT(first_surname, ' ', second_surname, ' ', name)"), 'LIKE', "%{$search}%");
+                    });
+            
         })
         ->orderBy('enrollment_id', 'desc')
+        ->orderBy('cepreunu_enrollment_id', 'desc')
         ->paginate();
 
         return new IncomingStudentResourceCollection($incomingStudents);

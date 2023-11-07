@@ -109,7 +109,7 @@
                         <pagination
                             :pagination="pagination"
                             :offset="5"
-                            @paginate="searchData === '' ? getData() : search()"
+                            @paginate="searchData == '' || searchData == null ? getData() : search()"
                         ></pagination>
                     </div>
                 </div>
@@ -344,11 +344,7 @@ export default {
         
         const getData = () => {
             const loader = loading(false, tableContainer.value);
-            axios
-                .get(
-                    "/enrollments/postulants/" + props.process.id + "/getalldata?page=" +
-                        pagination.value.current_page
-                )
+            axios.get("/enrollments/postulants/" + props.process.id + "/getalldata?page=" + pagination.value.current_page)
                 .then((response) => {
                     enrollments.value = response.data.data;
                     updatePagination(response.data);
@@ -361,6 +357,7 @@ export default {
         };
 
         const search = () => {
+            pagination.value.current_page = null;
             const loader = loading(false, tableContainer.value);
             axios.post("/enrollments/postulants/searchdata?page=" + pagination.value.current_page, 
                         {process_id: props.process.id, data: searchData.value, exam_place_id: search_exam_place_id.value}
@@ -442,6 +439,7 @@ export default {
             verifyEnrollmentModal,
             formContainer,
             handleClick,
+            getData,
             search,
             confirmEnrollment,
             confirmEnrollmentStore,

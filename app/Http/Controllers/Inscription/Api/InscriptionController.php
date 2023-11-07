@@ -17,6 +17,7 @@ use App\Models\PaymentType;
 use App\Models\Person;
 use App\Models\AlternativePerson;
 use App\Models\CepreunuEnrollment;
+use App\Models\FinalScore;
 use App\Models\Petitioner;
 use App\Models\SanctionedPerson;
 use App\Models\Simulacrum;
@@ -716,6 +717,23 @@ class InscriptionController extends Controller
             $dataEnrollment['person_id'] = $person->id;
             $dataEnrollment['exam_code'] = str_pad(substr($person->document_number, -8), 8, "0", STR_PAD_LEFT);
             $enrollment = Enrollment::create($dataEnrollment);
+
+            $convocatory_modality = ConvocatoryModality::with('modality')->find($dataEnrollment['convocatory_modality_id']);
+            if($convocatory_modality->modality->type === 'cepreunu'){
+                $document_type_id = $person->document_type_id;
+                $document_number = $person->document_number;
+
+                $finalScore = FinalScore::where('convocatory_modality_id', $convocatory_modality->id)
+                                        ->whereHas('cepreunu_enrollment.people', function($q) use ($document_type_id, $document_number){
+                                            $q->where('document_type_id', $document_type_id)
+                                            ->where('document_number', $document_number);
+                                        })
+                                        ->first();
+
+                $finalScore->enrollment_id = $enrollment->id;
+                $finalScore->state_regulation = FinalScore::INGRESO;
+                $finalScore->save();
+            }
 
             //Save Enrollment Deposits
             $deposits = $request->deposits;

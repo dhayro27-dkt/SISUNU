@@ -24,6 +24,14 @@ class CepreunuEnrollmentFirstSheetImport implements ToCollection, WithHeadingRow
     protected $documentType = array();
     protected $documentNumber = array();
     protected $birthCountry = array();
+    protected $schools = array();
+    protected $ubigeos = array();
+
+    public function __construct($schools, $ubigeos)
+    {
+        $this->schools = $schools;
+        $this->ubigeos = $ubigeos;
+    }
     
     public function collection(Collection $rows)
     {
@@ -49,7 +57,7 @@ class CepreunuEnrollmentFirstSheetImport implements ToCollection, WithHeadingRow
                 $person->gender = $row['sexo'];
                 $person->country_birth_id = $row['codigo_nacimiento_pais'];
                 $person->nationality_id = $row['codigo_nacionalidad'];
-                $person->ubigeo_birth_id = $row['codigo_nacimiento_ubigeo'];
+                $person->ubigeo_birth_id = $this->ubigeos[$row['codigo_nacimiento_ubigeo']];
 
                 $birthdate = $row['fecha_nacimiento'];
 
@@ -67,12 +75,12 @@ class CepreunuEnrollmentFirstSheetImport implements ToCollection, WithHeadingRow
                 $person->cellphone = $row['celular'];
                 $person->phone = $row['telefono'];
                 $person->email = $row['correo_electronico'];
-                $person->ubigeo_address_id = $row['codigo_ubigeo_direccion'];
+                $person->ubigeo_address_id = $this->ubigeos[$row['codigo_ubigeo_direccion']];
                 $person->address = $row['direccion'];
                 $person->graduation_year = $row['graduacion'];
                 $person->country_school_id = $row['codigo_pais_colegio'];
 
-                if($row['codigo_colegio']) $person->school_id = $row['codigo_colegio'];
+                if($row['codigo_colegio']) $person->school_id = $this->schools[$row['codigo_colegio']];
                 else $person->school_name = $row['nombre_colegio'];
 
                 $person->post_unu = $row['veces_post_unu'];
@@ -143,12 +151,10 @@ class CepreunuEnrollmentFirstSheetImport implements ToCollection, WithHeadingRow
 
                     if ($codigoNacimientoPais == 1) {
 
-                        $exists = Ubigeo::find($value);
-
-                        if (!$exists) {
+                        if (!isset($this->ubigeos[$value])) {
                             $fail('El ubigeo de nacimiento no existe o no cumple con los requisitos.');
                         }
-                        
+
                     }
                 },
             ],
@@ -180,14 +186,24 @@ class CepreunuEnrollmentFirstSheetImport implements ToCollection, WithHeadingRow
             '*.correo_electronico' => 'required|email',
             '*.codigo_ubigeo_direccion' => [
                 'required',
-                Rule::exists('ubigeos', 'id')->where(function ($query) {
-                    return $query->where('type', 'reniec');
-                }),
+                function ($attribute, $value, $fail) {
+                    if (!isset($this->ubigeos[$value])) {
+                        $fail('El ubigeo de dirección del postulante no existe.');
+                    }
+                }
             ],
             '*.direccion' => 'required',
             '*.graduacion' => 'required|integer',
             '*.codigo_pais_colegio' => 'required|exists:countries,id',
-            '*.codigo_colegio' => ['required_if:codigo_pais_colegio,==,1','exists:schools,id'],
+            '*.codigo_colegio' => [
+                'required_if:codigo_pais_colegio,==,1',
+                'exists:schools,id',
+                function ($attribute, $value, $fail) {
+                    if (!isset($this->ubigeos[$value])) {
+                        $fail('El código modular del colegio del postulante no existe.');
+                    }
+                }
+            ],
             '*.nombre_colegio' => 'nullable|required_if:codigo_colegio,==,nullable',
             '*.veces_post_unu' => 'required|integer',
             '*.veces_post_otros' => 'required|integer',
