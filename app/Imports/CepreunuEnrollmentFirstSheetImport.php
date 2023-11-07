@@ -24,6 +24,7 @@ class CepreunuEnrollmentFirstSheetImport implements ToCollection, WithHeadingRow
     protected $documentType = array();
     protected $documentNumber = array();
     protected $birthCountry = array();
+    protected $schoolCountry = array();
     protected $schools = array();
     protected $ubigeos = array();
 
@@ -57,7 +58,8 @@ class CepreunuEnrollmentFirstSheetImport implements ToCollection, WithHeadingRow
                 $person->gender = $row['sexo'];
                 $person->country_birth_id = $row['codigo_nacimiento_pais'];
                 $person->nationality_id = $row['codigo_nacionalidad'];
-                $person->ubigeo_birth_id = $this->ubigeos[$row['codigo_nacimiento_ubigeo']];
+
+                if($row['codigo_nacimiento_pais'] == 1) $person->ubigeo_birth_id = $this->ubigeos[$row['codigo_nacimiento_ubigeo']];
 
                 $birthdate = $row['fecha_nacimiento'];
 
@@ -80,7 +82,7 @@ class CepreunuEnrollmentFirstSheetImport implements ToCollection, WithHeadingRow
                 $person->graduation_year = $row['graduacion'];
                 $person->country_school_id = $row['codigo_pais_colegio'];
 
-                if($row['codigo_colegio']) $person->school_id = $this->schools[$row['codigo_colegio']];
+                if($row['codigo_pais_colegio'] == 1) $person->school_id = $this->schools[$row['codigo_colegio']];
                 else $person->school_name = $row['nombre_colegio'];
 
                 $person->post_unu = $row['veces_post_unu'];
@@ -194,15 +196,24 @@ class CepreunuEnrollmentFirstSheetImport implements ToCollection, WithHeadingRow
             ],
             '*.direccion' => 'required',
             '*.graduacion' => 'required|integer',
-            '*.codigo_pais_colegio' => 'required|exists:countries,id',
+            '*.codigo_pais_colegio' => [
+                'required',
+                'exists:countries,id',
+                function ($attribute, $value, $fail) {
+                    $this->schoolCountry[$attribute] = $value;
+                }
+            ],
             '*.codigo_colegio' => [
                 'required_if:codigo_pais_colegio,==,1',
-                // 'exists:schools,id',
                 function ($attribute, $value, $fail) {
-                    if (!isset($this->schools[$value])) {
-                        $fail('El código modular del colegio del postulante no existe.');
+                    $codigoColegioPais = $this->schoolCountry[explode('.', $attribute)[0] . ".codigo_pais_colegio"];
+
+                    if ($codigoColegioPais == 1) {
+                        if (!isset($this->schools[$value])) {
+                            $fail('El código modular del colegio del postulante no existe.');
+                        }
                     }
-                }
+                },
             ],
             '*.nombre_colegio' => 'nullable|required_if:codigo_colegio,==,nullable',
             '*.veces_post_unu' => 'required|integer',
