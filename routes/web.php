@@ -364,7 +364,7 @@ Route::group(['middleware' => ['auth']], function () {
     Route::post('/opening/photos/upload', [PhotoController::class, 'upload'])->name('photos.upload')->middleware('permission:upload_photos_temp');
     
     Route::post('/opening/photos/{convocatory_id}/store', [PhotoController::class, 'store'])->name('photos.store'); //CEPREUNU
-    Route::get('/opening/photos/{convocatory_id}/show-cepreunu', [PhotoController::class, 'showPhotoCepreunu'])->name('photos.store'); //CEPREUNU
+    Route::get('/opening/photos/{convocatory_id}/show-cepreunu', [PhotoController::class, 'showPhotoCepreunu'])->name('photos.store_cepreunu'); //CEPREUNU
 
     Route::get('/cepreunu/bulk-uploads', [BulkUploadController::class, 'index'])->name('bulk-uploads.index');
     Route::post('/cepreunu/bulk-uploads/{convocatory_id}/store', [BulkUploadController::class, 'store']);
