@@ -7,7 +7,7 @@
                 <div class="row">
                   <div class="col-md-12">
                     <div class="text-center">
-                      <img data-v-e0a07c16="" class="img-fluid rounded-circle mb-2" width="140" :src="person.photo" alt="DNI">
+                      <img data-v-e0a07c16="" class="img-fluid rounded-circle mb-2" width="140" :src="person.photo" alt="Foto del postulante">
                     </div>
                     <div class="text-center" style="font-size: 14px;">
                       <strong style="color: #044839">{{ person.fullname }}</strong><br />

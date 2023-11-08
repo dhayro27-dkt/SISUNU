@@ -561,7 +561,9 @@ class ReportClassroomLocationController extends Controller
             $desk_number = intval($d->number);
             $classroom_number = intval($d->classroom->number);
             $pavilion_number = $d->classroom->floor->pavilion->number;
-            $imagePath = $enrollment->person->photo_src;
+
+            if($exam->type === 'cepreunu') $imagePath = $exam->convocatory->process->year_study.'/cepreunu/fotos/'.md5($document_number).'.jpg';
+            else $imagePath = $enrollment->person->photo_src;
 
             $enrollments[] = (Object)[
                 'id' => $enrollment->id,

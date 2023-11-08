@@ -148,7 +148,8 @@ class PhotoController extends Controller
         return response()->json(['imageUrls' => $imageUrls]);
     }
 
-    public function store(Request $request, $convocatory_id){
+    public function store(Request $request, $convocatory_id)
+    {
 
         $convocatory = Convocatory::with('process')->find($convocatory_id);
 
@@ -178,14 +179,14 @@ class PhotoController extends Controller
 
     function proccessImage($image, $route, $convocatory)
     {
-        $exam_code = explode(".",$image->getClientOriginalName())[0];
-        $name = md5($exam_code) . ".jpg";
+        $document_number = explode(".",$image->getClientOriginalName())[0];
+        $name = md5($document_number) . ".jpg";
 
         if (!$image->isValid() || !in_array($image->getClientOriginalExtension(), ['jpeg', 'jpg', 'png', 'gif', 'JPG', 'PNG', 'JPEG', 'GIF'])) {
             throw new Exception('Este archivo no es una imagen');
         }
 
-        if($this->verifyPostulant($exam_code, $convocatory)) {
+        if($this->verifyPostulant($document_number, $convocatory)) {
             throw new Exception('El postulante de esta foto no esta registrado!');
         }
         
@@ -197,10 +198,10 @@ class PhotoController extends Controller
         $img->save($path);
     }
 
-    public function verifyPostulant($exam_code, $convocatory)
+    public function verifyPostulant($document_number, $convocatory)
     {
         $postulant = CepreunuEnrollment::whereRelation('convocatory_modality_place.convocatory_modality', 'convocatory_id', $convocatory->id)
-                            ->where('exam_code', $exam_code)
+                            ->where('document_number', $document_number)
                             ->first();
 
         if($postulant) return 0;

@@ -25,7 +25,7 @@ class ProcessCepreunuEnrollmentImport implements ShouldQueue
     public $timeout = 1800;
 
     protected $filePath;
-    protected $processId;
+    protected $yearStudy;
     protected $convocatoryId;
     protected $bulkUploadId;
 
@@ -33,14 +33,14 @@ class ProcessCepreunuEnrollmentImport implements ShouldQueue
      * Create a new job instance.
      *
      * @param string $filePath
-     * @param int $processId
+     * @param int $yearStudy
      * @param int $convocatoryId
      * @param int $userId
      */
-    public function __construct($filePath, $processId, $convocatoryId, $bulkUploadId)
+    public function __construct($filePath, $yearStudy, $convocatoryId, $bulkUploadId)
     {
         $this->filePath = $filePath;
-        $this->processId = $processId;
+        $this->yearStudy = $yearStudy;
         $this->convocatoryId = $convocatoryId;
         $this->bulkUploadId = $bulkUploadId;
     }
@@ -54,7 +54,7 @@ class ProcessCepreunuEnrollmentImport implements ShouldQueue
         $fullPath = Storage::disk('archivos')->path($filePath);
         
         $errorFileName = 'cepreunu_' . time() . '.xlsx';
-        $newFilePath = $this->processId . '/cepreunu/documentos/' . $errorFileName;
+        $newFilePath = $this->yearStudy . '/cepreunu/documentos/' . $errorFileName;
         $errorStoragePath = Storage::disk('archivos')->path($newFilePath);
 
         $spreadsheet = IOFactory::load($fullPath);

@@ -55,16 +55,16 @@ class BulkUploadController extends Controller
                         ->where('end_date', '>=', $date)
                         ->orderBy('id', 'DESC')
                         ->first();
-        $process_id = $convocatory->process_id;
+        $year_study = $convocatory->process->year_study;
 
-        $url = Storage::disk('archivos')->path($process_id. "/cepreunu");
+        $url = Storage::disk('archivos')->path($year_study. "/cepreunu");
         if(!file_exists($url)) mkdir($url, 0777, true);
 
-        $url = Storage::disk('archivos')->path($process_id. "/cepreunu/documentos");
+        $url = Storage::disk('archivos')->path($year_study. "/cepreunu/documentos");
         if(!file_exists($url)) mkdir($url, 0777, true);
 
         $file = $request->file('file');
-        $filePath = $file->store($process_id. "/cepreunu/documentos", 'archivos');
+        $filePath = $file->store($year_study. "/cepreunu/documentos", 'archivos');
 
         $bulkUpload = BulkUpload::create([
             'file_path' => $filePath,
@@ -75,7 +75,7 @@ class BulkUploadController extends Controller
             'user_id' => auth()->id(),
         ]);
 
-        ProcessCepreunuEnrollmentImport::dispatch($filePath, $process_id, $convocatory->id, $bulkUpload->id);
+        ProcessCepreunuEnrollmentImport::dispatch($filePath, $year_study, $convocatory->id, $bulkUpload->id);
 
         return response()->json(['message' => 'Se subió con éxito el archivo!'], 200);
 
