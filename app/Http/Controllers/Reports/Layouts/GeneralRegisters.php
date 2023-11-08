@@ -10,11 +10,13 @@ class GeneralRegisters extends TCPDF
 {
     protected $convocatory_name;
     protected $exam_place_name;
+    protected $exam_date = '';
     protected $headquarters;
 
-	public function __construct($convocatory_name, $exam_place_name, $headquarters, $orientation='P', $unit='mm', $format='A4'){
+	public function __construct($convocatory_name, $exam_place_name, $exam_date, $headquarters, $orientation='P', $unit='mm', $format='A4'){
         $this->convocatory_name = $convocatory_name;
         $this->exam_place_name = $exam_place_name;
+        $this->exam_date = $exam_date;
         $this->headquarters = $headquarters;
         
         parent::__construct($orientation,$unit,$format);
@@ -22,7 +24,7 @@ class GeneralRegisters extends TCPDF
 
     public function Header()
     {
-        $date_now = Carbon::now()->isoFormat('LL');
+        $date_now = Carbon::parse($this->exam_date)->isoFormat('LL');
         
         $line = 0;
 
