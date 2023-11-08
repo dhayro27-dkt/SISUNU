@@ -33,23 +33,26 @@ class EnrollmentFormController extends Controller
       
       $enrollments = [];
       $total_enrollments = 0;
-
+      
       if($convocatory){
         if($user->hasAnyRole(['admin', 'superadmin'])){
           $enrollments = Enrollment::with(['deposits', 'deposits.user'])
                                       ->select('id', 'code', 'convocatory_modality_id')
                                       ->whereRelation('convocatory_modality', 'convocatory_id', $convocatory->id)
+                                      ->where('state', 1)
                                       ->where(function ($query) {
                                           $query->where('file', '')
                                                 ->orWhereNull('file');
                                       })
-                                      ->limit(20);
+                                      ->limit(20)
+                                      ->get();
 
           $total_enrollments = Enrollment::where(function ($query) {
                                           $query->where('file', '')
                                                 ->orWhereNull('file');
                                       })
                                       ->whereRelation('convocatory_modality', 'convocatory_id', $convocatory->id)
+                                      ->where('state', 1)
                                       ->count();
 
         }else{
@@ -57,14 +60,17 @@ class EnrollmentFormController extends Controller
                                       ->select('id', 'code', 'convocatory_modality_id')
                                       ->whereRelation('deposits', 'user_id', auth()->id())
                                       ->whereRelation('convocatory_modality', 'convocatory_id', $convocatory->id)
+                                      ->where('state', 1)
                                       ->where(function ($query) {
                                           $query->where('file', '')
                                                 ->orWhereNull('file');
                                       })
-                                      ->limit(20);
+                                      ->limit(20)
+                                      ->get();
 
-          $total_enrollments = Enrollment::whereRelation('deposits', 'user_id', auth()->id())
-                                      ->whereRelation('convocatory_modality', 'convocatory_id', $convocatory->id)
+          $total_enrollments = Enrollment::whereRelation('convocatory_modality', 'convocatory_id', $convocatory->id)
+                                      ->where('state', 1)
+                                      ->where('user_id', auth()->id())
                                       ->where(function ($query) {
                                           $query->where('file', '')
                                                 ->orWhereNull('file');
