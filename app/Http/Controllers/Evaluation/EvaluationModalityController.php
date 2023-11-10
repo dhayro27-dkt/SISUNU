@@ -154,6 +154,26 @@ class EvaluationModalityController extends Controller
         $vacancies = ConvocatoryModalityVacancy::where('convocatory_modality_id', $cm_id)->get()->keyBy('id');
         $career_headquarter = CareerHeadquarter::where('state', 1)->get();
 
+        if($convocatory_modality->modality->type === 'admission') {
+            $attendances = DB::table('attendances as a')
+                            ->select('cmv.id as cmv_id', 'e.id as enrollment_id')
+                            ->join('desks as d', 'a.desk_id', '=', 'd.id')
+                            ->join('enrollments as e', 'd.enrollment_id', '=', 'e.id')
+                            ->join('convocatory_modality_vacancies as cmv', 'e.convocatory_modality_vacancy_id', '=', 'cmv.id')
+                            ->where('cmv.convocatory_modality_id', '=', $cm_id)
+                            ->pluck('cmv_id', 'enrollment_id');
+        }else if($convocatory_modality->modality->type === 'cepreunu'){
+            $attendances = DB::table('attendances as a')
+                            ->select('cmv.id as cmv_id', 'ce.id as enrollment_id')
+                            ->join('desks as d', 'a.desk_id', '=', 'd.id')
+                            ->join('cepreunu_enrollments as ce', 'd.cepreunu_enrollment_id', '=', 'ce.id')
+                            ->join('convocatory_modality_vacancies as cmv', 'ce.convocatory_modality_vacancy_id', '=', 'cmv.id')
+                            ->where('cmv.convocatory_modality_id', '=', $cm_id)
+                            ->pluck('cmv_id', 'enrollment_id');
+        }
+            
+
+
         $totalAfterScore = 0.00;
         $totalAfterScoreTie = 0.00;
 
@@ -199,6 +219,7 @@ class EvaluationModalityController extends Controller
                 }
             }else{
                 //Aqui verificar si asistió o nó, dependiendo se mantendrá en estado = 2 o cambiará a estado = 3
+                if(isset($attendances[$e->id])) $state = 3;
             }
 
             $e->state = $state;

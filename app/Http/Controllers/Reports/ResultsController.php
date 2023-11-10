@@ -8,6 +8,7 @@ use App\Models\CepreunuEnrollment;
 use App\Models\ConvocatoryModality;
 use App\Models\Enrollment;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use PhpParser\Node\Stmt\Foreach_;
 
 class ResultsController extends Controller
@@ -25,6 +26,12 @@ class ResultsController extends Controller
                                     ->whereRelation('convocatory_modality_vacancy', 'convocatory_modality_id', $cm_id)
                                     ->get();
         }
+
+        $factors = DB::table('factors as f')
+                            ->select('cmv.id as cmv_id', 'f.apply_factor as apply_factor')
+                            ->join('convocatory_modality_vacancies as cmv', 'f.convocatory_modality_vacancy_id', '=', 'cmv.id')
+                            ->where('cmv.convocatory_modality_id', '=', $cm_id)
+                            ->pluck('apply_factor', 'cmv_id');
         
         $exam_places = $convocatory_modality->convocatory_modality_places->pluck('exam_place.name')->unique()->values()->all();
         $exam_place = implode(', ', $exam_places);
@@ -34,6 +41,7 @@ class ResultsController extends Controller
         $modality_name_abreviation = $this->convertText($convocatory_modality->modality->name);
 
         $postulants = $this->getPostulants($enrollments);
+        $factor_item = $convocatory_modality->convocatory->factor_item;
 
         usort($postulants, function($a, $b) {
             if ($a->convocatory_modality_vacancy_id == $b->convocatory_modality_vacancy_id) {
@@ -43,7 +51,7 @@ class ResultsController extends Controller
             return $a->convocatory_modality_vacancy_id - $b->convocatory_modality_vacancy_id;
         });
 
-        $pdf = new OneVariable($convocatory_name, $modality_name, $exam_place, 'POR CARRERA PROFESIONAL');
+        $pdf = new OneVariable($convocatory_name, $modality_name, $exam_place, 'POR CARRERA PROFESIONAL', $factor_item);
 
         $pdf->setTitle("POR CARRERA PROFESIONAL");
 
@@ -59,9 +67,13 @@ class ResultsController extends Controller
                     'name'=> $p->headquarter_name,
                     'abreviature'=> $this->getInitialsFromText($p->headquarter_name),
                 ];
+                
+                if(count($factors) && $factors[$p->convocatory_modality_vacancy_id]) $pdf->setBoolFactor(true);
+                else $pdf->setBoolFactor(false);
 
                 $pdf->startPageGroup();
                 $pdf->AddPage();
+
                 $pdf->setFooterHeadquarters($headquarters);
                 $convocatory_modality_vacancy_id = $p->convocatory_modality_vacancy_id;
             }
@@ -124,6 +136,13 @@ class ResultsController extends Controller
                                     ->whereRelation('convocatory_modality_vacancy', 'convocatory_modality_id', $cm_id)
                                     ->get();
         }
+
+        $factors = DB::table('factors as f')
+                            ->select('cmv.id as cmv_id', 'f.apply_factor as apply_factor')
+                            ->join('convocatory_modality_vacancies as cmv', 'f.convocatory_modality_vacancy_id', '=', 'cmv.id')
+                            ->where('cmv.convocatory_modality_id', '=', $cm_id)
+                            ->where('f.apply_factor', 1)
+                            ->pluck('apply_factor', 'cmv_id');
         
         $exam_places = $convocatory_modality->convocatory_modality_places->pluck('exam_place.name')->unique()->values()->all();
         $exam_place = implode(', ', $exam_places);
@@ -133,6 +152,7 @@ class ResultsController extends Controller
         $modality_name_abreviation = $this->convertText($convocatory_modality->modality->name);
 
         $postulants = $this->getPostulants($enrollments);
+        $factor_item = $convocatory_modality->convocatory->factor_item;
 
         $headquarters = [];
         foreach($postulants as $p)
@@ -147,9 +167,11 @@ class ResultsController extends Controller
             return $a->order_merit_general - $b->order_merit_general;
         });
 
-        $pdf = new OneVariable($convocatory_name, $modality_name, $exam_place, 'POR ORDEN DE MÉRITO GENERAL');
+        $pdf = new OneVariable($convocatory_name, $modality_name, $exam_place, 'POR ORDEN DE MÉRITO GENERAL', $factor_item);
         $pdf->setTitle("POR ORDEN DE MÉRITO GENERAL");
         $pdf->SetFont('Arial', '', 6);
+
+        if(count($factors)) $pdf->setBoolFactor(true);
 
         $pdf->startPageGroup();
         $pdf->AddPage();
@@ -219,6 +241,12 @@ class ResultsController extends Controller
                                         ->get();
         }
         
+        $factors = DB::table('factors as f')
+                            ->select('cmv.id as cmv_id', 'f.apply_factor as apply_factor')
+                            ->join('convocatory_modality_vacancies as cmv', 'f.convocatory_modality_vacancy_id', '=', 'cmv.id')
+                            ->where('cmv.convocatory_modality_id', '=', $cm_id)
+                            ->where('f.apply_factor', 1)
+                            ->pluck('apply_factor', 'cmv_id');
         
         $exam_places = $convocatory_modality->convocatory_modality_places->pluck('exam_place.name')->unique()->values()->all();
         $exam_place = implode(', ', $exam_places);
@@ -228,6 +256,7 @@ class ResultsController extends Controller
         $modality_name_abreviation = $this->convertText($convocatory_modality->modality->name);
 
         $postulants = $this->getPostulants($enrollments);
+        $factor_item = $convocatory_modality->convocatory->factor_item;
 
         $headquarters = [];
         foreach($postulants as $p)
@@ -242,9 +271,11 @@ class ResultsController extends Controller
             return strcmp($a->fullname, $b->fullname);
         });
 
-        $pdf = new OneVariable($convocatory_name, $modality_name, $exam_place, 'POR ORDEN ALFABÉTICO');
+        $pdf = new OneVariable($convocatory_name, $modality_name, $exam_place, 'POR ORDEN ALFABÉTICO', $factor_item);
         $pdf->setTitle("POR ORDEN ALFABÉTICO");
         $pdf->SetFont('Arial', '', 6);
+
+        if(count($factors)) $pdf->setBoolFactor(true);
 
         $pdf->startPageGroup();
         $pdf->AddPage();

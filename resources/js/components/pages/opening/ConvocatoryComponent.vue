@@ -34,6 +34,7 @@
                                     <tr class="text-center" style="vertical-align: middle;">
                                         <th rowspan="2">Proceso</th>
                                         <th rowspan="2">Convocatoria</th>
+                                        <th rowspan="2">N° de Artículo del Factor de dificultad del examen</th>
                                         <th colspan="2">Fecha</th>
                                         <th colspan="2">Cuadro General de Vacantes</th>
                                         <th colspan="2">Cronograma de admisión</th>
@@ -55,12 +56,10 @@
                                     </tr>
                                 </thead>
                                 <tbody class="text-center">
-                                    <tr
-                                        v-for="(convocatory, i) in convocatories"
-                                        :key="i"
-                                    >
+                                    <tr v-for="(convocatory, i) in convocatories" :key="i">
                                         <td> {{ convocatory.process.name }} </td>
                                         <td> {{ convocatory.name }} </td>
+                                        <td> {{ convocatory.factor_item }} </td>
                                         <td> {{ dateFormat(convocatory.start_date, 'DD/MM/YYYY HH:mm:ss') }} </td>
                                         <td> {{ dateFormat(convocatory.end_date, 'DD/MM/YYYY HH:mm:ss') }} </td>
                                         <td> {{ convocatory.name_resolution_vacants }} </td>
@@ -162,6 +161,13 @@
                                     <input type="text" v-model="convocatory.name" class="form-control" id="name" :class="{ 'is-invalid': errors.name }"/>
                                     <div class="invalid-feedback" v-if="errors.name">
                                         {{ errors.name[0] }}
+                                    </div>
+                                </div>
+                                <div class="mb-3 col-md-12">
+                                    <label for="factor_item" class="form-label">Número de artículo del Factor de Dificultad del Examen</label>
+                                    <input type="text" v-model="convocatory.factor_item" class="form-control" id="factor_item" :class="{ 'is-invalid': errors.factor_item }"/>
+                                    <div class="invalid-feedback" v-if="errors.factor_item">
+                                        {{ errors.factor_item[0] }}
                                     </div>
                                 </div>
                                 <div class="mb-3 col-md-6">
@@ -299,6 +305,7 @@ export default {
         const convocatory = ref({
             id: null,
             name: null,
+            factor_item: null,
             start_date: null,
             end_date: null,
             name_resolution_vacants: null,
@@ -388,6 +395,7 @@ export default {
             if(c){
                 convocatory.value.id = data.id;
                 convocatory.value.name = data.name;
+                convocatory.value.factor_item = data.factor_item;
                 convocatory.value.process_id = data.process_id;
                 convocatory.value.start_date = data.start_date;
                 convocatory.value.end_date = data.end_date;
@@ -406,6 +414,7 @@ export default {
             errors.value = {};
             convocatory.value.id = null;
             convocatory.value.name = null;
+            convocatory.value.factor_item = null;
             convocatory.value.start_date = null;
             convocatory.value.end_date = null;
             convocatory.value.name_resolution_vacants = null;

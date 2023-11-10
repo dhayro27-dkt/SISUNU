@@ -16,12 +16,15 @@ class OneVariable extends TCPDF
     protected $modalities;
     protected $exam_place = '';
     protected $report_type = '';
+    protected $boolFactor = false;
+    protected $factorArt = '';
 
-	public function __construct($convocatory_name, $modality_name, $exam_place, $report_type, $orientation='P', $unit='mm', $format='A4'){
+	public function __construct($convocatory_name, $modality_name, $exam_place, $report_type, $factorArt = "", $orientation='P', $unit='mm', $format='A4'){
         $this->convocatory_name = $convocatory_name;
         $this->modality_name = $modality_name;
         $this->report_type = $report_type;
         $this->exam_place = $exam_place;
+        $this->factorArt = $factorArt;
         
         parent::__construct($orientation,$unit,$format);
     }
@@ -88,9 +91,14 @@ class OneVariable extends TCPDF
         $this->Cell($cellWidth,7.5, "CARRERA PROFESIONAL",$line , 1,'C');
 
         $_x += $cellWidth;
-        $this->setXY($x + $_x, $y);
         $cellWidth = 30;
-        $this->Cell($cellWidth,7.5, "PUNTAJE TOTAL",$line , 1,'C');
+        if($this->boolFactor) {
+            $this->setXY($x + $_x, $y + 0.55);
+            $this->MultiCell($cellWidth, 7.5, "PUNTAJE TOTAL\nRGA (ART. N° " . $this->factorArt . ")", $line,'C');
+        }else{
+            $this->setXY($x + $_x, $y);
+            $this->Cell($cellWidth,7.5, "PUNTAJE TOTAL",$line , 1,'C');
+        }
 
         $_x += $cellWidth;
         $this->setXY($x + $_x, $y);
@@ -119,7 +127,7 @@ class OneVariable extends TCPDF
     // Pie de página personalizado
     public function Footer() 
     {
-        $y = -17;
+        $y = -20;
         $this->SetY($y);
         $this->Line(10, $this->GetY(), $this->getPageWidth() - 10, $this->GetY());
 
@@ -130,6 +138,8 @@ class OneVariable extends TCPDF
 
         $this->SetY($y + 1);
         $this->SetFont('helvetica', '', 6);
+        $this->Cell(0, 3, "RGA => REGLAMENTO GENERAL DE ADMISIÓN DE PREGRADO", 0, 1);
+        $this->Cell(0, 3, "NSP => NO SE PRESENTÓ", 0, 1);
         foreach($this->footerHeadquarters as $h){
             $this->Cell(0, 3, $h->abreviature . " => " . $h->name, 0, 1);
         }
@@ -138,6 +148,11 @@ class OneVariable extends TCPDF
     public function setModalities($modalities)
     {
         $this->modalities = $modalities;
+    }
+
+    public function setBoolFactor($boolFactor)
+    {
+        $this->boolFactor = $boolFactor;
     }
 
     public function setHeadquarters($headquarters)

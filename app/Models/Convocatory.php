@@ -13,7 +13,7 @@ class Convocatory extends Model implements Auditable
     use HasFactory;
     use \OwenIt\Auditing\Auditable;
 
-    protected $fillable = ['name', 'start_date', 'end_date', 'name_resolution_vacants', 'path_resolution_vacants',
+    protected $fillable = ['name', 'factor_item', 'start_date', 'end_date', 'name_resolution_vacants', 'path_resolution_vacants',
     'name_resolution_cronogram', 'path_resolution_cronogram', 'name_resolution_prospect', 'path_resolution_prospect',
     'process_id', 'convocatory_id'];
 

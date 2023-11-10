@@ -25,6 +25,7 @@ class ConvocatoryRequest extends FormRequest
     {
         return [
             'name' => 'required',
+            'factor_item' => 'required',
             'start_date' => 'required|date|before_or_equal:end_date',
             'end_date' => 'required|date|after_or_equal:start_date',
             'name_resolution_vacants' => ($this->method() === 'PUT' ? ($this->change_file_vacant == 'true' ? 'required' : '') : 'required'),
@@ -46,6 +47,7 @@ class ConvocatoryRequest extends FormRequest
     {
         return [
             'name.required' => 'El :attribute es obligatorio',
+            'factor_item.required' => 'El :attribute es obligatorio',
             'process_id' => 'El :attribute es obligatorio',
             'start_date.required' => 'La :attribute es obligatorio',
             'start_date.date' => 'La :attribute debe estar en formato fecha',
@@ -77,6 +79,7 @@ class ConvocatoryRequest extends FormRequest
     {
         return [
             'name' => 'nombre de la convocatoria',
+            'factor_item' => 'artículo del factor',
             'process_id' => 'proceso',
             'start_date' => 'fecha de inicio',
             'end_date' => 'fecha de finalización',
