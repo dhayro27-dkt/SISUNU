@@ -21,6 +21,7 @@ use App\Http\Controllers\Evaluation\EvaluationSimulacrumController;
 use App\Http\Controllers\Evaluation\ExamSettingsController;
 use App\Http\Controllers\Evaluation\ExamController;
 use App\Http\Controllers\Evaluation\ExamExcludeApplicantController;
+use App\Http\Controllers\Evaluation\ExamWrongQuestionController;
 use App\Http\Controllers\Evaluation\OpticSheetController;
 use App\Http\Controllers\Historical\ApplicantController;
 use App\Http\Controllers\Historical\EnteringController;
@@ -466,6 +467,8 @@ Route::group(['middleware' => ['auth']], function () {
     Route::get('/exams', [ExamController::class, 'index'])->name('exams.index');
     Route::get('/exams/getAllData', [ExamController::class, 'getAllData']);
     Route::get('/exams/{type}/get-places', [ExamController::class, 'getExamPlaces'])->where('type', '(admission|cepreunu|simulacrum)')->name('exams.places');
+    Route::get('/exams/{exam_id}/getAreasEnabled', [ExamController::class, 'getAreasEnabled']);
+    Route::get('/exams/{exam_id}/getDataScoreExam', [ExamController::class, 'getDataScoreExam']);
     Route::post('/exams', [ExamController::class, 'store'])->name('exams.store');
     Route::put('/exams/{exam_id}', [ExamController::class, 'update'])->name('exams.update');
     Route::delete('/exams/{exam_id}', [ExamController::class, 'destroy'])->name('exams.destroy');
@@ -526,6 +529,11 @@ Route::group(['middleware' => ['auth']], function () {
     Route::get('/exams/exclude-applicants/{exam_id}/alldata', [ExamExcludeApplicantController::class, 'getAllData']);
     Route::post('/exams/exclude-applicants/store', [ExamExcludeApplicantController::class, 'store']);
     Route::delete('/exams/exclude-applicants/{exam}/{enrollment_id}/destroy', [ExamExcludeApplicantController::class, 'destroy']);
+
+    // PREGUNTAS INCORRECTAS
+    Route::get('/exams/wrong-questions/{exam_id}/alldata', [ExamWrongQuestionController::class, 'getAllData']);
+    Route::post('/exams/wrong-questions/store', [ExamWrongQuestionController::class, 'store']);
+    Route::delete('/exams/wrong-questions/{wrong_question}/destroy', [ExamWrongQuestionController::class, 'destroy']);
 
     // REPORTS RESULTADOS DE ADMISIÓN
     Route::get('/reports/results/{cm_id}/by-career', [ResultsController::class, 'byCareer'])->name('reports.results.career');

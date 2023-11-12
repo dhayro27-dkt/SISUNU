@@ -8,18 +8,18 @@
                 <div class="row">
                     <div class="col-5 col-md-6">
                         <button class="btn btn-primary mb-3" @click="showModal()">
-                            <i class="fas fa-circle-plus"></i>
+                            <i class="fas fa-circle-minus"></i>
                             Retirar
                         </button>
                     </div>
 
                     <div class="col-7 col-md-6">
-                        <div class="input-group mb-3 d-flex justify-content-end">
+                        <!-- <div class="input-group mb-3 d-flex justify-content-end">
                             <div class="input-group">
                                 <input type="text" class="form-control" placeholder="Código de examen" v-model="searchData" @keyup.enter="search()">
                                 <button class="btn btn-primary" type="button" @click="search()"> <i class="fas fa-search"></i> Buscar</button>
                             </div>
-                        </div>
+                        </div> -->
                     </div>
                 </div>
 

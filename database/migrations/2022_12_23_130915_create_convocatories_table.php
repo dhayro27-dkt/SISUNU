@@ -16,6 +16,7 @@ return new class extends Migration
         Schema::create('convocatories', function (Blueprint $table) {
             $table->id();
             $table->string('name', 50);
+            $table->string('factor_item', 10);
             $table->datetime('start_date');
             $table->datetime('end_date');
             $table->string('name_resolution_vacants', 50)->nullable();

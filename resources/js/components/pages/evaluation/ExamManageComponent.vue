@@ -30,13 +30,16 @@
                         <a class="list-group-item list-group-item-action" data-bs-toggle="list" href="#excludeApplicants" role="tab" @click="menu = 5">
                             Postulantes retirados
                         </a>
-                        <a class="list-group-item list-group-item-action" data-bs-toggle="list" href="#opticSheet" role="tab" @click="menu = 6">
+                        <a class="list-group-item list-group-item-action" data-bs-toggle="list" href="#wrongQuestions" role="tab" @click="menu = 6">
+                            Preguntas incorrectas
+                        </a>
+                        <a class="list-group-item list-group-item-action" data-bs-toggle="list" href="#opticSheet" role="tab" @click="menu = 7">
                             Fichas ópticas
                         </a>
-                        <a class="list-group-item list-group-item-action" data-bs-toggle="list" href="#evaluationExam" role="tab" @click="menu = 7">
+                        <a class="list-group-item list-group-item-action" data-bs-toggle="list" href="#evaluationExam" role="tab" @click="menu = 8">
                             Evaluar Examen
                         </a>
-                        <a class="list-group-item list-group-item-action" data-bs-toggle="list" href="#evaluationEnrollments" role="tab" @click="menu = 8">
+                        <a class="list-group-item list-group-item-action" data-bs-toggle="list" href="#evaluationEnrollments" role="tab" @click="menu = 9">
                             Postulantes Evaluados
                         </a>
                     </div>
@@ -57,14 +60,17 @@
                     <div class="tab-pane fade" id="excludeApplicants" role="tabpanel">
                         <exclude-applicant-component :exam_id="exam.id" v-if="menu == 5"></exclude-applicant-component>
                     </div>
+                    <div class="tab-pane fade" id="wrongQuestions" role="tabpanel">
+                        <wrong-question-component :exam_id="exam.id" v-if="menu == 6"></wrong-question-component>
+                    </div>
                     <div class="tab-pane fade" id="opticSheet" role="tabpanel">
-                        <exam-optic-sheet-component :exam_id="exam.id" v-if="menu == 6"></exam-optic-sheet-component>
+                        <exam-optic-sheet-component :exam_id="exam.id" v-if="menu == 7"></exam-optic-sheet-component>
                     </div>
                     <div class="tab-pane fade" id="evaluationExam" role="tabpanel">
-                        <exam-evaluation-component :exam_id="exam.id" v-if="menu == 7"></exam-evaluation-component>
+                        <exam-evaluation-component :exam_id="exam.id" v-if="menu == 8"></exam-evaluation-component>
                     </div>
                     <div class="tab-pane fade" id="evaluationEnrollments" role="tabpanel">
-                        <evaluation-enrollment-component :exam_id="exam.id" v-if="menu == 8"></evaluation-enrollment-component>
+                        <evaluation-enrollment-component :exam_id="exam.id" v-if="menu == 9"></evaluation-enrollment-component>
                     </div>
                 </div>
             </div>
@@ -81,6 +87,7 @@ import ExamClassroomLocationComponent from './ExamClassroomLocationComponent.vue
 import ExamOpticSheetComponent from './ExamOpticSheetComponent.vue'
 import ExamEvaluationComponent from "./ExamEvaluationComponent.vue";
 import ExcludeApplicantComponent from "./ExcludeApplicantComponent.vue";
+import WrongQuestionComponent from "./WrongQuestionComponent.vue";
 import EvaluationEnrollmentComponent from "./EvaluationEnrollmentComponent.vue";
 
 export default {
@@ -90,6 +97,7 @@ export default {
         ExamOpticSheetComponent,
         ExamEvaluationComponent,
         ExcludeApplicantComponent,
+        WrongQuestionComponent,
         EvaluationEnrollmentComponent
     },
     props: {

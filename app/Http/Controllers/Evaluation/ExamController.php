@@ -15,6 +15,7 @@ use App\Models\ModalityVariableExam;
 use App\Models\Score;
 use App\Models\Simulacrum;
 use App\Models\SimulacrumEnrollment;
+use App\Models\WrongQuestion;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -35,6 +36,19 @@ class ExamController extends Controller
         return view('pages.evaluations.exams.manage', compact('exam'));
     }
 
+    public function getDataScoreExam($exam_id)
+    {
+        $exam = Exam::find($exam_id);
+
+        $data = [
+            'correct_score' => $exam->correct_score, 
+            'incorrect_score' => $exam->incorrect_score, 
+            'blank_score' => $exam->blank_score
+        ];
+
+        return response()->json($data, 200);
+    }
+
     public function getAllData()
     {
         $exams = Exam::with([
@@ -47,6 +61,22 @@ class ExamController extends Controller
                         ->paginate();
                         
         return response()->json($exams, 200);
+    }
+
+    public function getAreasEnabled($exam_id)
+    {
+        $areas = DB::table('modality_variable_exams as mve')
+        ->join('evaluation_variables as ev', 'mve.evaluation_variable_id', '=', 'ev.id')
+        ->join('convocatory_modalities as cm', 'ev.convocatory_modality_id', '=', 'cm.id')
+        ->join('convocatory_modality_vacancies as cmv', 'cm.id', '=', 'cmv.convocatory_modality_id')
+        ->join('careers as c', 'cmv.career_id', '=', 'c.id')
+        ->join('areas as a', 'c.area_id', '=', 'a.id')
+        ->where('mve.exam_id', '=', $exam_id)
+        ->groupBy('a.id', 'a.name', 'a.exam_type')
+        ->select('a.id', 'a.name', 'a.exam_type')
+        ->get();
+
+        return response()->json($areas, 200);
     }
 
     public function getExamPlaces($type)
@@ -452,7 +482,8 @@ class ExamController extends Controller
         $exam = Exam::find($exam_id);
         $enrollments = $this->getEnrollmentsOfExam($exam);
         $key_sheets = KeySheet::where('exam_id', $exam_id)->get()->keyBy('area_id');
-
+        $wrongQuestions = WrongQuestion::where('exam_id', $exam_id)->get();
+        
         $scores = [];
         $dateTime = Carbon::now();
         
@@ -467,18 +498,17 @@ class ExamController extends Controller
             $academic_aptitude = 0;
 
             for($i = 0; $i < $exam->total_questions; $i++) {
-                
-                //if($j == 1 ){$correct_score_total++;}
-                //else if(($e->idarea === 3 || $e->idarea === 5) && $j === 35 ){ $correct_score_total++; }
-                //else if($e->idarea === 2 && $j === 36 ){ $correct_score_total++; }
-                //else if(($e->idarea === 1 || $e->idarea === 4) && $j === 38 ){ $correct_score_total++; }
-                //else{
+                $wrongQuestion = collect($wrongQuestions)->where('area_id', $e->area_id)->where('question_number', ($i + 1))->first();
+
+                if($wrongQuestion){
+                    if($exam->correct_score == $wrongQuestion->question_score) $correct_score_total++;
+                    else if($exam->incorrect_score == $wrongQuestion->question_score) $incorrect_score_total++;
+                    else if($exam->blank_score == $wrongQuestion->question_score) $blank_score_total++;
+                }else{
                     if($e->answer[$i] === $key_sheet->answer[$i]) $correct_score_total++;
                     else if($e->answer[$i] === " ") $blank_score_total++;
                     else $incorrect_score_total++;
-                //}
-
-                //$j++;
+                }
 
                 if($i == ($exam->academic_aptitude - 1)){
                     $academic_aptitude = $correct_score_total*$exam->correct_score + $incorrect_score_total*$exam->incorrect_score + $blank_score_total*$exam->blank_score;
