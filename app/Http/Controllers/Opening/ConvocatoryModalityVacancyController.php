@@ -85,14 +85,24 @@ class ConvocatoryModalityVacancyController extends Controller
     }
 
     public function vacanciesByModalityForInscription($cm_id){
-        $modality_vacancies = ConvocatoryModalityVacancy::with('headquarter', 'career')
+        $modality_vacancies = ConvocatoryModalityVacancy::with('headquarter', 'career', 'convocatory_modality.modality')
                                                         ->where('convocatory_modality_id', $cm_id)
                                                         ->orderby('headquarter_id')
                                                         ->orderby('career_id')
                                                         ->get();
         $data = [];
         foreach($modality_vacancies as $mv){
-            if($mv->available){
+            if($mv->convocatory_modality->modality->type === 'cepreunu'){
+                if($mv->cover){
+                    $data[$mv->headquarter_id]['id'] = $mv->headquarter_id;
+                    $data[$mv->headquarter_id]['name'] = $mv->headquarter->name;
+                    $data[$mv->headquarter_id]['careers'][] = array(
+                        'id' => $mv->id,
+                        'career_id' => $mv->career_id,
+                        'name' => $mv->career->name
+                    );
+                }
+            }else if($mv->available){
                 $data[$mv->headquarter_id]['id'] = $mv->headquarter_id;
                 $data[$mv->headquarter_id]['name'] = $mv->headquarter->name;
                 $data[$mv->headquarter_id]['careers'][] = array(
