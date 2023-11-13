@@ -594,9 +594,11 @@ class InscriptionController extends Controller
             // Verificando si el postulante es ingresante de la modalidad de cepreunu
             if($payment_type->modality->type == 'cepreunu'){
                 //verificar
-                $cepreunuEnrollment = CepreunuEnrollment::whereRelation('final_score', 'convocatory_modality_id', $cmp->convocatory_modality_id)
-                                                        ->whereRelation('final_score', 'state_evaluation', 1)
-                                                        ->whereHas('people', function($q) use ($document_type_id, $document_number){
+                $cepreunuEnrollment = CepreunuEnrollment::whereHas('final_score', function($q) use ($cmp){
+                                                            $q->where('convocatory_modality_id', $cmp->convocatory_modality_id)
+                                                            ->where('state_evaluation', 1);
+                                                        })
+                                                        ->whereHas('person', function($q) use ($document_type_id, $document_number){
                                                             $q->where('document_type_id', $document_type_id)
                                                             ->where('document_number', $document_number);
                                                         })
@@ -724,7 +726,7 @@ class InscriptionController extends Controller
                 $document_number = $person->document_number;
 
                 $finalScore = FinalScore::where('convocatory_modality_id', $convocatory_modality->id)
-                                        ->whereHas('cepreunu_enrollment.people', function($q) use ($document_type_id, $document_number){
+                                        ->whereHas('cepreunu_enrollment.person', function($q) use ($document_type_id, $document_number){
                                             $q->where('document_type_id', $document_type_id)
                                             ->where('document_number', $document_number);
                                         })
