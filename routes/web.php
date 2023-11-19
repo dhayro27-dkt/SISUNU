@@ -54,6 +54,7 @@ use App\Http\Controllers\Registers\CategoryController;
 use App\Http\Controllers\Registers\CountryController;
 use App\Http\Controllers\Registers\DisabilityController;
 use App\Http\Controllers\Registers\DocumentTypeController;
+use App\Http\Controllers\Registers\EntranceCertificateController;
 use App\Http\Controllers\Registers\EvaluationFormulaController;
 use App\Http\Controllers\Registers\ForeignLanguageController;
 use App\Http\Controllers\Registers\HeadquarterController;
@@ -69,6 +70,7 @@ use App\Http\Controllers\Registers\RequirementController;
 use App\Http\Controllers\Registers\SchoolController;
 use App\Http\Controllers\Registers\SchoolTypeController;
 use App\Http\Controllers\Registers\UbigeoController;
+use App\Http\Controllers\Reports\EntranceCertificateController as ReportsEntranceCertificateController;
 use App\Http\Controllers\Reports\EstatisticsController;
 use App\Http\Controllers\Reports\ReportClassroomLocationController;
 use App\Http\Controllers\Reports\ReportSimulacrumClassroomLocationController;
@@ -243,6 +245,11 @@ Route::group(['middleware' => ['auth']], function () {
     Route::get('/registers/evaluation-formulas/get-data-enable', [EvaluationFormulaController::class, 'getDataEnable']);
     Route::post('/registers/evaluation-formulas/search', [EvaluationFormulaController::class, 'search']);
     Route::resource('/registers/evaluation-formulas', EvaluationFormulaController::class);
+
+    Route::get('/registers/entrance-certificates/getDataEnable', [EntranceCertificateController::class, 'getDataEnable']);
+    Route::get('/registers/entrance-certificates/alldata', [EntranceCertificateController::class, 'getAllData']);
+    Route::post('/registers/entrance-certificates/search', [EntranceCertificateController::class, 'search']);
+    Route::resource('/registers/entrance-certificates', EntranceCertificateController::class);
 
     Route::get('/payments/payment-concepts/getDataEnable', [PaymentConceptController::class, 'getDataEnable']);
     Route::get('/payments/payment-concepts/alldata', [PaymentConceptController::class, 'getAllData']);
@@ -548,8 +555,13 @@ Route::group(['middleware' => ['auth']], function () {
     Route::get('/incoming-students/{process_id}/getalldata', [IncomingStudentController::class, 'getAllData'])->name('incoming_students.getAllData');
     Route::post('/incoming-students/searchdata', [IncomingStudentController::class, 'search'])->name('incoming_students.search');
 
+    Route::get('/constancia', [ReportsEntranceCertificateController::class, 'generate']);
+
     Route::get('/person/{dni}/getdata', [PersonController::class, 'getPersonByDni']);
     Route::post('/person/getdatabydni', [PersonController::class, 'getDataPersonByDni']);
+
+    // CONSTANCIAS DE INGRESO
+
 
     //HISTORICAL
     Route::get('/historical/applicants', [ApplicantController::class, 'index'])->name('historical.applicants.index');
