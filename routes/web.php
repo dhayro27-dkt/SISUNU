@@ -257,7 +257,7 @@ Route::group(['middleware' => ['auth']], function () {
     Route::get('/registers/entrance-certificates/getDataEnable', [EntranceCertificateController::class, 'getDataEnable']);
     Route::get('/registers/entrance-certificates/alldata', [EntranceCertificateController::class, 'getAllData']);
     Route::post('/registers/entrance-certificates/search', [EntranceCertificateController::class, 'search']);
-    Route::get('/registers/entrance-certificates/{authority}/show-pdf', [EntranceCertificateController::class, 'showPdf'])->name('authority.pdf');
+    Route::get('/registers/entrance-certificates/{authority}/show-pdf', [EntranceCertificateController::class, 'showPdf']);
     Route::get('/registers/entrance-certificates/{entrance_certificate}/{type}/show-image', [EntranceCertificateController::class, 'showImage'])->name('entrance_certificate.show-image');
     Route::resource('/registers/entrance-certificates', EntranceCertificateController::class);
 
