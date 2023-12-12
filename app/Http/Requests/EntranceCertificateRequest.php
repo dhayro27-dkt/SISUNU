@@ -24,7 +24,14 @@ class EntranceCertificateRequest extends FormRequest
     public function rules()
     {
         return [
-            'name' => 'required|unique:entrance_certificates,name' . ($this->method() === 'PUT' ?  ',' . $this->entrance_certificate->id : '')
+            'name' => 'required',
+            'content' => 'required',
+            'color_signature' => 'required',
+            'position_init' => 'required',
+            'position_signature' => 'required',
+            'state' => 'required',
+            'stamp_image' => $this->save_file_signature == 'true' ? 'required|max:2048' : '',
+            'background_image' => $this->save_file_background == 'true' ? 'required|max:2048' : '',
         ];
     }
 
@@ -37,7 +44,15 @@ class EntranceCertificateRequest extends FormRequest
     {
         return [
             'name.required' => 'El :attribute es obligatorio',
-            'name.unique' => 'Este :attribute ya existe'
+            'position_init.required' => 'La :attribute es obligatoria',
+            'content.required' => 'El :attribute es obligatorio',
+            'color_signature.required' => 'El :attribute es obligatorio',
+            'position_signature.required' => 'La :attribute es obligatoria',
+            'stamp_image.required' => 'La :attribute es obligatorio',
+            'stamp_image.max' => 'La :attribute debe ser máximo 2MB',
+            'background_image.required' => 'La :attribute es obligatorio',
+            'background_image.max' => 'La :attribute debe ser máximo 2MB',
+            'state.required' => 'El :attribute es obligatorio',
         ];
     }
 
@@ -49,7 +64,14 @@ class EntranceCertificateRequest extends FormRequest
     public function attributes()
     {
         return [
-            'name' => 'nombre del modelo'
+            'name' => 'nombre del modelo',
+            'position_init' => 'posición inicial',
+            'content' => 'contenido',
+            'state' => 'estado',
+            'color_signature' => 'color en la firma',
+            'stamp_image' => 'imagen de sello',
+            'background_image' => 'imagen de fondo',
+            'position_signature' => 'posición de la firma',
         ];
     }
 }

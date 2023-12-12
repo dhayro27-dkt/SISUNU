@@ -25,6 +25,7 @@
 			<th>CODIGO_PAIS_COLEGIO</th>
 			<th>CODIGO_COLEGIO</th>
 			<th>NOMBRE_COLEGIO</th>
+			<th>TIPO_COLEGIO</th>
 			<th>VECES_POST_UNU</th>
 			<th>VECES_POST_OTROS</th>
 			<th>LENGUA_MATERNA</th>

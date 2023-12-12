@@ -13,9 +13,14 @@ return new class extends Migration
     {
         Schema::create('entrance_certificates', function (Blueprint $table) {
             $table->id();
-            $table->string('name');
-            $table->integer('type'); //1 => constancia de ingreso / 2 => constancia de reserva de vacante
-            $table->string('file');
+            $table->string('name')->unique();
+            $table->text('content');
+            $table->string('background_image');
+            $table->string('stamp_image');
+            $table->integer('position_init');
+            $table->integer('position_signature');
+            $table->string('color_signature', 20);
+            $table->boolean('state')->default(1);
             $table->timestamps();
         });
     }

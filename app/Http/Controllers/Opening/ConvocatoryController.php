@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\ConvocatoryRequest;
 use App\Models\Convocatory;
 use App\Models\ConvocatoryModalityPlace;
+use Carbon\Carbon;
 use Exception;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -24,7 +25,7 @@ class ConvocatoryController extends Controller
     }
 
     public function getDataExamPlaces(){
-        $now = now();
+        $now = Carbon::now()->format('Y-m-d H:i:s');
         $convocatory = Convocatory::where('start_date', '<=', $now)
                                     ->where('end_date', '>=', $now)
                                     ->orderBy('id', 'desc')
@@ -46,7 +47,7 @@ class ConvocatoryController extends Controller
     }
 
     public function getDataEnable(){
-        $now = now();
+        $now = Carbon::now()->format('Y-m-d H:i:s');
         $convocatories = Convocatory::with('process')->where('start_date', '<=', $now)->where('end_date', '>=', $now)->get();
 
         $data = array();

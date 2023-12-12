@@ -152,56 +152,62 @@
             <th>Indicar el nombre del colegio</th>
             <th>- Es obligatorio si el país del colegio del postulante es diferente a PERÚ.</th>
         </tr>
-		<tr>
+        <tr>
             <th>25</th>
+			<th>TIPO_COLEGIO</th>
+            <th>Indicar el tipo del colegio</th>
+            <th>- Es obligatorio si el país del colegio del postulante es diferente a PERÚ. Los datos están en la hoja de MAESTRO GENERAL</th>
+        </tr>
+		<tr>
+            <th>26</th>
 			<th>VECES_POST_UNU</th>
             <th>Indicar las veces que postuló a la UNU el postulante</th>
             <th>- Es obligatorio, tipo de dato entero.</th>
         </tr>
 		<tr>
-            <th>26</th>
+            <th>27</th>
 			<th>VECES_POST_OTROS</th>
             <th>Indicar las veces que postuló a otras universidades el postulante</th>
             <th>- Es obligatorio, tipo de dato entero.</th>
         </tr>
 		<tr>
-            <th>27</th>
+            <th>28</th>
 			<th>LENGUA_MATERNA</th>
             <th>Indicar la lengua materna del postulante</th>
             <th>- Es obligatorio</th>
         </tr>
 		<tr>
-            <th>28</th>
+            <th>29</th>
 			<th>IDENTIDAD_ETNICA</th>
             <th>Indicar la identidad étnica del postulante</th>
             <th>- Es opcional</th>
         </tr>
 		<tr>
-            <th>29</th>
+            <th>30</th>
 			<th>CODIGO_LENGUA_NATIVA</th>
             <th>Indicar el código de la lengua nativa del postulante</th>
             <th>- Es opcional, los datos se encuentran en la hoja LENGUA NATIVA</th>
         </tr>
 		<tr>
-            <th>30</th>
+            <th>31</th>
 			<th>CODIGO_LENGUA_EXTRANJERA</th>
             <th>Indicar el código de la lengua nativa del postulante</th>
             <th>- Es opcional, los datos se encuentran en la hoja LENGUA EXTRANJERA</th>
         </tr>
 		<tr>
-            <th>31</th>
+            <th>32</th>
 			<th>CODIGO_LUGAR_INSCRIPCION</th>
             <th>Indicar el código del lugar de inscripción del postulante</th>
             <th>- Es obligatorio, los datos se encuentran en la hoja CARRERAS PROFESIONALES</th>
         </tr>
 		<tr>
-            <th>32</th>
+            <th>33</th>
 			<th>CODIGO_CARRERA</th>
             <th>Indicar el código de la carrera profesional del postulante</th>
             <th>- Es obligatorio, los datos se encuentran en la hoja CARRERAS PROFESIONALES</th>
         </tr>
 		<tr>
-            <th>33</th>
+            <th>34</th>
 			<th>OBSERVACION</th>
             <th>Indicar si el postulante tiene alguna observación en su inscripción</th>
             <th>- Es opcional</th>

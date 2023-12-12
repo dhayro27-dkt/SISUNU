@@ -102,7 +102,7 @@ class ReportClassroomLocationController extends Controller
         });
 
 
-        $pdf = new GeneralRegisters($convocatory_name, $exam_place_name, $exam->exam_date, $headquarters);
+        $pdf = new GeneralRegisters($convocatory_name, $exam->description, $exam_place_name, $exam->exam_date, $headquarters);
 
         $pdf->setTitle("Padrón General");
 
@@ -654,7 +654,7 @@ class ReportClassroomLocationController extends Controller
         }
 
 
-        $pdf = new Assistance($convocatory_name, $exam_place_name, $exam->exam_date, $exam->type);
+        $pdf = new Assistance($convocatory_name, $exam->description, $exam_place_name, $exam->exam_date, $exam->type);
 
         $pdf->setTitle("Control de Asistencia");
 
@@ -722,7 +722,7 @@ class ReportClassroomLocationController extends Controller
             $this->printAssistance($pdf, $_x, $_y, $e);
 
             $_y += 40;
-            if($j === 10) {
+            if($j === 10 && isset($enrollments[$w + 1]) && $classroom_number === $enrollments[$w + 1]->classroom_number) {
                 $j = 0;
                 $k++;
                 if($e->exam_type != 'simulacrum'){
@@ -861,7 +861,7 @@ class ReportClassroomLocationController extends Controller
             return $a->classroom_number - $b->classroom_number;
         });
 
-        $pdf = new ClassroomRegisters($convocatory_name, $exam_place_name, $exam->exam_date);
+        $pdf = new ClassroomRegisters($convocatory_name, $exam->description, $exam_place_name, $exam->exam_date);
 
         $pdf->setTitle("Ubicación carpetas por aula");
 

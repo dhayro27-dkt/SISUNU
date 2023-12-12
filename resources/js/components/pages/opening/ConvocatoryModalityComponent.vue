@@ -349,7 +349,16 @@
 
             const changeStateConfigFn = (m) => {
                 cmId.value = m.id;
-                context.emit("changeStateConfig", {cm_id: m.id, modality_id: m.modality_id, name: m.modality.name});
+                let data = {
+                    cm_id: m.id, 
+                    modality_id: m.modality_id, 
+                    name: m.modality.name, 
+                    type: m.modality.type,
+                    culminated_evaluation: m.state[1].culminated,
+                    is_reserve: m.modality.is_reserve
+                };
+
+                context.emit("changeStateConfig", data);
             }
 
             const notyfSuccess = (text) => {

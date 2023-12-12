@@ -16,7 +16,7 @@ use Maatwebsite\Excel\Validators\ValidationException;
 class CepreunuEnrollmentController extends Controller
 {
     public function index(){
-        $date = Carbon::now()->format('Y-m-d');
+        $date = Carbon::now()->format('Y-m-d H:i:s');
         $convocatory = Convocatory::with('process')
                         ->where('start_date', '<=', $date)
                         ->where('end_date', '>=', $date)

@@ -70,7 +70,7 @@ class PhotoController extends Controller
 
     public function showPhotoCepreunu($document_number)
     {
-        $date = Carbon::now()->format('Y-m-d');
+        $date = Carbon::now()->format('Y-m-d H:i:s');
         $convocatory = Convocatory::with('process')
                         ->where('start_date', '<=', $date)
                         ->where('end_date', '>=', $date)

@@ -16,8 +16,8 @@ class FinalScore extends Model
     const ABANDONO = 4;
     const NOMATRICULADO = 5;
 
-    protected $fillable = ['final_score_value', 'order_merit_general', 'order_merit_career', 'order_merit_area', 
-                            'state_evaluation', 'state_regulation', 'convocatory_modality_id', 'enrollment_id', 'cepreunu_enrollment_id'];
+    protected $fillable = ['number_constancy', 'final_score_value', 'order_merit_general', 'order_merit_career', 'order_merit_area', 'academic_semester',
+                            'state_evaluation', 'state_regulation', 'observation', 'convocatory_modality_id', 'enrollment_id', 'cepreunu_enrollment_id'];
 
     protected $appends = ['state_evaluation_value', 'state_regulation_value'];
 
@@ -27,19 +27,13 @@ class FinalScore extends Model
     }
 
     public function getStateEvaluationValueAttribute(){
-        if($this->attributes['state_evaluation'] === 1) return "INGRESÓ";
-        else if($this->attributes['state_evaluation'] === 2) return "NO INGRESÓ";
-        else if($this->attributes['state_evaluation'] === 3) return "NSP";
-        return "Error...";
+        $data = ['INGRESÓ', 'NO INGRESO', 'NSP'];
+        return $data[$this->state_evaluation - 1];
     }
 
     public function getStateRegulationValueAttribute(){
-        if($this->attributes['state_regulation'] === 1) return "INGRESÓ";
-        else if($this->attributes['state_regulation'] === 2) return "NO INGRESÓ";
-        else if($this->attributes['state_regulation'] === 3) return "RENUNCIÓ";
-        else if($this->attributes['state_regulation'] === 4) return "ABANDONÓ";
-        else if($this->attributes['state_regulation'] === 5) return "NO SE MATRICULÓ";
-        return "Error de datos...";
+        $data = ['INGRESÓ', 'NO INGRESO', 'RENUNCIÓ', 'ABANDONÓ', 'NO SE MATRICULÓ'];
+        return $data[$this->attributes['state_regulation'] - 1];
     }
 
     protected function correctScoreTotal(): Attribute

@@ -17,7 +17,7 @@ class EnrollmentQueryController extends Controller
 {
     public function verifyEnrollments(Request $request)
     {
-        $date = Carbon::now()->format('Y-m-d');
+        $date = Carbon::now()->format('Y-m-d H:i:s');
 
         $convocatory = Convocatory::with('process')
                         ->where('start_date', '<=', $date)

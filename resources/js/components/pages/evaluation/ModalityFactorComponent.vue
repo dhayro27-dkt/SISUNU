@@ -7,19 +7,19 @@
             <div class="card-body">
                 <div class="row mb-4">
                     <div class="d-flex justify-content-between" v-if="factors.length">
-                        <button class="btn btn-primary" @click="storeEvaluationWithFactor()">
+                        <!-- <button class="btn btn-primary" @click="storeEvaluationWithFactor()">
                             <i class="fas fa-save"></i>
                             Evaluar con factor
-                        </button>
+                        </button> -->
                         <button class="btn btn-danger" @click="destroy()">
                             <i class="fas fa-trash"></i>
-                            Eliminar factor
+                            Eliminar evaluación con factor
                         </button>
                     </div>
                     <div class="d-flex justify-content-end" v-else>
                         <button class="btn btn-success" @click="store()">
                             <i class="fas fa-circle-plus"></i>
-                            Obtener factor
+                            Obtener y Evaluar con factor
                         </button>
                     </div>
                 </div>

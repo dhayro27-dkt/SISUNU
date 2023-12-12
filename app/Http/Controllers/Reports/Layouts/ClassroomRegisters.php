@@ -10,13 +10,15 @@ class ClassroomRegisters extends TCPDF
 {
     protected $convocatory_name;
     protected $exam_place_name;
+    protected $exam_name;
     protected $pavilion_number;
     protected $classroom_number;
     protected $total_desk_number;
     protected $exam_date;
 
-	public function __construct($convocatory_name, $exam_place_name, $exam_date, $orientation='P', $unit='mm', $format='A4'){
+	public function __construct($convocatory_name, $exam_name, $exam_place_name, $exam_date, $orientation='P', $unit='mm', $format='A4'){
         $this->convocatory_name = $convocatory_name;
+        $this->exam_name = $exam_name;
         $this->exam_place_name = $exam_place_name;
         $this->exam_date = $exam_date;
         
@@ -55,7 +57,7 @@ class ClassroomRegisters extends TCPDF
 	    $this->Cell(0,4,'DIRECCIÓN DE ADMISIÓN',$line,1,'C');
         $this->Cell(0,4,'COMISIÓN CENTRAL DE ADMISIÓN',$line,1,'C');
 	    $this->Cell(0,4,$this->convocatory_name,$line,1,'C');
-	    $this->Cell(0,4,"EXAMEN DE ADMISIÓN - " . $this->exam_place_name,$line,1,'C');
+	    $this->Cell(0,4,$this->exam_name . " - " . $this->exam_place_name,$line,1,'C');
         
         $this->ln(2);
 	    $this->SetFont('helvetica','B',9);

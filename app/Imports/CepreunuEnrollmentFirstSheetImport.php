@@ -83,7 +83,10 @@ class CepreunuEnrollmentFirstSheetImport implements ToCollection, WithHeadingRow
                 $person->country_school_id = $row['codigo_pais_colegio'];
 
                 if($row['codigo_pais_colegio'] == 1) $person->school_id = $this->schools[$row['codigo_colegio']];
-                else $person->school_name = $row['nombre_colegio'];
+                else {
+                    $person->school_name = $row['nombre_colegio'];
+                    $person->school_type_id = $row['tipo_colegio'];
+                }
 
                 $person->post_unu = $row['veces_post_unu'];
                 $person->post_others = $row['veces_post_otros'];
@@ -215,7 +218,8 @@ class CepreunuEnrollmentFirstSheetImport implements ToCollection, WithHeadingRow
                     }
                 },
             ],
-            '*.nombre_colegio' => 'nullable|required_if:codigo_colegio,==,nullable',
+            '*.nombre_colegio' => 'nullable|required_if:codigo_pais_colegio,!=,1',
+            '*.tipo_colegio' => 'nullable|required_if:codigo_pais_colegio,!=,1',
             '*.veces_post_unu' => 'required|integer',
             '*.veces_post_otros' => 'required|integer',
             '*.lengua_materna' => 'required',
@@ -289,6 +293,7 @@ class CepreunuEnrollmentFirstSheetImport implements ToCollection, WithHeadingRow
             'codigo_colegio.required_if' => 'El :attribute es obligatorio',
             'codigo_colegio.exists' => 'El :attribute no existe',
             'nombre_colegio.required_if' => 'El :attribute es obligatorio',
+            'tipo_colegio.required_if' => 'El :attribute es obligatorio',
             'veces_post_unu.required' => 'El :attribute es obligatorio',
             'veces_post_unu.integer' => 'El :attribute debe ser un número entero',
             'veces_post_otros.required' => 'El :attribute es obligatorio',
@@ -330,6 +335,7 @@ class CepreunuEnrollmentFirstSheetImport implements ToCollection, WithHeadingRow
             'codigo_pais_colegio' => 'CODIGO_PAIS_COLEGIO',
             'codigo_colegio' => 'CODIGO_COLEGIO',
             'nombre_colegio' => 'NOMBRE_COLEGIO',
+            'tipo_colegio' => 'TIPO_COLEGIO',
             'veces_post_unu' => 'VECES_POST_UNU',
             'veces_post_otros' => 'VECES_POST_OTROS',
             'lengua_materna' => 'LENGUA_MATERNA',

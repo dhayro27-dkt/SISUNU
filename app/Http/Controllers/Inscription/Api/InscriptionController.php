@@ -33,7 +33,7 @@ class InscriptionController extends Controller
     public function getAllModeInscription(Request $request){
         $mode = $request->mode;
 
-        $date = Carbon::now()->format('Y-m-d');
+        $date = Carbon::now()->format('Y-m-d H:i:s');
 
         $convocatory = Convocatory::with('process')
                         ->where('start_date', '<=', $date)
@@ -92,7 +92,7 @@ class InscriptionController extends Controller
     public function opening(Request $request){
 
         $mode = $request->code;
-        $date = Carbon::now()->format('Y-m-d');
+        $date = Carbon::now()->format('Y-m-d H:i:s');
 
         $convocatory = Convocatory::with('process')
                         ->where('start_date', '<=', $date)
@@ -293,7 +293,7 @@ class InscriptionController extends Controller
         $modes = ['presentially' => 1, 'virtual' => 2, 'private' => 1];
         $modeId = $modes[$mode];
 
-        $date = Carbon::now()->format('Y-m-d');
+        $date = Carbon::now()->format('Y-m-d H:i:s');
 
         $convocatory = Convocatory::where('start_date', '<=', $date)
                                     ->where('end_date', '>=', $date)

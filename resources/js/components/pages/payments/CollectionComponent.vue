@@ -226,7 +226,7 @@
                                             <td>S/ {{ detail.amount_deposited_format }}</td>
                                             <td>
                                                 <span class="badge badge-success-light" v-if="detail.state == 1">DISPONIBLE</span>
-                                                <span class="badge badge-danger-light" v-else-if="detail.state == 2">UTILIZADO</span>
+                                                <span class="badge badge-danger-light" v-else-if="detail.state == 2">ASOCIADO</span>
                                                 <span class="badge badge-secondary-light" v-else-if="detail.state == 3">INHABILITADO</span>
                                                 <span class="badge badge-warning-light" v-else-if="detail.state == 4">DUPLICADO</span>
                                             </td>

@@ -81,7 +81,7 @@ class ExamController extends Controller
 
     public function getExamPlaces($type)
     {
-        $date = Carbon::now()->format('Y-m-d');
+        $date = Carbon::now()->format('Y-m-d H:i:s');
 
         $convocatory = Convocatory::where('start_date', '<=', $date)
                                     ->where('end_date', '>=', $date)
@@ -209,7 +209,7 @@ class ExamController extends Controller
 
     public function store(ExamRequest $request)
     {
-        $date = Carbon::now()->format('Y-m-d');
+        $date = Carbon::now()->format('Y-m-d H:i:s');
 
         $convocatory = Convocatory::where('start_date', '<=', $date)
                                     ->where('end_date', '>=', $date)

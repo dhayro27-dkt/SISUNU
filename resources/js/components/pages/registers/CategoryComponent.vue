@@ -63,7 +63,7 @@
                                         </td>
                                     </tr>
                                     <tr v-if="categories.length == 0">
-                                        <td colspan="3" class="text-center">No se encontró ningún registro...</td>
+                                        <td colspan="4" class="text-center">No se encontró ningún registro...</td>
                                     </tr>
                                 </tbody>
                             </table>

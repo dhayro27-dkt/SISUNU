@@ -179,6 +179,12 @@
                     <li class="sidebar-item">
                         <a class="sidebar-link" href="{{ route('evaluation-formulas.index') }}">Formulas de evaluación</a>
                     </li>
+                    <li class="sidebar-item">
+                        <a class="sidebar-link" href="{{ route('authorities.index') }}">Autoridades de Admisión</a>
+                    </li>
+                    <li class="sidebar-item">
+                        <a class="sidebar-link" href="{{ route('entrance-certificates.index') }}">Modelos de constancias</a>
+                    </li>
                 </ul>
             </li>
             
@@ -236,6 +242,18 @@
                     <i class="align-middle" data-feather="file-text"></i> <span class="align-middle">Simulacro</span>
                 </a>
             </li>
+
+            <li class="sidebar-item">
+                <a class="sidebar-link" href="{{ route('evaluation.simulacrum.index') }}">
+                    <i class="align-middle" data-feather="file-text"></i> <span class="align-middle">Constancias</span>
+                </a>
+            </li>
+
+            {{-- <li class="sidebar-item">
+                <a class="sidebar-link" href="{{ route('evaluation.simulacrum.index') }}">
+                    <i class="align-middle" data-feather="file-text"></i> <span class="align-middle">Competencias</span>
+                </a>
+            </li> --}}
 
             <li class="sidebar-header">
                 HISTÓRICO

@@ -14,6 +14,7 @@ import CKEditor from '@ckeditor/ckeditor5-vue';
 import PaginationComponent from "./components/partials/PaginationComponent.vue";
 import HomeComponent from "./components/pages/dashboard/HomeComponent.vue";
 
+import AuthorityComponent from "./components/pages/registers/AuthorityComponent.vue";
 import PlaceComponent from "./components/pages/registers/PlaceComponent.vue";
 import DocumentTypeComponent from "./components/pages/registers/DocumentTypeComponent.vue";
 import CountryComponent from "./components/pages/registers/CountryComponent.vue";
@@ -36,6 +37,7 @@ import CareerComponent from "./components/pages/registers/CareerComponent.vue";
 import HeadquarterComponent from "./components/pages/registers/HeadquarterComponent.vue";
 import CareerHeadquarterComponent from "./components/pages/registers/CareerHeadquarterComponent.vue";
 import EvaluationFormulaComponent from "./components/pages/registers/EvaluationFormulaComponent.vue";
+import EntranceCertificateComponent from "./components/pages/registers/EntranceCertificateComponent.vue";
 
 import PaymentConceptComponent from "./components/pages/payments/PaymentConceptComponent.vue";
 import PaymentEntityComponent from "./components/pages/payments/PaymentEntityComponent.vue";
@@ -141,6 +143,7 @@ app.component(VueFeather.name, VueFeather);
 app.component('pagination', PaginationComponent);
 // app.component('DataTable', DataTable);
 app.component('dashboard-home', HomeComponent);
+app.component('registers-authorities', AuthorityComponent);
 app.component('registers-document-types', DocumentTypeComponent);
 app.component('registers-places', PlaceComponent);
 app.component('registers-countries', CountryComponent);
@@ -163,6 +166,7 @@ app.component('registers-careers', CareerComponent);
 app.component('registers-headquarters', HeadquarterComponent);
 app.component('registers-careers-headquarters', CareerHeadquarterComponent);
 app.component('registers-evaluation-formulas', EvaluationFormulaComponent);
+app.component('registers-entrance-certificates', EntranceCertificateComponent);
 
 app.component('payments-payment-concepts', PaymentConceptComponent);
 app.component('payments-payment-entities', PaymentEntityComponent);

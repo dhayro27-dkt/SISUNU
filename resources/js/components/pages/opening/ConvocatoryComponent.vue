@@ -443,11 +443,7 @@ export default {
 
         const getData = () => {
             const loader = loading(false, tableContainer.value);
-            axios
-                .get(
-                    "/opening/convocatories/alldata?page=" +
-                        pagination.value.current_page
-                )
+            axios.get("/opening/convocatories/alldata?page=" + pagination.value.current_page)
                 .then((response) => {
                     convocatories.value = response.data.data;
                     updatePagination(response.data);
@@ -491,8 +487,7 @@ export default {
         const store = () => {
             let data = convocatory.value;
             const loader = loading(false, formContainer.value);
-            axios
-                .post("/opening/convocatories", data, {headers : {'content-type': 'multipart/form-data'}})
+            axios.post("/opening/convocatories", data, {headers : {'content-type': 'multipart/form-data'}})
                 .then((response) => {
                     pagination.value.current_page = 1;
                     getData();
@@ -521,8 +516,7 @@ export default {
             let data = convocatory.value;
             data['_method'] = 'PUT';
             const loader = loading(null, formContainer.value);
-            axios
-                .post("/opening/convocatories/" + data.id, data, {headers : {'content-type': 'multipart/form-data'}})
+            axios.post("/opening/convocatories/" + data.id, data, {headers : {'content-type': 'multipart/form-data'}})
                 .then((response) => {
                     getData();
                     clear();

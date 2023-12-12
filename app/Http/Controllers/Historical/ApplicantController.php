@@ -206,7 +206,7 @@ class ApplicantController extends Controller
         if(isset($dataExport['province_address'])) $data[] = $p->ubigeo_address->province;
         if(isset($dataExport['district_address'])) $data[] = $p->ubigeo_address->district;
         if(isset($dataExport['address'])) $data[] = $p->address;
-        if(isset($dataExport['graduation'])) $data[] = $p->graduation;
+        if(isset($dataExport['graduation'])) $data[] = $p->graduation_year;
         if(isset($dataExport['school_country'])) $data[] = $p->country_school->name;
         if(isset($dataExport['school_code'])) $data[] = $p->country_school->id === 1 ? $p->school->code : '';
         if(isset($dataExport['school_name'])) $data[] = $p->country_school->id === 1 ? $p->school->name : $p->school_name;

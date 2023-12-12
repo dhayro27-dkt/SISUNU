@@ -25,7 +25,7 @@ class ExamRequest extends FormRequest
     public function rules()
     {
         return [
-            'description' => 'required',
+            'description' => 'required|max:50',
             'exam_place_id' => 'required',
             'exact_location' => 'required',
             'exam_date' => 'required',
@@ -53,6 +53,7 @@ class ExamRequest extends FormRequest
         return [
             'type.required' => 'El :attribute es obligatorio',
             'description.required' => 'La :attribute es obligatorio',
+            'description.max' => 'La :attribute debe contener máximo 50 caracteres',
             'exam_place_id.required' => 'El :attribute es obligatorio',
             'exact_location.required' => 'La :attribute es obligatorio',
             'exam_date.required' => 'La :attribute es obligatorio',

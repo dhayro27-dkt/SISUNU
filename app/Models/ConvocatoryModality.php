@@ -47,6 +47,10 @@ class ConvocatoryModality extends Model implements Auditable
         return $this->belongsTo(Convocatory::class);
     }
 
+    public function certificate_modality(){
+        return $this->hasOne(CertificateModality::class);
+    }
+
     public function evaluation_formula(){
         return $this->belongsTo(EvaluationFormula::class);
     }

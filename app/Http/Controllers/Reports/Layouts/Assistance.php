@@ -9,6 +9,7 @@ use TCPDF;
 class Assistance extends TCPDF
 {
     protected $convocatory_name;
+    protected $exam_name;
     protected $exam_place_name;
     protected $headquarters = [];
     protected $footerHeadquarters = [];
@@ -20,8 +21,9 @@ class Assistance extends TCPDF
     protected $classroom_number = '';
     protected $total_desk_number = '';
 
-	public function __construct($convocatory_name, $exam_place_name, $exam_date, $exam_type, $orientation='P', $unit='mm', $format='A4'){
+	public function __construct($convocatory_name, $exam_name, $exam_place_name, $exam_date, $exam_type, $orientation='P', $unit='mm', $format='A4'){
         $this->convocatory_name = $convocatory_name;
+        $this->exam_name = $exam_name;
         $this->exam_place_name = $exam_place_name;
         $this->exam_date = $exam_date;
         $this->exam_type = $exam_type;
@@ -74,7 +76,7 @@ class Assistance extends TCPDF
         $this->ln(7);
         $this->SetFont('helvetica', 'B', 13);
         $this->Cell(0, 5, 'PROCESO DE ADMISIÓN ' . $this->convocatory_name, $line, 1, 'C');
-	    $this->Cell(0,4,"EXAMEN DE ADMISIÓN", $line,1,'C');
+	    $this->Cell(0,4,$this->exam_name, $line,1,'C');
 	    $this->Cell(0,4,$this->exam_place_name, $line,1,'C');
 
         $this->ln(2);

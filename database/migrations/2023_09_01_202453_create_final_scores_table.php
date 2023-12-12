@@ -13,12 +13,15 @@ return new class extends Migration
     {
         Schema::create('final_scores', function (Blueprint $table) {
             $table->id();
+            $table->integer('number_constancy')->nullable();
             $table->text('final_score_value');
             $table->integer('order_merit_general');
             $table->integer('order_merit_career');
             $table->integer('order_merit_area');
+            $table->string('academic_semester', 20);
             $table->integer('state_evaluation'); //1 => Ingreso - 2 => No ingreso - 3 => NSP
             $table->integer('state_regulation'); //1 => Ingreso - 2 => No ingreso - 3 => Renunció - 4 => Abandonó - 5 => No se matriculó
+            $table->text('observation');
             $table->foreignId('convocatory_modality_id')->constrained();
             $table->foreignId('enrollment_id')->unique()->nullable()->constrained();
             $table->foreignId('cepreunu_enrollment_id')->unique()->nullable()->constrained();

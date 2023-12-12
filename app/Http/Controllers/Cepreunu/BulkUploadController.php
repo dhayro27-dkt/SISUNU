@@ -15,7 +15,7 @@ use Maatwebsite\Excel\Facades\Excel;
 class BulkUploadController extends Controller
 {
     public function index(){
-        $date = Carbon::now()->format('Y-m-d');
+        $date = Carbon::now()->format('Y-m-d H:i:s');
         $convocatory = Convocatory::with('process')
                         ->where('start_date', '<=', $date)
                         ->where('end_date', '>=', $date)
@@ -49,7 +49,7 @@ class BulkUploadController extends Controller
             ['file' => 'archivo']
         );
             
-        $date = Carbon::now()->format('Y-m-d');
+        $date = Carbon::now()->format('Y-m-d H:i:s');
         $convocatory = Convocatory::with('process')
                         ->where('start_date', '<=', $date)
                         ->where('end_date', '>=', $date)
@@ -78,77 +78,6 @@ class BulkUploadController extends Controller
         ProcessCepreunuEnrollmentImport::dispatch($filePath, $year_study, $convocatory->id, $bulkUpload->id);
 
         return response()->json(['message' => 'Se subió con éxito el archivo!'], 200);
-
-        // DB::beginTransaction();
-
-        // $errorFileName = 'cepreunu_' . time() . '.xlsx';
-        // $errorFilePath = $process_id . '/cepreunu/documentos/' . $errorFileName;
-        // $errorStoragePath = Storage::disk('archivos')->path($errorFilePath);
-
-        // $spreadsheet = IOFactory::load($request->file('file')->getPathname());
-        // $sheet = $spreadsheet->getActiveSheet();
-        // $totalRows = $sheet->getHighestDataRow() - 1;
-            
-        // $writer = IOFactory::createWriter($spreadsheet, 'Xlsx');
-
-        // try{
-        //     // $import = new CepreunuEnrollmentImport;
-        //     // $import->onlySheets('Worksheet 1', 'Worksheet 3');
-            
-        //     Excel::import(new CepreunuEnrollmentImport, $request->file('file'));
-        //     $writer->save($errorStoragePath);
-
-        //     BulkUpload::create([
-        //         'file_path' => $errorFilePath,
-        //         'total_data' => $totalRows,
-        //         'total_errors' => 0,
-        //         'state' => 1,
-        //         'convocatory_id' => $convocatory->id,
-        //         'user_id' => auth()->id(),
-        //     ]);
-
-        //     DB::commit();
-
-        //     return response()->json(['message' => 'Se subió con éxito el archivo!'], 200);
-
-        // } catch (ValidationException $e) {
-
-        //     DB::rollback();
-        //     $failures = $e->failures();
-        //     $errors = [];
-        //     foreach($failures as $failure){
-        //         $errors[$failure->row()] = 1;
-        //     }
-
-        //     $cellWidth = 80;
-
-        //     $sheet->getColumnDimension('AH')->setWidth($cellWidth);
-        //     $sheet->setCellValue('AH1', 'ERRORES DE DATOS');
-        //     $sheet->getStyle('AH1:AH1')->getAlignment()->setHorizontal(Alignment::HORIZONTAL_CENTER);
-        //     // Agregar errores a cada fila en la columna Z
-        //     foreach ($failures as $failure) {
-        //         $errorString = $failure->errors()[0];
-        //         $currentCellValue = $sheet->getCell('AH' . $failure->row())->getValue();
-        //         $newCellValue = $currentCellValue === '' || $currentCellValue === null? $errorString : $currentCellValue . "; " . $errorString;
-        //         $sheet->setCellValue('AH' . $failure->row(), $newCellValue);
-        //         $sheet->getStyle('AH' . $failure->row())->getAlignment()->setWrapText(true);
-        //         $sheet->getStyle('AH' . $failure->row())->getAlignment()->setVertical(\PhpOffice\PhpSpreadsheet\Style\Alignment::VERTICAL_TOP);
-        //         $sheet->getStyle('AH' . $failure->row())->getAlignment()->setHorizontal(\PhpOffice\PhpSpreadsheet\Style\Alignment::HORIZONTAL_LEFT);
-        //     }
-
-        //     $writer->save($errorStoragePath);
-
-        //     BulkUpload::create([
-        //         'file_path' => $errorFilePath,
-        //         'total_data' => $totalRows,
-        //         'total_errors' => count($errors),
-        //         'state' => 0,
-        //         'convocatory_id' => $convocatory->id,
-        //         'user_id' => auth()->id(),
-        //     ]);
-
-        //     return response()->json(['message' => 'Se subió con éxito el archivo!'], 403);
-        // }
 
     }
 

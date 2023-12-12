@@ -12,13 +12,14 @@ use App\Http\Controllers\Enrollments\PostulantEnrollmentController;
 use App\Http\Controllers\Enrollments\SimulacrumEnrollmentFormController;
 use App\Http\Controllers\Entering\IncomingStudentController;
 use App\Http\Controllers\Evaluation\AssistControlController;
+use App\Http\Controllers\Evaluation\CertificateModalityController;
 use App\Http\Controllers\Evaluation\ClassroomLocationController;
 use App\Http\Controllers\Evaluation\EvaluationEnrollmentController;
 use App\Http\Controllers\Evaluation\EvaluationModalityController;
 use App\Http\Controllers\Evaluation\EvaluationModalityFactorController;
 use App\Http\Controllers\Evaluation\EvaluationModalityVacancyController;
 use App\Http\Controllers\Evaluation\EvaluationSimulacrumController;
-use App\Http\Controllers\Evaluation\ExamSettingsController;
+// use App\Http\Controllers\Evaluation\ExamSettingsController;
 use App\Http\Controllers\Evaluation\ExamController;
 use App\Http\Controllers\Evaluation\ExamExcludeApplicantController;
 use App\Http\Controllers\Evaluation\ExamWrongQuestionController;
@@ -48,13 +49,14 @@ use App\Http\Controllers\Payments\PaymentEntityController;
 use App\Http\Controllers\Queries\EnrollmentQueryController;
 use App\Http\Controllers\Registers\AlternativeController;
 use App\Http\Controllers\Registers\AreaController;
+use App\Http\Controllers\Registers\AuthorityController;
 use App\Http\Controllers\Registers\CareerController;
 use App\Http\Controllers\Registers\CareerHeadquarterController;
 use App\Http\Controllers\Registers\CategoryController;
+use App\Http\Controllers\Registers\EntranceCertificateController;
 use App\Http\Controllers\Registers\CountryController;
 use App\Http\Controllers\Registers\DisabilityController;
 use App\Http\Controllers\Registers\DocumentTypeController;
-use App\Http\Controllers\Registers\EntranceCertificateController;
 use App\Http\Controllers\Registers\EvaluationFormulaController;
 use App\Http\Controllers\Registers\ForeignLanguageController;
 use App\Http\Controllers\Registers\HeadquarterController;
@@ -70,7 +72,7 @@ use App\Http\Controllers\Registers\RequirementController;
 use App\Http\Controllers\Registers\SchoolController;
 use App\Http\Controllers\Registers\SchoolTypeController;
 use App\Http\Controllers\Registers\UbigeoController;
-use App\Http\Controllers\Reports\EntranceCertificateController as ReportsEntranceCertificateController;
+use App\Http\Controllers\Reports\ReportEntranceCertificateController;
 use App\Http\Controllers\Reports\EstatisticsController;
 use App\Http\Controllers\Reports\ReportClassroomLocationController;
 use App\Http\Controllers\Reports\ReportSimulacrumClassroomLocationController;
@@ -246,9 +248,17 @@ Route::group(['middleware' => ['auth']], function () {
     Route::post('/registers/evaluation-formulas/search', [EvaluationFormulaController::class, 'search']);
     Route::resource('/registers/evaluation-formulas', EvaluationFormulaController::class);
 
+    Route::get('/registers/authorities/getDataEnable', [AuthorityController::class, 'getDataEnable']);
+    Route::get('/registers/authorities/alldata', [AuthorityController::class, 'getAllData']);
+    Route::post('/registers/authorities/search', [AuthorityController::class, 'search']);
+    Route::get('/registers/authorities/{authority}/show-pdf', [AuthorityController::class, 'showPdf'])->name('authority.pdf');
+    Route::resource('/registers/authorities', AuthorityController::class);
+
     Route::get('/registers/entrance-certificates/getDataEnable', [EntranceCertificateController::class, 'getDataEnable']);
     Route::get('/registers/entrance-certificates/alldata', [EntranceCertificateController::class, 'getAllData']);
     Route::post('/registers/entrance-certificates/search', [EntranceCertificateController::class, 'search']);
+    Route::get('/registers/entrance-certificates/{authority}/show-pdf', [EntranceCertificateController::class, 'showPdf'])->name('authority.pdf');
+    Route::get('/registers/entrance-certificates/{entrance_certificate}/{type}/show-image', [EntranceCertificateController::class, 'showImage'])->name('entrance_certificate.show-image');
     Route::resource('/registers/entrance-certificates', EntranceCertificateController::class);
 
     Route::get('/payments/payment-concepts/getDataEnable', [PaymentConceptController::class, 'getDataEnable']);
@@ -511,6 +521,15 @@ Route::group(['middleware' => ['auth']], function () {
     //EVALUATION FINAL - VACANCIES
     Route::get('/evaluations/modalities/{cm_id}/getallvacancies', [EvaluationModalityVacancyController::class, 'getAllVacancies']);
 
+    //CONSTANCIAS DE INGRESOS / RESERVAS
+    // Route::get('/evaluations/constancies', [CertificateModalityController::class, 'index'])->name('evaluation.simulacrum.index');
+    // Route::get('/evaluations/constancies/getalldata', [CertificateModalityController::class, 'getAllData']);
+    // Route::get('/evaluations/constancies/{sId}/getresults', [CertificateModalityController::class, 'getResults']);
+    // Route::get('/evaluations/constancies/{sId}/manage', [CertificateModalityController::class, 'manage']);
+    Route::post('/evaluations/constancies', [CertificateModalityController::class, 'store']);
+    Route::put('/evaluations/constancies/{certificate_modality}', [CertificateModalityController::class, 'update']);
+    // Route::delete('/evaluations/constancies/{sId}/delete', [CertificateModalityController::class, 'destroy']);
+
     //----- UBICACIÓN DE AULA -------
     Route::get('/classroom_locations/{exam_id}', [ClassroomLocationController::class, 'getDataForReports'])->name('classroom_location.reports');
     Route::post('/classroom_locations', [ClassroomLocationController::class, 'store'])->name('classroom_location.store');
@@ -529,7 +548,7 @@ Route::group(['middleware' => ['auth']], function () {
     Route::delete('/exams/optic-sheets/{optic_sheet}/delete', [OpticSheetController::class, 'destroy']);
     Route::get('/exams/optic-sheets/{optic_sheet}/getFile', [OpticSheetController::class, 'getFile']);
 
-    Route::get('/evaluation/exams/settings', [ExamSettingsController::class, 'settings'])->name('exam.settings');
+    // Route::get('/evaluation/exams/settings', [ExamSettingsController::class, 'settings'])->name('exam.settings');
     Route::get('/exams/get-places/{convocatory_id}', [ConvocatoryModalityController::class, 'getPlacesForExams']);
 
     // POSTULANTES RETIRADOS
@@ -555,12 +574,13 @@ Route::group(['middleware' => ['auth']], function () {
     Route::get('/incoming-students/{process_id}/getalldata', [IncomingStudentController::class, 'getAllData'])->name('incoming_students.getAllData');
     Route::post('/incoming-students/searchdata', [IncomingStudentController::class, 'search'])->name('incoming_students.search');
 
-    Route::get('/constancia', [ReportsEntranceCertificateController::class, 'generate']);
-
     Route::get('/person/{dni}/getdata', [PersonController::class, 'getPersonByDni']);
     Route::post('/person/getdatabydni', [PersonController::class, 'getDataPersonByDni']);
 
     // CONSTANCIAS DE INGRESO
+    Route::get('/constancies/{entrance_certificate}/preview', [ReportEntranceCertificateController::class, 'preview'])->name('report.constancy.preview');
+    Route::get('/constancies/{convocatory_modality}/{order_by}/entrance', [ReportEntranceCertificateController::class, 'generateEntranceCertificate']);
+    Route::get('/constancies/{convocatory_modality}/{order_by}/reservation', [ReportEntranceCertificateController::class, 'generateReservationCertificate']);
 
 
     //HISTORICAL

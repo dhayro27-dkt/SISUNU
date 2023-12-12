@@ -28,7 +28,7 @@ class EnrollmentFormController extends Controller
       
       $user = Auth::user();
 
-      $date = Carbon::now()->format('Y-m-d');
+      $date = Carbon::now()->format('Y-m-d H:i:s');
       $convocatory = Convocatory::where('start_date', '<=', $date)->where('end_date', '>=', $date)->orderBy('id', 'DESC')->first();
       
       $enrollments = [];
@@ -36,8 +36,8 @@ class EnrollmentFormController extends Controller
       
       if($convocatory){
         if($user->hasAnyRole(['admin', 'superadmin'])){
-          $enrollments = Enrollment::with(['deposits', 'deposits.user'])
-                                      ->select('id', 'code', 'convocatory_modality_id')
+          $enrollments = Enrollment::with('user')
+                                      ->select('id', 'code', 'convocatory_modality_id', 'user_id')
                                       ->whereRelation('convocatory_modality', 'convocatory_id', $convocatory->id)
                                       ->where('state', 1)
                                       ->where(function ($query) {
@@ -56,11 +56,11 @@ class EnrollmentFormController extends Controller
                                       ->count();
 
         }else{
-          $enrollments = Enrollment::with(['deposits', 'deposits.user'])
-                                      ->select('id', 'code', 'convocatory_modality_id')
-                                      ->whereRelation('deposits', 'user_id', auth()->id())
+          $enrollments = Enrollment::with('user')
+                                      ->select('id', 'code', 'convocatory_modality_id', 'user_id')
                                       ->whereRelation('convocatory_modality', 'convocatory_id', $convocatory->id)
                                       ->where('state', 1)
+                                      ->where('user_id', auth()->id())
                                       ->where(function ($query) {
                                           $query->where('file', '')
                                                 ->orWhereNull('file');

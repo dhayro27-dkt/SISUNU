@@ -45,7 +45,7 @@
                                 <tbody>
                                     <tr v-for="(e, i) in enrollments" :key="i">
                                         <td>{{ e.id }}</td>
-                                        <td>{{ truncateText(e.deposits[0].user.fullname, 20) }}</td>
+                                        <td>{{ truncateText(e.user.fullname, 20) }}</td>
                                         <td>
                                             <a :href="'/enrollments/forms/'+e.code" target="_blank">
                                                 <i class="fas fa-file-pdf" style="color: #DE3C21;"></i>

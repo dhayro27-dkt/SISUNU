@@ -141,59 +141,91 @@ class EvaluationModalityFactorController extends Controller
 
     public function store(Request $request)
     {
-        $cm_id = $request->cm_id;
-        $convocatory_modality_vacancies = ConvocatoryModalityVacancy::with('headquarter', 'career')
-                                                                    ->where('convocatory_modality_id', $cm_id)
-                                                                    ->get();
+        ini_set('max_execution_time', 10000);
 
-        $maxScores = $this->getMaxScoresByCareers($cm_id);
+        DB::beginTransaction();
 
-        $now = Carbon::now();
+        try {
 
-        $dataVacancies = [];
+            $cm_id = $request->cm_id;
+            $convocatory_modality_vacancies = ConvocatoryModalityVacancy::with('headquarter', 'career')
+                                                                        ->where('convocatory_modality_id', $cm_id)
+                                                                        ->get();
 
-        foreach($convocatory_modality_vacancies as $cmv)
-        {
-            $cmvId = $cmv->id;
-            $total = $cmv->total;
-            $available = $cmv->available;
-            $cover = $cmv->cover;
-            $tie = $cmv->tie;
-            $maxScore = isset($maxScores[$cmv->id]) ? $maxScores[$cmv->id] : 0.0;
+            $maxScores = $this->getMaxScoresByCareers($cm_id);
 
-            $percentageAvailable = ($available / $total) * 100;
-            $applyFactor = $percentageAvailable >= 40 && $maxScore > 0;
+            $now = Carbon::now();
 
-            $factorValue = null;
-            if($applyFactor)
+            $dataVacancies = [];
+
+            foreach($convocatory_modality_vacancies as $cmv)
             {
-                $factorEvaluation = 1 + ((100 - $maxScore) / 100);
-                $factorValue = floatval(number_format($factorEvaluation, 4));
+                $cmvId = $cmv->id;
+                $total = $cmv->total;
+                $available = $cmv->available;
+                $cover = $cmv->cover;
+                $tie = $cmv->tie;
+                $maxScore = isset($maxScores[$cmv->id]) ? $maxScores[$cmv->id] : 0.0;
+
+                $percentageAvailable = ($available / $total) * 100;
+                $applyFactor = $percentageAvailable >= 40 && $maxScore > 0;
+
+                $factorValue = null;
+                if($applyFactor)
+                {
+                    $factorEvaluation = 1 + ((100 - $maxScore) / 100);
+                    $factorValue = floatval(number_format($factorEvaluation, 4));
+                }
+
+                $dataVacancies[] = [
+                    'vacancy_total' => $total,
+                    'vacancy_available' => $available,
+                    'vacancy_cover' => $cover,
+                    'vacancy_tie' => $tie,
+                    'apply_factor' => $applyFactor,
+                    'max_score' => $this->encryptScore($maxScore),
+                    'factor_value' => $this->encryptScore($factorValue),
+                    'convocatory_modality_vacancy_id' => $cmvId,
+                    'created_at' => $now,
+                    'updated_at' => $now
+                ];
             }
 
-            $dataVacancies[] = [
-                'vacancy_total' => $total,
-                'vacancy_available' => $available,
-                'vacancy_cover' => $cover,
-                'vacancy_tie' => $tie,
-                'apply_factor' => $applyFactor,
-                'max_score' => $this->encryptScore($maxScore),
-                'factor_value' => $this->encryptScore($factorValue),
-                'convocatory_modality_vacancy_id' => $cmvId,
-                'created_at' => $now,
-                'updated_at' => $now
-            ];
+            Factor::insert($dataVacancies);
+
+            $emc = new EvaluationModalityController;
+            $emc->deleteEvaluation($cm_id, false);
+            $emc->storeFinalEvaluation($cm_id);
+
+            DB::commit();
+
+            return response()->json(['message' => 'Se obtuvo el factor con éxito!'], 200);
+        } catch (\Exception $e) {
+            DB::rollBack();
+            return $e;
         }
-
-        Factor::insert($dataVacancies);
-
-        return response()->json(['message' => 'Se obtuvo el factor con éxito!'], 200);
     }
 
     public function destroy($cm_id)
     {
-        $factors = Factor::whereRelation('convocatory_modality_vacancy.convocatory_modality', 'id', $cm_id)->delete();
-        return response()->json(['message' => 'Se eliminó con éxito!'], 200);
+        ini_set('max_execution_time', 10000);
+
+        DB::beginTransaction();
+
+        try {
+
+            $emc = new EvaluationModalityController;
+            $emc->deleteEvaluation($cm_id, true);
+            $emc->storeFinalEvaluation($cm_id);
+
+            DB::commit();
+            
+            return response()->json(['message' => 'Se eliminó con éxito!'], 200);
+            
+        } catch (\Exception $e) {
+            DB::rollBack();
+            return $e;
+        }
     }
 
     public function getMaxScoresByCareers($cm_id)

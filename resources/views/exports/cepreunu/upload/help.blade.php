@@ -49,6 +49,18 @@
 
     <tr>
         <th>CODIGO</th>
+        <th>TIPO DE COLEGIO</th>
+    </tr>
+    @foreach ($schoolTypes as $st)
+        <tr>
+            <th>{{ $st->id }}</th>
+            <th>{{ $st->name }}</th>
+        </tr>
+    @endforeach
+    <tr></tr>
+
+    <tr>
+        <th>CODIGO</th>
         <th>CONDICIÓN DE DISCAPACIDAD</th>
     </tr>
     <tr>

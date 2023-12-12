@@ -14,7 +14,7 @@ class IncomingStudentController extends Controller
 {
     public function index()
     {
-        $date = Carbon::now()->format('Y-m-d');
+        $date = Carbon::now()->format('Y-m-d H:i:s');
         $process = Process::where('start_date', '<=', $date)
                             ->where('end_date', '>=', $date)
                             ->orderBy('id', 'DESC')

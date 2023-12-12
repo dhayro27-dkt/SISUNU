@@ -10,12 +10,23 @@ class EntranceCertificate extends Model
 {
     use HasFactory;
 
-    protected $fillable = ['name'];
+    protected $fillable = ['name', 'content', 'color_signature', 'background_image', 'stamp_image', 'position_signature', 'position_init', 'state'];
 
-    protected function name(): Attribute
+    protected $appends = ['stamp_image_url', 'background_image_url', 'report_constancy_preview'];
+
+    public function getReportConstancyPreviewAttribute()
     {
-        return Attribute::make(
-            set: fn ($value) => mb_strtoupper($value),
-        );
+        return route('report.constancy.preview', [$this->id]);
     }
+
+    public function getBackgroundImageUrlAttribute()
+    {
+        return route('entrance_certificate.show-image', [$this->id, 1]);
+    }
+
+    public function getStampImageUrlAttribute()
+    {
+        return route('entrance_certificate.show-image', [$this->id, 0]);
+    }
+
 }

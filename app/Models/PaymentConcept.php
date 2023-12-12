@@ -12,7 +12,7 @@ class PaymentConcept extends Model implements Auditable
     use HasFactory;
     use \OwenIt\Auditing\Auditable;
 
-    protected $fillable = ['order', 'description', 'type', 'state'];
+    protected $fillable = ['order', 'description', 'minimum_amount', 'change_status', 'type', 'state'];
 
     public static function create(array $attributes = []){
     	$order = static::query()->count() + 1;

@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Evaluation;
 use App\Http\Controllers\Controller;
 use App\Models\CareerHeadquarter;
 use App\Models\CepreunuEnrollment;
+use App\Models\CertificateModality;
 use App\Models\ConvocatoryModality;
 use App\Models\ConvocatoryModalityVacancy;
 use App\Models\Enrollment;
@@ -26,7 +27,8 @@ class EvaluationModalityController extends Controller
     public function getAllData()
     {
         $now = Carbon::now()->format('Y-m-d');
-        $modalities = ConvocatoryModality::with('convocatory.process', 'modality', 'evaluation_formula', 'exam_places')
+        $modalities = ConvocatoryModality::with('convocatory.process', 'modality', 'evaluation_formula', 'exam_places', 'certificate_modality')
+                                        ->withCount('final_scores')
                                         ->where('exam_date', '<=', $now)
                                         ->orderBy('exam_date', 'desc')
                                         ->paginate();
@@ -129,7 +131,8 @@ class EvaluationModalityController extends Controller
 
         try {
 
-            if($deleteFactor) Factor::whereRelation('convocatory_modality_vacancy.convocatory_modality', 'id', $cm_id)->delete();
+            if($deleteFactor) Factor::whereRelation('convocatory_modality_vacancy', 'convocatory_modality_id', $cm_id)->delete();
+            CertificateModality::where('convocatory_modality_id', $cm_id)->delete(); //eliminando las constancias generadas
             FinalScore::where('convocatory_modality_id', $cm_id)->delete();
             ConvocatoryModalityVacancy::where('convocatory_modality_id', $cm_id)->update([
                 'available' => DB::raw('total'),

@@ -69,7 +69,7 @@ class ReportSimulacrumClassroomLocationController extends Controller
         });
 
 
-        $pdf = new GeneralRegisters($convocatory_name, $exam_place_name, $headquarters);
+        $pdf = new GeneralRegisters($convocatory_name, $exam_place_name, $exam->exam_date, $headquarters);
 
         $pdf->setTitle("Padrón General");
 

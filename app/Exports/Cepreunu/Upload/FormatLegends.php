@@ -27,7 +27,7 @@ class FormatLegends implements WithEvents, WithColumnWidths, FromView, WithTitle
             'A' => 10,
             'B' => 30,
             'C' => 60,
-            'D' => 90,
+            'D' => 120,
         ];
     }
 
@@ -38,18 +38,20 @@ class FormatLegends implements WithEvents, WithColumnWidths, FromView, WithTitle
                 $event->writer->setCreator('Indessoft');
             },
             AfterSheet::class    => function(AfterSheet $event) {
+                $to = $event->sheet->getDelegate()->getHighestRowAndColumn();
+
                 $event->sheet->getDelegate()->getStyle('A1:D1')->getAlignment()->setVertical(Alignment::VERTICAL_CENTER)
                                 ->setHorizontal(\PhpOffice\PhpSpreadsheet\Style\Alignment::HORIZONTAL_CENTER);
 
-                $event->sheet->getDelegate()->getStyle('A1:A34')->getAlignment()->setVertical(Alignment::VERTICAL_CENTER)
+                $event->sheet->getDelegate()->getStyle('A1:A' . $to['row'])->getAlignment()->setVertical(Alignment::VERTICAL_CENTER)
                                 ->setHorizontal(\PhpOffice\PhpSpreadsheet\Style\Alignment::HORIZONTAL_CENTER);
 
                 $event->sheet->getDelegate()->getRowDimension('1')->setRowHeight(30);
 
-                $event->sheet->getStyle('A1:D34')->getAlignment()->setWrapText(true);
+                $event->sheet->getStyle('A1:D' . $to['row'])->getAlignment()->setWrapText(true);
 
                 $event->sheet->styleCells(
-                    'A1:D34',
+                    'A1:D' . $to['row'],
                     [
                         'borders' => [
                             'allBorders' => [
