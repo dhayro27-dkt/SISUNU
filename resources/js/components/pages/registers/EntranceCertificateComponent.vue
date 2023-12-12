@@ -73,7 +73,7 @@
                                         </td>
                                     </tr>
                                     <tr v-if="entrance_certificates.length == 0">
-                                        <td colspan="8" class="text-center">No se encontró ningún registro...</td>
+                                        <td colspan="9" class="text-center">No se encontró ningún registro...</td>
                                     </tr>
                                 </tbody>
                             </table>
