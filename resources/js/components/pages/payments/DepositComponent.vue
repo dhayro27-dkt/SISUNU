@@ -245,13 +245,21 @@
                                         </div>
                                     </div>
 
-                                    <div class="mb-3">
+                                    <div class="mb-3 col-md-12">
                                         <label class="form-label">Observación</label>
                                         <input type="text" v-model="deposit.observation" class="form-control" :class="{ 'is-invalid': errors.observation }"/>
                                         <div class="invalid-feedback" v-if="errors.observation">
                                             {{ errors.observation[0] }}
                                         </div>
                                     </div>
+                                    <template v-if="condition !== 1">
+                                        <div class="mb-3 col-md-12">
+                                            <div class="form-check form-switch">
+                                                <input class="form-check-input" type="checkbox" id="both_inscription" value="1" v-model="deposit.both_inscription">
+                                                <label class="form-check-label" for="both_inscription">Inscripción de admisión y simulacro</label>
+                                            </div>
+                                        </div>
+                                    </template>
                                 </template>
                             </div>
 
@@ -365,6 +373,7 @@ export default {
             amount_deposited: null,
             state: null,
             observation: null,
+            both_inscription: false,
             payment_concept_id: null,
             payment_concept: null,
             collection_detail_id: null,
@@ -533,6 +542,7 @@ export default {
                 deposit.value.amount_deposited = data.amount_deposited;
                 deposit.value.state = data.state;
                 deposit.value.observation = data.observation;
+                deposit.value.both_inscription = data.both_inscription ? true : false;
                 deposit.value.payment_concept_id = data.payment_concept_id;
                 deposit.value.payment_concept = data.payment_concept;
                 deposit.value.payment_entity_id = data.account.payment_entity_id;
@@ -567,6 +577,7 @@ export default {
             deposit.value.amount_deposited = null;
             deposit.value.state = null;
             deposit.value.observation = null;
+            deposit.value.both_inscription = false;
             deposit.value.payment_concept_id = null;
             deposit.value.payment_concept = null;
             deposit.value.payment_entity_id = null;
@@ -709,6 +720,7 @@ export default {
                 payment_date: deposit.value.payment_date,
                 amount_deposited: deposit.value.amount_deposited,
                 observation: deposit.value.observation,
+                both_inscription: deposit.value.both_inscription,
                 collection_detail_id: deposit.value.collection_detail_id,
                 state: 1
             };
@@ -744,6 +756,7 @@ export default {
                 payment_date: deposit.value.payment_date,
                 amount_deposited: deposit.value.amount_deposited,
                 observation: deposit.value.observation,
+                both_inscription: deposit.value.both_inscription,
                 state: deposit.value.state,
                 collection_detail_id: deposit.value.collection_detail_id,
             };

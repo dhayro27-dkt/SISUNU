@@ -43,7 +43,7 @@ class DepositRequest extends FormRequest
             'movement_number' => ['required', $rule, 'numeric'],
             'payment_date' => 'required|date',
             'amount_deposited' => 'required|numeric',
-            'observation' => '',
+            'observation' => $this->both_inscription ? 'required' : '',
             'state' => 'required',
             'collection_detail_id' => '',
         ];
@@ -65,6 +65,7 @@ class DepositRequest extends FormRequest
             'amount_deposited.required' => 'El :attribute es obligatorio.',
             'amount_deposited.numeric' => 'El :attribute debe ser un número.',
             'state.required' => 'El :attribute es obligatorio.',
+            'observation.required' => 'La :attribute es obligatoria.',
         ];
     }
 
@@ -80,6 +81,7 @@ class DepositRequest extends FormRequest
             'payment_date' => 'fecha de pago',
             'amount_deposited' => 'monto depositado',
             'state' => 'estado',
+            'observation' => 'observación',
         ];
     }
 }

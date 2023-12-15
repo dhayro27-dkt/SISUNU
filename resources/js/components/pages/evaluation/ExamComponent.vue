@@ -61,7 +61,7 @@
                                         <td> {{ exam.description }} </td>
                                         <td class="text-start">
                                             <div v-for="(mve, j) in exam.modality_variable_exams" class="mve">
-                                                {{ mve.convocatory_modality_place.convocatory_modality.modality.abbreviature }}
+                                                {{ mve.convocatory_modality_place ? mve.convocatory_modality_place.convocatory_modality.modality.abbreviature : mve.simulacrum_place.simulacrum.description }}
                                             </div>
                                         </td>
                                         <td> {{ exam.exam_place.name }} </td>

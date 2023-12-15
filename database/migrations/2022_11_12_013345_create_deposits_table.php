@@ -22,10 +22,12 @@ return new class extends Migration
             $table->double('amount_deposited');
             $table->boolean('state')->default(1); //1: disponible || 0: usado
             $table->text('observation')->nullable();
+            $table->boolean('both_inscription')->default(0);
             $table->foreignId('payment_concept_id')->constrained(); //si es null falta validar
             $table->foreignId('account_id')->constrained();
             $table->foreignId('collection_detail_id')->nullable()->constrained();
             $table->foreignId('user_id')->constrained();
+            $table->unsignedBigInteger('deposit_id')->nullable();
             $table->timestamps();
         });
     }

@@ -13,8 +13,8 @@ class Deposit extends Model implements Auditable
     use HasFactory;
     use \OwenIt\Auditing\Auditable;
 
-    protected $fillable = ['document_type_id', 'document_number', 'movement_number', 'payment_date', 'amount_deposited',
-                           'state', 'observation', 'payment_concept_id', 'account_id', 'collection_detail_id', 'user_id'];
+    protected $fillable = ['document_type_id', 'document_number', 'movement_number', 'payment_date', 'amount_deposited', 'state',
+                           'observation', 'both_inscription', 'payment_concept_id', 'account_id', 'collection_detail_id', 'user_id'];
 
     protected $appends = ['payment_date_format', 'amount_deposited_format'];
 
