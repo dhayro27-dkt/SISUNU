@@ -145,12 +145,25 @@ class ReportClassroomLocationController extends Controller
             {
                 $enrollment = $d->enrollment;
                 $modality = $enrollment->convocatory_modality->modality;
+                $career_name = $enrollment->convocatory_modality_vacancy->career->abbreviature;
+                $headquarter_name = $this->getInitialsFromText($enrollment->convocatory_modality_vacancy->headquarter->name);
+                $headquarter = $enrollment->convocatory_modality_vacancy->headquarter;
 
             }else if($exam->type === 'cepreunu')
             {
                 $enrollment = $d->cepreunu_enrollment;
                 $modality = $enrollment->convocatory_modality_vacancy->convocatory_modality->modality;
-            } 
+                $career_name = $enrollment->convocatory_modality_vacancy->career->abbreviature;
+                $headquarter_name = $this->getInitialsFromText($enrollment->convocatory_modality_vacancy->headquarter->name);
+                $headquarter = $enrollment->convocatory_modality_vacancy->headquarter;
+            }else if($exam->type === 'simulacrum')
+            {
+                $enrollment = $d->simulacrum_enrollment;
+                $modality = $enrollment->simulacrum_place->simulacrum;
+                $headquarter = [];
+                $headquarter_name = "";
+                $career_name = $enrollment->career->abbreviature;
+            }
 
             $exam_code = $enrollment->exam_code;
             $document_number = $enrollment->person->document_number;
@@ -158,12 +171,9 @@ class ReportClassroomLocationController extends Controller
             $second_surname = $enrollment->person->second_surname;
             $name = $enrollment->person->name;
             $fullname = $first_surname . ' ' . $second_surname . ', ' . $name;
-            $headquarter_name = $this->getInitialsFromText($enrollment->convocatory_modality_vacancy->headquarter->name);
-            $career_name = $enrollment->convocatory_modality_vacancy->career->abbreviature;
             $desk_number = intval($d->number);
             $classroom_number = intval($d->classroom->number);
             $pavilion_number = $d->classroom->floor->pavilion->number;
-            $headquarter = $enrollment->convocatory_modality_vacancy->headquarter;
 
             $enrollments[] = (Object)[
                 'document_number' => $document_number,
@@ -194,6 +204,9 @@ class ReportClassroomLocationController extends Controller
         $i = 0;
         $data = [];
         $modalities = [];
+        $headquarters = [];
+
+        
         $classroom_number = 0;
         foreach($enrollments as $j => $e)
         {
@@ -203,15 +216,18 @@ class ReportClassroomLocationController extends Controller
                 $i = 1;
             }
 
-            if (!isset($headquarters[$e->headquarter->id])) {
-                $headquarters[$e->headquarter->id] = (Object)[
-                    'name'=> $e->headquarter->name,
-                    'abreviature'=> $this->getInitialsFromText($e->headquarter->name),
-                ];
+            if($exam->type === 'admission' || $exam->type === 'cepreunu'){
+                if (!isset($headquarters[$e->headquarter->id])) {
+                    $headquarters[$e->headquarter->id] = (Object)[
+                        'name'=> $e->headquarter->name,
+                        'abreviature'=> $this->getInitialsFromText($e->headquarter->name),
+                    ];
+                }
             }
 
             if (!isset($modalities[$e->modality->id])) {
-                $modalities[$e->modality->id] = $e->modality->name;
+                if($exam->type === 'simulacrum') $modalities[$e->modality->id] = $e->modality->description;
+                else $modalities[$e->modality->id] = $e->modality->name;
             }
 
             if(isset($enrollments[$j + 1]) && $classroom_number != $enrollments[$j + 1]->classroom_number){
@@ -246,7 +262,6 @@ class ReportClassroomLocationController extends Controller
             }
         }
 
-
         $pdf = new AssistanceCalidad($convocatory_name, $exam_place_name, $exam->exam_date, 'L');
 
         $pdf->setTitle("Control de Asistencia");
@@ -266,12 +281,12 @@ class ReportClassroomLocationController extends Controller
                 $classroom_number = $e->classroom_number;
                 $pdf->setHeadquarters($data[$k]['headquarters']);
                 $pdf->setModalities(implode(' / ', $data[$k]['modalities']));
-                $pdf->setClassroomNumber($classroom_number);
                 $pdf->setFooterHeadquarters($data[$k]['headquarters']);
+                $pdf->setClassroomNumber($classroom_number);
                 $pdf->startPageGroup();
                 $pdf->AddPage();
                 $i = 1;
-            }else if($i === (intval($data[$k]['index']) + 1)){
+            }else if(isset($data[$k]) && $i === (intval($data[$k]['index']) + 1)){
                 $k++;
                 $pdf->setHeadquarters($data[$k]['headquarters']);
                 $pdf->setModalities(implode(' / ', $data[$k]['modalities']));

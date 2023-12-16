@@ -45,7 +45,7 @@ class ClassroomLocationController extends Controller
                                     ],
             ];
 
-            if($exam->type === 'simulacrum') unset($reports['lista_asistencia_calidad']);
+            // if($exam->type === 'simulacrum') unset($reports['lista_asistencia_calidad']);
         }
         
         return response()->json(['reports' => $reports], 200);
