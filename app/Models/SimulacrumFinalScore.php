@@ -20,9 +20,9 @@ class SimulacrumFinalScore extends Model
     }
 
     public function getStateEvaluationValueAttribute(){
-        if($this->attributes['state_evaluation'] === 1) return "INGRESÓ";
-        else if($this->attributes['state_evaluation'] === 2) return "NO INGRESÓ";
-        else if($this->attributes['state_evaluation'] === 3) return "NSP";
+        if($this->attributes['state_evaluation'] === 1) return "(*)";
+        else if($this->attributes['state_evaluation'] === 2) return "";
+        else if($this->attributes['state_evaluation'] === 3) return "(**)";
         return "Error...";
     }
 

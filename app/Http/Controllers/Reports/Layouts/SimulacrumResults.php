@@ -66,27 +66,27 @@ class SimulacrumResults extends TCPDF
 
         // $_x += $cellWidth;
         $this->setXY($x + $_x, $y);
-        $cellWidth = 60;
+        $cellWidth = 64;
         $this->Cell($cellWidth, 7.5, "APELLIDOS Y NOMBRES",$line , 1,'C');
 
         $_x += $cellWidth;
         $this->setXY($x + $_x, $y);
-        $cellWidth = 60;
+        $cellWidth = 65;
         $this->Cell($cellWidth,7.5, "CARRERA PROFESIONAL",$line , 1,'C');
 
         $_x += $cellWidth;
         $this->setXY($x + $_x, $y + 0.55);
-        $cellWidth = 29;
+        $cellWidth = 31;
         $this->MultiCell($cellWidth, 7.5, "N° DE RESPUESTAS ACERTADAS (+1)",$line,'C');
 
         $_x += $cellWidth;
         $this->setXY($x + $_x, $y + 0.55);
-        $cellWidth = 29;
+        $cellWidth = 31;
         $this->MultiCell($cellWidth, 7.5, "N° DE RESPUESTAS EN BLANCO (+0.1)",$line,'C');
 
         $_x += $cellWidth;
         $this->setXY($x + $_x, $y + 0.55);
-        $cellWidth = 29;
+        $cellWidth = 31;
         $this->MultiCell($cellWidth, 7.5, "N° DE RESPUESTAS ERRADAS (-0.01)",$line,'C');
 
         $_x += $cellWidth;
@@ -96,8 +96,8 @@ class SimulacrumResults extends TCPDF
 
         $_x += $cellWidth;
         $this->setXY($x + $_x, $y);
-        $cellWidth = 20;
-        $this->Cell($cellWidth,7.5, "ESTADO",$line , 1,'C');
+        $cellWidth = 5;
+        $this->Cell($cellWidth,7.5, "",$line , 1,'C');
 
 	    $this->Line(10, $this->GetY(), 287, $this->GetY());
 
@@ -116,10 +116,16 @@ class SimulacrumResults extends TCPDF
         $this->SetY($y + 4);
         $this->Cell(0, 3, 'Página ' . $this->getPageNumGroupAlias() . ' de ' . $this->getPageGroupAlias(), 0, 0, 'C');
 
-        $this->SetY($y + 1);
-        $this->SetFont('helvetica', '', 6);
-        foreach($this->footerHeadquarters as $h){
-            $this->Cell(0, 3, $h->abreviature . " => " . $h->name, 0, 1);
+        if ($this->getPage() == 1) {
+            $this->SetY($y + 1);
+            $this->SetFont('helvetica', 'B', 6);
+            $this->Cell(4, 3, "(*)", 0, 0);
+            $this->SetFont('helvetica', '', 6);
+            $this->Cell(0, 3, " =>  Exonerado del derecho de inscripción del Examen de Admisión", 0, 1);
+            $this->SetFont('helvetica', 'B', 6);
+            // $this->Cell(4, 3, "(**)", 0, 0);
+            // $this->SetFont('helvetica', '', 6);
+            // $this->Cell(0, 3, " =>  No se presentó en el examen", 0, 1);
         }
     }
 

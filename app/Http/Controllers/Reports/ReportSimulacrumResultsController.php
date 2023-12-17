@@ -36,8 +36,8 @@ class ReportSimulacrumResultsController extends Controller
 
         foreach($postulants as $p)
         {
-            $w = 60;
-            $_w = 60;
+            $w = 64;
+            $_w = 65;
 
             if(isset($p->scores[0])){
                 $correct = $p->scores[0]->correct_score_total;
@@ -79,12 +79,14 @@ class ReportSimulacrumResultsController extends Controller
                 $pdf->Cell($w, $height, $p->career,0, 0,'C');
             }
             
-            $pdf->Cell(29, $height, $correct, 0, 0,'C');
-            $pdf->Cell(29, $height, $blank, 0, 0,'C');
-            $pdf->Cell(29, $height, $incorrect, 0, 0,'C');
+            $pdf->Cell(31, $height, $correct, 0, 0,'C');
+            $pdf->Cell(31, $height, $blank, 0, 0,'C');
+            $pdf->Cell(31, $height, $incorrect, 0, 0,'C');
             $pdf->Cell(25, $height, $p->score,0, 0,'C');
-            $pdf->Cell(20, $height, $p->state_evaluation, 0, 1,'C');
-            
+            $pdf->SetFont('Arial', 'B', 6);
+            $pdf->Cell(5, $height, $p->state_evaluation, 0, 1,'C');
+            $pdf->SetFont('Arial', '', 6);
+
             $pdf->SetDrawColor(214, 219, 223);
             $pdf->Line(10, $pdf->GetY(), 287, $pdf->GetY());
         }

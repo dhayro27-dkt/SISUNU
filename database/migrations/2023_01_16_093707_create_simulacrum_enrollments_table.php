@@ -21,8 +21,11 @@ return new class extends Migration
             $table->foreignId('career_id')->constrained();
             $table->foreignId('simulacrum_place_id')->constrained();
             $table->integer('inscription_type'); // 1: presencial, 2: virtual
-            $table->boolean('state')->default(1);
             $table->string('description')->nullable();
+            $table->boolean('state')->default(1);
+            $table->boolean('state_evaluation')->default(1);
+            $table->text('withdrawal_reason')->nullable();
+            $table->timestamp('withdrawal_datetime')->nullable();
             $table->softDeletes();
             $table->timestamps();
         });

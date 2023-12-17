@@ -239,6 +239,8 @@ export default {
             id: null,
             name: null,
             content: '',
+            position_init: '',
+            position_signature: '',
             color_signature: '',
             state: 1,
             save_file_background: false,
