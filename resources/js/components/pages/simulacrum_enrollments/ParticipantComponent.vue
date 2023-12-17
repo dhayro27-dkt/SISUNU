@@ -6,7 +6,7 @@
             </div>
         </div>
 
-        <div class="row">            
+        <div class="row">
             <div class="col-md-12">
                 <div class="card">
                     <div class="card-header pb-0">
@@ -15,10 +15,10 @@
                                 <h5 class="card-title mb-0">Postulantes</h5>
                             </div>
                             <div class="col-md-6 mt-3 mt-md-0">
-                                <div class="card-actions d-flex justify-content-between align-items-center" v-if="userPermissions.includes('search_participants')">
+                                <div class="card-actions d-flex justify-content-between align-items-center">
                                     <div class="input-group">
-                                        <input type="text" class="form-control" placeholder="Buscar por Doc. Ident. o Nombres completos" v-model="searchData" @keyup.enter="search()">
-                                        <button class="btn btn-primary" type="button" @click="search()">BUSCAR</button>
+                                        <input type="text" class="form-control" placeholder="Buscar por Doc. Ident. o Nombres completos" v-model="searchData" @keyup.enter="search(true)">
+                                        <button class="btn btn-primary" type="button" @click="search(true)">BUSCAR</button>
                                     </div>
                                 </div>
                             </div>
@@ -35,6 +35,7 @@
                                         <th>DOC. IDENT.</th>
                                         <th>NOMBRE COMPLETO</th>
                                         <th>CONTACTO</th>
+                                        <th>CONVOCATORIA</th>
                                         <th>CARRERA PROFESIONAL</th>
                                         <th>LUGAR DE EXAMEN</th>
                                         <th>ESTADO</th>
@@ -54,7 +55,8 @@
                                         </td>
                                         <td class="text-center">{{ e.identification_document }}</td>
                                         <td>{{ e.fullname }}</td>
-                                        <td>{{ e.contact }}</td>
+                                        <td class="text-center">{{ e.contact }}</td>
+                                        <td class="text-center">{{ e.convocatory_name }}</td>
                                         <td class="text-center">{{ e.career }}</td>
                                         <td class="text-center">{{ e.exam_place }}</td>
                                         <td class="text-center">
@@ -68,7 +70,7 @@
                                                 ></vue-feather>
                                             </a>
                                         </td>
-                                        <td class="table-action text-center" v-if="userPermissions.includes('update_participants') || userPermissions.includes('view_deposits_participants') || userPermissions.includes('update_careers_participants') || userPermissions.includes('update_enrollments_participants') ">
+                                        <td class="table-action text-center">
                                             <a :href="'/enrollments/participants/' + e.id + '/edit'">
                                                 <vue-feather
                                                     type="edit-2"
@@ -220,11 +222,7 @@ export default {
         
         const getData = () => {
             const loader = loading(false, tableContainer.value);
-            axios
-                .get(
-                    "/enrollments/participants/" + props.process.id + "/getalldata?page=" +
-                        pagination.value.current_page
-                )
+            axios.get("/enrollments/participants/" + props.process.id + "/getalldata?page=" + pagination.value.current_page)
                 .then((response) => {
                     enrollments.value = response.data.data;
                     updatePagination(response.data);
@@ -236,7 +234,8 @@ export default {
                 });
         };
 
-        const search = () => {
+        const search = (bool = false) => {
+            if(bool) pagination.value.current_page = 1;
             const loader = loading(false, tableContainer.value);
             axios.post("/enrollments/participants/searchdata?page=" + pagination.value.current_page, 
                         {process_id: props.process.id, data: searchData.value}

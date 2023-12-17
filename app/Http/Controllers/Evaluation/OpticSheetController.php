@@ -23,7 +23,7 @@ class OpticSheetController extends Controller
 
     public function getAllData($exam_id)
     {
-        $optic_sheets = OpticSheet::with(['identification_sheets', 'answer_sheets', 'key_sheets'])
+        $optic_sheets = OpticSheet::with(['identification_sheets', 'answer_sheets', 'key_sheets.area'])
                                     ->where('exam_id', $exam_id)->get();
 
         $exam = Exam::find($exam_id);

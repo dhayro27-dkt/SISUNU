@@ -37,6 +37,9 @@ class SimulacrumEnrollmentResource extends JsonResource
             File::move($tempFilePath, $photoFilePath);
         }
 
+        $convocatory = $this->simulacrum_place->simulacrum->convocatory;
+        $process = $convocatory->process;
+
         return [
             'id' => $this->id,
             'updated_photo' => $this->updated_photo,
@@ -45,6 +48,8 @@ class SimulacrumEnrollmentResource extends JsonResource
             'identification_document' => $this->person->document_type->abbreviation . " N° " . $this->person->document_number,
             'fullname' => $this->person->first_surname . " " . $this->person->second_surname . " " . $this->person->name,
             'contact' => $this->person->cellphone . " / " . $this->person->phone,
+            'process_name' => $process->name,
+            'convocatory_name' => $convocatory->name,
             'career' => $this->career->abbreviature,
             'exam_place' => $this->simulacrum_place->exam_place->name,
             'state' => $this->state

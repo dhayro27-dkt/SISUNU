@@ -48,22 +48,18 @@ class ParticipantEnrollmentController extends Controller
         $user = Auth::user();
 
         if($user->hasAnyRole(['admin', 'superadmin'])){
-            $inscriptions = SimulacrumEnrollment::with('person',
-                                            'payment_type',
-                                            'other_modality',
-                                            'convocatory_modality.convocatory',
-                                            'convocatory_modality.modality',
-                                            'convocatory_modality_vacancy',
-                                            'convocatory_modality_vacancy.headquarter',
-                                            'convocatory_modality_vacancy.career',
-                                            'convocatory_modality_vacancy',
-                                            'convocatory_modality_place',
-                                            'convocatory_modality_place.place',
-                                            'convocatory_modality_place.exam_place',
+            $inscriptions = SimulacrumEnrollment::with(
+                                            'person',
+                                            'career',
+                                            'simulacrum_place',
+                                            'simulacrum_place.exam_place',
+                                            'simulacrum_place.simulacrum',
+                                            'simulacrum_place.simulacrum.convocatory',
+                                            'simulacrum_place.simulacrum.convocatory.process',
                                             'deposits',
                                             'requirements'
                                         )
-                                        ->whereRelation('convocatory_modality.convocatory.process', 'id', $process_id)
+                                        ->whereRelation('simulacrum_place.simulacrum.convocatory', 'process_id', $process_id)
                                         ->where(function ($query) use ($search) {
                                             $query->where('id', 'LIKE', "%{$search}%")
                                             ->orWhereHas('person', function ($query) use ($search) {
@@ -76,22 +72,18 @@ class ParticipantEnrollmentController extends Controller
         }else{
             $places = $user->places;
 
-            $inscriptions = SimulacrumEnrollment::with('person',
-                                            'payment_type',
-                                            'other_modality',
-                                            'convocatory_modality.convocatory',
-                                            'convocatory_modality.modality',
-                                            'convocatory_modality_vacancy',
-                                            'convocatory_modality_vacancy.headquarter',
-                                            'convocatory_modality_vacancy.career',
-                                            'convocatory_modality_vacancy',
-                                            'convocatory_modality_place',
-                                            'convocatory_modality_place.place',
-                                            'convocatory_modality_place.exam_place',
-                                            'deposits',
-                                            'requirements'
+            $inscriptions = SimulacrumEnrollment::with(
+                                                    'person',
+                                                    'career',
+                                                    'simulacrum_place',
+                                                    'simulacrum_place.exam_place',
+                                                    'simulacrum_place.simulacrum',
+                                                    'simulacrum_place.simulacrum.convocatory',
+                                                    'simulacrum_place.simulacrum.convocatory.process',
+                                                    'deposits',
+                                                    'requirements'
                                         )
-                                        ->whereRelation('convocatory_modality.convocatory.process', 'id', $process_id)
+                                        ->whereRelation('simulacrum_place.simulacrum.convocatory', 'process_id', $process_id)
                                         ->where(function ($query) use ($search) {
                                             $query->where('id', 'LIKE', "%{$search}%")
                                             ->orWhereHas('person', function ($query) use ($search) {
@@ -99,14 +91,14 @@ class ParticipantEnrollmentController extends Controller
                                                     ->orWhere(DB::raw("CONCAT(first_surname, ' ', second_surname, ' ', name)"), 'LIKE', "%{$search}%");
                                             });
                                         })
-                                        ->whereHas('convocatory_modality_place', function ($query) use ($places) {
+                                        ->whereHas('simulacrum_place', function ($query) use ($places) {
                                             $query->whereIn('exam_place_id', $places->pluck('id'));
                                         })
                                         ->orderBy('id', 'desc')
                                         ->paginate();
         }
 
-        return new EnrollmentResourceCollection($inscriptions);
+        return new SimulacrumEnrollmentResourceCollection($inscriptions);
     }
 
     public function getDataInscriptions($process)
@@ -125,7 +117,7 @@ class ParticipantEnrollmentController extends Controller
                                             'deposits',
                                             'requirements'
                                             )
-                                            ->whereRelation('simulacrum_place.simulacrum.convocatory.process', 'id', $process)
+                                            ->whereRelation('simulacrum_place.simulacrum.convocatory', 'process_id', $process)
                                             ->orderBy('id', 'desc')
                                             ->paginate();
         }else{
@@ -140,7 +132,7 @@ class ParticipantEnrollmentController extends Controller
                                             'deposits',
                                             'requirements'
                                             )
-                                            ->whereRelation('simulacrum_place.simulacrum.convocatory.process', 'id', $process)
+                                            ->whereRelation('simulacrum_place.simulacrum.convocatory', 'process_id', $process)
                                             ->whereHas('simulacrum_place', function ($query) use ($places) {
                                                 $query->whereIn('exam_place_id', $places->pluck('id'));
                                             })

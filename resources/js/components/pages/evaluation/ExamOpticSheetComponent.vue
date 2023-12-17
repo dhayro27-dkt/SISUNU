@@ -200,6 +200,7 @@
                                         </tr>
                                         <tr class="table-secondary" v-else-if="optic_sheet_type === 'key'">
                                             <th class="text-center">Código de Ficha</th>
+                                            <th class="text-center">Tipo Examen</th>
                                             <th style="text-align: justify;">Respuestas de claves</th>
                                         </tr>
                                     </thead>
@@ -210,6 +211,7 @@
                                         </tr>
                                         <tr v-for="(detail, j) in opticSheetsPaginated" :key="j" v-else-if="optic_sheet_type === 'answer' || optic_sheet_type === 'key'">
                                             <td>{{ detail.identification }}</td>
+                                            <td v-if="optic_sheet_type === 'key'">{{ detail.area.exam_type }}</td>
                                             <td style="text-align: justify;">{{ detail.answer }}</td>
                                         </tr>
                                         <tr v-if="opticSheetsPaginated.length == 0" class="text-center">
