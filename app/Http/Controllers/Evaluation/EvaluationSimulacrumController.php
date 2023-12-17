@@ -114,6 +114,14 @@ class EvaluationSimulacrumController extends Controller
 
         $simulacrum = Simulacrum::find($sId);
 
+        $attendances = DB::table('attendances as a')
+                            ->select('sp.id as sp_id', 'se.id as enrollment_id')
+                            ->join('desks as d', 'a.desk_id', '=', 'd.id')
+                            ->join('simulacrum_enrollments as se', 'd.simulacrum_enrollment_id', '=', 'se.id')
+                            ->join('simulacrum_places as sp', 'se.simulacrum_place_id', '=', 'sp.id')
+                            ->where('sp.simulacrum_id', '=', $sId)
+                            ->pluck('sp_id', 'enrollment_id');
+
         $totalAfterScore = 0.00;
         $totalAfterScoreTie = 0.00;
 
@@ -149,6 +157,7 @@ class EvaluationSimulacrumController extends Controller
                 }
             }else{
                 //Aqui verificar si asistió o nó, dependiendo se mantendrá en estado = 2 o cambiará a estado = 3
+                if(isset($attendances[$e->id])) $state = 3;
             }
 
             $e->state = $state;

@@ -75,7 +75,6 @@ use App\Http\Controllers\Registers\UbigeoController;
 use App\Http\Controllers\Reports\ReportEntranceCertificateController;
 use App\Http\Controllers\Reports\EstatisticsController;
 use App\Http\Controllers\Reports\ReportClassroomLocationController;
-use App\Http\Controllers\Reports\ReportSimulacrumClassroomLocationController;
 use App\Http\Controllers\Reports\ReportSimulacrumResultsController;
 use App\Http\Controllers\Reports\ResultsController;
 use App\Http\Controllers\Service\PersonController;

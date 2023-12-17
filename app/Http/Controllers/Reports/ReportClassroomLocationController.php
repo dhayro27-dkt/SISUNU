@@ -10,10 +10,7 @@ use App\Http\Controllers\Reports\Layouts\ClassroomDistribution;
 use App\Http\Controllers\Reports\Layouts\ClassroomRegisters;
 use App\Http\Controllers\Reports\Layouts\GeneralRegisters;
 use App\Models\Desk;
-use App\Models\Enrollment;
 use App\Models\Exam;
-use App\Models\Person;
-use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 
 class ReportClassroomLocationController extends Controller
@@ -205,7 +202,6 @@ class ReportClassroomLocationController extends Controller
         $data = [];
         $modalities = [];
         $headquarters = [];
-
         
         $classroom_number = 0;
         foreach($enrollments as $j => $e)
@@ -223,6 +219,12 @@ class ReportClassroomLocationController extends Controller
                         'abreviature'=> $this->getInitialsFromText($e->headquarter->name),
                     ];
                 }
+            }else if($exam->type === 'simulacrum')
+            {
+                $headquarters[0] = (Object)[
+                    'name' => $exam_place_name,
+                    'abreviature' => $exam_place_name,
+                ];
             }
 
             if (!isset($modalities[$e->modality->id])) {
@@ -1023,12 +1025,15 @@ class ReportClassroomLocationController extends Controller
                 $groupedData[$pavilionNumber]['classroom_total']++; // Incrementamos el contador total de los classroom del pavilion
                 $groupedData[$pavilionNumber]['floor_data'][$floorNumber]['classroom_total']++; // Incrementamos el contador total de los classroom del floor
             }
+            
             if (!isset($groupedData[$pavilionNumber]['floor_data'][$floorNumber]['classroom_data'][$classroomNumber]['area_data'][$areaName])) {
                 $groupedData[$pavilionNumber]['floor_data'][$floorNumber]['classroom_data'][$classroomNumber]['area_data'][$areaName] = [];
             }
 
             $groupedData[$pavilionNumber]['floor_data'][$floorNumber]['classroom_data'][$classroomNumber]['area_data'][$areaName][] = $enrollment;
-            $groupedData[$pavilionNumber]['floor_data'][$floorNumber]['classroom_data'][$classroomNumber]['total']++; // Incrementamos el contador total para este classroom
+            
+            $total = $groupedData[$pavilionNumber]['floor_data'][$floorNumber]['classroom_data'][$classroomNumber]['total'];
+            $groupedData[$pavilionNumber]['floor_data'][$floorNumber]['classroom_data'][$classroomNumber]['total'] = $total + 1; // Incrementamos el contador total para este classroom
 
             if(!isset($areas[$areaName])){
                 $areas[$areaName] = [
@@ -1060,11 +1065,11 @@ class ReportClassroomLocationController extends Controller
 
         foreach ($groupedData as $pavilionNumber => $pavilion) {
             $pdf->SetFont('helvetica','B',10);
-            $totalForPavilionClassrooms = $pavilion['classroom_total'];
-            $pdf->Cell(20, $totalForPavilionClassrooms * 5,'PAB. '.$pavilionNumber, 1,0,'C',1);
+            $totalForPavilionClassrooms = isset($pavilion['classroom_total']) ? $pavilion['classroom_total'] : 0;
+            $pdf->Cell(20, $totalForPavilionClassrooms * 5, 'PAB. '.$pavilionNumber, 1,0,'C',1);
         
             foreach ($pavilion['floor_data'] as $floorNumber => $floor) {
-                $totalForFloorClassrooms = $floor['classroom_total'];
+                $totalForFloorClassrooms = isset($floor['classroom_total']) ? $floor['classroom_total'] : 0;
 
                 $pdf->setX(30);
                 $pdf->Cell(15, $totalForFloorClassrooms * 5, $floorNumber, 1,0,'C',1);
