@@ -175,13 +175,17 @@ class EstatisticsController extends Controller
 
     public function participantDepositsByExamPlaces($convocatory_id, $type)
     {
-        $placesWithDepositTotal = Place::with(['simulacrum_places.simulacrum_enrollments.deposits' => function ($query) use ($type) {
-            $query->whereRelation('payment_concept', 'type', $type);
-        }])
-        ->whereRelation('simulacrum_places.simulacrum', 'convocatory_id', $convocatory_id)
-        ->whereRelation('simulacrum_places.simulacrum_enrollments', 'deleted_at', NULL)
-        ->whereRelation('simulacrum_places.simulacrum_enrollments.deposits', 'deleted_at', NULL)
-        ->get();
+        $placesWithDepositTotal = Place::with([
+                                        'simulacrum_places' => function ($query) use ($convocatory_id) {
+                                            $query->whereRelation('simulacrum', 'convocatory_id', $convocatory_id);
+                                        },
+                                        'simulacrum_places.simulacrum_enrollments.deposits' => function ($query) use ($type) {
+                                            $query->whereRelation('payment_concept', 'type', $type);
+                                        }])
+                                        ->whereRelation('simulacrum_places.simulacrum', 'convocatory_id', $convocatory_id)
+                                        ->whereRelation('simulacrum_places.simulacrum_enrollments', 'deleted_at', NULL)
+                                        ->whereRelation('simulacrum_places.simulacrum_enrollments.deposits', 'deleted_at', NULL)
+                                        ->get();
         
         $result = $placesWithDepositTotal->map(function ($place) {
             $depositTotal = $place->simulacrum_places->flatMap->simulacrum_enrollments->flatMap->deposits->sum('amount_deposited');
