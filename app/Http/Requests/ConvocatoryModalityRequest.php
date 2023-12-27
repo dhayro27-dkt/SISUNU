@@ -26,6 +26,7 @@ class ConvocatoryModalityRequest extends FormRequest
         return [
             'exam_date' => 'required|date',
             'goal' => 'required',
+            'admission_type' => 'required',
             'start_date_documents' => 'required|date|before_or_equal:end_date_documents',
             'end_date_documents' => 'required|date|after_or_equal:start_date_documents',
             'start_date_constancies' => 'required|date|before_or_equal:end_date_constancies',
@@ -48,6 +49,7 @@ class ConvocatoryModalityRequest extends FormRequest
         return [
             'exam_date.required' => 'La :attribute es obligatorio',
             'goal.required' => 'La :attribute es obligatorio',
+            'admission_type.required' => 'El :attribute es obligatorio',
             'exam_date.date' => 'La :attribute es obligatorio',
             'start_date_documents.required' => 'La :attribute es obligatorio',
             'start_date_documents.date' => 'La :attribute debe estar en formato fecha',
@@ -79,6 +81,7 @@ class ConvocatoryModalityRequest extends FormRequest
         return [
             'exam_date' => 'fecha del examen',
             'goal' => 'meta de postulantes',
+            'admission_type' => 'tipo de evaluación',
             'start_date_documents' => 'fecha de inicio',
             'end_date_documents' => 'fecha de finalización',
             'start_date_constancies' => 'fecha de inicio',

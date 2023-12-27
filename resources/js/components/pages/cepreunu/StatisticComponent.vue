@@ -11,16 +11,52 @@
                 <div class="card">
                     <div class="card-body">
                         <div class="table-responsive" ref="tableContainer">
-                            <table class="table table-bordered table-hover" style="width:100%">
+                            <table class="table table-bordered table-hover table-sm" style="width:100%">
                                 <thead>
                                     <tr class="text-center align-middle">
-                                        <th>UNU</th>
-                                        <th>CARRERA PROFESIONAL</th>
-                                        <th>MODALIDADES DE ADMISIÓN</th>
+                                        <template  v-for="(h,i) in header">
+                                            <th rowspan="3" v-if="i === 0" style="width: 150px;">UNU</th>
+                                            <th rowspan="3" v-if="i === 0">CARRERA PROFESIONAL</th>
+                                            <th :colspan="h.places.length + 1">
+                                                {{ h.modality_name }}
+                                            </th>
+                                        </template>
+                                    </tr>
+                                    <tr class="text-center" style="vertical-align: middle;">
+                                        <template v-for="(h, i) in header">
+                                            <th rowspan="2">VACANTES</th>
+                                            <th :colspan="h.places.length">POSTULANTES</th>
+                                        </template>
+                                    </tr>
+                                    <tr class="text-center">
+                                        <template v-for="(h, i) in header">
+                                            <th v-for="p in h.places">{{ p.place_name }}</th>
+                                        </template>
                                     </tr>
                                 </thead>
-                                <tbody>
-                                    <tr v-if="enrollments.length == 0" class="text-center">
+                                <tbody class="text-center">
+                                    <template v-for="(b, i) in body">
+                                        <tr v-for="(c, j) in b.careers">
+                                            <td :rowspan="b.careers.length" v-if="j === 0" class="text-center">{{ b.headquarter_name }}</td>
+                                            <td class="text-start">{{ c.career_name }}</td>
+                                            <template v-for="(m, k) in dataParticipants(c.modalities)">
+                                                <td>{{ m.vacancy_total }}</td>
+                                                <td v-for="p in m.places">{{ p.applicant_count }}</td>
+                                            </template>
+                                        </tr>
+                                    </template>
+
+                                    <tr v-if="body.length != 0" >
+                                        <template v-for="(h, i) in header">
+                                            <th colspan="2" v-if="i == 0">TOTAL</th>
+                                            <th>{{ total[h.convocatory_modality_id].vacancy }}</th>
+                                            <th v-for="p in h.places">
+                                                {{ total[h.convocatory_modality_id].place[p.convocatory_modality_place_id] }}
+                                            </th>
+                                        </template>
+                                    </tr>
+                                    
+                                    <tr v-if="body.length == 0" class="text-center">
                                         <td colspan="14">No se encontraron registros</td>
                                     </tr>
                                 </tbody>
@@ -102,7 +138,7 @@
 </template>
 
 <script>
-import { ref, onMounted } from "vue";
+import { ref, onMounted, computed } from "vue";
 import { useLoading } from "vue-loading-overlay";
 import { Modal } from "bootstrap";
 import { usePermissions } from '../../modules/permissions';
@@ -115,6 +151,10 @@ export default {
     setup(props) {
         const userPermissions = ref([]);
         const { fetchUserPermissions } = usePermissions();
+
+        const header = ref([]);
+        const body = ref([]);
+        const total = ref([]);
 
         const enrollments = ref([]);
         const exam_places = ref([]);
@@ -143,10 +183,65 @@ export default {
 
         onMounted(async () => {
             userPermissions.value = await fetchUserPermissions();
-            getDataExamPlaces();
+            getDataStatistics();
             getData(1);
             thisModal = new Modal(verifyEnrollmentModal.value);
         });
+
+        const dataParticipants = (participants) => {
+            let dataPart = header.value;
+            let data = [];
+
+            let dataPlace = {};
+            participants.forEach(pa => {
+                let plc = {};
+                pa.places.forEach(p => {
+                    plc[p.convocatory_modality_place_id] = {
+                        applicant_count: p.applicant_count
+                    };
+                });
+
+                dataPlace[pa.convocatory_modality_id] = {
+                    convocatory_modality_id: pa.convocatory_modality_id,
+                    modality_name: pa.modality_name,
+                    vacancy_total: pa.vacancy_total,
+                    places: plc,
+                };
+            });
+
+            dataPart.forEach(dp => {
+                
+                let place = dataPlace[dp.convocatory_modality_id];
+                
+                let places = [];
+
+                if(dp.convocatory_modality_id in dataPlace){
+                    dp.places.forEach(p => {
+                        if(p.convocatory_modality_place_id in place.places){
+                            places.push({
+                                applicant_count: place.places[p.convocatory_modality_place_id].applicant_count,
+                            });
+                        }else{
+                            places.push({
+                                applicant_count: 0,
+                            });
+                        }
+                    });
+                }else{
+                    places.push({
+                        applicant_count: 0,
+                    });
+                }
+
+                data.push({
+                    vacancy_total: place ? place.vacancy_total : 0,
+                    modality_name: dp.modality_name,
+                    places: places,
+                });
+            });
+
+            return data;
+        }
 
         const handleClick = (event, id) => {
             if (event.ctrlKey) {
@@ -247,10 +342,12 @@ export default {
                 });
         }
 
-        const getDataExamPlaces = () => {
-            axios.get("/opening/convocatories/getDataExamPlaces")
+        const getDataStatistics = () => {
+            axios.get("/cepreunu/statistics/" + props.convocatory.id + "/getApplicants")
                 .then((response) => {
-                    exam_places.value = response.data.exam_places;
+                    header.value = response.data.header;
+                    body.value = response.data.body;
+                    total.value = response.data.total;
                 }).catch((error) => {
                     console.log(error);
                     notyfError();
@@ -344,6 +441,9 @@ export default {
 
         return {
             userPermissions,
+            header,
+            body,
+            total,
             enrollments,
             enrollment,
             exam_places,
@@ -353,12 +453,13 @@ export default {
             tableContainer,
             verifyEnrollmentModal,
             formContainer,
+            dataParticipants,
             handleClick,
             getData,
             search,
             confirmEnrollment,
             confirmEnrollmentStore,
-            deleteEnrollment
+            deleteEnrollment,
         };
     },
 };

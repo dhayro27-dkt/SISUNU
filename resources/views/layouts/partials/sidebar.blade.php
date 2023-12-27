@@ -215,7 +215,7 @@
                         <a class="sidebar-link" href="{{ route('cepreunu.applicants.index') }}">Postulantes</a>
                     </li>
                     <li class="sidebar-item">
-                        <a class="sidebar-link" href="">Estadistica</a>
+                        <a class="sidebar-link" href="{{ route('cepreunu.statistics.index') }}">Estadistica</a>
                     </li>
                 </ul>
             </li>

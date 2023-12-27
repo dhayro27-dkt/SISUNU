@@ -63,8 +63,12 @@
                                 <!-- <td>{{ dateFormat(m.exam_date, 'DD/MM/YYYY') }}</td> -->
                                 <td>[{{ m.min_year_graduation }} , {{ m.max_year_graduation }}]</td>
                                 <td>
-                                    <span v-if="m.admission_type"> Por puntaje mínimo </span>
-                                    <span v-else> Por orden de mérito </span>
+                                    <span v-if="m.admission_type"> 
+                                        <div class="badge bg-primary">PUNTAJE MÍNIMO</div>
+                                    </span>
+                                    <span v-else> 
+                                        <div class="badge bg-secondary">ORDEN DE MÉRITO</div>
+                                    </span>
                                 </td>
                                 <td class="table-action">
                                     <a href="#" title="Editar" @click.prevent="showModal(2, m, i)">
@@ -193,6 +197,16 @@
                                     </div>
                                 </div>
                                 <div class="mb-3 col-md-12">
+                                    <label for="admission_type" class="form-label">Tipo de evaluación:</label>
+                                    <select class="form-select" v-model="dataModality.admission_type"  :class="{ 'is-invalid': errors.admission_type }">
+                                        <option value="1">PUNTAJE MÍNIMO</option>
+                                        <option value="0">ORDEN DE MÉRITO</option>
+                                    </select>
+                                    <div class="invalid-feedback" v-if="errors.admission_type">
+                                        {{ errors.admission_type[0] }}
+                                    </div>
+                                </div>
+                                <div class="mb-3 col-md-12">
                                     <label for="evaluation_formula_id" class="form-label">Formula de evaluación:</label>
                                     <select class="form-select" v-model="dataModality.evaluation_formula_id"  :class="{ 'is-invalid': errors.evaluation_formula_id }">
                                         <option v-for="(ef, i) in evaluationFormulas" :value="ef.id" :key="i">
@@ -299,6 +313,7 @@
                 name: null,
                 exam_date: null,
                 goal: null,
+                admission_type: null,
                 start_date_documents: null,
                 end_date_documents: null,
                 start_date_constancies: null,
@@ -400,6 +415,7 @@
                     dataModality.value.id = data.id;
                     dataModality.value.name = data.modality.abbreviature;
                     dataModality.value.goal = data.goal;
+                    dataModality.value.admission_type = data.admission_type;
                     dataModality.value.start_date_documents = data.start_date_documents;
                     dataModality.value.end_date_documents = data.end_date_documents;
                     dataModality.value.exam_date = data.exam_date;
@@ -426,6 +442,7 @@
                 dataModality.value.id = null;
                 dataModality.value.name = null;
                 dataModality.value.goal = null;
+                dataModality.value.admission_type = null;
                 dataModality.value.start_date_documents = null;
                 dataModality.value.end_date_documents = null;
                 dataModality.value.exam_date = null;
