@@ -81,6 +81,7 @@ use App\Http\Controllers\Service\PersonController;
 use App\Http\Controllers\Settings\PermissionController;
 use App\Http\Controllers\Settings\RoleController;
 use App\Http\Controllers\Settings\UserController;
+use App\Http\Controllers\Settings\UserStatisticController;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
 
@@ -446,6 +447,7 @@ Route::group(['middleware' => ['auth']], function () {
     Route::delete('/enrollments/forms/{enrollment}/delete', [EnrollmentFormController::class, 'destroy'])->name('enrollment-form.delete');
     Route::get('/enrollments/forms/{code}', [EnrollmentFormController::class, 'enrollment'])->name('enrollment.form');
 
+    // SETTINGS - USERS
     Route::get('/settings/users/alldata', [UserController::class, 'getAllData']);
     Route::post('/settings/users/search', [UserController::class, 'search']);
     Route::get('/settings/users/permissions', [UserController::class, 'getPermissions']);
@@ -453,6 +455,12 @@ Route::group(['middleware' => ['auth']], function () {
     Route::put('/settings/users/profile/{user}/update', [UserController::class, 'updateProfile'])->name('user.profile.update');
     Route::put('/settings/users/profile/{user}/update-password', [UserController::class, 'updatePassword']);
     Route::resource('/settings/users', UserController::class);
+
+    // SETTINGS - STATISTICS FOR USERS
+    Route::get('/settings/statistics/users/', [UserStatisticController::class, 'index'])->name('user.statistics');
+    Route::get('/settings/statistics/users/get-years', [UserStatisticController::class, 'getYearsEnrollments'])->name('user.years');
+    Route::get('/settings/statistics/users/{year}', [UserStatisticController::class, 'getStatisticForYear']);
+
 
     Route::get('/settings/roles/alldata', [RoleController::class, 'getAllData']);
     Route::get('/settings/roles/allDataEnable', [RoleController::class, 'getDataEnable']);

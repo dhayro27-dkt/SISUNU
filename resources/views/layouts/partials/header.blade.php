@@ -40,8 +40,8 @@
                 <div class="dropdown-menu dropdown-menu-end">
                     <a class="dropdown-item" href="{{ route('user.profile') }}"><i class="align-middle me-1"
                             data-feather="user"></i> Perfil</a>
-                    {{-- <a class="dropdown-item" href="#"><i class="align-middle me-1" data-feather="pie-chart"></i>
-                        Estadistica</a> --}}
+                    <a class="dropdown-item" href="{{ route('user.statistics') }}"><i class="align-middle me-1" data-feather="pie-chart"></i>
+                        Estadistica</a>
                     <div class="dropdown-divider"></div>
                     <a class="dropdown-item"  href="{{ route('logout') }}" 
                             onclick="event.preventDefault(); document.getElementById('logout-form').submit();">

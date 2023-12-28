@@ -72,6 +72,7 @@ import EnrollmentQueryMessageComponent from './components/pages/queries/MessageC
 
 import SettingProfileComponent from "./components/pages/settings/ProfileComponent.vue";
 import SettingUserComponent from "./components/pages/settings/UserComponent.vue";
+import SettingUserStatisticComponent from "./components/pages/settings/UserStatisticComponent.vue";
 import SettingRoleComponent from "./components/pages/settings/RoleComponent.vue";
 
 import EvaluationExamComponent from "./components/pages/evaluation/ExamComponent.vue";
@@ -198,6 +199,7 @@ app.component('enrollments-queries-messages', EnrollmentQueryMessageComponent);
 
 app.component('settings-profile', SettingProfileComponent);
 app.component('settings-users', SettingUserComponent);
+app.component('settings-users-statistics', SettingUserStatisticComponent);
 app.component('settings-roles', SettingRoleComponent);
 
 app.component('evaluation-exams-index', EvaluationExamComponent);

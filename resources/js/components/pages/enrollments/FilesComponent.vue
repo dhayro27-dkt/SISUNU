@@ -124,7 +124,7 @@ export default {
                 let newText = capitalizeWords(text);
                 return newText.substring(0, maxLength) + '...';
             }
-            return text;
+            return capitalizeWords(text);
         }
 
         function capitalizeWords(text) {

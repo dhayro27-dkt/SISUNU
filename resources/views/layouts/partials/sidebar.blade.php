@@ -100,6 +100,7 @@
                 <a class="sidebar-link" href="{{ route('enrollment-form.index') }}">
                     <i class="align-middle" data-feather="file-plus"></i> 
                     <span class="align-middle">Fichas</span>
+                    <span class="sidebar-badge badge bg-primary">17</span>
                 </a>
             </li>
             @endcan
