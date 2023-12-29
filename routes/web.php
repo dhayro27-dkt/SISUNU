@@ -115,7 +115,7 @@ Route::post('password/reset', [ResetPasswordController::class, 'reset'])->name('
 
 Route::group(['middleware' => ['auth']], function () {
 
-    Route::get('/home', [HomeController::class, 'index'])->name('home.index');
+    Route::get('/home', [HomeController::class, 'index'])->name('home.index')->middleware('role:superadmin|admin');
 
     Route::get('/admin', function () {
         return view('layouts.admin');

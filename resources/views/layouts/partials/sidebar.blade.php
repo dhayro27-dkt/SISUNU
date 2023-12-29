@@ -1,6 +1,6 @@
 <nav id="sidebar" class="sidebar js-sidebar">
     <div class="sidebar-content js-simplebar">
-        <a class="sidebar-brand" href="index.html">
+        <a class="sidebar-brand" href="/">
             <span class="sidebar-brand-text align-middle">
                 Dirección de Admisión
             </span>
@@ -32,6 +32,7 @@
         </div> --}}
         
         <ul class="sidebar-nav">
+            @role(['superadmin', 'admin'])
             <li class="sidebar-header">
                 DASHBOARD
             </li>
@@ -41,6 +42,7 @@
                     <i class="align-middle" data-feather="sliders"></i> <span class="align-middle">Inicio</span>
                 </a>
             </li>
+            @endrole
             
             <li class="sidebar-header">
                 PAGOS
@@ -100,7 +102,7 @@
                 <a class="sidebar-link" href="{{ route('enrollment-form.index') }}">
                     <i class="align-middle" data-feather="file-plus"></i> 
                     <span class="align-middle">Fichas</span>
-                    <span class="sidebar-badge badge bg-primary">17</span>
+                    {{-- <span class="sidebar-badge badge bg-primary">17</span> --}}
                 </a>
             </li>
             @endcan

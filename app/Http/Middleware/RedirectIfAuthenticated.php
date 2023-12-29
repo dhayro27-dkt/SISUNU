@@ -23,7 +23,14 @@ class RedirectIfAuthenticated
 
         foreach ($guards as $guard) {
             if (Auth::guard($guard)->check()) {
-                return redirect(RouteServiceProvider::HOME);
+                $roles = Auth::user()->getRoleNames();
+        
+                if ($roles->contains('superadmin') || $roles->contains('admin')) {
+                    return redirect(RouteServiceProvider::HOME);
+                } else {
+                    return redirect(route('deposits.index'));
+                }
+                // return redirect(RouteServiceProvider::HOME);
             }
         }
 
