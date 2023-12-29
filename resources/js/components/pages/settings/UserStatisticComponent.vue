@@ -39,7 +39,7 @@
                             <div class="col-md-12">
                                 <div class="card">
                                     <div class="card-header pb-0">
-                                        <h5 class="card-title mb-0">Número de postulantes de admisión por meses</h5>
+                                        <h5 class="card-title mb-0">Inscripciones de postulantes de admisión por meses</h5>
                                     </div>
                                     <div class="card-body" ref="tableContainer">
                                         <div class="d-flex justify-content-center align-items-center" v-if="loadingMonth">

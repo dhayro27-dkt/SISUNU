@@ -53,4 +53,50 @@ class UserStatisticController extends Controller
 
         return response()->json($monthTotals, 200);
     }
+
+    public function statisticsUsers()
+    {
+        return view('pages.settings.users.records');
+    }
+
+    public function gerRecordsUsers($year)
+    {
+        DB::statement("SET lc_time_names = 'es_ES'");
+        
+        $monthTotals = Enrollment::join('users', 'enrollments.user_id', '=', 'users.id')
+        ->where('enrollments.state', 1)
+        ->where('enrollments.user_id', auth()->id())
+        ->whereNull('enrollments.deleted_at')
+        ->whereYear('enrollments.created_at', $year)
+        ->selectRaw("users.id as user_id, users.fullname as fullname, MONTH(enrollments.created_at) as month_number, DATE_FORMAT(enrollments.created_at, '%M') as month, COUNT(*) as total")
+        ->groupBy('user_id')
+        ->groupBy('fullname')
+        ->groupBy('month_number')
+        ->get();
+
+        $months = ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'];
+
+        $userData = [];
+
+        foreach ($monthTotals as $entry) {
+            $userId = $entry['user_id'];
+            $monthIndex = $entry['month_number'] - 1;
+
+            if (!isset($userData[$userId])) {
+                $userData[$userId] = [
+                    'name' => ucwords(strtolower($entry['fullname'])),
+                    'data' => array_fill(0, 12, 0),
+                ];
+            }
+
+            $userData[$userId]['data'][$monthIndex] = $entry['total'];
+        }
+
+        $series = array_values($userData);
+
+        return response()->json([
+            'categories' => $months,
+            'series' => $series
+        ], 200);
+    }
 }

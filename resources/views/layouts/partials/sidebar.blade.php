@@ -42,6 +42,14 @@
                     <i class="align-middle" data-feather="sliders"></i> <span class="align-middle">Inicio</span>
                 </a>
             </li>
+
+            @role(['superadmin'])
+            <li class="sidebar-item">
+                <a class="sidebar-link" href="{{ route('user.statistics.records') }}">
+                    <i class="align-middle" data-feather="pie-chart"></i> <span class="align-middle">Records</span>
+                </a>
+            </li>
+            @endrole
             @endrole
             
             <li class="sidebar-header">

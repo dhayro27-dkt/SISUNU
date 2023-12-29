@@ -458,6 +458,8 @@ Route::group(['middleware' => ['auth']], function () {
 
     // SETTINGS - STATISTICS FOR USERS
     Route::get('/settings/statistics/users/', [UserStatisticController::class, 'index'])->name('user.statistics');
+    Route::get('/settings/statistics/users/records', [UserStatisticController::class, 'statisticsUsers'])->name('user.statistics.records');
+    Route::get('/settings/statistics/users/records/{year}', [UserStatisticController::class, 'gerRecordsUsers']);
     Route::get('/settings/statistics/users/get-years', [UserStatisticController::class, 'getYearsEnrollments'])->name('user.years');
     Route::get('/settings/statistics/users/{year}', [UserStatisticController::class, 'getStatisticForYear']);
 
