@@ -40,7 +40,7 @@ class ClassroomDistribution extends TCPDF
 
     public function Header()
     {
-        $date_now = Carbon::now()->isoFormat('LL');
+        $date_now = 'Pucallpa, ' . Carbon::now()->isoFormat('LL');
         
         $line = 0;
 
@@ -57,14 +57,15 @@ class ClassroomDistribution extends TCPDF
 	    $this->Cell(0,4,$this->convocatory_name,$line,1,'C');
 	    $this->Cell(0,4,"EXAMEN DE ADMISIÓN - " . $this->exam_place_name,$line,1,'C');
         
-        $this->ln(2);
 	    $this->SetFont('helvetica','B',10);
 	    $this->Cell(0,4,"DISTRIBUCIÓN DE EXÁMENES POR AULA Y ÁREA",$line,1,'C');
-	    $this->SetFont('helvetica','B',10);
+	    $this->SetFont('helvetica','',10);
 
+        $this->Cell(0,2,$date_now,$line,1,'R');
+        $this->SetFont('helvetica','B',10);
         // $this->Line(10, $this->GetY() + 1, $this->getPageWidth() - 10, $this->GetY() + 1);
 
-        $this->ln(3);
+        $this->ln(2);
 
         $width_total_cell = 110;
         $count_areas = count($this->areas);

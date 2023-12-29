@@ -42,7 +42,7 @@ class ClassroomRegisters extends TCPDF
 
     public function Header()
     {
-        $date_now = Carbon::parse($this->exam_date)->isoFormat('LL');
+        $date_now = 'Pucallpa, '.Carbon::parse($this->exam_date)->isoFormat('LL');
         
         $line = 0;
 
