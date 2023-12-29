@@ -65,7 +65,6 @@ class UserStatisticController extends Controller
         
         $monthTotals = Enrollment::join('users', 'enrollments.user_id', '=', 'users.id')
         ->where('enrollments.state', 1)
-        ->where('enrollments.user_id', auth()->id())
         ->whereNull('enrollments.deleted_at')
         ->whereYear('enrollments.created_at', $year)
         ->selectRaw("users.id as user_id, users.fullname as fullname, MONTH(enrollments.created_at) as month_number, DATE_FORMAT(enrollments.created_at, '%M') as month, COUNT(*) as total")
