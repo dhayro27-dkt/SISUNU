@@ -147,7 +147,7 @@
                                 </div>
 
                                 <div class="col-md-12">
-                                    <label for="inscription_type" class="form-label">Mostrar las preguntas en la inscripción de:</label>
+                                    <label for="inscription_type" class="form-label">Mostrar las alternativas en la inscripción de:</label>
                                     <div class="row">
                                         <div class="col-md-4">
                                             <div class="form-check">

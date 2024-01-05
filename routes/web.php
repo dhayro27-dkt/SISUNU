@@ -14,6 +14,7 @@ use App\Http\Controllers\Entering\IncomingStudentController;
 use App\Http\Controllers\Evaluation\AssistControlController;
 use App\Http\Controllers\Evaluation\CertificateModalityController;
 use App\Http\Controllers\Evaluation\ClassroomLocationController;
+use App\Http\Controllers\Evaluation\DifficultyIndexController;
 use App\Http\Controllers\Evaluation\EvaluationEnrollmentController;
 use App\Http\Controllers\Evaluation\EvaluationModalityController;
 use App\Http\Controllers\Evaluation\EvaluationModalityFactorController;
@@ -49,12 +50,14 @@ use App\Http\Controllers\Payments\PaymentEntityController;
 use App\Http\Controllers\Queries\EnrollmentQueryController;
 use App\Http\Controllers\Registers\AlternativeController;
 use App\Http\Controllers\Registers\AreaController;
+use App\Http\Controllers\Registers\AreaCourseController;
 use App\Http\Controllers\Registers\AuthorityController;
 use App\Http\Controllers\Registers\CareerController;
 use App\Http\Controllers\Registers\CareerHeadquarterController;
-use App\Http\Controllers\Registers\CategoryController;
+use App\Http\Controllers\Registers\CurricularAreaController;
 use App\Http\Controllers\Registers\EntranceCertificateController;
 use App\Http\Controllers\Registers\CountryController;
+use App\Http\Controllers\Registers\CourseController;
 use App\Http\Controllers\Registers\DisabilityController;
 use App\Http\Controllers\Registers\DocumentTypeController;
 use App\Http\Controllers\Registers\EvaluationFormulaController;
@@ -131,10 +134,17 @@ Route::group(['middleware' => ['auth']], function () {
     Route::get('/registers/countries/search', [CountryController::class, 'search']);
     Route::resource('/registers/countries', CountryController::class);
 
-    Route::get('/registers/categories/alldata', [CategoryController::class, 'getAllData']);
-    Route::get('/registers/categories/allDataEnable', [CategoryController::class, 'getDataEnable']);
-    Route::get('/registers/categories/search', [CategoryController::class, 'search']);
-    Route::resource('/registers/categories', CategoryController::class);
+    Route::get('/registers/curricular-areas/alldata', [CurricularAreaController::class, 'getAllData']);
+    Route::get('/registers/curricular-areas/allDataEnable', [CurricularAreaController::class, 'getDataEnable']);
+    Route::get('/registers/curricular-areas/search', [CurricularAreaController::class, 'search']);
+    Route::resource('/registers/curricular-areas', CurricularAreaController::class);
+
+    Route::get('/registers/curricular-areas/{curricular_area}/courses', [CourseController::class, 'index']);
+    Route::get('/registers/curricular-areas/{curricular_area_id}/courses/alldata', [CourseController::class, 'getAllData']);
+    Route::post('/registers/curricular-areas/courses/search', [CourseController::class, 'search']);
+    Route::post('/registers/curricular-areas/courses/store', [CourseController::class, 'store']);
+    Route::put('/registers/curricular-areas/courses/{course}/update', [CourseController::class, 'update']);
+    Route::delete('/registers/curricular-areas/courses/{course}/delete', [CourseController::class, 'destroy']);
 
     Route::get('/registers/nationalities/alldata', [NationalityController::class, 'getAllData']);
     Route::get('/registers/nationalities/allDataEnable', [NationalityController::class, 'getDataEnable']);
@@ -210,6 +220,14 @@ Route::group(['middleware' => ['auth']], function () {
     Route::post('/registers/areas/search', [AreaController::class, 'search']);
     Route::resource('/registers/areas', AreaController::class);
 
+    Route::get('/registers/areas/{area}/courses', [AreaCourseController::class, 'index']);
+    Route::post('/registers/areas/{area}/courses/store', [AreaCourseController::class, 'store']);
+    Route::put('/registers/areas/{area}/courses/update', [AreaCourseController::class, 'update']);
+    Route::delete('/registers/areas/{area}/courses/delete', [AreaCourseController::class, 'destroy']);
+    Route::get('/registers/areas/{area}/courses/alldata', [AreaCourseController::class, 'getAllData']);
+    Route::get('/registers/areas/{area}/courses/get-activated-courses', [AreaCourseController::class, 'getActivedCourses']);
+    Route::post('/registers/areas/{area}/courses/search', [AreaCourseController::class, 'search']);
+
     Route::get('/registers/areas/{area}/careers', [CareerController::class, 'index']);
     Route::post('/registers/areas/careers/store', [CareerController::class, 'store']);
     Route::put('/registers/areas/careers/{career}/update', [CareerController::class, 'update']);
@@ -227,8 +245,8 @@ Route::group(['middleware' => ['auth']], function () {
 
     Route::get('/registers/headquarters/{headquarter}/careers', [CareerHeadquarterController::class, 'index']);
     Route::post('/registers/headquarters/{headquarter}/careers/store', [CareerHeadquarterController::class, 'store']);
-    Route::put('/registers/headquarters/{headquarter}/careers/{requirement}/update', [CareerHeadquarterController::class, 'update']);
-    Route::delete('/registers/headquarters/{headquarter}/careers/{requirement}/delete', [CareerHeadquarterController::class, 'destroy']);
+    Route::put('/registers/headquarters/{headquarter}/careers/update', [CareerHeadquarterController::class, 'update']);
+    Route::delete('/registers/headquarters/{headquarter}/careers/delete', [CareerHeadquarterController::class, 'destroy']);
     Route::get('/registers/headquarters/{headquarter}/careers/alldata', [CareerHeadquarterController::class, 'getAllData']);
     Route::get('/registers/headquarters/{headquarter}/careers/get-activated-careers', [CareerHeadquarterController::class, 'getActivedCareers']);
     Route::post('/registers/headquarters/{headquarter}/careers/search', [CareerHeadquarterController::class, 'search']);
@@ -602,6 +620,8 @@ Route::group(['middleware' => ['auth']], function () {
     Route::get('/historical/incoming-students/download', [EnteringController::class, 'downloadExcel'])->name('historical.incoming_students.download');
     Route::post('/historical/incoming-students/reports', [EnteringController::class, 'exportExcel']);
     Route::post('/historical/incoming-students/search', [EnteringController::class, 'search'])->name('historical.incoming_students.search');
+
+    Route::get('/indice_dificultad/{exam_code}', [DifficultyIndexController::class, 'reportByArea']);
 });
 
 /* ================ INSCRIPCIÓN =============== */

@@ -200,7 +200,7 @@
                                         </tr>
                                         <tr class="table-secondary" v-else-if="optic_sheet_type === 'key'">
                                             <th class="text-center">Código de Ficha</th>
-                                            <th class="text-center">Tipo Examen</th>
+                                            <th class="text-center">Tipo Prueba</th>
                                             <th style="text-align: justify;">Respuestas de claves</th>
                                         </tr>
                                     </thead>

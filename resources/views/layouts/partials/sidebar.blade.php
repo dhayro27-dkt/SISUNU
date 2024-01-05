@@ -95,6 +95,13 @@
                 </a>
             </li>
             @endcan
+            
+            <li class="sidebar-item">
+                <a class="sidebar-link" href="{{ route('enrollments_participants.index') }}">
+                    <i class="align-middle" data-feather="users"></i>
+                    <span class="align-middle">Inhabilitados</span>
+                </a>
+            </li>
 
             @can('upload_photos_temp')
             <li class="sidebar-item">
@@ -133,7 +140,7 @@
                 </a>
                 <ul id="registers" class="sidebar-dropdown list-unstyled collapse" data-bs-parent="#sidebar"> {{--show--}}
                     <li class="sidebar-item">
-                        <a class="sidebar-link" href="{{ route('categories.index') }}">Categorías</a>
+                        <a class="sidebar-link" href="{{ route('curricular-areas.index') }}">Areas Curriculares</a>
                     </li>
                     <li class="sidebar-item">
                         <a class="sidebar-link" href="{{ route('payment-entities.index') }}">Entidad de Pagos</a>
@@ -145,7 +152,7 @@
                         <a class="sidebar-link" href="{{ route('headquarters.index') }}">Sedes</a>
                     </li>
                     <li class="sidebar-item">
-                        <a class="sidebar-link" href="{{ route('areas.index') }}">Areas</a>
+                        <a class="sidebar-link" href="{{ route('areas.index') }}">Areas Académicas</a>
                     </li>
                     <li class="sidebar-item">
                         <a class="sidebar-link" href="{{ route('modalities.index') }}">Modalidades</a>

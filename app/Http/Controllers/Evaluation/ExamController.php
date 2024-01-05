@@ -4,9 +4,14 @@ namespace App\Http\Controllers\Evaluation;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\ExamRequest;
+use App\Jobs\InsertCourseScoresJob;
+use App\Jobs\InsertDifficultyIndicesJob;
+use App\Models\Area;
+use App\Models\AreaCourse;
 use App\Models\CepreunuEnrollment;
 use App\Models\Convocatory;
 use App\Models\ConvocatoryModality;
+use App\Models\CourseScore;
 use App\Models\Enrollment;
 use App\Models\Exam;
 use App\Models\IdentificationSheet;
@@ -19,6 +24,8 @@ use App\Models\WrongQuestion;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Queue;
 
 class ExamController extends Controller
 {
@@ -386,18 +393,31 @@ class ExamController extends Controller
 
     public function evaluation(Request $request)
     {
+        ini_set('max_execution_time', 10000);
+
         DB::beginTransaction();
 
         try {
             $exam_id = $request->exam_id;
             
-            $evaluation = $this->getDataEvaluation($exam_id);
-            
-            $dataChunks = array_chunk($evaluation, 500);
+            $dataScores = $this->getDataEvaluation($exam_id);
 
+            $evaluation = $dataScores['scores'];
+            $dataChunks = array_chunk($evaluation, 1000);
             foreach ($dataChunks as $chunk) {
                 Score::insert($chunk);
             }
+
+            $dataCourseScores = $dataScores['courseScores'];
+            
+            $dataCourses = array_chunk($dataCourseScores, 500);
+            foreach ($dataCourses as $dc) {
+                Queue::push(new InsertCourseScoresJob($dc));
+            }
+
+            $data_difficulty_indices = $dataScores['difficulty_indices'];
+            $difficultyIndices = array_merge(...$data_difficulty_indices);
+            Queue::push(new InsertDifficultyIndicesJob($difficultyIndices));
 
             DB::commit();
 
@@ -405,13 +425,16 @@ class ExamController extends Controller
 
         } catch (\Exception $e) {
             DB::rollBack();
-            return response()->json(['message' => $e->__toString()], 500);
+            Log::error('Error en la evaluación: ' . $e->getMessage());
+            return response()->json(['message' => 'Ha ocurrido un error en la evaluación. Por favor, inténtelo de nuevo.'], 500);
         }
     }
 
     public function destroyEvaluation($exam_id)
     {
         Score::where('exam_id', $exam_id)->delete();
+        CourseScore::where('exam_id', $exam_id)->delete();
+        
         return response()->json(['message' => 'Se eliminó con éxito!'], 200);
     }
 
@@ -483,9 +506,12 @@ class ExamController extends Controller
         $enrollments = $this->getEnrollmentsOfExam($exam);
         $key_sheets = KeySheet::where('exam_id', $exam_id)->get()->keyBy('area_id');
         $wrongQuestions = WrongQuestion::where('exam_id', $exam_id)->get();
+        $areaCourses = $this->getCoursesForArea();
         
         $scores = [];
         $dateTime = Carbon::now();
+        $courseScores = [];
+        $difficulty_indices = [];
         
         foreach($enrollments as $e)
         {
@@ -497,23 +523,70 @@ class ExamController extends Controller
             $score_value = 0;
             $academic_aptitude = 0;
 
+            $answerEnrollment = array_fill(0, $exam->total_questions, 0);
+
             for($i = 0; $i < $exam->total_questions; $i++) {
                 $wrongQuestion = collect($wrongQuestions)->where('area_id', $e->area_id)->where('question_number', ($i + 1))->first();
-
+                
                 if($wrongQuestion){
-                    if($exam->correct_score == $wrongQuestion->question_score) $correct_score_total++;
-                    else if($exam->incorrect_score == $wrongQuestion->question_score) $incorrect_score_total++;
-                    else if($exam->blank_score == $wrongQuestion->question_score) $blank_score_total++;
+                    if($exam->correct_score == $wrongQuestion->question_score)
+                    {
+                        $answerEnrollment[$i] = [
+                            'answer' => $e->answer[$i],
+                            'key' => $key_sheet->answer[$i],
+                            'score' => $exam->correct_score
+                        ];
+                        $correct_score_total++;
+                    }
+                    else if($exam->incorrect_score == $wrongQuestion->question_score)
+                    {
+                        $answerEnrollment[$i] = [
+                            'answer' => $e->answer[$i],
+                            'key' => $key_sheet->answer[$i],
+                            'score' => $exam->incorrect_score
+                        ];
+                        $incorrect_score_total++;
+                    }
+                    else if($exam->blank_score == $wrongQuestion->question_score)
+                    {
+                        $answerEnrollment[$i] = [
+                            'answer' => $e->answer[$i],
+                            'key' => $key_sheet->answer[$i],
+                            'score' => $exam->blank_score
+                        ];
+                        $blank_score_total++;
+                    }
                 }else{
-                    if($e->answer[$i] === $key_sheet->answer[$i]) $correct_score_total++;
-                    else if($e->answer[$i] === " ") $blank_score_total++;
-                    else $incorrect_score_total++;
+                    if($e->answer[$i] === $key_sheet->answer[$i])
+                    {
+                        $answerEnrollment[$i] = [
+                            'answer' => $e->answer[$i],
+                            'key' => $key_sheet->answer[$i],
+                            'score' => $exam->correct_score
+                        ];
+                        $correct_score_total++;
+                    }
+                    else if($e->answer[$i] === " ")
+                    {
+                        $answerEnrollment[$i] = [
+                            'answer' => $e->answer[$i],
+                            'key' => $key_sheet->answer[$i],
+                            'score' => $exam->blank_score
+                        ];
+                        $blank_score_total++;
+                    }else{
+                        $answerEnrollment[$i] = [
+                            'answer' => $e->answer[$i],
+                            'key' => $key_sheet->answer[$i],
+                            'score' => $exam->incorrect_score
+                        ];
+                        $incorrect_score_total++;
+                    }
                 }
 
                 if($i == ($exam->academic_aptitude - 1)){
                     $academic_aptitude = $correct_score_total*$exam->correct_score + $incorrect_score_total*$exam->incorrect_score + $blank_score_total*$exam->blank_score;
                 }
-
             }
             
             $score_value = $correct_score_total*$exam->correct_score + $incorrect_score_total*$exam->incorrect_score + $blank_score_total*$exam->blank_score;
@@ -560,9 +633,107 @@ class ExamController extends Controller
                     'updated_at' => $dateTime,
                 ];
             }
-        }
 
-        return $scores;
+            $this->getScoreForCourses($exam, $areaCourses, $e, $answerEnrollment, $courseScores, $dateTime, $difficulty_indices);
+
+        }
+        
+        return [
+            'courseScores' => $courseScores,
+            'scores' => $scores,
+            'difficulty_indices' => $difficulty_indices
+        ];
+    }
+
+    public function getCoursesForArea()
+    {
+        $areasCourses = AreaCourse::where('state', 1)
+                                    ->orderByRaw("CAST(SUBSTRING_INDEX(range_questions, '-', 1) AS UNSIGNED), CAST(SUBSTRING_INDEX(range_questions, '-', -1) AS UNSIGNED)")
+                                    ->get()->groupBy('area_id')->map(function ($areaCourses) {
+                                        return $areaCourses->map(function ($areaCourse) {
+                                            list($init, $end) = $areaCourse->range;
+
+                                            return [
+                                                'course_id' => $areaCourse->course_id,
+                                                'range_questions' => $areaCourse->range_questions,
+                                                'init' => intval($init),
+                                                'end' => intval($end),
+                                            ];
+                                        })->all();
+                                    });
+
+        return $areasCourses;
+    }
+
+    public function getScoreForCourses($exam, $areaCourses, $e, $answerEnrollment, &$courseScores, $dateTime, &$difficulty_indices)
+    {
+        $courses = $areaCourses[$e->area_id];
+
+        if(!isset($difficulty_indices[$e->area_id])) $difficulty_indices[$e->area_id] = array_fill(0, $exam->total_questions, 0);
+        
+        foreach($courses as $c)
+        {
+            $init = $c['init'] - 1;
+            $end = $c['end'];
+            $totalQuestions = $end - $init;
+
+            $answerEnrollmentRange = array_fill($init, $totalQuestions, 0);
+            $correct_score_total = 0;
+            $incorrect_score_total = 0;
+            $blank_score_total = 0;
+            
+            for($i = $init; $i < $end; $i++)
+            {
+                if(!isset($difficulty_indices[$e->area_id][$i]['question_number'])){
+                    $difficulty_indices[$e->area_id][$i] = [
+                        'question_number' => $i + 1,
+                        'total_enrollments' => 0,
+                        'correct_enrollments' => 0,
+                        'difficulty_index_value' => 0,
+                        'area_id' => $e->area_id,
+                        'course_id' => $c['course_id'],
+                        'exam_id' => $exam->id,
+                        'created_at' => $dateTime,
+                        'updated_at' => $dateTime
+                    ];
+                }
+
+                $score = $answerEnrollment[$i]['score'];
+
+                if($score == $exam->correct_score){
+                    $difficulty_indices[$e->area_id][$i]['correct_enrollments']++;
+                    $correct_score_total++;
+                }elseif($score == $exam->incorrect_score) $incorrect_score_total++;
+                elseif($score == $exam->blank_score) $blank_score_total++;
+
+                $difficulty_indices[$e->area_id][$i]['total_enrollments']++;
+
+                $di = $difficulty_indices[$e->area_id][$i];
+                $difficulty_indices[$e->area_id][$i]['difficulty_index_value'] = floatval(number_format($di['correct_enrollments']/$di['total_enrollments'], 4));
+
+                $answerEnrollmentRange[$i] = $answerEnrollment[$i];
+            }
+
+            $score_value = $correct_score_total*$exam->correct_score + $incorrect_score_total*$exam->incorrect_score + $blank_score_total*$exam->blank_score;
+            $score_value = floatval(number_format($score_value, 4));
+
+            $courseScores[] = [
+                'score_value' => $score_value,
+                'correct_score_total' => $correct_score_total,
+                'incorrect_score_total' => $incorrect_score_total,
+                'blank_score_total' => $blank_score_total,
+                'range_scores' => json_encode($answerEnrollmentRange),
+                'exam_id' => $exam->id,
+                'area_id' => $e->area_id,
+                'course_id' => $c['course_id'],
+                'enrollment_id' => $exam->type === 'admission' ? $e->enrollment_id : null,
+                'cepreunu_enrollment_id' => $exam->type === 'cepreunu' ? $e->enrollment_id : null,
+                'simulacrum_enrollment_id' => $exam->type === 'simulacrum' ? $e->enrollment_id : null,
+                'evaluation_variable_id' => $e->evaluation_variable_id,
+                'created_at' => $dateTime,
+                'updated_at' => $dateTime,
+            ];
+        }
     }
 
     public function getEnrollmentsOfExam($exam)

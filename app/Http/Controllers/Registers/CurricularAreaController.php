@@ -3,11 +3,11 @@
 namespace App\Http\Controllers\Registers;
 
 use App\Http\Controllers\Controller;
-use App\Http\Requests\CategoryRequest;
-use App\Models\Category;
+use App\Http\Requests\CurricularAreaRequest;
+use App\Models\CurricularArea;
 use Illuminate\Http\Request;
 
-class CategoryController extends Controller
+class CurricularAreaController extends Controller
 {
     /**
      * Display a listing of the resource.
@@ -16,25 +16,25 @@ class CategoryController extends Controller
      */
     public function index()
     {
-        return view('pages.registers.categories.index');
+        return view('pages.registers.curricular_areas.index');
     }
 
     public function getAllData()
     {
-        $categories = Category::paginate(5);
-        return response()->json($categories, 200);
+        $curricularAreas = CurricularArea::paginate();
+        return response()->json($curricularAreas, 200);
     }
 
     public function getDataEnable()
     {
-        $categories = Category::get();
-        return response()->json($categories, 200);
+        $curricularAreas = CurricularArea::get();
+        return response()->json($curricularAreas, 200);
     }
 
     public function search(Request $request)
     {
-        $categories = Category::where('name', 'LIKE', '%' . $request->name . '%')->paginate(5);
-        return response()->json($categories, 200);
+        $curricularAreas = CurricularArea::where('name', 'LIKE', '%' . $request->name . '%')->paginate();
+        return response()->json($curricularAreas, 200);
     }
 
     /**
@@ -53,11 +53,11 @@ class CategoryController extends Controller
      * @param  \Illuminate\Http\Request  $request
      * @return \Illuminate\Http\Response
      */
-    public function store(CategoryRequest $request)
+    public function store(CurricularAreaRequest $request)
     {
-        $validated = $request->safe()->only(['order', 'name']);
-        $category = Category::create($validated);
-        return response()->json(['data' => $category, 'message' => 'Se guardó con éxito!'], 200);
+        $validated = $request->safe()->only(['abbreviation', 'name']);
+        $curricularArea = CurricularArea::create($validated);
+        return response()->json(['data' => $curricularArea, 'message' => 'Se guardó con éxito!'], 200);
     }
 
     /**
@@ -89,11 +89,11 @@ class CategoryController extends Controller
      * @param  int  $id
      * @return \Illuminate\Http\Response
      */
-    public function update(CategoryRequest $request, Category $category)
+    public function update(CurricularAreaRequest $request, CurricularArea $curricularArea)
     {
-        $validated = $request->safe()->only(['order', 'name', 'state']);
-        $category->update($validated);
-        return response()->json(['data' => $category, 'message' => 'Se guardó con éxito!'], 200);
+        $validated = $request->safe()->only(['name', 'abbreviation', 'state']);
+        $curricularArea->update($validated);
+        return response()->json(['data' => $curricularArea, 'message' => 'Se guardó con éxito!'], 200);
     }
 
     /**
@@ -102,9 +102,9 @@ class CategoryController extends Controller
      * @param  int  $id
      * @return \Illuminate\Http\Response
      */
-    public function destroy(Category $category)
+    public function destroy(CurricularArea $curricularArea)
     {
-        $category->delete();
+        $curricularArea->delete();
         return response()->json(['message' => 'Se eliminó con éxito!'], 200);
     }
 }

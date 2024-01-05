@@ -17,7 +17,7 @@
             <div class="col-7 col-md-6">
                 <div class="input-group mb-3 d-flex justify-content-end">
                     <div class="input-group">
-                        <input type="text" class="form-control" placeholder="Buscar por requisito" v-model="searchData.name" @keyup.enter="search()">
+                        <input type="text" class="form-control" placeholder="Buscar por carrera profesional" v-model="searchData.name" @keyup.enter="search()">
                         <button class="btn btn-primary" type="button" @click="search()">BUSCAR</button>
                     </div>
                 </div>
@@ -35,7 +35,7 @@
                                         <th># Orden</th>
                                         <th>Código</th>
                                         <th style="text-align: left;">Carrera profesional</th>
-                                        <th>Puntaje minimo</th>
+                                        <th>Puntaje minimo (Admisión)</th>
                                         <th>Estado</th>
                                         <th>Acciones</th>
                                     </tr>
@@ -362,7 +362,7 @@ export default {
             }
             const loader = loading(null, formContainer.value);
             axios
-                .put("/registers/headquarters/"+props.headquarter.id+"/careers/" + data.career_id + "/update", data)
+                .put("/registers/headquarters/"+props.headquarter.id+"/careers/update", data)
                 .then((response) => {
                     getData();
                     clear();
@@ -407,7 +407,7 @@ export default {
                     const loader = loading(false, tableContainer.value);
                     axios({
                         method: 'DELETE',
-                        url: "/registers/headquarters/"+props.headquarter.id+"/careers/" + id + "/delete",
+                        url: "/registers/headquarters/"+props.headquarter.id+"/careers/delete",
                         data: {
                             career_id: id,
                         }

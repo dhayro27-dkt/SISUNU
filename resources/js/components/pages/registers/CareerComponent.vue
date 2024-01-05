@@ -35,7 +35,7 @@
                                         <th>#</th>
                                         <th style="text-align: justify">Carrera profesional</th>
                                         <th style="text-align: justify">Abreviatura</th>
-                                        <th>Puntaje mínimo</th>
+                                        <th>Puntaje mínimo (Simulacro)</th>
                                         <th>Acciones</th>
                                     </tr>
                                 </thead>

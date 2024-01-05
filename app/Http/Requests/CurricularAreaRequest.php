@@ -4,7 +4,7 @@ namespace App\Http\Requests;
 
 use Illuminate\Foundation\Http\FormRequest;
 
-class CategoryRequest extends FormRequest
+class CurricularAreaRequest extends FormRequest
 {
     /**
      * Determine if the user is authorized to make this request.
@@ -24,8 +24,8 @@ class CategoryRequest extends FormRequest
     public function rules()
     {
         return [
-            'name' => 'required|unique:categories,name' . ($this->method() === 'PUT' ?  ',' . $this->category->id : ''),
-            'order' => 'required',
+            'name' => 'required|unique:curricular_areas,name' . ($this->method() === 'PUT' ?  ',' . $this->curricular_area->id : ''),
+            'abbreviation' => 'required',
             'state' => 'required',
         ];
     }
@@ -40,7 +40,7 @@ class CategoryRequest extends FormRequest
         return [
             'name.required' => 'El :attribute es obligatorio',
             'name.unique' => 'El :attribute ya existe',
-            'order.required' => 'La :attribute es obligatorio',
+            'abbreviation.required' => 'La :attribute es obligatorio',
             'state.required' => 'El :attribute es obligatorio',
         ];
     }
@@ -53,8 +53,8 @@ class CategoryRequest extends FormRequest
     public function attributes()
     {
         return [
-            'name' => 'nombre de la categoría',
-            'order' => 'orden',
+            'name' => 'area curricular',
+            'abbreviation' => 'abreviacion',
             'state' => 'estado',
         ];
     }

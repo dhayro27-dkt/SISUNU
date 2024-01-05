@@ -14,8 +14,8 @@ return new class extends Migration
         Schema::create('courses', function (Blueprint $table) {
             $table->id();
             $table->string('name');
-            $table->integer('order');
-            $table->string('abbreviature');
+            $table->string('abbreviation');
+            $table->foreignId('curricular_area_id')->constrained();
             $table->boolean('state')->default(1);
             $table->timestamps();
         });

@@ -37,15 +37,13 @@
                                         <th style="text-align: justify">Denominación</th>
                                         <th>Tipo de prueba</th>
                                         <th>Estado</th>
+                                        <th>Cursos</th>
                                         <th>Carreras profesionales</th>
                                         <th>Acciones</th>
                                     </tr>
                                 </thead>
                                 <tbody class="text-center">
-                                    <tr
-                                        v-for="(area, i) in areas"
-                                        :key="i"
-                                    >
+                                    <tr v-for="(area, i) in areas" :key="i">
                                         <td> {{ i + 1 }} </td>
                                         <td style="text-align: justify"> {{ area.name }} </td>
                                         <td style="text-align: justify"> {{ area.denomination }} </td>
@@ -55,35 +53,22 @@
                                             <span class="badge badge-danger-light" v-else>NO ACTIVO</span>
                                         </td>
                                         <td class="table-action">
-                                            <a :href="'/registers/areas/'+area.id+'/careers'">
-                                                <vue-feather
-                                                    type="list"
-                                                ></vue-feather>
+                                            <a :href="'/registers/areas/'+area.id+'/courses'">
+                                                <vue-feather type="list"></vue-feather>
                                             </a>
                                         </td>
                                         <td class="table-action">
-                                            <a
-                                                href="#"
-                                                title="Editar"
-                                                @click.prevent="
-                                                    showModal(1, area, i)
-                                                "
-                                            >
-                                                <vue-feather
-                                                    type="edit-2"
-                                                ></vue-feather>
+                                            <a :href="'/registers/areas/'+area.id+'/careers'">
+                                                <vue-feather type="list"></vue-feather>
+                                            </a>
+                                        </td>
+                                        <td class="table-action">
+                                            <a href="#" title="Editar" @click.prevent=" showModal(1, area, i)">
+                                                <vue-feather type="edit-2"></vue-feather>
                                             </a>
                                             <span aria-hidden="true">&nbsp;</span>
-                                            <a
-                                                href="#"
-                                                title="Eliminar"
-                                                @click.prevent="
-                                                    destroy(area.id)
-                                                "
-                                            >
-                                                <vue-feather
-                                                    type="trash"
-                                                ></vue-feather>
+                                            <a href="#" title="Eliminar" @click.prevent="destroy(area.id)">
+                                                <vue-feather type="trash"></vue-feather>
                                             </a>
                                         </td>
                                     </tr>

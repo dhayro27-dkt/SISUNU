@@ -11,11 +11,12 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::create('area_courses', function (Blueprint $table) {
-            $table->id();
-            $table->string('question_numbers');
+        Schema::create('area_course', function (Blueprint $table) {
+            $table->primary(['area_id', 'course_id']);
             $table->foreignId('area_id')->constrained();
             $table->foreignId('course_id')->constrained();
+            $table->string('range_questions');
+            $table->boolean('state')->default(1);
             $table->timestamps();
         });
     }
@@ -25,6 +26,6 @@ return new class extends Migration
      */
     public function down(): void
     {
-        Schema::dropIfExists('area_courses');
+        Schema::dropIfExists('area_course');
     }
 };

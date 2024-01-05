@@ -94,9 +94,7 @@
                                         </td>
                                         <td class="table-action">
                                             <a :href="'/registers/' + mode + '/questions/'+question.id+'/alternatives'">
-                                                <vue-feather
-                                                    type="list"
-                                                ></vue-feather>
+                                                <vue-feather type="list"></vue-feather>
                                             </a>
                                         </td>
                                         <td class="table-action">
@@ -126,7 +124,7 @@
                                         </td>
                                     </tr>
                                     <tr v-if="questions.length == 0">
-                                        <td colspan="7" class="text-center">No se encontró ningún registro...</td>
+                                        <td colspan="9" class="text-center">No se encontró ningún registro...</td>
                                     </tr>
                                 </tbody>
                             </table>

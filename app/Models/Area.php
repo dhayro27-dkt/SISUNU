@@ -33,4 +33,8 @@ class Area extends Model implements Auditable
             set: fn ($value) => mb_strtoupper($value),
         );
     }
+
+    public function courses(){
+    	return $this->belongsToMany(Course::class)->withPivot('range_questions', 'state');
+    }
 }

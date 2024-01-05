@@ -104,4 +104,9 @@ class Exam extends Model implements Auditable
     {
         return $this->hasMany(Attendance::class);
     }
+
+    public function difficulty_indices()
+    {
+        return $this->hasMany(DifficultyIndex::class);
+    }
 }

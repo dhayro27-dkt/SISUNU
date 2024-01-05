@@ -4,23 +4,22 @@
             <div class="col-md-auto">
                 <h3><strong>Areas Curriculares</strong></h3>
             </div>
-        </div>
 
-        <div class="row">
-            <div class="col-5 col-md-6">
-                <button class="btn btn-primary mb-3" @click="showModal(0)">
-                     <i class="fas fa-circle-plus"></i>
-                     NUEVO
-                </button>
-            </div>
-
-            <div class="col-7 col-md-6">
-                <div class="input-group mb-3 d-flex justify-content-end">
-                    <div class="input-group">
-                        <input type="text" class="form-control" placeholder="Buscar por nombre de área curricular" v-model="searchData" @keyup.enter="search()">
-                        <button class="btn btn-primary" type="button" @click="search()">BUSCAR</button>
-                    </div>
-                </div>
+            <div class="col-md-auto ms-auto text-end mt-n1">
+                <a
+                    href="#"
+                    class="btn btn-secondary me-2"
+                    @click.prevent="conditionCurricularArea(3)"
+                >
+                    <i class="fas fa-search"></i> Buscar</a
+                >
+                <a
+                    href="#"
+                    class="btn btn-primary"
+                    @click.prevent="conditionCurricularArea(2)"
+                >
+                    <i class="fas fa-plus"></i> Nuevo</a
+                >
             </div>
         </div>
 
@@ -31,63 +30,44 @@
                         <div class="table-responsive" ref="tableContainer">
                             <table class="table table-hover">
                                 <thead>
-                                    <tr class="text-center">
-                                        <th>#</th>
-                                        <th style="text-align: justify">Nombre de área curricular</th>
-                                        <th style="text-align: justify">Abreviación</th>
+                                    <tr>
+                                        <th class="text-center">#</th>
+                                        <th>Area Curricular</th>
+                                        <th>Abreviación</th>
+                                        <th class="text-center">Cursos</th>
                                         <th>Estado</th>
-                                        <th>Carreras profesionales</th>
                                         <th>Acciones</th>
                                     </tr>
                                 </thead>
-                                <tbody class="text-center">
+                                <tbody>
                                     <tr
-                                        v-for="(area, i) in areas"
-                                        :key="i"
+                                        v-for="(curricularArea, i) in curricularAreas"
+                                        :key="curricularArea.id"
                                     >
-                                        <td> {{ i + 1 }} </td>
-                                        <td style="text-align: justify"> {{ area.name }} </td>
-                                        <td style="text-align: justify"> {{ area.denomination }} </td>
-                                        <td> {{ area.exam_type }} </td>
+                                        <td class="text-center"> {{ i + 1 }} </td>
+                                        <td> {{ curricularArea.name }} </td>
+                                        <td> {{ curricularArea.abbreviation }} </td>
+                                        <td class="table-action text-center">
+                                            <a :href="'/registers/curricular-areas/' + curricularArea.id + '/courses'">
+                                                <vue-feather type="list"></vue-feather>
+                                            </a>
+                                        </td>
                                         <td>
-                                            <span class="badge badge-success-light" v-if="area.state">ACTIVO</span>
+                                            <span class="badge badge-success-light" v-if="curricularArea.state">ACTIVO</span>
                                             <span class="badge badge-danger-light" v-else>NO ACTIVO</span>
                                         </td>
                                         <td class="table-action">
-                                            <a :href="'/registers/areas/'+area.id+'/careers'">
-                                                <vue-feather
-                                                    type="list"
-                                                ></vue-feather>
-                                            </a>
-                                        </td>
-                                        <td class="table-action">
-                                            <a
-                                                href="#"
-                                                title="Editar"
-                                                @click.prevent="
-                                                    showModal(1, area, i)
-                                                "
-                                            >
-                                                <vue-feather
-                                                    type="edit-2"
-                                                ></vue-feather>
+                                            <a href="#" title="Editar" @click.prevent=" conditionCurricularArea(1, curricularArea, i)">
+                                                <vue-feather type="edit-2"></vue-feather>
                                             </a>
                                             <span aria-hidden="true">&nbsp;</span>
-                                            <a
-                                                href="#"
-                                                title="Eliminar"
-                                                @click.prevent="
-                                                    destroy(area.id)
-                                                "
-                                            >
-                                                <vue-feather
-                                                    type="trash"
-                                                ></vue-feather>
+                                            <a href="#" title="Eliminar" @click.prevent=" deleteCurricularArea(curricularArea.id)">
+                                                <vue-feather type="trash"></vue-feather>
                                             </a>
                                         </td>
                                     </tr>
-                                    <tr v-if="areas.length == 0">
-                                        <td colspan="7" class="text-center">No se encontró ningún registro...</td>
+                                    <tr v-if="curricularAreas.length == 0">
+                                        <td colspan="5" class="text-center">No se encontró ningún registro...</td>
                                     </tr>
                                 </tbody>
                             </table>
@@ -95,73 +75,71 @@
                         <pagination
                             :pagination="pagination"
                             :offset="5"
-                            @paginate="query === '' ? getData() : search()"
+                            @paginate="query === '' ? getData() : searchCurricularArea()"
                         ></pagination>
                     </div>
                 </div>
             </div>
-        </div>
-
-        <!-- Modal -->
-        <div class="modal fade" id="areaIdModal" tabindex="-1" aria-labelledby="areaModalLabel" aria-hidden="true" ref="areaModal">
-            <div class="modal-dialog">
-                <div class="modal-content">
-                    <form
-                        @submit.prevent="
-                            condition
-                                ? update()
-                                : store()
-                        "
-                        ref="formContainer"
-                    >
-                        <div class="modal-header">
-                            <h5 class="modal-title" id="areaModalLabel">{{ condition ? 'Modificar' : 'Nueva' }} Área</h5>
-                            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-                        </div>
-                        <div class="modal-body">
-                            <div class="row">
-                                <div class="mb-3 col-md-12">
-                                    <label for="name" class="form-label">Nombre de área</label>
-                                    <input type="text" v-model="area.name" class="form-control" id="name" :class="{ 'is-invalid': errors.name }"/>
-                                    <div class="invalid-feedback" v-if="errors.name">
-                                        {{ errors.name[0] }}
-                                    </div>
-                                </div>
-                                <div class="mb-3 col-md-12">
-                                    <label for="denomination" class="form-label">Denominación</label>
-                                    <input type="text" v-model="area.denomination" class="form-control" id="denomination" :class="{ 'is-invalid': errors.denomination }"/>
-                                    <div class="invalid-feedback" v-if="errors.denomination">
-                                        {{ errors.denomination[0] }}
-                                    </div>
-                                </div>
-                                <div class="mb-3 col-md-12">
-                                    <label for="exam_type" class="form-label">Tipo de prueba</label>
-                                    <input type="text" v-model="area.exam_type" class="form-control" id="exam_type" :class="{ 'is-invalid': errors.exam_type }"/>
-                                    <div class="invalid-feedback" v-if="errors.exam_type">
-                                        {{ errors.exam_type[0] }}
-                                    </div>
-                                </div>
-                                <div class="mb-3 col-md-12" v-if="condition">
-                                    <label for="state" class="form-label">Estado:</label>
-                                    <select class="form-select" v-model="area.state"  :class="{ 'is-invalid': errors.state }">
-                                        <option selected value="1">ACTIVO</option>
-                                        <option selected value="0">NO ACTIVO</option>
-                                    </select>
-                                    <div class="invalid-feedback" v-if="errors.state">
-                                        {{ errors.state[0] }}
-                                    </div>
+            <!-- Crear o actualizar Paises -->
+            <div class="col-sm-6 d-none order-1 order-sm-2" id="createId">
+                <div class="card">
+                    <div class="card-body">
+                        <form
+                            @submit.prevent="
+                                condition === 1
+                                    ? updateCurricularArea()
+                                    : condition === 2
+                                    ? storeCurricularArea()
+                                    : searchCurricularArea()
+                            "
+                            ref="formContainer"
+                        >
+                            <div class="mb-3">
+                                <label class="form-label">Area Curricular</label>
+                                <input type="text" v-model="curricularArea.name" class="form-control" :class="{ 'is-invalid': errors.name }"/>
+                                <div class="invalid-feedback" v-if="errors.name">
+                                    {{ errors.name[0] }}
                                 </div>
                             </div>
-                        </div>
-                        <div class="modal-footer">
-                            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
-                            <button type="submit" class="btn btn-primary">
-                                {{ condition ? "Modificar" : "Guardar" }}
-                            </button>
-                        </div>
-                    </form>
+
+                            <div class="mb-3" v-if="condition != 3">
+                                <label class="form-label">Abreviación</label>
+                                <input type="text" v-model="curricularArea.abbreviation" class="form-control" :class="{ 'is-invalid': errors.abbreviation }"/>
+                                <div class="invalid-feedback" v-if="errors.abbreviation">
+                                    {{ errors.abbreviation[0] }}
+                                </div>
+                            </div>
+
+                            <div class="mb-3 col-md-12" v-if="condition == 1">
+                                <label for="state" class="form-label">Estado:</label>
+                                <select class="form-select" v-model="curricularArea.state"  :class="{ 'is-invalid': errors.state }">
+                                    <option selected value="1">ACTIVO</option>
+                                    <option selected value="0">NO ACTIVO</option>
+                                </select>
+                                <div class="invalid-feedback" v-if="errors.state">
+                                    {{ errors.state[0] }}
+                                </div>
+                            </div>
+
+                            <div class="text-end">
+                                <button type="button" class="btn btn-light me-2" @click="clearCurricularArea">
+                                    Cancelar
+                                </button>
+                                <button class="btn btn-success" type="submit">
+                                    {{
+                                        condition === 1
+                                            ? "Modificar"
+                                            : condition === 2
+                                            ? "Guardar"
+                                            : "Buscar"
+                                    }}
+                                </button>
+                            </div>
+                        </form>
+                    </div>
                 </div>
             </div>
+            <!-- Fin Crear o actualizar Paises -->
         </div>
     </div>
 </template>
@@ -169,17 +147,15 @@
 <script>
 import { ref, onMounted } from "vue";
 import { useLoading } from "vue-loading-overlay";
-import { Modal } from "bootstrap";
 
 export default {
-    name: "AreaComponent",
+    name: "CurricularAreaComponent",
     setup() {
-        const areas = ref({});
-        const area = ref({
+        const curricularAreas = ref([]);
+        const curricularArea = ref({
             id: null,
             name: null,
-            denomination: null,
-            exam_type: null,
+            abbreviation: null,
             state: 1,
             indice: null,
         });
@@ -191,20 +167,15 @@ export default {
             to: null,
             total: null,
         });
-        const searchData = ref(null);
         const query = ref("");
         const errors = ref({});
         const condition = ref(null); /* 1: edit; 2: save; 3: search */
         const formContainer = ref(null);
         const tableContainer = ref(null);
         const $loading = useLoading();
-        const areaModal = ref(null);
-
-        let thisModal = null;
 
         onMounted(() => {
             getData();
-            thisModal = new Modal(areaModal.value);
         });
 
         const notyfSuccess = (text) => {
@@ -239,36 +210,50 @@ export default {
             });
         };
 
-        const showModal = (c, data = null, i = null) => {
-            clear();
+        const conditionCurricularArea = (c, data = null, i = null) => {
+            clearCurricularArea();
+            let table = document.getElementById("tableId");
+            let create = document.getElementById("createId");
+            table.classList.remove("col-12");
+            table.classList.add("col-sm-6");
+            create.classList.remove("d-none");
+            create.classList.add("d-block");
+
             condition.value = c;
-            thisModal.show();
-            if(c){
-                area.value.id = data.id;
-                area.value.name = data.name;
-                area.value.denomination = data.denomination;
-                area.value.exam_type = data.exam_type;
-                area.value.state = data.state;
-                area.value.indice = i;
+            if (c === 1) {
+                curricularArea.value.id = data.id;
+                curricularArea.value.name = data.name;
+                curricularArea.value.abbreviation = data.abbreviation;
+                curricularArea.value.state = data.state;
+                curricularArea.value.indice = i;
             }
         };
 
-        const clear = () => {
+        const clearCurricularArea = () => {
+            let table = document.getElementById("tableId");
+            let create = document.getElementById("createId");
+            table.classList.remove("col-sm-6");
+            table.classList.add("col-12");
+            create.classList.remove("d-block");
+            create.classList.add("d-none");
             condition.value = null;
             errors.value = {};
-            area.value.id = null;
-            area.value.name = null;
-            area.value.denomination = null;
-            area.value.exam_type = null;
-            area.value.state = 1;
-            area.value.indice = null;
+            curricularArea.value.id = null;
+            curricularArea.value.name = null;
+            curricularArea.value.abbreviation = null;
+            curricularArea.value.state = 1;
+            curricularArea.value.indice = null;
         };
 
         const getData = () => {
             const loader = loading(false, tableContainer.value);
-            axios.get("/registers/areas/alldata?page=" + pagination.value.current_page)
+            axios
+                .get(
+                    "/registers/curricular-areas/alldata?page=" +
+                        pagination.value.current_page
+                )
                 .then((response) => {
-                    areas.value = response.data.data;
+                    curricularAreas.value = response.data.data;
                     updatePagination(response.data);
                     loader.hide();
                 }).catch((error) => {
@@ -291,17 +276,17 @@ export default {
             pagination.value = data;
         };
 
-        const store = () => {
-            let data = area.value;
+        const storeCurricularArea = () => {
+            let data = curricularArea.value;
             const loader = loading(false, formContainer.value);
-            axios.post("/registers/areas", data)
+            axios
+                .post("/registers/curricular-areas", data)
                 .then((response) => {
                     pagination.value.current_page = 1;
                     getData();
-                    clear();
+                    clearCurricularArea();
                     notyfSuccess(response.data.message);
                     loader.hide();
-                    thisModal.hide();
                 })
                 .catch((error) => {
                     if (error.response.status === 422) errors.value = error.response.data.errors;
@@ -310,17 +295,16 @@ export default {
                 });
         };
 
-        const update = () => {
-            let data = area.value;
+        const updateCurricularArea = () => {
+            let data = curricularArea.value;
             const loader = loading(null, formContainer.value);
             axios
-                .put("/registers/areas/" + data.id, data)
+                .put("/registers/curricular-areas/" + data.id, data)
                 .then((response) => {
                     getData();
-                    clear();
+                    clearCurricularArea();
                     notyfSuccess(response.data.message);
                     loader.hide();
-                    thisModal.hide();
                 })
                 .catch((error) => {
                     if (error.response.status === 422) errors.value = error.response.data.errors;
@@ -329,11 +313,11 @@ export default {
                 });
         };
 
-        const search = () => {
+        const searchCurricularArea = () => {
             const loader = loading(false, tableContainer.value);
-            axios.post("/registers/areas/search", {name: searchData.value})
+            axios.get("/registers/curricular-areas/search?name=" + curricularArea.value.name)
                 .then((response) => {
-                    areas.value = response.data.data;
+                    curricularAreas.value = response.data.data;
                     updatePagination(response.data);
                     loader.hide();
                 }).catch((error) => {
@@ -342,7 +326,7 @@ export default {
                 });
         };
 
-        const destroy = (id) => {
+        const deleteCurricularArea = (id) => {
             Swal.fire({
                 title: "Seguro que desea eliminar?",
                 text: "No podrás revertir esto!",
@@ -358,9 +342,9 @@ export default {
                 if (result.value) {
                     const loader = loading(false, tableContainer.value);
                     axios
-                        .delete("/registers/areas/" + id)
+                        .delete("/registers/curricular-areas/" + id)
                         .then((response) => {
-                            clear();
+                            clearCurricularArea();
                             getData();
                             notyfSuccess(response.data.message);
                             loader.hide();
@@ -374,25 +358,22 @@ export default {
         };
 
         return {
-            areas,
-            area,
-            searchData,
+            curricularAreas,
+            curricularArea,
             pagination,
             query,
             errors,
-            areaModal,
-            thisModal,
             condition,
             formContainer,
             tableContainer,
             notyfError,
-            showModal,
-            clear,
+            conditionCurricularArea,
+            clearCurricularArea,
             getData,
-            store,
-            update,
-            search,
-            destroy,
+            storeCurricularArea,
+            updateCurricularArea,
+            searchCurricularArea,
+            deleteCurricularArea,
         };
     },
 };
