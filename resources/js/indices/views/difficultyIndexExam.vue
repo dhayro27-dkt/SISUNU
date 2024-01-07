@@ -1,153 +1,160 @@
 <template>
         <div class="contenido">
-          <div class="title">PROCESO DE ADMISIÓN {{ dataExam.process }} - {{ dataExam.convocatory }}</div>
-          <div class="subtitle">ÍNDICE DE DIFICULTAD DEL {{ dataExam.description }}</div>
-          <div class="subtitle">{{ dataExam.modalities_text }}</div>
-          <div class="exam_place">{{ dataExam.exam_place }}</div>
-          <template v-for="(area, i) in dataAreas">
-          <div class="area elementId">{{ area.name }}: {{ area.denomination }}</div>
-            <templates v-for="(ah, j) in courses[area.area_id]">
-                <div class="table">
-                    <table class="text-center">
-                        <thead>
-                            <tr style="vertical-align: middle;">
-                                <th rowspan="2"></th>
-                                <th class="table-blue" v-for="h in courses[area.area_id][j]" :colspan="h.total_questions">{{ h.curricular_area_nombre }}</th>
-                            </tr>
-                            <tr style="vertical-align: middle;">
-                                <template v-for="h in courses[area.area_id][j]">
-                                  <th v-for="c in h.courses" :colspan="c.total_questions">{{ c.course_name }}</th>
-                                </template>
-                            </tr>
-                            <tr style="vertical-align: middle;">
-                                <th class="table-gray">NRO. PREGUNTA</th>
-                                <template v-for="h in courses[area.area_id][j]">
-                                  <template v-for="c in h.courses">
-                                    <th class="table-gray" v-for="q in c.questions">{{ q.question_number }}</th>
+          <div class="d-flex justify-content-center align-items-center vh-100" v-if="!boolGraphic">
+            <div class="spinner-border text-primary me-2" role="status">
+              <span class="visually-hidden">Loading...</span>
+            </div>
+          </div>
+          <div v-else>
+            <div class="title">PROCESO DE ADMISIÓN {{ dataExam.process }} - {{ dataExam.convocatory }}</div>
+            <div class="subtitle">ÍNDICE DE DIFICULTAD DEL {{ dataExam.description }}</div>
+            <div class="subtitle">{{ dataExam.modalities_text }}</div>
+            <div class="exam_place">{{ dataExam.exam_place }}</div>
+            <template v-for="(area, i) in dataAreas">
+            <div class="area elementId">{{ area.name }}: {{ area.denomination }}</div>
+              <templates v-for="(ah, j) in courses[area.area_id]">
+                  <div class="table">
+                      <table class="text-center">
+                          <thead>
+                              <tr style="vertical-align: middle;">
+                                  <th rowspan="2"></th>
+                                  <th class="table-blue" v-for="h in courses[area.area_id][j]" :colspan="h.total_questions">{{ h.curricular_area_nombre }}</th>
+                              </tr>
+                              <tr style="vertical-align: middle;">
+                                  <template v-for="h in courses[area.area_id][j]">
+                                    <th v-for="c in h.courses" :colspan="c.total_questions">{{ c.course_name }}</th>
                                   </template>
-                                </template>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            <tr style="vertical-align: middle;">
-                                <th>RESPONDIERON CORRECTAMENTE</th>
-                                <template v-for="h in courses[area.area_id][j]">
-                                  <template v-for="c in h.courses">
-                                    <th v-for="q in c.questions">{{ questions[area.area_id].questions[q.question_number].correct_enrollments }}</th>
+                              </tr>
+                              <tr style="vertical-align: middle;">
+                                  <th class="table-gray">NRO. PREGUNTA</th>
+                                  <template v-for="h in courses[area.area_id][j]">
+                                    <template v-for="c in h.courses">
+                                      <th class="table-gray" v-for="q in c.questions">{{ q.question_number }}</th>
+                                    </template>
                                   </template>
-                                </template>
-                            </tr>
-                            <tr style="vertical-align: middle;">
-                                <th>RESPONDIERON INCORRECTAMENTE</th>
-                                <template v-for="h in courses[area.area_id][j]">
-                                  <template v-for="c in h.courses">
-                                    <th v-for="q in c.questions">{{ questions[area.area_id].questions[q.question_number].incorrect_enrollments }}</th>
+                              </tr>
+                          </thead>
+                          <tbody>
+                              <tr style="vertical-align: middle;">
+                                  <th>RESPONDIERON CORRECTAMENTE</th>
+                                  <template v-for="h in courses[area.area_id][j]">
+                                    <template v-for="c in h.courses">
+                                      <th v-for="q in c.questions">{{ questions[area.area_id].questions[q.question_number].correct_enrollments }}</th>
+                                    </template>
                                   </template>
-                                </template>
-                            </tr>
-                            <tr style="vertical-align: middle;">
-                                <th>ÍNDICE DE DIFICULTAD</th>
-                                <template v-for="h in courses[area.area_id][j]">
-                                  <template v-for="c in h.courses">
-                                    <th v-for="q in c.questions">{{ questions[area.area_id].questions[q.question_number].difficulty_index_value }}</th>
+                              </tr>
+                              <tr style="vertical-align: middle;">
+                                  <th>RESPONDIERON INCORRECTAMENTE</th>
+                                  <template v-for="h in courses[area.area_id][j]">
+                                    <template v-for="c in h.courses">
+                                      <th v-for="q in c.questions">{{ questions[area.area_id].questions[q.question_number].incorrect_enrollments }}</th>
+                                    </template>
                                   </template>
-                                </template>
-                            </tr>
-                        </tbody>
-                    </table>
-                </div>
-            </templates>
-            <div class="grid">
-              <div>
-                <div class="formula_index_by_questions mb-2">
-                  <div class="title-formula-header">FÓRMULA</div>
+                              </tr>
+                              <tr style="vertical-align: middle;">
+                                  <th>ÍNDICE DE DIFICULTAD</th>
+                                  <template v-for="h in courses[area.area_id][j]">
+                                    <template v-for="c in h.courses">
+                                      <th v-for="q in c.questions">{{ questions[area.area_id].questions[q.question_number].difficulty_index_value }}</th>
+                                    </template>
+                                  </template>
+                              </tr>
+                          </tbody>
+                      </table>
+                  </div>
+              </templates>
+              <div class="grid">
+                <div>
+                  <div class="formula_index_by_questions mb-2">
+                    <div class="title-formula-header">FÓRMULA</div>
 
-                  <math-jax latex="ID=\frac{Rc}{Rc + Ri}" style="font-size: 13px;" :block="true"></math-jax>
+                    <math-jax latex="ID=\frac{Rc}{Rc + Ri}" style="font-size: 13px;" :block="true"></math-jax>
+                    
+                    <div><strong>DONDE:</strong></div>
+
+                    <div class="formula-legend">
+                        <div class="legend-header">
+                          <div class="text-end"><strong>ID :</strong></div>
+                          <div>Índice de Dificultad de la Pregunta</div>
+                        </div>
+                        <div class="legend-header">
+                          <div class="text-end"><strong>Rc :</strong></div>
+                          <div>Postulantes que Respondieron Correctamente</div>
+                        </div>
+                        <div class="legend-header">
+                          <div class="text-end"><strong>Ri :</strong></div>
+                          <div>Postulantes que Respondieron Incorrectamente</div>
+                        </div>
+                    </div>
+                  </div>
+                  <div class="formula_index_by_questions mb-2">
+                    <div class="title-formula-header">INTERVALOS DEL INDICE DE DIFICULTAD</div>
+                    <div>
+                      <div class="intervalo-header">
+                        <div class="text-end"><strong>[ 0, 0.25 )</strong></div>
+                        <div class="d-flex align-items-center">
+                          <div class="circle-difficulty-index-color" style="background-color: #E74C3C;"></div>
+                          <div>MUY DIFÍCIL</div>
+                        </div>
+                      </div>
+                      <div class="intervalo-header">
+                        <div class="text-end"><strong>[ 0.25, 0.45 )</strong></div>
+                        <div class="d-flex align-items-center">
+                          <div class="circle-difficulty-index-color" style="background-color: #F1948A;"></div>
+                          <div>DIFÍCIL</div>
+                        </div>
+                      </div>
+                      <div class="intervalo-header">
+                        <div class="text-end"><strong>[ 0.45, 0.55 )</strong></div>
+                        <div class="d-flex align-items-center">
+                          <div class="circle-difficulty-index-color" style="background-color: #FFD700;"></div>
+                          <div>INTERMEDIO</div>
+                        </div>
+                      </div>
+                      <div class="intervalo-header">
+                        <div class="text-end"><strong>[ 0.55, 0.75 )</strong></div>
+                        <div class="d-flex align-items-center">
+                          <div class="circle-difficulty-index-color" style="background-color: #73C6B6;"></div>
+                          <div>FACIL</div>
+                        </div>
+                      </div>
+                      <div class="intervalo-header">
+                        <div class="text-end"><strong>[ 0.75, 1 ]</strong></div>
+                        <div class="d-flex align-items-center">
+                          <div class="circle-difficulty-index-color" style="background-color: #138D75;"></div>
+                          <div>MUY FACIL</div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="graphics-pie mb-2">
+                    <div class="text-center m-1" style="font-size: 12px;"><strong>PORCENTAJE DEL TOTAL DE PREGUNTAS SEGÚN SU ÍNDICE DE DIFICULTAD</strong></div>
+                    <PieChartBasicComponent :dataLabel="difficultyIndexGraphic[area.area_id]['labels']" :dataSeries="difficultyIndexGraphic[area.area_id]['series']"></PieChartBasicComponent>
+                  </div>
                   
-                  <div><strong>DONDE:</strong></div>
-
-                  <div class="formula-legend">
-                      <div class="legend-header">
-                        <div class="text-end"><strong>ID :</strong></div>
-                        <div>Índice de Dificultad de la Pregunta</div>
-                      </div>
-                      <div class="legend-header">
-                        <div class="text-end"><strong>RC :</strong></div>
-                        <div>Postulantes que Respondieron Correctamente</div>
-                      </div>
-                      <div class="legend-header">
-                        <div class="text-end"><strong>RI :</strong></div>
-                        <div>Postulantes que Respondieron Incorrectamente</div>
-                      </div>
-                  </div>
                 </div>
-                <div class="formula_index_by_questions mb-2">
-                  <div class="title-formula-header">INTERVALOS DEL INDICE DE DIFICULTAD</div>
-                  <div>
-                    <div class="intervalo-header">
-                      <div class="text-end"><strong>[ 0, 0.25 )</strong></div>
-                      <div class="d-flex align-items-center">
-                        <div class="circle-difficulty-index-color" style="background-color: #E74C3C;"></div>
-                        <div>MUY DIFÍCIL</div>
-                      </div>
-                    </div>
-                    <div class="intervalo-header">
-                      <div class="text-end"><strong>[ 0.25, 0.45 )</strong></div>
-                      <div class="d-flex align-items-center">
-                        <div class="circle-difficulty-index-color" style="background-color: #F1948A;"></div>
-                        <div>DIFÍCIL</div>
-                      </div>
-                    </div>
-                    <div class="intervalo-header">
-                      <div class="text-end"><strong>[ 0.45, 0.55 )</strong></div>
-                      <div class="d-flex align-items-center">
-                        <div class="circle-difficulty-index-color" style="background-color: #FFD700;"></div>
-                        <div>INTERMEDIO</div>
-                      </div>
-                    </div>
-                    <div class="intervalo-header">
-                      <div class="text-end"><strong>[ 0.55, 0.75 )</strong></div>
-                      <div class="d-flex align-items-center">
-                        <div class="circle-difficulty-index-color" style="background-color: #73C6B6;"></div>
-                        <div>FACIL</div>
-                      </div>
-                    </div>
-                    <div class="intervalo-header">
-                      <div class="text-end"><strong>[ 0.75, 1 ]</strong></div>
-                      <div class="d-flex align-items-center">
-                        <div class="circle-difficulty-index-color" style="background-color: #138D75;"></div>
-                        <div>MUY FACIL</div>
-                      </div>
+                <div>
+                  <div class="difficulty-index-exam">
+                    <div class="text-center my-1" style="font-size: 12px;"><strong>ÍNDICE DE DIFICULTAD DEL EXAMEN</strong></div>
+                    <div class="mx-3 mb-3" style="display: flex;">
+                      <div class="text-center diffulty-index-exam-style me-4" style="width: 30%;" :style="{'background-color': questions[area.area_id].difficulty_index_exam_color}">{{ questions[area.area_id].difficulty_index_exam }}</div>
+                      <div class="text-center diffulty-index-exam-style" style="width: 70%;" :style="{'background-color': questions[area.area_id].difficulty_index_exam_color}">{{ questions[area.area_id].difficulty_index_exam_value }}</div>
                     </div>
                   </div>
-                </div>
-                <div class="graphics-pie mb-2">
-                  <div class="text-center m-1" style="font-size: 12px;"><strong>PORCENTAJE DEL TOTAL DE PREGUNTAS SEGÚN SU ÍNDICE DE DIFICULTAD</strong></div>
-                  <PieChartBasicComponent v-if="boolGraphic" :dataLabel="difficultyIndexGraphic[area.area_id]['labels']" :dataSeries="difficultyIndexGraphic[area.area_id]['series']"></PieChartBasicComponent>
-                </div>
-                
-              </div>
-              <div>
-                <div class="difficulty-index-exam">
-                  <div class="text-center my-1" style="font-size: 12px;"><strong>ÍNDICE DE DIFICULTAD DEL EXAMEN</strong></div>
-                  <div class="mx-3 mb-3" style="display: flex;">
-                    <div class="text-center diffulty-index-exam-style me-4" style="width: 30%;" :style="{'background-color': questions[area.area_id].difficulty_index_exam_color}">{{ questions[area.area_id].difficulty_index_exam }}</div>
-                    <div class="text-center diffulty-index-exam-style" style="width: 70%;" :style="{'background-color': questions[area.area_id].difficulty_index_exam_color}">{{ questions[area.area_id].difficulty_index_exam_value }}</div>
+                  <div class="graphics-columns">
+                    <div class="tittle-column-chart-indices">ÍNDICE DE DIFICULTAD DE LAS PREGUNTAS DEL EXAMEN</div>
+                    <ColumnApexChartIndicesComponent :columnName="'Índice de dificultad'" :dataLabels="difficultyIndexQuestions[area.area_id]['labels']" :dataValues="difficultyIndexQuestions[area.area_id]['series']['data']"></ColumnApexChartIndicesComponent>
                   </div>
-                </div>
-                <div class="graphics-columns">
-                  <div class="tittle-column-chart-indices">ÍNDICE DE DIFICULTAD DE LAS PREGUNTAS DEL EXAMEN</div>
-                  <ColumnApexChartIndicesComponent v-if="boolGraphic" :columnName="'Índice de dificultad'" :dataLabels="difficultyIndexQuestions[area.area_id]['labels']" :dataValues="difficultyIndexQuestions[area.area_id]['series']['data']"></ColumnApexChartIndicesComponent>
                 </div>
               </div>
-            </div>
-            <div class="nueva-pagina" v-if="i <= dataAreas.length - 2">
-              <div class="title">PROCESO DE ADMISIÓN {{ dataExam.process }} - {{ dataExam.convocatory }}</div>
-              <div class="subtitle">ÍNDICE DE DIFICULTAD DEL {{ dataExam.description }}</div>
-              <div class="subtitle">{{ dataExam.modalities_text }}</div>
-              <div class="exam_place">{{ dataExam.exam_place }}</div>
-            </div>
-          </template>
+              <div class="nueva-pagina" v-if="i <= dataAreas.length - 2">
+                <div class="title">PROCESO DE ADMISIÓN {{ dataExam.process }} - {{ dataExam.convocatory }}</div>
+                <div class="subtitle">ÍNDICE DE DIFICULTAD DEL {{ dataExam.description }}</div>
+                <div class="subtitle">{{ dataExam.modalities_text }}</div>
+                <div class="exam_place">{{ dataExam.exam_place }}</div>
+              </div>
+            </template>
+          </div>
         </div>
 </template>
 

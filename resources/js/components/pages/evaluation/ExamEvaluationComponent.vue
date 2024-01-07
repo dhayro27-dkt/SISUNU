@@ -229,11 +229,11 @@ export default {
     }
 
     .difficulty-index a{
-        color: #E74C3C;
+        color: #2E86C1;
         text-decoration: none;
     }
 
     .difficulty-index a:hover{
-        color: #CB4335;
+        color: #3498DB;
     }
 </style>
