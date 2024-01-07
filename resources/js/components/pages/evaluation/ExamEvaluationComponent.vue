@@ -6,7 +6,7 @@
             </div>
             <div class="card-body">
                 <div class="row">
-                    <div class="col-md-12" v-if="!exam.evaluation_total">
+                    <div class="col-md-12" v-if="exam.evaluation_total">
                         <button class="btn btn-primary mb-3" @click="store()">
                             <i class="fas fa-edit"></i>
                             Evaluar examen
@@ -17,6 +17,17 @@
                             <i class="fas fa-trash"></i>
                             Eliminar evaluación
                         </button>
+                    </div>
+                </div>
+
+                <div class="row" v-if="exam.evaluation_total">
+                    <div class="col-md-12">
+                        <div class="d-inline-block me-2 difficulty-index">
+                            <a :href="'/indice_dificultad/' + exam.exam_code" class="d-flex align-items-center" target="_blank">
+                                <i class="fa fa-file-pdf me-2" style="font-size: 33px;"></i>
+                                <div>Indice de Dificultad del Examen</div>
+                            </a>
+                        </div>
                     </div>
                 </div>
 
@@ -82,6 +93,7 @@
 import { ref, onMounted } from "vue";
 import { useLoading } from "vue-loading-overlay";
 import { Modal } from "bootstrap";
+import { Popover } from "bootstrap";
 
 export default {
     name: "ExamEvaluationComponent",
@@ -91,6 +103,7 @@ export default {
     setup(props) {
         const exam = ref({
             id: null,
+            code: null,
             document_type_id: null,
             document_number: null,
             fullname: null,
@@ -105,6 +118,10 @@ export default {
 
         onMounted(() => {
             getData();
+            new Popover(document.body, {
+                selector: "[data-bs-toggle='popover']",
+                trigger: 'focus hover',
+            });
         });
 
         const notyfSuccess = (text) => {
@@ -206,3 +223,17 @@ export default {
     },
 };
 </script>
+<style scoped>
+    .difficulty-index{
+        margin-bottom: 10px;
+    }
+
+    .difficulty-index a{
+        color: #E74C3C;
+        text-decoration: none;
+    }
+
+    .difficulty-index a:hover{
+        color: #CB4335;
+    }
+</style>

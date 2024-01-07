@@ -8,7 +8,12 @@ use Illuminate\Http\Request;
 
 class DifficultyIndexController extends Controller
 {
-    public function reportByArea($code)
+    public function index($code)
+    {
+        return view('pages.difficulty_indices.index', compact('code'));
+    }
+
+    public function getData($code)
     {
         $exam = Exam::with([
                             'modality_variable_exams.convocatory_modality_place.convocatory_modality.modality',
@@ -27,8 +32,11 @@ class DifficultyIndexController extends Controller
 
         foreach($exam->modality_variable_exams as $mve)
         {
-            $modalities[] = $mve->convocatory_modality_place->convocatory_modality->modality->name;
+            if($exam->type == 'simulacrum') $modalities[] = $mve->simulacrum_place->simulacrum->description;
+            else $modalities[] = $mve->convocatory_modality_place->convocatory_modality->modality->name;
         }
+
+        $dataModalities = implode(', ', $modalities);
 
         $dataExam = (Object)[
             'description' => $exam->description,
@@ -41,12 +49,23 @@ class DifficultyIndexController extends Controller
             'type' => $exam->type,
             'exam_type' => $exam->exam_type,
             'exam_place' => $exam->exam_place->name,
-            'modalities' => $modalities
+            'modalities' => $modalities,
+            'modalities_text' => $dataModalities,
         ];
 
         $courses = [];
         $questions = [];
         $dataAreas = [];
+        $difficultyIndices = [];
+        $difficultyIndexQuestions = [];
+
+        $rangesDifficultyIndices = [
+            ['min' => 0,'max' => 0.24999, 'value' => 'MUY DIFÍCIL', 'color' => '#E74C3C'],
+            ['min' => 0.25,'max' => 0.44999, 'value' => 'DIFÍCIL', 'color' => '#F1948A'],
+            ['min' => 0.45,'max' => 0.54999, 'value' => 'INTERMEDIO', 'color' => '#FFD700'],
+            ['min' => 0.55,'max' => 0.74999, 'value' => 'FÁCIL', 'color' => '#73C6B6'],
+            ['min' => 0.75,'max' => 1, 'value' => 'MUY FÁCIL', 'color' => '#138D75'],
+        ];
 
         foreach($exam->difficulty_indices as $di)
         {
@@ -56,6 +75,7 @@ class DifficultyIndexController extends Controller
 
             if(!isset($dataAreas[$areaId])){
                 $dataAreas[$areaId] = [
+                    'area_id' => $areaId,
                     'name' => $di->area->name,
                     'denomination' => $di->area->denomination
                 ];
@@ -99,8 +119,18 @@ class DifficultyIndexController extends Controller
                 $questions[$areaId] = [
                     'questions' => [],
                     'sum_difficulty_index' => 0,
-                    'difficult_index_exam' => 0,
+                    'difficulty_index_exam' => 0,
+                    'difficulty_index_exam_value' => 0,
+                    'difficulty_index_exam_color' => '',
                     'total_question' => $exam->total_questions
+                ];
+
+                $difficultyIndexQuestions[$areaId] = [
+                    'labels' => [],
+                    'series' => [
+                        'name' => 'Índice de dificultad',
+                        'data' => []
+                    ]
                 ];
             }
 
@@ -109,16 +139,37 @@ class DifficultyIndexController extends Controller
                 'total_enrollments' => $di->total_enrollments,
                 'correct_enrollments' => $di->correct_enrollments,
                 'incorrect_enrollments' => $di->total_enrollments - $di->correct_enrollments,
-                'difficulty_index_value' => $di->difficulty_index_value
+                'difficulty_index_value' => number_format($di->difficulty_index_value, 4),
             ];
+
+            $difficultyIndexQuestions[$areaId]['labels'][] = $di->question_number;
+            $difficultyIndexQuestions[$areaId]['series']['data'][] = floatval($di->difficulty_index_value);
 
             $difficultyIndex = $questions[$areaId]['sum_difficulty_index'];
             $sumDifficultyIndex = floatval(number_format($difficultyIndex + $di->difficulty_index_value, 4));
-            $difficultyIndexExam = floatval(number_format($sumDifficultyIndex / $exam->total_questions, 4));
+            $difficultyIndexExam = number_format($sumDifficultyIndex / $exam->total_questions, 4);
 
             $questions[$areaId]['sum_difficulty_index'] = $sumDifficultyIndex;
-            $questions[$areaId]['difficult_index_exam'] = $difficultyIndexExam;
+            $questions[$areaId]['difficulty_index_exam'] = $difficultyIndexExam;
 
+            $difficulty_index_exam = $this->getDifficultIndexValue($difficultyIndexExam, $rangesDifficultyIndices);
+            $questions[$areaId]['difficulty_index_exam_value'] = $difficulty_index_exam['value'];
+            $questions[$areaId]['difficulty_index_exam_color'] = $difficulty_index_exam['color'];
+
+            if(!isset($difficultyIndices[$areaId])){
+                $difficultyIndices[$areaId] = [
+                    ['total' => 0, 'percentage' => 0.00, 'value' => 'MUY DIFÍCIL', 'color' => ''],
+                    ['total' => 0, 'percentage' => 0.00, 'value' => 'DIFÍCIL', 'color' => ''],
+                    ['total' => 0, 'percentage' => 0.00, 'value' => 'INTERMEDIO', 'color' => ''],
+                    ['total' => 0, 'percentage' => 0.00, 'value' => 'FÁCIL', 'color' => ''],
+                    ['total' => 0, 'percentage' => 0.00, 'value' => 'MUY FÁCIL', 'color' => ''],
+                ];
+            }
+
+            $div = $this->getDifficultIndexValue($di->difficulty_index_value, $rangesDifficultyIndices);
+            $difficultyIndices[$areaId][$div['index']]['total']++;
+            $difficultyIndices[$areaId][$div['index']]['percentage'] = floatval(number_format(($difficultyIndices[$areaId][$div['index']]['total'] / $exam->total_questions) * 100, 2));
+            $difficultyIndices[$areaId][$div['index']]['color'] = $div['color'];
         }
 
         foreach ($courses as &$areas) {
@@ -137,9 +188,54 @@ class DifficultyIndexController extends Controller
             }
         }
 
+        $dataAreas = array_values($dataAreas);
+
+        usort($dataAreas, function ($a, $b){
+            return $a['area_id'] - $b['area_id'];
+        });
+
         $courses = $this->divideArray($courses, 40);
-        // return $dataAreas;
-        return view('pages.difficulty_indices.index', compact('courses', 'questions', 'dataExam', 'dataAreas'));
+
+        $difficultyIndexGraphic = [];
+        foreach($difficultyIndices as $i => $di)
+        {
+            foreach($di as $index){
+                if(!isset($difficultyIndexGraphic[$i])){
+                    $difficultyIndexGraphic[$i] = [
+                        'labels' => [],
+                        'series' => [],
+                        'colors' => []
+                    ];
+                }
+
+                $difficultyIndexGraphic[$i]['labels'][] = $index['value'];
+                $difficultyIndexGraphic[$i]['series'][] = $index['total'];
+                $difficultyIndexGraphic[$i]['colors'][] = $index['color'];
+            }
+        }
+
+        return response()->json([
+            'courses' => $courses,
+            'questions' => $questions,
+            'dataExam' => $dataExam,
+            'dataAreas' => $dataAreas,
+            'difficultyIndices' => $difficultyIndices,
+            'difficultyIndexGraphic' => $difficultyIndexGraphic,
+            'difficultyIndexQuestions' => $difficultyIndexQuestions
+        ], 200);
+    }
+
+    public function getDifficultIndexValue($difficultyIndex, $rangesDifficultyIndices)
+    {
+        for($i = 0; $i < 5; $i++)
+        {
+            $min = floatval($rangesDifficultyIndices[$i]['min']);
+            $max = floatval($rangesDifficultyIndices[$i]['max']);
+            $value = $rangesDifficultyIndices[$i]['value'];
+            $color = $rangesDifficultyIndices[$i]['color'];
+
+            if($difficultyIndex >= $min && $difficultyIndex <= $max) return ['index' => $i, 'value' => $value, 'color' => $color];
+        }
     }
 
     function divideArray($data, $maxTotalQuestions)

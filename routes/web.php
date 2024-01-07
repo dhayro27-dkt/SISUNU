@@ -621,7 +621,8 @@ Route::group(['middleware' => ['auth']], function () {
     Route::post('/historical/incoming-students/reports', [EnteringController::class, 'exportExcel']);
     Route::post('/historical/incoming-students/search', [EnteringController::class, 'search'])->name('historical.incoming_students.search');
 
-    Route::get('/indice_dificultad/{exam_code}', [DifficultyIndexController::class, 'reportByArea']);
+    Route::get('/indice_dificultad/{exam_code}', [DifficultyIndexController::class, 'index']);
+    Route::get('/indice_dificultad/{exam_code}/getData', [DifficultyIndexController::class, 'getData']);
 });
 
 /* ================ INSCRIPCIÓN =============== */

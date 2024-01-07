@@ -46,6 +46,7 @@
         "flatpickr": "^4.6.13",
         "inputmask": "^5.0.7",
         "jsvectormap": "^1.5.1",
+        "mathjax-vue3": "^1.0.1",
         "moment": "^2.29.4",
         "notyf": "^3.10.0",
         "quill": "^1.3.7",

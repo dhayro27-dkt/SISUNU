@@ -364,7 +364,8 @@ class ExamController extends Controller
             'unidentified_exam_code_sheets_count' => $unidentifiedExamCodeSheetsTotal, //total de fichas no evaluadas
             'enrollments_withdrawn_count' => count($enrollments_withdrawn), //total retirados del examen
             'evaluation_total' => $evaluation_count,
-            'color_state_evaluation' => $color_state
+            'color_state_evaluation' => $color_state,
+            'exam_code' => $exam->code
         );
         
         return response()->json(['data' => $data], 200);
@@ -402,11 +403,11 @@ class ExamController extends Controller
             
             $dataScores = $this->getDataEvaluation($exam_id);
 
-            $evaluation = $dataScores['scores'];
-            $dataChunks = array_chunk($evaluation, 1000);
-            foreach ($dataChunks as $chunk) {
-                Score::insert($chunk);
-            }
+            // $evaluation = $dataScores['scores'];
+            // $dataChunks = array_chunk($evaluation, 1000);
+            // foreach ($dataChunks as $chunk) {
+            //     Score::insert($chunk);
+            // }
 
             $dataCourseScores = $dataScores['courseScores'];
             
