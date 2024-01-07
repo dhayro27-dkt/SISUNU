@@ -18,15 +18,6 @@ export default {
         const chartGraphic = ref(null);
         
         onMounted(() => {
-			let serie1 = [];
-			for(var i = 1; i <= 100; i++)
-			{
-				serie1.push({
-					x: i,
-					y: [0, 0.25]
-				});
-			}
-
             const chartOptions = {
                 chart: {
 					height: 470,
@@ -35,6 +26,7 @@ export default {
 						show: false
 					}
 				},
+				zIndex: 0,
 				plotOptions: {
 					bar: {
 						horizontal: false,
@@ -70,7 +62,8 @@ export default {
 				yaxis: {
 					title: {
 						text: props.columnName
-					}
+					},
+					max: 1,
 				},
 				fill: {
 					opacity: 1,
@@ -84,45 +77,75 @@ export default {
 				legend: {
 					show: true
 				},
-				// annotations: {
-				// 	yaxis: [
-				// 		{
-				// 			y: 0,
-				// 			y2: 0.25,
-				// 			fillColor: '#E74C3C',
-				// 			opacity: 0.1,
-				// 			position: 'back',
-				// 		},
-				// 		{
-				// 			y: 0.25,
-				// 			y2: 0.45,
-				// 			fillColor: '#F1948A',
-				// 			opacity: 0.1,
-				// 			position: 'back',
-				// 		},
-				// 		{
-				// 			y: 0.45,
-				// 			y2: 0.55,
-				// 			fillColor: '#FFD700',
-				// 			opacity: 0.1,
-				// 			position: 'back',
-				// 		},
-				// 		{
-				// 			y: 0.55,
-				// 			y2: 0.75,
-				// 			fillColor: '#73C6B6',
-				// 			opacity: 0.1,
-				// 			position: 'back',
-				// 		},
-				// 		{
-				// 			y: 0.75,
-				// 			y2: 1,
-				// 			fillColor: '#138D75',
-				// 			opacity: 0.1,
-				// 			position: 'back',
-				// 		},
-				// 	],
-				// },
+				annotations: {
+					yaxis: [
+						// {
+						// 	y: 0,
+						// 	y2: 0.25,
+						// 	fillColor: '#E74C3C',
+						// 	opacity: 0.1,
+						// 	position: 'back',
+						// },
+						// {
+						// 	y: 0.25,
+						// 	y2: 0.45,
+						// 	fillColor: '#F1948A',
+						// 	opacity: 0.1,
+						// 	position: 'back',
+						// },
+						// {
+						// 	y: 0.45,
+						// 	y2: 0.55,
+						// 	fillColor: '#FFD700',
+						// 	opacity: 0.1,
+						// 	position: 'back',
+						// },
+						// {
+						// 	y: 0.55,
+						// 	y2: 0.75,
+						// 	fillColor: '#73C6B6',
+						// 	opacity: 0.1,
+						// 	position: 'back',
+						// },
+						// {
+						// 	y: 0.75,
+						// 	y2: 1,
+						// 	fillColor: '#138D75',
+						// 	opacity: 0.1,
+						// 	position: 'back',
+						// },
+						{
+							y: 0.25,
+							borderColor: '#E74C3C',
+							borderWidth: 2,
+							strokeDashArray: 0
+						},
+						{
+							y: 0.45,
+							borderColor: '#F1948A',
+							borderWidth: 2,
+							strokeDashArray: 0
+						},
+						{
+							y: 0.55,
+							borderColor: '#FFD700',
+							borderWidth: 2,
+							strokeDashArray: 0
+						},
+						{
+							y: 0.75,
+							borderColor: '#73C6B6',
+							borderWidth: 2,
+							strokeDashArray: 0
+						},
+						{
+							y: 1,
+							borderColor: '#138D75',
+							borderWidth: 2,
+							strokeDashArray: 0
+						},
+					],
+				},
             };
 
             const chart = new ApexCharts(chartGraphic.value, chartOptions);

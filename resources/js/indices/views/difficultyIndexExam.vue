@@ -85,24 +85,39 @@
                   <div class="title-formula-header">INTERVALOS DEL INDICE DE DIFICULTAD</div>
                   <div>
                     <div class="intervalo-header">
-                      <div class="text-end"><strong>[0, 0.25></strong></div>
-                      <div>MUY DIFÍCIL</div>
+                      <div class="text-end"><strong>[ 0, 0.25 )</strong></div>
+                      <div class="d-flex align-items-center">
+                        <div class="circle-difficulty-index-color" style="background-color: #E74C3C;"></div>
+                        <div>MUY DIFÍCIL</div>
+                      </div>
                     </div>
                     <div class="intervalo-header">
-                      <div class="text-end"><strong>[0.25, 0.45></strong></div>
-                      <div>DIFICIL</div>
+                      <div class="text-end"><strong>[ 0.25, 0.45 )</strong></div>
+                      <div class="d-flex align-items-center">
+                        <div class="circle-difficulty-index-color" style="background-color: #F1948A;"></div>
+                        <div>DIFÍCIL</div>
+                      </div>
                     </div>
                     <div class="intervalo-header">
-                      <div class="text-end"><strong>[0.45, 0.55></strong></div>
-                      <div>INTERMEDIO</div>
+                      <div class="text-end"><strong>[ 0.45, 0.55 )</strong></div>
+                      <div class="d-flex align-items-center">
+                        <div class="circle-difficulty-index-color" style="background-color: #FFD700;"></div>
+                        <div>INTERMEDIO</div>
+                      </div>
                     </div>
                     <div class="intervalo-header">
-                      <div class="text-end"><strong>[0.55, 0.75></strong></div>
-                      <div>FACIL</div>
+                      <div class="text-end"><strong>[ 0.55, 0.75 )</strong></div>
+                      <div class="d-flex align-items-center">
+                        <div class="circle-difficulty-index-color" style="background-color: #73C6B6;"></div>
+                        <div>FACIL</div>
+                      </div>
                     </div>
                     <div class="intervalo-header">
-                      <div class="text-end"><strong>[0.75, 1]</strong></div>
-                      <div>MUY FACIL</div>
+                      <div class="text-end"><strong>[ 0.75, 1 ]</strong></div>
+                      <div class="d-flex align-items-center">
+                        <div class="circle-difficulty-index-color" style="background-color: #138D75;"></div>
+                        <div>MUY FACIL</div>
+                      </div>
                     </div>
                   </div>
                 </div>
@@ -273,6 +288,13 @@ export default {
     font-weight: bold;
     font-size: 12px;
     margin-bottom: 0.2cm;
+  }
+
+  .circle-difficulty-index-color{
+    border-radius: 12px;
+    width: 12px; 
+    height: 12px;
+    margin-right: 5px;
   }
 
   .area{

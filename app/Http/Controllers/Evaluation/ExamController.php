@@ -403,11 +403,11 @@ class ExamController extends Controller
             
             $dataScores = $this->getDataEvaluation($exam_id);
 
-            // $evaluation = $dataScores['scores'];
-            // $dataChunks = array_chunk($evaluation, 1000);
-            // foreach ($dataChunks as $chunk) {
-            //     Score::insert($chunk);
-            // }
+            $evaluation = $dataScores['scores'];
+            $dataChunks = array_chunk($evaluation, 1000);
+            foreach ($dataChunks as $chunk) {
+                Score::insert($chunk);
+            }
 
             $dataCourseScores = $dataScores['courseScores'];
             
