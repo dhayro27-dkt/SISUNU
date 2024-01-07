@@ -12,6 +12,7 @@ export default {
         dataLabels: Array,
         columnName: String,
         dataValues: Array,
+        dataDifficultyIndex: Array,
     },
     setup(props) {
 
@@ -75,45 +76,21 @@ export default {
 					}
 				},
 				legend: {
-					show: true
+					show: false
+				},
+				tooltip: {
+					y: {
+						formatter: function(val, { seriesIndex, dataPointIndex, w }){
+							const difficultyIndex = props.dataDifficultyIndex[dataPointIndex];
+							return "" + val + " | " + difficultyIndex;
+						},
+					},
+					x: {
+						formatter: (seriesName) => '<b>PREGUNTA N° ' + seriesName + '</b>',
+					}
 				},
 				annotations: {
 					yaxis: [
-						// {
-						// 	y: 0,
-						// 	y2: 0.25,
-						// 	fillColor: '#E74C3C',
-						// 	opacity: 0.1,
-						// 	position: 'back',
-						// },
-						// {
-						// 	y: 0.25,
-						// 	y2: 0.45,
-						// 	fillColor: '#F1948A',
-						// 	opacity: 0.1,
-						// 	position: 'back',
-						// },
-						// {
-						// 	y: 0.45,
-						// 	y2: 0.55,
-						// 	fillColor: '#FFD700',
-						// 	opacity: 0.1,
-						// 	position: 'back',
-						// },
-						// {
-						// 	y: 0.55,
-						// 	y2: 0.75,
-						// 	fillColor: '#73C6B6',
-						// 	opacity: 0.1,
-						// 	position: 'back',
-						// },
-						// {
-						// 	y: 0.75,
-						// 	y2: 1,
-						// 	fillColor: '#138D75',
-						// 	opacity: 0.1,
-						// 	position: 'back',
-						// },
 						{
 							y: 0.25,
 							borderColor: '#E74C3C',
@@ -154,7 +131,7 @@ export default {
         });
         
         return {
-            chartGraphic
+            chartGraphic,
         };
     }
 };

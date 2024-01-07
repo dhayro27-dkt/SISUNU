@@ -129,7 +129,8 @@ class DifficultyIndexController extends Controller
                     'labels' => [],
                     'series' => [
                         'name' => 'Índice de dificultad',
-                        'data' => []
+                        'data' => [],
+                        'dataDifficultyIndex' => []
                     ]
                 ];
             }
@@ -170,6 +171,7 @@ class DifficultyIndexController extends Controller
             $difficultyIndices[$areaId][$div['index']]['total']++;
             $difficultyIndices[$areaId][$div['index']]['percentage'] = floatval(number_format(($difficultyIndices[$areaId][$div['index']]['total'] / $exam->total_questions) * 100, 2));
             $difficultyIndices[$areaId][$div['index']]['color'] = $div['color'];
+            $difficultyIndexQuestions[$areaId]['series']['dataDifficultyIndex'][] = $div['value'];
         }
 
         foreach ($courses as &$areas) {

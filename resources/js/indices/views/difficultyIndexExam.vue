@@ -12,7 +12,7 @@
             <div class="exam_place">{{ dataExam.exam_place }}</div>
             <template v-for="(area, i) in dataAreas">
             <div class="area elementId">{{ area.name }}: {{ area.denomination }}</div>
-              <templates v-for="(ah, j) in courses[area.area_id]">
+              <template v-for="(ah, j) in courses[area.area_id]">
                   <div class="table">
                       <table class="text-center">
                           <thead>
@@ -62,7 +62,7 @@
                           </tbody>
                       </table>
                   </div>
-              </templates>
+              </template>
               <div class="grid">
                 <div>
                   <div class="formula_index_by_questions mb-2">
@@ -143,7 +143,12 @@
                   </div>
                   <div class="graphics-columns">
                     <div class="tittle-column-chart-indices">ÍNDICE DE DIFICULTAD DE LAS PREGUNTAS DEL EXAMEN</div>
-                    <ColumnApexChartIndicesComponent :columnName="'Índice de dificultad'" :dataLabels="difficultyIndexQuestions[area.area_id]['labels']" :dataValues="difficultyIndexQuestions[area.area_id]['series']['data']"></ColumnApexChartIndicesComponent>
+                    <ColumnApexChartIndicesComponent 
+                      :columnName="'Índice de dificultad'" 
+                      :dataLabels="difficultyIndexQuestions[area.area_id]['labels']" 
+                      :dataValues="difficultyIndexQuestions[area.area_id]['series']['data']"
+                      :dataDifficultyIndex="difficultyIndexQuestions[area.area_id]['series']['dataDifficultyIndex']"
+                    ></ColumnApexChartIndicesComponent>
                   </div>
                 </div>
               </div>
@@ -181,19 +186,20 @@ export default {
       const difficultyIndexQuestions = ref([]);
       const boolGraphic = ref(false);
 
-      onMounted(async () => {
-        await getData();
+      onMounted(() => {
+        getData();
       });
 
-      const getData = async () => {
-        await axios.get("/indice_dificultad/" + props.code_exam + "/getData")
+      const getData = () => {
+        axios.get("/indice_dificultad/" + props.code_exam + "/getData")
                 .then((response) => {
-                  courses.value = response.data.courses;
-                  questions.value = response.data.questions;
-                  dataExam.value = response.data.dataExam;
-                  dataAreas.value = response.data.dataAreas;
-                  difficultyIndexGraphic.value = response.data.difficultyIndexGraphic;
-                  difficultyIndexQuestions.value = response.data.difficultyIndexQuestions;
+                  let data = response.data;
+                  courses.value = data.courses;
+                  questions.value = data.questions;
+                  dataExam.value = data.dataExam;
+                  dataAreas.value = data.dataAreas;
+                  difficultyIndexGraphic.value = data.difficultyIndexGraphic;
+                  difficultyIndexQuestions.value = data.difficultyIndexQuestions;
                   boolGraphic.value = true;
                 }).catch((error) => {
                     console.log(error);
