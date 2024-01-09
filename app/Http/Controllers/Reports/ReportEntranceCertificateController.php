@@ -52,6 +52,16 @@ class ReportEntranceCertificateController extends Controller
         $this->showAssistanceToPdf($data, $cm, 1);
     }
 
+    public function generateReservationAssistance($convocatory_modality_id, $order_by)
+    {
+        $cm = ConvocatoryModality::with('convocatory.process', 'modality')
+                                ->find($convocatory_modality_id);
+
+        $data = $this->getDataEntrances($convocatory_modality_id, $order_by);
+        // return $data;
+        $this->showAssistanceToPdf($data, $cm, 0);
+    }
+
     public function showAssistanceToPdf($data, $cm, $constancy_type)
     {
         $convocatory_name = $cm->convocatory->process->name . ' ' . $cm->convocatory->name;
