@@ -222,7 +222,7 @@ class EvaluationModalityController extends Controller
                 }
             }else{
                 //Aqui verificar si asistió o nó, dependiendo se mantendrá en estado = 2 o cambiará a estado = 3
-                if(isset($attendances[$e->id])) $state = 3;
+                if(!isset($attendances[$e->id])) $state = 3;
             }
 
             $e->state = $state;

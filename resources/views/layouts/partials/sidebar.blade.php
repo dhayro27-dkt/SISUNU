@@ -51,87 +51,10 @@
             </li>
             @endrole
             @endrole
-            
-            <li class="sidebar-header">
-                PAGOS
-            </li>
-
-            @can('view_deposits')
-            <li class="sidebar-item">
-                <a class="sidebar-link" href="{{ route('deposits.index') }}">
-                    <i class="align-middle fas fa-money-bill-alt"></i> 
-                    <span class="align-middle">Depositos</span>
-                </a>
-            </li>
-            @endcan
-            
-            @can('view_collections')
-            <li class="sidebar-item">
-                <a class="sidebar-link" href="{{ route('collections.index') }}">
-                    <i class="align-middle fas fa-credit-card"></i> 
-                    <span class="align-middle">Recaudos</span>
-                </a>
-            </li>
-            @endcan
-
-            <li class="sidebar-header">
-                INSCRIPCIONES
-            </li>
-
-            @can('view_postulants')
-            <li class="sidebar-item">
-                <a class="sidebar-link" href="{{ route('enrollments_postulants.index') }}">
-                    <i class="align-middle" data-feather="users"></i> 
-                    <span class="align-middle">Postulantes</span>
-                </a>
-            </li>
-            @endcan
-
-            @can('view_participants')
-            <li class="sidebar-item">
-                <a class="sidebar-link" href="{{ route('enrollments_participants.index') }}">
-                    <i class="align-middle" data-feather="users"></i>
-                    <span class="align-middle">Participantes</span>
-                </a>
-            </li>
-            @endcan
-            
-            <li class="sidebar-item">
-                <a class="sidebar-link" href="{{ route('enrollments_participants.index') }}">
-                    <i class="align-middle" data-feather="users"></i>
-                    <span class="align-middle">Inhabilitados</span>
-                </a>
-            </li>
-
-            @can('upload_photos_temp')
-            <li class="sidebar-item">
-                <a class="sidebar-link" href="{{ route('photos.index') }}">
-                    <i class="align-middle" data-feather="camera"></i> 
-                    <span class="align-middle">Fotos</span>
-                </a>
-            </li>
-            @endcan
-
-            @can('upload_enrollments_form')
-            <li class="sidebar-item">
-                <a class="sidebar-link" href="{{ route('enrollment-form.index') }}">
-                    <i class="align-middle" data-feather="file-plus"></i> 
-                    <span class="align-middle">Fichas</span>
-                    {{-- <span class="sidebar-badge badge bg-primary">17</span> --}}
-                </a>
-            </li>
-            @endcan
 
             @role(['superadmin', 'admin'])
             <li class="sidebar-header">
                 GESTIÓN
-            </li>
-
-            <li class="sidebar-item">
-                <a class="sidebar-link" href="{{ route('incoming_students.index') }}">
-                    <i class="align-middle" data-feather="users"></i> 
-                    <span class="align-middle">Ingresantes</span>
-                </a>
             </li>
 
             <li class="sidebar-item {{ active('') }}">
@@ -206,19 +129,90 @@
                 </ul>
             </li>
             
-            
-            <li class="sidebar-item {{ active('') }}">
-                <a href="#apertura" data-bs-toggle="collapse" class="sidebar-link collapsed">
-                    <i class="align-middle" data-feather="file"></i> <span class="align-middle">Apertura</span>
+            <li class="sidebar-header">
+                APERTURA
+            </li>
+
+            <li class="sidebar-item">
+                <a class="sidebar-link" href="{{ route('processes.index') }}">
+                    <i class="align-middle" data-feather="file-text"></i> <span class="align-middle">Procesos</span>
                 </a>
-                <ul id="apertura" class="sidebar-dropdown list-unstyled collapse" data-bs-parent="#sidebar"> {{--show--}}
-                    <li class="sidebar-item">
-                        <a class="sidebar-link" href="{{ route('processes.index') }}">Procesos</a>
-                    </li>
-                    <li class="sidebar-item">
-                        <a class="sidebar-link" href="{{ route('convocatories.index') }}">Convocatorias</a>
-                    </li>
-                </ul>
+            </li>
+
+            <li class="sidebar-item">
+                <a class="sidebar-link" href="{{ route('convocatories.index') }}">
+                    <i class="align-middle" data-feather="file-text"></i> <span class="align-middle">Convocatorias</span>
+                </a>
+            </li>
+
+                        
+            <li class="sidebar-header">
+                PAGOS
+            </li>
+
+            @can('view_deposits')
+            <li class="sidebar-item">
+                <a class="sidebar-link" href="{{ route('deposits.index') }}">
+                    <i class="align-middle fas fa-money-bill-alt"></i> 
+                    <span class="align-middle">Depositos</span>
+                </a>
+            </li>
+            @endcan
+            
+            @can('view_collections')
+            <li class="sidebar-item">
+                <a class="sidebar-link" href="{{ route('collections.index') }}">
+                    <i class="align-middle fas fa-credit-card"></i> 
+                    <span class="align-middle">Recaudos</span>
+                </a>
+            </li>
+            @endcan
+
+            <li class="sidebar-header">
+                PROCESO ACTUAL
+            </li>
+
+            @can('view_postulants')
+            <li class="sidebar-item">
+                <a class="sidebar-link" href="{{ route('enrollments_postulants.index') }}">
+                    <i class="align-middle" data-feather="users"></i> 
+                    <span class="align-middle">Postulantes</span>
+                </a>
+            </li>
+            @endcan
+
+            @can('view_participants')
+            <li class="sidebar-item">
+                <a class="sidebar-link" href="{{ route('enrollments_participants.index') }}">
+                    <i class="align-middle" data-feather="users"></i>
+                    <span class="align-middle">Participantes</span>
+                </a>
+            </li>
+            @endcan
+            
+            <li class="sidebar-item">
+                <a class="sidebar-link" href="{{ route('enrollments_participants.index') }}">
+                    <i class="align-middle" data-feather="users"></i>
+                    <span class="align-middle">Inhabilitados</span>
+                </a>
+            </li>
+
+            @can('upload_photos_temp')
+            <li class="sidebar-item">
+                <a class="sidebar-link" href="{{ route('photos.index') }}">
+                    <i class="align-middle" data-feather="camera"></i> 
+                    <span class="align-middle">Fotos</span>
+                </a>
+            </li>
+            @endcan
+
+            @can('upload_enrollments_form')
+            <li class="sidebar-item">
+                <a class="sidebar-link" href="{{ route('enrollment-form.index') }}">
+                    <i class="align-middle" data-feather="file-plus"></i> 
+                    <span class="align-middle">Fichas</span>
+                    {{-- <span class="sidebar-badge badge bg-primary">17</span> --}}
+                </a>
             </li>
 
             <li class="sidebar-item {{ active('') }}">
@@ -237,6 +231,7 @@
                     </li>
                 </ul>
             </li>
+            @endcan
 
 
             <li class="sidebar-header">
@@ -262,8 +257,9 @@
             </li>
 
             <li class="sidebar-item">
-                <a class="sidebar-link" href="{{ route('evaluation.simulacrum.index') }}">
-                    <i class="align-middle" data-feather="file-text"></i> <span class="align-middle">Constancias</span>
+                <a class="sidebar-link" href="{{ route('incoming_students.index') }}">
+                    <i class="align-middle" data-feather="users"></i> 
+                    <span class="align-middle">Ingresantes</span>
                 </a>
             </li>
 

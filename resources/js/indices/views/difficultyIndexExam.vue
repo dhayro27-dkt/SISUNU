@@ -7,7 +7,7 @@
           </div>
           <div v-else>
             <div class="title">PROCESO DE ADMISIÓN {{ dataExam.process }} - {{ dataExam.convocatory }}</div>
-            <div class="subtitle">ÍNDICE DE DIFICULTAD DEL {{ dataExam.description }}</div>
+            <div class="subtitle">ÍNDICE DE DIFICULTAD DEL {{ dataExam.description }} ({{ dataExam.exam_date }})</div>
             <div class="subtitle">{{ dataExam.modalities_text }}</div>
             <div class="exam_place">{{ dataExam.exam_place }}</div>
             <template v-for="(area, i) in dataAreas">
@@ -26,7 +26,7 @@
                                   </template>
                               </tr>
                               <tr style="vertical-align: middle;">
-                                  <th class="table-gray">NRO. PREGUNTA</th>
+                                  <th class="table-gray">NÚMERO DE PREGUNTA</th>
                                   <template v-for="h in courses[area.area_id][j]">
                                     <template v-for="c in h.courses">
                                       <th class="table-gray" v-for="q in c.questions">{{ q.question_number }}</th>
@@ -137,8 +137,12 @@
                   <div class="difficulty-index-exam">
                     <div class="text-center my-1" style="font-size: 12px;"><strong>ÍNDICE DE DIFICULTAD DEL EXAMEN</strong></div>
                     <div class="mx-3 mb-3" style="display: flex;">
-                      <div class="text-center diffulty-index-exam-style me-4" style="width: 30%;" :style="{'background-color': questions[area.area_id].difficulty_index_exam_color}">{{ questions[area.area_id].difficulty_index_exam }}</div>
-                      <div class="text-center diffulty-index-exam-style" style="width: 70%;" :style="{'background-color': questions[area.area_id].difficulty_index_exam_color}">{{ questions[area.area_id].difficulty_index_exam_value }}</div>
+                      <div class="text-center diffulty-index-exam-style me-4" style="width: 30%;" :style="{'background-color': questions[area.area_id].difficulty_index_exam_color}">
+                        <span class="difficulty-index-exam-text">{{ questions[area.area_id].difficulty_index_exam }}</span>
+                      </div>
+                      <div class="text-center diffulty-index-exam-style" style="width: 70%;" :style="{'background-color': questions[area.area_id].difficulty_index_exam_color}">
+                        <span class="difficulty-index-exam-text">{{ questions[area.area_id].difficulty_index_exam_value }}</span>
+                      </div>
                     </div>
                   </div>
                   <div class="graphics-columns">
@@ -222,8 +226,8 @@ export default {
 
 <style scoped>
   @page {
-      size: 50cm 31cm;
-      margin: 1cm;
+      size: 50cm 32cm;
+      margin: 2cm 1cm 1cm 2cm;
   }
 
   .grid{
@@ -280,8 +284,11 @@ export default {
     border-radius: 5px;
     font-size: 15px;
     font-weight: bold;
-    color: #000;
     /* text-shadow: 2px 2px 2px rgba(0, 0, 0, 1); */
+  }
+
+  .difficulty-index-exam-text{
+    color: #000;
   }
 
   .title{

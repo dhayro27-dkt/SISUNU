@@ -241,9 +241,9 @@
                             </div>
                         </div>
 
-                        <!-- <div class="row mt-3" v-if="constancy.is_reserve">
+                        <div class="row mt-3" v-if="constancy.is_reserve">
                             <div class="col-md-12">
-                                <a href="#" target="_blank">
+                                <a :href="'/constancies/'+constancy.convocatory_modality_id+ '/' + (constancy.order_for_careers ? 1 : 0) +'/assistance-reservation'" target="_blank">
                                     <div class="d-flex align-items-center">
                                         <div class="flex-shrink-0">
                                             <div class="bg-light rounded-2">
@@ -263,7 +263,7 @@
 
                         <div class="row mt-3">
                             <div class="col-md-12">
-                                <a href="#" target="_blank">
+                                <a :href="'/constancies/'+constancy.convocatory_modality_id+ '/' + (constancy.order_for_careers ? 1 : 0) +'/assistance-entrance'" target="_blank">
                                     <div class="d-flex align-items-center">
                                         <div class="flex-shrink-0">
                                             <div class="bg-light rounded-2">
@@ -279,7 +279,7 @@
                                     </div>
                                 </a>
                             </div>
-                        </div> -->
+                        </div>
                     </div>
                     <div class="modal-footer">
                         <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cerrar</button>

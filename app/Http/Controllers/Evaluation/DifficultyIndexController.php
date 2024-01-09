@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Evaluation;
 
 use App\Http\Controllers\Controller;
 use App\Models\Exam;
+use Carbon\Carbon;
 use Illuminate\Http\Request;
 
 class DifficultyIndexController extends Controller
@@ -51,6 +52,7 @@ class DifficultyIndexController extends Controller
             'exam_place' => $exam->exam_place->name,
             'modalities' => $modalities,
             'modalities_text' => $dataModalities,
+            'exam_date' => Carbon::parse($exam->exam_date)->format('d/m/Y'),
         ];
 
         $courses = [];

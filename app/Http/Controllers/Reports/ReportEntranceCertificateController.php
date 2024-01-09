@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Reports;
 
 use App\Http\Controllers\Controller;
+use App\Http\Controllers\Reports\Layouts\AssistanceEntrance;
 use App\Http\Controllers\Reports\Layouts\Constancy;
 use App\Models\Authority;
 use App\Models\CepreunuEnrollment;
@@ -14,6 +15,7 @@ use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
+use PhpParser\Node\Stmt\Return_;
 use TCPDF;
 
 class ReportEntranceCertificateController extends Controller
@@ -24,6 +26,88 @@ class ReportEntranceCertificateController extends Controller
                                 ->where('convocatory_modality_id', $convocatory_modality_id)
                                 ->first();
 
+        $data = $this->getDataEntrances($convocatory_modality_id, $order_by);
+
+        $this->showConstancyToPdf($cm->entrance_certificate, $data, true);
+    }
+
+    public function generateReservationCertificate($convocatory_modality_id, $order_by)
+    {
+        $cm = CertificateModality::with('reservation_certificate')
+                                ->where('convocatory_modality_id', $convocatory_modality_id)
+                                ->first();
+
+        $data = $this->getDataEntrances($convocatory_modality_id, $order_by);
+
+        $this->showConstancyToPdf($cm->reservation_certificate, $data, true);
+    }
+
+    public function generateEntranceAssistance($convocatory_modality_id, $order_by)
+    {
+        $cm = ConvocatoryModality::with('convocatory.process', 'modality')
+                                ->find($convocatory_modality_id);
+
+        $data = $this->getDataEntrances($convocatory_modality_id, $order_by);
+        // return $data;
+        $this->showAssistanceToPdf($data, $cm, 1);
+    }
+
+    public function showAssistanceToPdf($data, $cm, $constancy_type)
+    {
+        $convocatory_name = $cm->convocatory->process->name . ' ' . $cm->convocatory->name;
+        $modality_name = $cm->modality->name;
+
+        $pdf = new AssistanceEntrance($constancy_type, $convocatory_name, $modality_name);
+        $cName = $constancy_type ? 'ingreso' : ' reserva de vacante';
+        $pdf->setTitle('Control de asistencia de la constancia de ' . $cName);
+        $pdf->SetMargins(15, 0, 15);
+        $pdf->SetHeaderMargin(0);
+        $pdf->SetFooterMargin(0);
+        $pdf->AddPage();
+
+        $pdf->SetFont('helvetica','',7);
+
+        $i = 0;
+        foreach($data as $d){
+            $i++;
+
+            if($i === 7) {
+                $pdf->AddPage();
+                $i = 1;
+            }
+            $y = $pdf->getY();
+            $document_type = $d->document_type . ' N° ' . $d->document_number;
+            $career_name = $d->headquarter . ' ' . $d->career;
+            $x = 18;
+            $pdf->setXY($x - 3, $y);
+            $pdf->SetFont('helvetica','',8);
+            $pdf->Cell(18,20,$d->number_constancy,1,0,'C');
+            $pdf->SetFont('helvetica','',7);
+            $x += 18;
+            // $pdf->Cell(18,20,$d->document_type . ' N° ' . $d->document_number,1,0,'C');
+            $pdf->MultiCell(18,20,$document_type,1, 'C');
+            $pdf->setXY($x + 15, $y);
+
+            $x += 51;
+            // $pdf->Cell(51,20,$d->fullname,1, 0, 'C');
+            $pdf->MultiCell(51,20,$d->fullname,1,'C');
+            $pdf->setXY($x + 15, $y);
+            $x += 70;
+            // $pdf->Cell(70,20,$d->headquarter . ' ' . $d->career,1,0,'C');
+            $pdf->MultiCell(70, 20, $career_name, 1, 'C');
+            $pdf->setXY($x + 15, $y);
+            $x += 70;
+            $pdf->Cell(38,20,'',1,0,'C');
+            $pdf->Cell(36,20,'',1,0,'C');
+            $pdf->Cell(36,20,'',1,1,'C');
+        }
+
+        $pdf->Output();
+        exit;
+    }
+
+    public function getDataEntrances($convocatory_modality_id, $order_by)
+    {
         $enrollments = Enrollment::with(
                                         'final_score',
                                         'person.document_type',
@@ -61,55 +145,8 @@ class ReportEntranceCertificateController extends Controller
                 return $a->number_constancy - $b->number_constancy;
             });
         }
-        
 
-        $this->showConstancyToPdf($cm->entrance_certificate, $data, true);
-    }
-
-    public function generateReservationCertificate($convocatory_modality_id, $order_by)
-    {
-        $cm = CertificateModality::with('reservation_certificate')
-                                ->where('convocatory_modality_id', $convocatory_modality_id)
-                                ->first();
-
-        $enrollments = Enrollment::with('final_score',
-                                        'person.document_type',
-                                        'convocatory_modality.certificate_modality',
-                                        'convocatory_modality.convocatory.process',
-                                        'convocatory_modality.modality',
-                                        'convocatory_modality_vacancy.career',
-                                        'convocatory_modality_vacancy.headquarter',
-                                        'convocatory_modality_place.exam_place',
-                                        'convocatory_modality_place.place',
-                                    )
-                                    ->whereRelation('final_score', 'state_regulation', 1)
-                                    ->where('convocatory_modality_id', $convocatory_modality_id)
-                                    ->get();
-
-        $data = $this->getDataEnrollments($enrollments);
-
-        if($order_by){
-            usort($data, function ($a, $b) {
-                $headquarterComparison = $a->headquarter_id - $b->headquarter_id;
-                if ($headquarterComparison === 0) {
-                    $careerComparison = $a->career_id - $b->career_id;
-                    
-                    if ($careerComparison === 0) {
-                        return strcmp($a->fullname, $b->fullname);
-                    }
-
-                    return $careerComparison;
-                }
-
-                return $headquarterComparison;
-            });
-        }else{
-            usort($data, function ($a, $b) {
-                return $a->number_constancy - $b->number_constancy;
-            });
-        }
-
-        $this->showConstancyToPdf($cm->reservation_certificate, $data, true);
+        return $data;
     }
 
     public function getDataEnrollments($enrollments)

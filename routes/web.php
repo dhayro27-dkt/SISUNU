@@ -37,6 +37,7 @@ use App\Http\Controllers\Opening\ConvocatorySimulacrumPlaceController;
 use App\Http\Controllers\Opening\ConvocatorySimulacrumRequirementController;
 use App\Http\Controllers\Opening\ConvocatorySimulacrumVariableController;
 use App\Http\Controllers\Opening\ConvocatoryModalityVariableController;
+use App\Http\Controllers\Opening\ConvocatoryStatisticController;
 use App\Http\Controllers\Opening\PhotoController;
 use App\Http\Controllers\Opening\ProcessController;
 use App\Http\Controllers\Opening\ProcessVacancyController;
@@ -328,6 +329,8 @@ Route::group(['middleware' => ['auth']], function () {
     Route::post('/opening/processes/{process}/vacancies', [ProcessVacancyController::class, 'store']);
     Route::delete('/opening/processes/{process}/vacancies', [ProcessVacancyController::class, 'destroy']);
 
+    Route::get('/opening/convocatories/{convocatory_id}/statistics-vacancies', [ConvocatoryStatisticController::class, 'getVacanciesEnrollments']);
+    
     Route::get('/opening/convocatories/getDataEnable', [ConvocatoryController::class, 'getDataEnable']);
     Route::post('/opening/convocatories/getDataEnableForProcess', [ConvocatoryController::class, 'getDataEnableForProcess']);
     Route::get('/opening/convocatories/getDataExamPlaces', [ConvocatoryController::class, 'getDataExamPlaces']);
@@ -608,6 +611,8 @@ Route::group(['middleware' => ['auth']], function () {
     Route::get('/constancies/{entrance_certificate}/preview', [ReportEntranceCertificateController::class, 'preview'])->name('report.constancy.preview');
     Route::get('/constancies/{convocatory_modality}/{order_by}/entrance', [ReportEntranceCertificateController::class, 'generateEntranceCertificate']);
     Route::get('/constancies/{convocatory_modality}/{order_by}/reservation', [ReportEntranceCertificateController::class, 'generateReservationCertificate']);
+    Route::get('/constancies/{convocatory_modality}/{order_by}/assistance-entrance', [ReportEntranceCertificateController::class, 'generateEntranceAssistance']);
+    Route::get('/constancies/{convocatory_modality}/{order_by}/assistance-reservation', [ReportEntranceCertificateController::class, 'generateReservationAssistance']);
 
 
     //HISTORICAL
