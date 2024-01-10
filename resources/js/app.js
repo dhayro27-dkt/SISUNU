@@ -51,6 +51,7 @@ import ProcessComponent from "./components/pages/opening/ProcessComponent.vue";
 import ProcessVacancyComponent from "./components/pages/opening/ProcessVacancyComponent.vue";
 import ConvocatoryComponent from "./components/pages/opening/ConvocatoryComponent.vue";
 import ConvocatorySettingsComponent from "./components/pages/opening/ConvocatorySettingsComponent.vue";
+import ConvocatoryStatisticComponent from "./components/pages/opening/ConvocatoryStatisticComponent.vue";
 import SimulacrumSettingsComponent from "./components/pages/opening/SimulacrumSettingsComponent.vue";
 
 import CepreunuComponent from "./components/pages/opening/CepreunuComponent.vue";
@@ -183,6 +184,7 @@ app.component('payments-deposits', DepositComponent);
 app.component('opening-processes', ProcessComponent);
 app.component('opening-processes-vacancies', ProcessVacancyComponent);
 app.component('opening-convocatories', ConvocatoryComponent);
+app.component('opening-convocatories-statistics', ConvocatoryStatisticComponent);
 app.component('opening-convocatory-settings', ConvocatorySettingsComponent);
 app.component('opening-cepreunu', CepreunuComponent);
 

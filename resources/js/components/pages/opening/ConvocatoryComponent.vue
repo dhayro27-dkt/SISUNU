@@ -39,6 +39,7 @@
                                         <th colspan="2">Cuadro General de Vacantes</th>
                                         <th colspan="2">Cronograma de admisión</th>
                                         <th colspan="2">Prospecto de admisión</th>
+                                        <th rowspan="2">Resumen de vacantes</th>
                                         <th rowspan="2">Estado</th>
                                         <th rowspan="2">Simulacro</th>
                                         <th rowspan="2">Modalidades de admisión</th>
@@ -68,6 +69,13 @@
                                         <td> <a :href="'javascript:window.open(\''+convocatory.url_resolution_cronogram+'\',\'Resolución de vacantes\',\'width=600,height=700\'); void 0'"><i class="fa fa-file-pdf fa-2x" style="color: red"></i></a> </td>
                                         <td> {{ convocatory.name_resolution_prospect }} </td>
                                         <td> <a :href="'javascript:window.open(\''+convocatory.url_resolution_prospect+'\',\'Resolución de vacantes\',\'width=600,height=700\'); void 0'"><i class="fa fa-file-pdf fa-2x" style="color: red"></i></a> </td>
+                                        <td class="table-action">
+                                            <a :href="'/opening/convocatories/' + convocatory.id + '/statistics-vacancies'" target="_blank">
+                                                <vue-feather
+                                                    type="settings"
+                                                ></vue-feather>
+                                            </a>
+                                        </td>
                                         <td>
                                             <span class="badge badge-success-light" v-if="convocatory.state == 1">ACTIVO</span>
                                             <span class="badge badge-warning-light" v-else-if="convocatory.state == 2">PENDIENTE</span>

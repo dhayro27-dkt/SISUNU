@@ -329,7 +329,8 @@ Route::group(['middleware' => ['auth']], function () {
     Route::post('/opening/processes/{process}/vacancies', [ProcessVacancyController::class, 'store']);
     Route::delete('/opening/processes/{process}/vacancies', [ProcessVacancyController::class, 'destroy']);
 
-    Route::get('/opening/convocatories/{convocatory_id}/statistics-vacancies', [ConvocatoryStatisticController::class, 'getVacanciesEnrollments']);
+    Route::get('/opening/convocatories/{convocatory_id}/statistics-vacancies', [ConvocatoryStatisticController::class, 'index']);
+    Route::get('/opening/convocatories/{convocatory_id}/get-data-statistics-vacancies', [ConvocatoryStatisticController::class, 'getVacanciesEnrollments']);
     
     Route::get('/opening/convocatories/getDataEnable', [ConvocatoryController::class, 'getDataEnable']);
     Route::post('/opening/convocatories/getDataEnableForProcess', [ConvocatoryController::class, 'getDataEnableForProcess']);
@@ -613,7 +614,6 @@ Route::group(['middleware' => ['auth']], function () {
     Route::get('/constancies/{convocatory_modality}/{order_by}/reservation', [ReportEntranceCertificateController::class, 'generateReservationCertificate']);
     Route::get('/constancies/{convocatory_modality}/{order_by}/assistance-entrance', [ReportEntranceCertificateController::class, 'generateEntranceAssistance']);
     Route::get('/constancies/{convocatory_modality}/{order_by}/assistance-reservation', [ReportEntranceCertificateController::class, 'generateReservationAssistance']);
-
 
     //HISTORICAL
     Route::get('/historical/applicants', [ApplicantController::class, 'index'])->name('historical.applicants.index');
