@@ -39,7 +39,7 @@
                                         <th colspan="2">Cuadro General de Vacantes</th>
                                         <th colspan="2">Cronograma de admisión</th>
                                         <th colspan="2">Prospecto de admisión</th>
-                                        <th rowspan="2">Resumen de vacantes</th>
+                                        <th rowspan="2">Resumen vacantes</th>
                                         <th rowspan="2">Estado</th>
                                         <th rowspan="2">Simulacro</th>
                                         <th rowspan="2">Modalidades de admisión</th>

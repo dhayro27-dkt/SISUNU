@@ -23,7 +23,7 @@
                                             <template  v-for="(h,i) in header">
                                                 <th rowspan="3" v-if="i === 0" style="width: 150px;">UNU</th>
                                                 <th rowspan="3" v-if="i === 0">CARRERA PROFESIONAL</th>
-                                                <th colspan="6"> {{ h.modality_name }} </th>
+                                                <th colspan="6"> {{ h.modality_name }}<br><span style="font-weight: normal; font-size: 13px;">({{ h.place_name }})</span> </th>
                                             </template>
                                         </tr>
                                         <tr class="text-center" style="vertical-align: middle;">
@@ -75,6 +75,18 @@
                                         </tr>
                                     </tbody>
                                 </table>
+                            </div>
+
+                            <div>
+                                <div><strong>LEYENDA</strong></div>
+                                <ul>
+                                    <li><strong>P =></strong> POSTULANTES</li>
+                                    <li><strong>T =></strong> VACANTE TOTAL</li>
+                                    <li><strong>C =></strong> VACANTE CUBIERTA</li>
+                                    <li><strong>E =></strong> VACANTE EMPATE</li>
+                                    <li><strong>NC => </strong> VACANTE NO CUBIERTA</li>
+                                    <li><strong>RA => </strong> VACANTE RENUNCIÓ / ABANDONÓ</li>
+                                </ul>
                             </div>
                         </div>
                     </div>
