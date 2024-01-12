@@ -22,8 +22,9 @@ class DepositController extends Controller
 
     public function getAllData()
     {
-        $deposits = Deposit::with('payment_concept', 'account', 'account.paymentEntity')
+        $deposits = Deposit::with('payment_concept', 'account', 'account.paymentEntity', 'deposit_details.payment_concept')
                             ->where('user_id', auth()->id())
+                            ->whereNull('deposit_id')
                             ->orderBy('id', 'desc')
                             ->paginate(10);
         return response()->json($deposits, 200);
@@ -31,7 +32,7 @@ class DepositController extends Controller
 
     public function search(Request $request)
     {
-        $deposits = Deposit::with('payment_concept', 'account', 'account.paymentEntity')
+        $deposits = Deposit::with('payment_concept', 'account', 'account.paymentEntity', 'deposit_details.payment_concept')
                             ->where('document_type_id', 'LIKE', '%' . $request->document_type_id . '%')
                             ->where('document_number', 'LIKE', '%' . $request->document_number . '%')
                             ->where('movement_number', 'LIKE', '%' . $request->movement_number . '%')

@@ -144,7 +144,7 @@
                     <i class="align-middle" data-feather="file-text"></i> <span class="align-middle">Convocatorias</span>
                 </a>
             </li>
-
+            @endrole
                         
             <li class="sidebar-header">
                 PAGOS
@@ -214,7 +214,10 @@
                     {{-- <span class="sidebar-badge badge bg-primary">17</span> --}}
                 </a>
             </li>
+            @endcan
 
+            @role(['superadmin', 'admin'])
+            
             <li class="sidebar-item {{ active('') }}">
                 <a href="#cepreunu" data-bs-toggle="collapse" class="sidebar-link collapsed">
                     <i class="align-middle" data-feather="file"></i> <span class="align-middle">Cepreunu</span>
@@ -231,8 +234,6 @@
                     </li>
                 </ul>
             </li>
-            @endcan
-
 
             <li class="sidebar-header">
                 EVALUACIÓN

@@ -158,6 +158,20 @@ class ConvocatoryStatisticController extends Controller
             
             $reformattedData[$cmId]['applicants_total'] += $applicant_count;
         }
+
+        foreach($dataVacancy as $dv){
+            if(!isset($reformattedData[$dv->cm_id]))
+            {
+                $reformattedData[$cmId] = [
+                    'vacancy_total' => $dv->vacancy_total,
+                    'vacancy_available' => $dt->vacancy_available,
+                    'vacancy_cover' => $dt->vacancy_cover,
+                    'vacancy_tie' => $dt->vacancy_tie,
+                    'applicants_total' => 0,
+                    'vacancy_dropouts_quitters' => 0
+                ];
+            }
+        }
     
         $convocatoryModalities = ConvocatoryModality::with(
                                     'modality',

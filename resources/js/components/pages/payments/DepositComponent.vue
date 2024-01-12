@@ -36,11 +36,11 @@
                     </div> -->
                     <div class="card-body">
                         <div class="table-responsive" ref="tableContainer">
-                            <table class="table table-hover table-bordered text-center">
+                            <table class="table table-bordered table-hover text-center" style="color: #000">
                                 <thead>
                                     <tr style="vertical-align: middle;">
                                         <th></th>
-                                        <th class="">Código</th>
+                                        <th>Código</th>
                                         <th>Núm. Ident.</th>
                                         <th>Concepto de pago</th>
                                         <th>N° de Cuenta</th>
@@ -52,52 +52,83 @@
                                     </tr>
                                 </thead>
                                 <tbody>
-                                    <tr
-                                        v-for="(deposit, i) in deposits"
-                                        :key="deposit.id"
-                                        :class="{'color-validated': deposit.collection_detail_id}"
-                                    >
-                                        <td v-if="deposit.collection_detail_id" title="validado"> <i class="fas fa-check-circle check-validation"></i> </td>
-                                        <td v-else></td>
-                                        <td> {{ deposit.id }} </td>
-                                        <td> {{ deposit.document_number }} </td>
-                                        <td> {{ deposit.payment_concept.description }} </td>
-                                        <td> {{ deposit.account.payment_entity.name }} ({{ deposit.account.value }}) </td>
-                                        <td> {{ deposit.movement_number }} </td>
-                                        <td> {{ dateFormat(deposit.payment_date, 'DD/MM/Y') }} </td>
-                                        <td> S/ {{ deposit.amount_deposited_format }}</td>
-                                        <td>
-                                            <span class="badge badge-success-light" v-if="deposit.state">DISPONIBLE</span>
-                                            <span class="badge badge-danger-light" v-else>UTILIZADO</span>
-                                        </td>
-                                        <td class="table-action" v-if="userPermissions.includes('update_deposits') || userPermissions.includes('delete_deposits')">
-                                            <a
-                                                href="#"
-                                                title="Editar"
-                                                @click.prevent="
-                                                    conditionDeposit(1, deposit, i)
-                                                "
-                                                v-if="deposit.state && userPermissions.includes('update_deposits')"
-                                            >
-                                                <vue-feather
-                                                    type="edit-2"
-                                                ></vue-feather>
-                                            </a>
-                                            <span aria-hidden="true">&nbsp;</span>
-                                            <a
-                                                href="#"
-                                                title="Eliminar"
-                                                @click.prevent="
-                                                    deleteDeposit(deposit.id)
-                                                "
-                                                v-if="deposit.state && userPermissions.includes('delete_deposits')"
-                                            >
-                                                <vue-feather
-                                                    type="trash"
-                                                ></vue-feather>
-                                            </a>
-                                        </td>
-                                    </tr>
+                                    <template v-for="(deposit, i) in deposits" :key="deposit.id" >
+                                        <tr :class="{'color-validated': deposit.collection_detail_id}">
+                                            <td v-if="deposit.collection_detail_id" title="validado" class="bg-validation-table"> <i class="fas fa-check-circle check-validation"></i> </td>
+                                            <td v-else></td>
+                                            <td @click="showDepositDetails(i)" v-if="deposit.deposit_details.length" style="cursor: pointer;">
+                                                <div class="d-flex justify-content-center align-items-center">
+                                                    <div class="me-2">
+                                                        <i class="fas fa-circle-plus" style="font-size: 15px; color: #2874A6;"></i>
+                                                    </div>
+                                                    <div>{{ deposit.id }}</div>
+                                                </div>
+                                            </td>
+                                            <td v-else>{{ deposit.id }}</td>
+                                            <td> {{ deposit.document_number }} </td>
+                                            <td v-if="deposit.deposit_details.length"> - </td>
+                                            <td v-else> {{ deposit.payment_concept.description }} </td>
+                                            <td> {{ deposit.account.payment_entity.name }} ({{ deposit.account.value }}) </td>
+                                            <td> {{ deposit.movement_number }} </td>
+                                            <td> {{ dateFormat(deposit.payment_date, 'DD/MM/Y') }} </td>
+                                            <td> S/ {{ deposit.amount_deposited_format }}</td>
+                                            <td>
+                                                <span class="bg-state-success" v-if="deposit.state">DISPONIBLE</span>
+                                                <span class="bg-state-danger" v-else>UTILIZADO</span>
+                                            </td>
+                                            <td class="table-action" v-if="userPermissions.includes('update_deposits') || userPermissions.includes('delete_deposits')">
+                                                <a
+                                                    href="#"
+                                                    title="Editar"
+                                                    @click.prevent="
+                                                        conditionDeposit(1, deposit, i)
+                                                    "
+                                                    v-if="deposit.state && userPermissions.includes('update_deposits')"
+                                                >
+                                                    <vue-feather
+                                                        type="edit-2"
+                                                    ></vue-feather>
+                                                </a>
+                                                <span aria-hidden="true">&nbsp;</span>
+                                                <a
+                                                    href="#"
+                                                    title="Eliminar"
+                                                    @click.prevent="
+                                                        deleteDeposit(deposit.id)
+                                                    "
+                                                    v-if="deposit.state && userPermissions.includes('delete_deposits')"
+                                                >
+                                                    <vue-feather
+                                                        type="trash"
+                                                    ></vue-feather>
+                                                </a>
+                                            </td>
+                                        </tr>
+                                        <tr v-if="deposit.show_details">
+                                            <td style="background: #F2F3F4; border-right: 1px solid #F2F3F4; border-top: 1px solid #ABB2B9; border-bottom: 1px solid #ABB2B9" ></td>
+                                            <td colspan="9" style="background: #F2F3F4; border-top: 1px solid #ABB2B9; border-bottom: 1px solid #ABB2B9">
+                                                <table class="table mb-0" style="color: #000;">
+                                                    <tr>
+                                                        <th>Código</th>
+                                                        <th>Concepto de pago</th>
+                                                        <th>Monto </th>
+                                                        <th>Estado </th>
+                                                    </tr>
+                                                    <template v-for="(d, i) in deposit.deposit_details" :key="d.id" >
+                                                        <tr>
+                                                            <td> {{ d.id }} </td>
+                                                            <td> {{ d.payment_concept.description }} </td>
+                                                            <td> S/ {{ d.amount_deposited_format }}</td>
+                                                            <td>
+                                                                <span class="badge badge-success-light" v-if="d.state">DISPONIBLE</span>
+                                                                <span class="badge badge-danger-light" v-else>UTILIZADO</span>
+                                                            </td>
+                                                        </tr>
+                                                    </template>
+                                                </table>
+                                            </td>
+                                        </tr>
+                                    </template>
                                     <tr v-if="deposits.length == 0">
                                         <td colspan="10" class="text-center">No se encontró ningún registro...</td>
                                     </tr>
@@ -163,27 +194,6 @@
                                         <label class="form-label">Nombres completos</label>
                                         <input type="text" v-model="deposit.fullname" class="form-control" :disabled="true"/>
                                     </div>
-                                    <!-- <div class="mb-3 col-md-4" v-if="boolQuery">
-                                        <label class="form-label">Apellido paterno</label>
-                                        <input type="text" v-model="deposit.first_surname" class="form-control" :class="{ 'is-invalid': errors.first_surname }" :disabled="true"/>
-                                        <div class="invalid-feedback" v-if="errors.first_surname">
-                                            {{ errors.first_surname[0] }}
-                                        </div>
-                                    </div>
-                                    <div class="mb-3 col-md-4" v-if="boolQuery">
-                                        <label class="form-label">Apellido materno</label>
-                                        <input type="text" v-model="deposit.second_surname" class="form-control" :class="{ 'is-invalid': errors.second_surname }" :disabled="true"/>
-                                        <div class="invalid-feedback" v-if="errors.second_surname">
-                                            {{ errors.second_surname[0] }}
-                                        </div>
-                                    </div>
-                                    <div class="mb-3 col-md-4" v-if="boolQuery">
-                                        <label class="form-label">Nombres</label>
-                                        <input type="text" v-model="deposit.name" class="form-control" :class="{ 'is-invalid': errors.name }" :disabled="true"/>
-                                        <div class="invalid-feedback" v-if="errors.name">
-                                            {{ errors.name[0] }}
-                                        </div>
-                                    </div> -->
                                     <div class="mb-3">
                                         <label class="form-label">Concepto de pago</label>
                                         <select class="form-select" v-model="deposit.payment_concept_id"  :class="{ 'is-invalid': errors.payment_concept_id }">
@@ -341,7 +351,7 @@
 </template>
 
 <script>
-import { ref, onMounted } from "vue";
+import { ref, onMounted, computed } from "vue";
 import { useLoading } from "vue-loading-overlay";
 import { Modal } from "bootstrap";
 import moment from 'moment';
@@ -388,6 +398,8 @@ export default {
             indice: null,
         });
 
+        const indexDeposit = ref(null);
+
         const boolQuery = ref(false);
         const verifyPersonBool = ref(false);
 
@@ -422,6 +434,19 @@ export default {
             conditionDeposit(2);
             thisModal = new Modal(collectionDetailModal.value);
         });
+
+        const boolDepositDetails = computed(() => {
+            let data = {};
+            for(let i in deposits.value) data[i] = false;
+            
+            return data;
+        });
+
+        const showDepositDetails = (i) => {
+            if(deposits.value[i].deposit_details.length) deposits.value[i].show_details = !deposits.value[i].show_details;
+
+            clearDeposit();
+        }
 
         const notyfSuccess = (text) => {
             notyf.success({
@@ -843,6 +868,9 @@ export default {
             tableDetailContainer,
             boolQuery,
             verifyPersonBool,
+            indexDeposit,
+            boolDepositDetails,
+            showDepositDetails,
             getDataPerson,
             clearPerson,
             notyfError,
@@ -867,6 +895,23 @@ export default {
 </script>
 
 <style scoped>
+    .bg-state-success{
+        background-color: #45B39D;
+        color: #fff;
+        font-size: 12px;
+        font-weight: bold;
+        padding: 5px 7px;
+        border-radius: 5px;
+    }
+
+    .bg-state-danger{
+        background-color: #EC7063;
+        color: #fff;
+        font-size: 12px;
+        font-weight: bold;
+        padding: 5px 7px;
+        border-radius: 5px;
+    }
     .add-collection{
         background: #fff;
         cursor: pointer;
@@ -893,8 +938,50 @@ export default {
         font-size: 14px;
     }
 
+    .bg-validation-table{
+        background-color: #E8F6F3;
+        border: 1px solid #D0ECE7;
+    }
+
+    .bg-validation:hover{
+        background-color: #D6EAF8 !important;
+        border: 1px solid #AED6F1 !important;
+    }
+
+    .bg-not-validation:hover{
+        background-color: #D6EAF8 !important;
+        border: 1px solid #AED6F1 !important;
+    }
+
     .color-validated{
         background: #fff;
+    }
+
+    .table-green{
+        background-color: #A2D9CE !important;
+        border: 1px solid #45B39D !important;
+        color: #000;
+    }
+
+    .table-blue{
+        background-color: #AED6F1 !important;
+        border: 1px solid #5DADE2 !important;
+    }
+
+    /* .table-blue-dark{
+        background-color: #2E86C1 !important;
+        border: 1px solid #2874A6 !important;
+        color: #FFF;
+    } */
+
+    .table-blue-light{
+        background-color: #EBF5FB !important;
+        border: 1px solid #D6EAF8 !important;
+    }
+
+    .table-green-light{
+        background-color: #D0ECE7 !important;
+        border: 1px solid #A2D9CE !important;
     }
 </style>
 <style>

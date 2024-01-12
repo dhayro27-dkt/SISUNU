@@ -14,9 +14,9 @@ class Deposit extends Model implements Auditable
     use \OwenIt\Auditing\Auditable;
 
     protected $fillable = ['document_type_id', 'document_number', 'movement_number', 'payment_date', 'amount_deposited', 'state',
-                           'observation', 'both_inscription', 'payment_concept_id', 'account_id', 'collection_detail_id', 'user_id'];
+                           'observation', 'both_inscription', 'payment_concept_id', 'account_id', 'collection_detail_id', 'user_id', 'deposit_id'];
 
-    protected $appends = ['payment_date_format', 'amount_deposited_format'];
+    protected $appends = ['payment_date_format', 'amount_deposited_format', 'show_details'];
 
     public function getPaymentDateFormatAttribute()
     {
@@ -29,6 +29,11 @@ class Deposit extends Model implements Auditable
         return new Attribute(
             get: fn ($value, $attributes) => number_format($attributes['amount_deposited'], 2),
         );
+    }
+
+    protected function getShowDetailsAttribute()
+    {
+        return false;
     }
 
     public function scopeNotValidated($query)
@@ -46,6 +51,10 @@ class Deposit extends Model implements Auditable
 
     public function user(){
         return $this->belongsTo(User::class);
+    }
+
+    public function deposit_details(){
+        return $this->hasMany(Deposit::class, 'deposit_id', 'id');
     }
 
     public function enrollments()
