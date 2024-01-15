@@ -393,13 +393,19 @@ class EnrollmentFormController extends Controller
       $pdf::setXY(10,45);
       $pdf::SetFont('helvetica', '', 9);
       $pdf::Cell(45,$my,'Código Examen: ', $line, 0, 'R');
+      $pdf::SetFont('helvetica', 'B', 9);
       $pdf::Cell(20,$my,$enrollment->exam_code, $line, 1, 'L');
+      $pdf::SetFont('helvetica', '', 9);
 
       $pdf::Cell(45,$my,'Tipo Documento: ', $line, 0, 'R');
+      $pdf::SetFont('helvetica', 'B', 9);
       $pdf::Cell(45,$my,$enrollment->person->document_type->abbreviation.' N° '.$enrollment->person->document_number, $line, 1, 'L');
+      $pdf::SetFont('helvetica', '', 9);
 
       $pdf::Cell(45,$my,'Nombre completo: ', $line, 0, 'R');
+      $pdf::SetFont('helvetica', 'B', 9);
       $pdf::Cell(70,$my,$enrollment->person->first_surname." / ".$enrollment->person->second_surname." / ".$enrollment->person->name, $line, 1, 'L');
+      $pdf::SetFont('helvetica', '', 9);
 
       $pdf::Cell(45,$my,'Genero: ', $line, 0, 'R');
       $pdf::Cell(45,$my,$enrollment->person->gender == 'M' ? 'MASCULINO' : 'FEMENINO', $line, 1, 'L');
