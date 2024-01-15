@@ -10,6 +10,7 @@ class FinalScore extends Model
 {
     use HasFactory;
 
+    const POSIBLEABANDONO = 0;
     const INGRESO = 1;
     const NOINGRESO = 2;
     const RENUNCIO = 3;
@@ -32,8 +33,8 @@ class FinalScore extends Model
     }
 
     public function getStateRegulationValueAttribute(){
-        $data = ['INGRESÓ', 'NO INGRESO', 'RENUNCIÓ', 'ABANDONÓ', 'NO SE MATRICULÓ'];
-        return $data[$this->attributes['state_regulation'] - 1];
+        $data = ['POSIBLE ABANDONO', 'INGRESÓ', 'NO INGRESO', 'RENUNCIÓ', 'ABANDONÓ', 'NO SE MATRICULÓ'];
+        return $data[$this->attributes['state_regulation']];
     }
 
     protected function correctScoreTotal(): Attribute

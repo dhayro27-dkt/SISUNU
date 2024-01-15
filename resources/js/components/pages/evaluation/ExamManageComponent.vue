@@ -27,14 +27,14 @@
                         <a class="list-group-item list-group-item-action" data-bs-toggle="list" href="#classrooms" role="tab" @click="menu = 4">
                             Aulas
                         </a> -->
-                        <a class="list-group-item list-group-item-action" data-bs-toggle="list" href="#excludeApplicants" role="tab" @click="menu = 5">
+                        <a class="list-group-item list-group-item-action" data-bs-toggle="list" href="#opticSheet" role="tab" @click="menu = 5">
+                            Fichas ópticas
+                        </a>
+                        <a class="list-group-item list-group-item-action" data-bs-toggle="list" href="#excludeApplicants" role="tab" @click="menu = 6">
                             Postulantes retirados
                         </a>
-                        <a class="list-group-item list-group-item-action" data-bs-toggle="list" href="#wrongQuestions" role="tab" @click="menu = 6">
+                        <a class="list-group-item list-group-item-action" data-bs-toggle="list" href="#wrongQuestions" role="tab" @click="menu = 7">
                             Preguntas incorrectas
-                        </a>
-                        <a class="list-group-item list-group-item-action" data-bs-toggle="list" href="#opticSheet" role="tab" @click="menu = 7">
-                            Fichas ópticas
                         </a>
                         <a class="list-group-item list-group-item-action" data-bs-toggle="list" href="#evaluationExam" role="tab" @click="menu = 8">
                             Evaluar Examen
@@ -57,14 +57,14 @@
                     </div>
                     <div class="tab-pane fade" id="classrooms" role="tabpanel">
                     </div> -->
+                    <div class="tab-pane fade" id="opticSheet" role="tabpanel">
+                        <exam-optic-sheet-component :exam_id="exam.id" v-if="menu == 5"></exam-optic-sheet-component>
+                    </div>
                     <div class="tab-pane fade" id="excludeApplicants" role="tabpanel">
-                        <exclude-applicant-component :exam_id="exam.id" v-if="menu == 5"></exclude-applicant-component>
+                        <exclude-applicant-component :exam_id="exam.id" v-if="menu == 6"></exclude-applicant-component>
                     </div>
                     <div class="tab-pane fade" id="wrongQuestions" role="tabpanel">
-                        <wrong-question-component :exam_id="exam.id" v-if="menu == 6"></wrong-question-component>
-                    </div>
-                    <div class="tab-pane fade" id="opticSheet" role="tabpanel">
-                        <exam-optic-sheet-component :exam_id="exam.id" v-if="menu == 7"></exam-optic-sheet-component>
+                        <wrong-question-component :exam_id="exam.id" v-if="menu == 7"></wrong-question-component>
                     </div>
                     <div class="tab-pane fade" id="evaluationExam" role="tabpanel">
                         <exam-evaluation-component :exam_id="exam.id" v-if="menu == 8"></exam-evaluation-component>

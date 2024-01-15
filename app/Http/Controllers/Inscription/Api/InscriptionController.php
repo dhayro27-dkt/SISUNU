@@ -459,6 +459,35 @@ class InscriptionController extends Controller
         $document_number = $request->document_number;
         $payment_type_id = $request->payment_type_id;
 
+        $now = Carbon::now()->format('Y-m-d');
+
+        $sanctioned_person = SanctionedPerson::where(function ($query) use ($now) {
+                                                $query->where(function ($q) use ($now){
+                                                    $q->where('start_date', '<=', $now)
+                                                        ->whereNull('end_date');
+                                                })
+                                                ->orWhere(function ($q) use ($now){
+                                                    $q->where('start_date', '<=', $now)
+                                                        ->where('end_date', '>=', $now);
+                                                });
+                                            })
+                                            ->where('document_type_id', $document_type_id)
+                                            ->where('document_number', $document_number)
+                                            ->first();
+
+        // Verificando si el postulante ha sido sancionado
+        if($sanctioned_person){
+            
+            if($sanctioned_person->end_date) $message = ' para realizar postulaciones, y esta restricción estará vigente hasta el ' . Carbon::parse($sanctioned_person->end_date)->format('d/m/Y');
+            else $message = ' INDEFINIDAMENTE!';
+
+            return response()->json([
+                'state' => false,
+                'message_header' => 'Postulante sancionado!',
+                'message_body' => 'Usted se encuentra inhabilitado' . $message
+            ], 403);
+        }
+
         $cmp = ConvocatoryModalityPlace::with('place',
                                             'convocatory_modality',
                                             'convocatory_modality.modality',
@@ -538,17 +567,10 @@ class InscriptionController extends Controller
                 'native_language_id' => '',
                 'foreign_language_id' => '',
                 'validated' => false
-            );;
+            );
             $exist_person = array();
 
             if($person){
-                // Verificando si el postulante ha sido sancionado
-                if(!$person->state) return response()->json([
-                                                            'state' => false,
-                                                            'message_header' => 'Postulante sancionado!',
-                                                            'message_body' => 'Usted se encuentra inhabilitado para poder postular'
-                                                        ], 403);
-                
                 $enrollments = $person->enrollments;
                 foreach($enrollments as $enrollment){
                     if($enrollment->convocatory_modality->convocatory_id == $cmp->convocatory_modality->convocatory_id) return response()->json([

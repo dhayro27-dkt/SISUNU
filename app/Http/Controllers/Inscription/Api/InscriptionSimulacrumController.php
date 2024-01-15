@@ -9,6 +9,7 @@ use App\Models\Deposit;
 use App\Models\DepositSimulacrumEnrollment;
 use App\Models\Person;
 use App\Models\PersonAlternative;
+use App\Models\SanctionedPerson;
 use App\Models\Simulacrum;
 use App\Models\SimulacrumEnrollment;
 use App\Models\SimulacrumPlace;
@@ -74,6 +75,34 @@ class InscriptionSimulacrumController extends Controller
         $document_number = $request->document_number;
         $simulacrum_id = $request->sp_simulacrum_id;
 
+        $now = Carbon::now()->format('Y-m-d');
+
+        $sanctioned_person = SanctionedPerson::where(function ($query) use ($now) {
+                                                $query->where(function ($q) use ($now){
+                                                    $q->where('start_date', '<=', $now)
+                                                        ->whereNull('end_date');
+                                                })
+                                                ->orWhere(function ($q) use ($now){
+                                                    $q->where('start_date', '<=', $now)
+                                                        ->where('end_date', '>=', $now);
+                                                });
+                                            })
+                                            ->where('document_type_id', $document_type_id)
+                                            ->where('document_number', $document_number)
+                                            ->first();
+
+        if($sanctioned_person)
+        {
+            if($sanctioned_person->end_date) $message = ' para realizar postulaciones, y esta restricción estará vigente hasta el ' . Carbon::parse($sanctioned_person->end_date)->format('d/m/Y');
+            else $message = ' INDEFINIDAMENTE!';
+
+            return response()->json([
+                'state' => false,
+                'message_header' => 'Postulante sancionado!',
+                'message_body' => 'Usted se encuentra inhabilitado' . $message
+            ], 403);
+        }
+
         $sp = SimulacrumPlace::with(
                                 'simulacrum',
                                 'exam_place',
@@ -138,13 +167,6 @@ class InscriptionSimulacrumController extends Controller
                 );
 
             if($person){
-                // Verificando si el postulante ha sido sancionado
-                if(!$person->state) return response()->json([
-                                                            'state' => false,
-                                                            'message_header' => 'Participante sancionado!',
-                                                            'message_body' => 'Usted se encuentra inhabilitado para poder postular'
-                                                        ], 403);
-                
                 $enrollments = $person->simulacrum_enrollments;
                 foreach($enrollments as $enrollment){
                     if($enrollment->simulacrum_place->simulacrum->convocatory_id == $sp->simulacrum->convocatory_id) return response()->json([

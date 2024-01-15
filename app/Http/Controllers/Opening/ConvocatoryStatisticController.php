@@ -7,6 +7,7 @@ use App\Models\CepreunuEnrollment;
 use App\Models\Enrollment;
 use App\Models\Convocatory;
 use App\Models\ConvocatoryModality;
+use App\Models\ConvocatoryModalityVacancy;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -100,7 +101,7 @@ class ConvocatoryStatisticController extends Controller
                             DB::raw('count(convocatory_modality_vacancy_id) as applicant_count')
                         )
                         ->whereHas('final_score', function($q){
-                            $q->where('state_regulation', 3)->orWhere('state_regulation', 4);
+                            $q->where('state_regulation', 0)->orWhere('state_regulation', 3)->orWhere('state_regulation', 4);
                         })
                         ->whereRelation('convocatory_modality_place.convocatory_modality', 'convocatory_id', $convocatory_id)
                         ->whereNotIn('convocatory_modality_id', $exludedConvocatoryModalityIds)
@@ -115,7 +116,7 @@ class ConvocatoryStatisticController extends Controller
                         )
                         ->join('convocatory_modality_vacancies as cmv', 'cepreunu_enrollments.convocatory_modality_vacancy_id', 'cmv.id')
                         ->whereHas('final_score', function($q){
-                            $q->where('state_regulation', 3)->orWhere('state_regulation', 4);
+                            $q->where('state_regulation', 0)->orWhere('state_regulation', 3)->orWhere('state_regulation', 4);
                         })
                         ->whereRelation('convocatory_modality_place.convocatory_modality', 'convocatory_id', $convocatory_id)
                         ->groupBy('convocatory_modality_vacancy_id', 'cm_id')
@@ -162,17 +163,17 @@ class ConvocatoryStatisticController extends Controller
         foreach($dataVacancy as $dv){
             if(!isset($reformattedData[$dv->cm_id]))
             {
-                $reformattedData[$cmId] = [
+                $reformattedData[$dv->cm_id] = [
                     'vacancy_total' => $dv->vacancy_total,
-                    'vacancy_available' => $dt->vacancy_available,
-                    'vacancy_cover' => $dt->vacancy_cover,
-                    'vacancy_tie' => $dt->vacancy_tie,
+                    'vacancy_available' => $dv->vacancy_available,
+                    'vacancy_cover' => $dv->vacancy_cover,
+                    'vacancy_tie' => $dv->vacancy_tie,
                     'applicants_total' => 0,
                     'vacancy_dropouts_quitters' => 0
                 ];
             }
         }
-    
+        
         $convocatoryModalities = ConvocatoryModality::with(
                                     'modality',
                                     'convocatory_modality_places.place',
@@ -281,6 +282,7 @@ class ConvocatoryStatisticController extends Controller
             if(!isset($result[$headquarterKey]['careers'][$careerKey]['modalities'][$item['convocatory_modality_id']])){
                 $result[$headquarterKey]['careers'][$careerKey]['modalities'][$item['convocatory_modality_id']] = [
                     'convocatory_modality_id' => $item['convocatory_modality_id'],
+                    'cmv_id' => $item['convocatory_modality_vacancy_id'],
                     'modality_name' => $item['modality_name'],
                     'vacancy_total' => $item['vacancy_total'],
                     'vacancy_cover' => $item['vacancy_cover'],
@@ -297,5 +299,59 @@ class ConvocatoryStatisticController extends Controller
 
         // Convertir las claves numéricas a índices numéricos
         return array_values($result);
+    }
+
+    public function getDropoutsQuitters($cm_id, $cmv_id)
+    {
+        $convocatory_modality = ConvocatoryModality::with('modality', 'convocatory_modality_places.place')->find($cm_id);
+        $convocatory_modality_vacancy = ConvocatoryModalityVacancy::with('headquarter', 'career')->find($cmv_id);
+
+        $data = [];
+        $dataDropoutsQuitters = [];
+
+        if($convocatory_modality->modality->type == 'admission'){
+            $data = Enrollment::with('person.document_type', 'final_score')
+                            ->whereHas('final_score', function($q){
+                                $q->where('state_regulation', 0)->orWhere('state_regulation', 3)->orWhere('state_regulation', 4);
+                            })
+                            ->where('convocatory_modality_vacancy_id', $cmv_id)
+                            ->get();
+        }else if($convocatory_modality->modality->type == 'cepreunu'){
+            $data = CepreunuEnrollment::with('person.document_type', 'final_score')
+                        ->whereHas('final_score', function($q){
+                            $q->where('state_regulation', 0)->orWhere('state_regulation', 3)->orWhere('state_regulation', 4);
+                        })
+                        ->where('convocatory_modality_vacancy_id', $cmv_id)
+                        ->get();
+        }
+
+        foreach($data as $d)
+        {
+            $dataDropoutsQuitters[] = [
+                'document_type' => $d->person->document_type->abbreviation,
+                'document_number' => $d->person->document_number,
+                'fullname' => $d->person->first_surname . ' ' . $d->person->second_surname . ', ' . $d->person->name,
+                'state_regulation' => $d->final_score->state_regulation,
+                'state_regulation_value' => $d->final_score->state_regulation_value
+            ];
+        }
+
+        $places = $convocatory_modality->convocatory_modality_places->map(function ($item) {
+            return $item->place->name;
+        });
+
+        $places = $convocatory_modality->convocatory_modality_places->pluck('place.name')->toArray();
+
+        $dataCMV = [
+            'modality_name' => $convocatory_modality->modality->name,
+            'headquarter_name' => $convocatory_modality_vacancy->headquarter->name,
+            'career_name' => $convocatory_modality_vacancy->career->name,
+            'places' => implode(', ', $places)
+        ];
+
+        return response()->json([
+            'dataDropoutsQuitters' => $dataDropoutsQuitters,
+            'data_cmv' => $dataCMV,
+        ], 200);
     }
 }

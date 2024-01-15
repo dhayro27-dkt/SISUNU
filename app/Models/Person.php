@@ -49,7 +49,7 @@ class Person extends Model implements Auditable
         'validated'
     ];
 
-    protected $appends = ['state', 'photo_url'];
+    protected $appends = ['photo_url'];
 
     protected function getPhotoUrlAttribute()
     {
@@ -133,7 +133,7 @@ class Person extends Model implements Auditable
         return $this->belongsTo(School::class);
     }
 
-    public function school_type(){  
+    public function school_type(){
         return $this->belongsTo(SchoolType::class);
     }
 
@@ -144,9 +144,4 @@ class Person extends Model implements Auditable
     public function native_language(){
         return $this->belongsTo(NativeLanguage::class);
     }
-
-    protected $casts = [
-        'state' => CheckStateSanctionedPerson::class
-    ];
-
 }

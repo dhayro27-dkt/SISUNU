@@ -1,6 +1,8 @@
 // Usage: https://github.com/Grsmto/simplebar
 import SimpleBar from "simplebar";
 
+const SIDEBAR_STATE_KEY = "sidebarState";
+
 const initialize = () => {
   initializeSimplebar();
   initializeSidebarCollapse();
@@ -30,9 +32,19 @@ const initializeSidebarCollapse = () => {
   const sidebarElement = document.getElementsByClassName("js-sidebar")[0];
   const sidebarToggleElement = document.getElementsByClassName("js-sidebar-toggle")[0];
 
-  if(sidebarElement && sidebarToggleElement) {
+  if (sidebarElement && sidebarToggleElement) {
+    // Recuperar el estado del sidebar del almacenamiento local al cargar la página
+    const isSidebarCollapsed = localStorage.getItem(SIDEBAR_STATE_KEY) === "true";
+    
+    // Aplicar el estado inicial
+    sidebarElement.classList.toggle("collapsed", isSidebarCollapsed);
+
     sidebarToggleElement.addEventListener("click", () => {
-      sidebarElement.classList.toggle("collapsed");
+      // Cambiar el estado del sidebar
+      const isCollapsed = sidebarElement.classList.toggle("collapsed");
+
+      // Guardar el estado en el almacenamiento local
+      localStorage.setItem(SIDEBAR_STATE_KEY, isCollapsed.toString());
 
       sidebarElement.addEventListener("transitionend", () => {
         window.dispatchEvent(new Event("resize"));

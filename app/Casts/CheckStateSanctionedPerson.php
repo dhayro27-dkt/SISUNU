@@ -18,21 +18,17 @@ class CheckStateSanctionedPerson implements CastsAttributes
      * @return mixed
      */
     public function get($model, string $key, $value, array $attributes){
+        $start_date = $attributes['start_date'];
+        $end_date = $attributes['end_date'];
 
-        $sanctioned = SanctionedPerson::where('person_id', $attributes['id'])->orderBy('id', 'desc')->first();
-        $state = true;
+        $end_date = $end_date ? Carbon::parse($end_date) : null;
+        $start_date = Carbon::parse($start_date);
 
-        if($sanctioned){
-            $start_date = $sanctioned->start_date;
-            $end_date = $sanctioned->end_date;
-            $startDate = Carbon::createFromFormat('Y-m-d H:i:s', $start_date);
-            $endDate = Carbon::createFromFormat('Y-m-d H:i:s', $end_date);
-            $checkDate = Carbon::now()->between($startDate, $endDate);
-
-            if($checkDate) $state = false;
+        if ($end_date === null) {
+            return Carbon::now()->gte($start_date->startOfDay());
         }
 
-        return $state;
+        return Carbon::now()->between($start_date->startOfDay(), $end_date->endOfDay());
     }
 
     /**

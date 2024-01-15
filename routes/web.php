@@ -9,6 +9,7 @@ use App\Http\Controllers\Cepreunu\CepreunuStatisticController;
 use App\Http\Controllers\Enrollments\EnrollmentFormController;
 use App\Http\Controllers\Enrollments\ParticipantEnrollmentController;
 use App\Http\Controllers\Enrollments\PostulantEnrollmentController;
+use App\Http\Controllers\Enrollments\SanctionedPersonController;
 use App\Http\Controllers\Enrollments\SimulacrumEnrollmentFormController;
 use App\Http\Controllers\Entering\IncomingStudentController;
 use App\Http\Controllers\Evaluation\AssistControlController;
@@ -140,7 +141,7 @@ Route::group(['middleware' => ['auth']], function () {
     Route::get('/registers/curricular-areas/search', [CurricularAreaController::class, 'search']);
     Route::resource('/registers/curricular-areas', CurricularAreaController::class);
 
-    Route::get('/registers/curricular-areas/{curricular_area}/courses', [CourseController::class, 'index']);
+    Route::get('/registers/curricular-areas/{curricular_area}/courses', [CourseController::class, 'index'])->name('curricular-areas.courses.index');
     Route::get('/registers/curricular-areas/{curricular_area_id}/courses/alldata', [CourseController::class, 'getAllData']);
     Route::post('/registers/curricular-areas/courses/search', [CourseController::class, 'search']);
     Route::post('/registers/curricular-areas/courses/store', [CourseController::class, 'store']);
@@ -181,7 +182,7 @@ Route::group(['middleware' => ['auth']], function () {
     Route::post('/registers/{mode}/questions/search', [QuestionController::class, 'search']);
     Route::resource('/registers/{mode}/questions', QuestionController::class);
 
-    Route::get('/registers/{mode}/questions/{question}/alternatives', [AlternativeController::class, 'index']);
+    Route::get('/registers/{mode}/questions/{question}/alternatives', [AlternativeController::class, 'index'])->name('questions.alternatives.index');
     Route::get('/registers/{mode}/questions/{question_id}/alternatives/alldata', [AlternativeController::class, 'getAllData']);
     Route::post('/registers/{mode}/questions/alternatives/search', [AlternativeController::class, 'search']);
     Route::post('/registers/questions/alternatives/store', [AlternativeController::class, 'store']);
@@ -200,7 +201,7 @@ Route::group(['middleware' => ['auth']], function () {
     Route::post('/registers/modalities/search', [ModalityController::class, 'search']);
     Route::resource('/registers/modalities', ModalityController::class);
 
-    Route::get('/registers/modalities/{modality}/requirements', [ModalityRequirementController::class, 'index']);
+    Route::get('/registers/modalities/{modality}/requirements', [ModalityRequirementController::class, 'index'])->name('modalities.requirements.index');
     Route::post('/registers/modalities/{modality}/requirements/store', [ModalityRequirementController::class, 'store']);
     Route::put('/registers/modalities/{modality}/requirements/{requirement}/update', [ModalityRequirementController::class, 'update']);
     Route::delete('/registers/modalities/{modality}/requirements/{requirement}/delete', [ModalityRequirementController::class, 'destroy']);
@@ -208,7 +209,7 @@ Route::group(['middleware' => ['auth']], function () {
     Route::get('/registers/modalities/{modality}/requirements/get-activated-requirements', [ModalityRequirementController::class, 'getActivedRequirements']);
     Route::post('/registers/modalities/{modality}/requirements/search', [ModalityRequirementController::class, 'search']);
 
-    Route::get('/registers/modalities/{modality}/payment-types', [ModalityPaymentTypeController::class, 'index']);
+    Route::get('/registers/modalities/{modality}/payment-types', [ModalityPaymentTypeController::class, 'index'])->name('modalities.payment-types.index');
     Route::post('/registers/modalities/{modality}/payment-types/store', [ModalityPaymentTypeController::class, 'store']);
     Route::put('/registers/modalities/{modality}/payment-types/{requirement}/update', [ModalityPaymentTypeController::class, 'update']);
     Route::delete('/registers/modalities/{modality}/payment-types/{requirement}/delete', [ModalityPaymentTypeController::class, 'destroy']);
@@ -221,7 +222,7 @@ Route::group(['middleware' => ['auth']], function () {
     Route::post('/registers/areas/search', [AreaController::class, 'search']);
     Route::resource('/registers/areas', AreaController::class);
 
-    Route::get('/registers/areas/{area}/courses', [AreaCourseController::class, 'index']);
+    Route::get('/registers/areas/{area}/courses', [AreaCourseController::class, 'index'])->name('areas.courses.index');
     Route::post('/registers/areas/{area}/courses/store', [AreaCourseController::class, 'store']);
     Route::put('/registers/areas/{area}/courses/update', [AreaCourseController::class, 'update']);
     Route::delete('/registers/areas/{area}/courses/delete', [AreaCourseController::class, 'destroy']);
@@ -229,7 +230,7 @@ Route::group(['middleware' => ['auth']], function () {
     Route::get('/registers/areas/{area}/courses/get-activated-courses', [AreaCourseController::class, 'getActivedCourses']);
     Route::post('/registers/areas/{area}/courses/search', [AreaCourseController::class, 'search']);
 
-    Route::get('/registers/areas/{area}/careers', [CareerController::class, 'index']);
+    Route::get('/registers/areas/{area}/careers', [CareerController::class, 'index'])->name('areas.careers.index');
     Route::post('/registers/areas/careers/store', [CareerController::class, 'store']);
     Route::put('/registers/areas/careers/{career}/update', [CareerController::class, 'update']);
     Route::delete('/registers/areas/careers/{career}/delete', [CareerController::class, 'destroy']);
@@ -244,7 +245,7 @@ Route::group(['middleware' => ['auth']], function () {
     Route::put('/registers/headquarters/{headquarter}', [HeadquarterController::class, 'update']);
     Route::delete('/registers/headquarters/{headquarter}', [HeadquarterController::class, 'destroy']);
 
-    Route::get('/registers/headquarters/{headquarter}/careers', [CareerHeadquarterController::class, 'index']);
+    Route::get('/registers/headquarters/{headquarter}/careers', [CareerHeadquarterController::class, 'index'])->name('headquarters.careers.index');
     Route::post('/registers/headquarters/{headquarter}/careers/store', [CareerHeadquarterController::class, 'store']);
     Route::put('/registers/headquarters/{headquarter}/careers/update', [CareerHeadquarterController::class, 'update']);
     Route::delete('/registers/headquarters/{headquarter}/careers/delete', [CareerHeadquarterController::class, 'destroy']);
@@ -290,7 +291,7 @@ Route::group(['middleware' => ['auth']], function () {
     Route::post('/payments/payment-entities/search', [PaymentEntityController::class, 'search']);
     Route::resource('/payments/payment-entities', PaymentEntityController::class);
 
-    Route::get('/payments/payment-entities/{payment_entity}/accounts', [AccountController::class, 'index']);
+    Route::get('/payments/payment-entities/{payment_entity}/accounts', [AccountController::class, 'index'])->name('payment-entities.accounts.index');
     Route::post('/payments/payment-entities/accounts/store', [AccountController::class, 'store']);
     Route::put('/payments/payment-entities/accounts/{account}/update', [AccountController::class, 'update']);
     Route::delete('/payments/payment-entities/accounts/{account}/delete', [AccountController::class, 'destroy']);
@@ -324,25 +325,26 @@ Route::group(['middleware' => ['auth']], function () {
     Route::get('/opening/processes/{id}/modalities', [ProcessVacancyController::class, 'getModalities']);
     Route::get('/opening/processes/vacancies/export-format', [ProcessVacancyController::class, 'downloadExcel']);
     Route::post('/opening/processes/{process}/vacancies/upload', [ProcessVacancyController::class, 'upload']);
-    Route::get('/opening/processes/{process}/vacancies', [ProcessVacancyController::class, 'index'])->name('process_vacancies.index');
+    Route::get('/opening/processes/{process}/vacancies', [ProcessVacancyController::class, 'index'])->name('processes.vacancies.index');
     Route::get('/opening/processes/{process}/vacancies/alldata', [ProcessVacancyController::class, 'vacancies']);
     Route::post('/opening/processes/{process}/vacancies', [ProcessVacancyController::class, 'store']);
     Route::delete('/opening/processes/{process}/vacancies', [ProcessVacancyController::class, 'destroy']);
 
-    Route::get('/opening/convocatories/{convocatory_id}/statistics-vacancies', [ConvocatoryStatisticController::class, 'index']);
+    Route::get('/opening/convocatories/{convocatory_id}/statistics-vacancies', [ConvocatoryStatisticController::class, 'index'])->name('convocatories.statistics-vacancies.index');
     Route::get('/opening/convocatories/{convocatory_id}/get-data-statistics-vacancies', [ConvocatoryStatisticController::class, 'getVacanciesEnrollments']);
+    Route::get('/opening/convocatories/{cm_id}/{cmv_id}/get-data-dropouts-quitters', [ConvocatoryStatisticController::class, 'getDropoutsQuitters']);
     
     Route::get('/opening/convocatories/getDataEnable', [ConvocatoryController::class, 'getDataEnable']);
     Route::post('/opening/convocatories/getDataEnableForProcess', [ConvocatoryController::class, 'getDataEnableForProcess']);
     Route::get('/opening/convocatories/getDataExamPlaces', [ConvocatoryController::class, 'getDataExamPlaces']);
-    Route::get('/opening/convocatories/{id}/settings', [ConvocatoryController::class, 'settings'])->name('convocatory.settings');
-    Route::get('/opening/convocatories/{id}/simulacrums', [ConvocatoryController::class, 'simulacrums'])->name('convocatory.simulacrums');
+    Route::get('/opening/convocatories/{id}/settings', [ConvocatoryController::class, 'settings'])->name('convocatory.settings.index');
+    Route::get('/opening/convocatories/{id}/simulacrums', [ConvocatoryController::class, 'simulacrums'])->name('convocatories.simulacrums.index');
     Route::get('/opening/convocatories/{convocatory}/pdf/{type}', [ConvocatoryController::class, 'getPdf'])->name('convocatory.pdf');
     Route::get('/opening/convocatories/alldata', [ConvocatoryController::class, 'getAllData']);
     Route::post('/opening/convocatories/search', [ConvocatoryController::class, 'search']);
     Route::resource('/opening/convocatories', ConvocatoryController::class);
 
-    Route::post('/opening/convocatories/{id}/simulacrums/', [SimulacrumController::class, 'store'])->name('simulacrum.store');
+    Route::post('/opening/convocatories/{id}/simulacrums/', [SimulacrumController::class, 'store']);
     Route::get('/opening/convocatories/{id}/getsimulacrums', [SimulacrumController::class, 'getSimulacrum']);
     Route::get('/opening/convocatories/simulacrums/{id}/getDataVariables', [SimulacrumController::class, 'getDataVariables']);
     Route::put('/opening/convocatories/simulacrums/{simulacrum}/', [SimulacrumController::class, 'update'])->name('simulacrum.update');
@@ -456,7 +458,7 @@ Route::group(['middleware' => ['auth']], function () {
     Route::delete('/enrollments/simulacrums/forms/{enrollment}/delete', [SimulacrumEnrollmentFormController::class, 'destroy'])->name('simulacrum-form.delete');
     Route::get('/enrollments/simulacrums/forms/{code}', [SimulacrumEnrollmentFormController::class, 'enrollment'])->name('simulacrum.form');
 
-    Route::get('/enrollments/postulants/{enrollment_id}/view', [PostulantEnrollmentController::class, 'viewEnrollment']);
+    Route::get('/enrollments/postulants/{enrollment_id}/view', [PostulantEnrollmentController::class, 'viewEnrollment'])->name('enrollments_postulants.show');
     Route::get('/enrollments/postulants/{enrollment_id}/show', [PostulantEnrollmentController::class, 'show']);
     Route::get('/enrollments/postulants/{enrollment_id}/show-career', [PostulantEnrollmentController::class, 'getDataCareer']);
     Route::get('/enrollments/postulants/{enrollment_id}/show-enrollment', [PostulantEnrollmentController::class, 'getDataEnrollment']);
@@ -468,6 +470,12 @@ Route::group(['middleware' => ['auth']], function () {
     Route::post('/enrollments/forms/upload', [EnrollmentFormController::class, 'upload'])->name('enrollment-form.upload');
     Route::delete('/enrollments/forms/{enrollment}/delete', [EnrollmentFormController::class, 'destroy'])->name('enrollment-form.delete');
     Route::get('/enrollments/forms/{code}', [EnrollmentFormController::class, 'enrollment'])->name('enrollment.form');
+
+    // SANCTIONED PEOPLE
+    Route::get('/enrollments/sanctioned-people/alldata', [SanctionedPersonController::class, 'getAllData']);
+    Route::get('/enrollments/sanctioned-people/{sanctioned_person}/show-document', [SanctionedPersonController::class, 'showDocumentPdf']);
+    Route::post('/enrollments/sanctioned-people/search', [SanctionedPersonController::class, 'search']);
+    Route::resource('/enrollments/sanctioned-people', SanctionedPersonController::class);
 
     // SETTINGS - USERS
     Route::get('/settings/users/alldata', [UserController::class, 'getAllData']);
@@ -520,7 +528,7 @@ Route::group(['middleware' => ['auth']], function () {
     Route::post('/exams', [ExamController::class, 'store'])->name('exams.store');
     Route::put('/exams/{exam_id}', [ExamController::class, 'update'])->name('exams.update');
     Route::delete('/exams/{exam_id}', [ExamController::class, 'destroy'])->name('exams.destroy');
-    Route::get('/exams/{exam_id}/manage', [ExamController::class, 'manage']);
+    Route::get('/exams/{exam_id}/manage', [ExamController::class, 'manage'])->name('exams.manage.index');
     Route::get('/exams/{exam_id}/evaluation', [ExamController::class, 'show'])->name('exams.show');
     Route::post('/exams/evaluation', [ExamController::class, 'evaluation'])->name('exams.evaluation');
     Route::delete('/exams/evaluation/{exam_id}/delete', [ExamController::class, 'destroyEvaluation'])->name('exams.destroyEvaluation');
@@ -532,7 +540,7 @@ Route::group(['middleware' => ['auth']], function () {
     Route::get('/evaluations/modalities', [EvaluationModalityController::class, 'index'])->name('evaluation.modality.index');
     Route::get('/evaluations/modalities/getalldata', [EvaluationModalityController::class, 'getAllData']);
     Route::get('/evaluations/modalities/{cm_id}/getresults', [EvaluationModalityController::class, 'getResults']);
-    Route::get('/evaluations/modalities/{cm_id}/manage', [EvaluationModalityController::class, 'manage']);
+    Route::get('/evaluations/modalities/{cm_id}/manage', [EvaluationModalityController::class, 'manage'])->name('evaluation.modality.manage');
     Route::post('/evaluations/modalities', [EvaluationModalityController::class, 'store']);
     Route::post('/evaluations/modalities/withfactor', [EvaluationModalityController::class, 'storeEvaluationWithFactor']);
     Route::delete('/evaluations/modalities/{cm_id}/delete', [EvaluationModalityController::class, 'destroy']);
@@ -540,7 +548,7 @@ Route::group(['middleware' => ['auth']], function () {
     Route::get('/evaluations/simulacrums', [EvaluationSimulacrumController::class, 'index'])->name('evaluation.simulacrum.index');
     Route::get('/evaluations/simulacrums/getalldata', [EvaluationSimulacrumController::class, 'getAllData']);
     Route::get('/evaluations/simulacrums/{sId}/getresults', [EvaluationSimulacrumController::class, 'getResults']);
-    Route::get('/evaluations/simulacrums/{sId}/manage', [EvaluationSimulacrumController::class, 'manage']);
+    Route::get('/evaluations/simulacrums/{sId}/manage', [EvaluationSimulacrumController::class, 'manage'])->name('evaluation.simulacrum.manage');
     Route::post('/evaluations/simulacrums', [EvaluationSimulacrumController::class, 'store'])->name('evaluation.simulacrum.store');
     Route::delete('/evaluations/simulacrums/{sId}/delete', [EvaluationSimulacrumController::class, 'destroy']);
 

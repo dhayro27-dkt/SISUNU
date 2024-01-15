@@ -15,11 +15,13 @@ return new class extends Migration
     {
         Schema::create('sanctioned_people', function (Blueprint $table) {
             $table->id();
-            $table->dateTime('start_date');
-            $table->dateTime('end_date');
-            $table->string('description');
-            $table->string('file');
-            $table->foreignId('person_id')->constrained();
+            $table->foreignId('document_type_id')->constrained();
+            $table->string('document_number', 12);
+            $table->string('fullname');
+            $table->date('start_date');
+            $table->date('end_date')->nullable();
+            $table->text('description');
+            $table->string('file')->nullable();
             $table->timestamps();
         });
     }

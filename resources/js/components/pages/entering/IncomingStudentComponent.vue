@@ -45,8 +45,8 @@
                                 </thead>
                                 <tbody>
                                     <tr class="align-middle" v-for="(e, i) in incomingStudents">
-                                        <td class="text-center" title="(CTRL + CLICK) para eliminar la constancia">
-                                            <a :href="e.file_url" target="_blank" @click="event => handleClick(event, e.id)">
+                                        <td class="text-center">
+                                            <a :href="e.file_url" target="_blank" v-if="e.state_regulation === 1">
                                                 <i class="fas fa-file-pdf fa-2x" style="color: #DE3C21;"></i>
                                             </a>
                                         </td>
@@ -60,13 +60,14 @@
                                         <td>{{ e.convocatory }}</td>
                                         <td>{{ e.modality }}</td>
                                         <td>{{ e.career }}</td>
-                                        <td class="text-center">{{ e.final_score_value }}</td>
+                                        <td class="text-center">{{ e.final_score_value.toFixed(4) }}</td>
                                         <td class="text-center">
+                                            <span class="badge badge-secondary-light" v-if="e.state_regulation === 0" style="color: #000;">{{ e.state_regulation_value }}</span>
                                             <span class="badge badge-success-light" v-if="e.state_regulation === 1">{{ e.state_regulation_value }}</span>
-                                            <span class="badge badge-primary-light" v-if="e.state_regulation === 2">{{ e.state_regulation_value }}</span>
-                                            <span class="badge badge-danger-light" v-if="e.state_regulation === 3">{{ e.state_regulation_value }}</span>
-                                            <span class="badge badge-danger-light" v-if="e.state_regulation === 4">{{ e.state_regulation_value }}</span>
-                                            <span class="badge badge-secondary-light" v-if="e.state_regulation === 5">{{ e.state_regulation_value }}</span>
+                                            <span class="badge badge-danger-light" v-if="e.state_regulation === 2">{{ e.state_regulation_value }}</span>
+                                            <span class="badge badge-warning-light" style="background: #F7DC6F; color: #000;" v-if="e.state_regulation === 3">{{ e.state_regulation_value }}</span>
+                                            <span class="badge badge-warning-light" style="background: #F7DC6F; color: #000;" v-if="e.state_regulation === 4">{{ e.state_regulation_value }}</span>
+                                            <span class="badge badge-primary-light" v-if="e.state_regulation === 5">{{ e.state_regulation_value }}</span>
                                         </td>
                                         <td class="table-action text-center">
                                             <a href="#" @click.prevent="showModal(e)">
@@ -103,14 +104,10 @@
                         </div>
                         <div class="modal-body">
                             <div class="row">
-                                <div class="mb-3 col-md-12">
+                                <div class="mb-3 col-md-12" v-if="incomingStudent.before_state_regulation != 3 && incomingStudent.before_state_regulation != 4">
                                     <label for="state" class="form-label">Estado:</label>
                                     <select class="form-select" v-model="incomingStudent.state_regulation" :class="{ 'is-invalid': errors.state }">
-                                        <!-- <option selected value="1">INGRESÓ</option> -->
-                                        <!-- <option selected value="2">NO INGRESÓ</option> -->
-                                        <option selected value="3">RENUNCIÓ</option>
-                                        <option selected value="4">ABANDONÓ</option>
-                                        <option selected value="5">NO SE MATRICULÓ</option>
+                                        <option :value="sr.state_regulation" v-for="(sr, i) in stateRegulations">{{ sr.state_regulation_value }}</option>
                                     </select>
                                     <div class="invalid-feedback" v-if="errors.state">
                                         {{ errors.state[0] }}
@@ -154,6 +151,7 @@ export default {
         const incomingStudents = ref([]);
         const incomingStudent = ref({
             id: null,
+            before_state_regulation: null,
             state_regulation: null,
             reason: null,
         });
@@ -171,6 +169,15 @@ export default {
             total: null,
         });
         let thisModal = null;
+
+        const dataStateRegulation = ref([
+            { state_regulation: 1, state_regulation_value: 'INGRESÓ' },
+            { state_regulation: 2, state_regulation_value: 'NO INGRESÓ' },
+            { state_regulation: 3, state_regulation_value: 'RENUNCIÓ' },
+            { state_regulation: 4, state_regulation_value: 'ABANDONÓ' },
+            { state_regulation: 5, state_regulation_value: 'NO SE MATRICULÓ'},
+        ]);
+        const stateRegulations = ref([]);
         const incomingStudentModal = ref(null);
         const errors = ref({});
 
@@ -179,40 +186,6 @@ export default {
             getData();
             thisModal = new Modal(incomingStudentModal.value);
         });
-
-        const handleClick = (event, id) => {
-            if (event.ctrlKey) {
-                event.preventDefault(); // Previene el comportamiento predeterminado del clic en el enlace
-                
-                Swal.fire({
-                    title: "Seguro que desea eliminar la constancia?",
-                    text: "No podrás revertir esto!",
-                    icon: "warning",
-                    showCancelButton: true,
-                    showConfirmButton: true,
-                    cancelButtonColor: "#909497",
-                    cancelButtonText: "Cancelar",
-                    confirmButtonColor: "#E74C3C",
-                    confirmButtonText: "Confirmar",
-                    reverseButtons: true,
-                }).then((result) => {
-                    if (result.value) {
-                        const loader = loading(false, tableContainer.value);
-                        axios
-                            .delete("/enrollments/forms/" + id + "/delete")
-                            .then((response) => {
-                                getData();
-                                notyfSuccess(response.data.message);
-                                loader.hide();
-                            })
-                            .catch((error) => {
-                                notyfError();
-                                loader.hide();
-                            });
-                    }
-                });
-            }
-        };
 
         const loading = (fullpage, container = null) => {
             return $loading.show({
@@ -261,16 +234,23 @@ export default {
 
         const showModal = (data = null) => {
             clear();
-            incomingStudents.value.id = data.id;
+            incomingStudent.value.id = data.id;
+            incomingStudent.value.before_state_regulation = data.state_regulation;
+
+            if(data.state_regulation !== 0){
+                stateRegulations.value = dataStateRegulation.value.filter(item => item.state_regulation != data.state_regulation);
+            }else{
+                stateRegulations.value = dataStateRegulation.value.filter(item => item.state_regulation === 4);
+            }
             thisModal.show();
             
         };
 
         const clear = () => {
             errors.value = {};
-            incomingStudents.value.id = null;
-            incomingStudents.value.state_regulation = null;
-            incomingStudents.value.reason = null;
+            incomingStudent.value.id = null;
+            incomingStudent.value.state_regulation = null;
+            incomingStudent.value.reason = null;
         };
         
         const getData = () => {
@@ -312,6 +292,8 @@ export default {
 
         return {
             userPermissions,
+            dataStateRegulation,
+            stateRegulations,
             incomingStudents,
             incomingStudent,
             incomingStudentModal,
@@ -320,7 +302,6 @@ export default {
             tableContainer,
             errors,
             showModal,
-            handleClick,
             getData,
             search,
             update,

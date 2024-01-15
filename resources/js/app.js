@@ -73,6 +73,8 @@ import EnrollmentParticipantComponent from "./components/pages/simulacrum_enroll
 
 import EnrollmentQueryMessageComponent from './components/pages/queries/MessageComponent.vue'
 
+import EnrollmentSanctionedPersonComponent from './components/pages/enrollments/SanctionedPersonComponent.vue'
+
 import SettingProfileComponent from "./components/pages/settings/ProfileComponent.vue";
 import SettingUserComponent from "./components/pages/settings/UserComponent.vue";
 import SettingUserStatisticComponent from "./components/pages/settings/UserStatisticComponent.vue";
@@ -203,6 +205,8 @@ app.component('enrollments-files', EnrollmentFilesComponent);
 app.component('simulacrum-enrollments-participants', EnrollmentParticipantComponent);
 
 app.component('enrollments-queries-messages', EnrollmentQueryMessageComponent);
+
+app.component('enrollments-sanctioned-people', EnrollmentSanctionedPersonComponent);
 
 app.component('settings-profile', SettingProfileComponent);
 app.component('settings-users', SettingUserComponent);
