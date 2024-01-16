@@ -48,12 +48,17 @@ return [
             'throw' => false,
         ],
 
-        'backup' => [
+        'backup_ftp' => [
             'driver' => 'ftp',
             'host' => env('FTP_BACKUP_HOST'),
             'username' => env('FTP_BACKUP_USERNAME'),
             'password' => env('FTP_BACKUP_PASSWORD'),
             // Otras configuraciones como 'root', 'port', etc.
+        ],
+
+        'backup_local' => [
+            'driver' => 'local',
+            'root' => env('BACKUP_LOCAL_ROOT'),
         ],
 
         'public' => [

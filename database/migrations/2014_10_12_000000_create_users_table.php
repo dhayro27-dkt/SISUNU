@@ -15,7 +15,7 @@ return new class extends Migration
     {
         Schema::create('users', function (Blueprint $table) {
             $table->id();
-            $table->char('dni', 8);
+            $table->char('dni', 8)->unique();
             $table->string('fullname');
             $table->string('cellphone');
             $table->string('username');

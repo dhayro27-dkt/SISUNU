@@ -10,6 +10,7 @@ use Illuminate\Support\Facades\Cache;
 use Spatie\Permission\Models\Permission;
 use Spatie\Permission\Models\Role;
 use Illuminate\Support\Str;
+use Illuminate\Support\Facades\Auth;
 
 class RoleController extends Controller
 {
@@ -32,7 +33,10 @@ class RoleController extends Controller
 
     public function getDataEnable()
     {
-        $roles = Role::where('name', '<>', 'superadmin')->get();
+        $user = Auth::user();
+        if ($user->hasRole('superadmin')) $roles = Role::get();
+        else $roles = Role::where('name', '<>', 'superadmin')->get();
+        
         return response()->json($roles, 200);
     }
 

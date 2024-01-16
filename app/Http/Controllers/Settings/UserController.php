@@ -28,12 +28,20 @@ class UserController extends Controller
 
     public function getAllData()
     {
-        $users = User::with('places')
-                ->whereDoesntHave('roles', function ($query) {
-                    $query->where('name', 'superadmin');
-                })
-                ->where('id', '<>', auth()->id())
-                ->paginate();
+        $user = Auth::user();
+
+        if ($user->hasRole('superadmin')){
+            $users = User::with('places')
+                    ->where('id', '<>', $user->id)
+                    ->paginate();
+        }else{
+            $users = User::with('places')
+                    ->whereDoesntHave('roles', function ($query) {
+                        $query->where('name', 'superadmin');
+                    })
+                    ->where('id', '<>', auth()->id())
+                    ->paginate();
+        }
 
         return response()->json($users, 200);
     }
@@ -59,7 +67,22 @@ class UserController extends Controller
 
     public function search(Request $request)
     {
-        $users = User::with('places')->where('fullname', 'LIKE', '%' . $request->fullname . '%')->paginate();
+        $user = Auth::user();
+
+        if ($user->hasRole('superadmin')){
+            $users = User::with('places')
+                        ->where('id', '<>', $user->id)
+                        ->where('fullname', 'LIKE', '%' . $request->fullname . '%')
+                        ->paginate();
+        }else{
+            $users = User::with('places')
+                            ->whereDoesntHave('roles', function ($query) {
+                                $query->where('name', 'superadmin');
+                            })
+                            ->where('id', '<>', $user->id)
+                            ->where('fullname', 'LIKE', '%' . $request->fullname . '%')
+                            ->paginate();
+        }
         return response()->json($users, 200);
     }
 

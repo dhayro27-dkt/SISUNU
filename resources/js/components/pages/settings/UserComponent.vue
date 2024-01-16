@@ -76,7 +76,7 @@
                                                 ></vue-feather>
                                             </a>
                                             <span aria-hidden="true">&nbsp;</span>
-                                            <a
+                                            <!-- <a
                                                 href="#"
                                                 title="Eliminar"
                                                 @click.prevent="
@@ -86,7 +86,7 @@
                                                 <vue-feather
                                                     type="trash"
                                                 ></vue-feather>
-                                            </a>
+                                            </a> -->
                                         </td>
                                     </tr>
                                     <tr v-if="users.length == 0">
@@ -123,28 +123,34 @@
                         </div>
                         <div class="modal-body">
                             <div class="row">
-                                <div class="mb-3 col-md-4">
+                                <div class="mb-3 col-md-5">
                                     <label for="dni" class="form-label">D.N.I.</label>
-                                    <input type="text" v-model="user.dni" class="form-control" id="dni" :class="{ 'is-invalid': errors.dni }"/>
+                                    <input type="text" class="form-control" :value="user.dni" v-if="condition" disabled>
+                                    <div class="input-group" v-else>
+                                        <input type="text" class="form-control" v-model="user.dni" :class="{ 'is-invalid': errors.dni }" @input="clearPerson()" @keydown.enter.prevent="getDataPerson()">
+                                        <button class="btn btn-secondary" type="button" @click.prevent="getDataPerson()">
+                                            <i class="fas fa-search" > </i>
+                                        </button>
+                                    </div>
                                     <div class="invalid-feedback" v-if="errors.dni">
                                         {{ errors.dni[0] }}
                                     </div>
                                 </div>
-                                <div class="mb-3 col-md-8">
+                                <div class="mb-3 col-md-7">
                                     <label for="fullname" class="form-label">Nombre completo</label>
-                                    <input type="text" v-model="user.fullname" class="form-control" id="fullname" :class="{ 'is-invalid': errors.fullname }"/>
+                                    <input type="text" v-model="user.fullname" class="form-control" id="fullname" :class="{ 'is-invalid': errors.fullname }" :disabled="boolQuery"/>
                                     <div class="invalid-feedback" v-if="errors.fullname">
                                         {{ errors.fullname[0] }}
                                     </div>
                                 </div>
-                                <div class="mb-3 col-md-6">
+                                <div class="mb-3 col-md-5">
                                     <label for="cellphone" class="form-label">Celular</label>
                                     <input type="text" v-model="user.cellphone" class="form-control" id="cellphone" :class="{ 'is-invalid': errors.cellphone }"/>
                                     <div class="invalid-feedback" v-if="errors.cellphone">
                                         {{ errors.cellphone[0] }}
                                     </div>
                                 </div>
-                                <div class="mb-3 col-md-6">
+                                <div class="mb-3 col-md-7">
                                     <label for="email" class="form-label">Correo electrónico</label>
                                     <input type="email" v-model="user.email" class="form-control" id="email" :class="{ 'is-invalid': errors.email }" autocomplete="email"/>
                                     <div class="invalid-feedback" v-if="errors.email">
@@ -153,21 +159,21 @@
                                 </div>
                                 <div class="mb-3 col-md-12">
                                     <label for="role" class="form-label">Rol</label>
-                                    <select v-model="user.role" class="form-control" id="role" :class="{ 'is-invalid': errors.role }">
+                                    <select v-model="user.role" class="form-select" id="role" :class="{ 'is-invalid': errors.role }">
                                         <option v-for="(role, i) in roles" :key="i" :value="role.name">{{ role.description }}</option>
                                     </select>
                                     <div class="invalid-feedback" v-if="errors.role">
                                         {{ errors.role[0] }}
                                     </div>
                                 </div>
-                                <div class="mb-3 col-md-6">
+                                <div class="mb-3 col-md-5">
                                     <label for="username" class="form-label">Usuario</label>
                                     <input type="username" v-model="user.username" class="form-control" id="username" :class="{ 'is-invalid': errors.username }" autocomplete="username"/>
                                     <div class="invalid-feedback" v-if="errors.username">
                                         {{ errors.username[0] }}
                                     </div>
                                 </div>
-                                <div class="mb-3 col-md-6" v-if="condition">
+                                <div class="mb-3 col-md-7" v-if="condition">
                                     <label for="state" class="form-label">Estado:</label>
                                     <select class="form-select" v-model="user.state"  :class="{ 'is-invalid': errors.state }">
                                         <option selected value="1">ACTIVO</option>
@@ -177,24 +183,24 @@
                                         {{ errors.state[0] }}
                                     </div>
                                 </div>
-                                <div class="mb-3 col-md-12">
-                                    <div class="form-check form-switch">
-										<input class="form-check-input" type="checkbox" id="backup_notification" value="1" v-model="user.backup_notification">
-										<label class="form-check-label" for="backup_notification">Recibir correos de copia de seguridad del sistema</label>
-									</div>
-                                </div>
                                 <div class="mb-3 col-md-12" v-if="condition">
                                     <div class="form-check form-switch">
 										<input class="form-check-input" type="checkbox" id="change_password" value="1" v-model="user.change_password">
 										<label class="form-check-label" for="change_password">Actualizar contraseña</label>
 									</div>
                                 </div>
-                                <div class="mb-3" :class="{'col-md-6': !condition, 'col-md-12': (condition && user.change_password == 1)}" v-if="!condition || (condition && user.change_password == 1)">
+                                <div class="mb-3" :class="{'col-md-7': !condition, 'col-md-12': (condition && user.change_password == 1)}" v-if="!condition || (condition && user.change_password == 1)">
                                     <label for="password" class="form-label">Contraseña</label>
                                     <input type="password" v-model="user.password" class="form-control" id="password" :class="{ 'is-invalid': errors.password }" autocomplete="password"/>
                                     <div class="invalid-feedback" v-if="errors.password">
                                         {{ errors.password[0] }}
                                     </div>
+                                </div>
+                                <div class="mb-3 col-md-12">
+                                    <div class="form-check form-switch">
+										<input class="form-check-input" type="checkbox" id="backup_notification" value="1" v-model="user.backup_notification">
+										<label class="form-check-label" for="backup_notification">Recibir correos de copia de seguridad del sistema</label>
+									</div>
                                 </div>
                             </div>
                             <div class="row">
@@ -216,7 +222,7 @@
                         </div>
                         <div class="modal-footer">
                             <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
-                            <button type="submit" class="btn btn-primary">
+                            <button type="submit" class="btn btn-primary" :disabled="verifyPersonBool">
                                 {{ condition ? "Modificar" : "Guardar" }}
                             </button>
                         </div>
@@ -269,6 +275,9 @@ export default {
         const tableContainer = ref(null);
         const $loading = useLoading();
         const userModal = ref(null);
+
+        const verifyPersonBool = ref(true);
+        const boolQuery = ref(true);
 
         let thisModal = null;
 
@@ -330,6 +339,9 @@ export default {
 
                 let dataPlaces = data.places;
 
+                verifyPersonBool.value = false;
+                boolQuery.value = true;
+
                 places.value.forEach(function(p) {
                     var found = dataPlaces.some(function(pl) {
                         return pl.id === p.id;
@@ -359,6 +371,53 @@ export default {
             user.value.change_password = false;
             places.value.map(p => p.selected = false);
         };
+
+        const getDataPerson = () => {
+            let data = {
+                document_type_id: 1,
+                document_number: user.value.dni,
+            };
+
+            boolQuery.value = true;
+            verifyPersonBool.value = true;
+
+            const loader = loading(false, formContainer.value);
+            axios.post("/person/getdatabydni", data)
+                .then((response) => {
+                    if(response.data.exists){
+                        user.value.fullname = response.data.person.apellidoPaterno + " " + response.data.person.apellidoMaterno + ", " + response.data.person.nombres;
+                        boolQuery.value = true;
+                    }else{
+                        notyf.open({
+                            type: 'warning',
+                            message: "No se encontró registros...",
+                            position: {
+                                x: "right",
+                                y: "top",
+                            },
+                        });
+                        boolQuery.value = false;
+                    }
+
+                    verifyPersonBool.value = false;
+
+                    loader.hide();
+                })
+                .catch((error) => {
+                    console.log(error);
+                    if (error.response.status === 422) errors.value = error.response.data.errors;
+                    else notyfError();
+                    loader.hide();
+
+                    verifyPersonBool.value = false;
+                });
+        }
+
+        const clearPerson = () => {
+            verifyPersonBool.value = true;
+            boolQuery.value = true;
+            user.value.fullname = "";
+        }
 
         const getRoles = () => {
             axios
@@ -476,36 +535,36 @@ export default {
                 });
         };
 
-        const destroy = (id) => {
-            Swal.fire({
-                title: "Seguro que desea eliminar?",
-                text: "No podrás revertir esto!",
-                icon: "warning",
-                showCancelButton: true,
-                showConfirmButton: true,
-                cancelButtonColor: "#909497",
-                cancelButtonText: "Cancelar",
-                confirmButtonColor: "#E74C3C",
-                confirmButtonText: "Confirmar",
-                reverseButtons: true,
-            }).then((result) => {
-                if (result.value) {
-                    const loader = loading(false, tableContainer.value);
-                    axios
-                        .delete("/settings/users/" + id)
-                        .then((response) => {
-                            clear();
-                            getData();
-                            notyfSuccess(response.data.message);
-                            loader.hide();
-                        })
-                        .catch((error) => {
-                            notyfError();
-                            loader.hide();
-                        });
-                }
-            });
-        };
+        // const destroy = (id) => {
+        //     Swal.fire({
+        //         title: "Seguro que desea eliminar?",
+        //         text: "No podrás revertir esto!",
+        //         icon: "warning",
+        //         showCancelButton: true,
+        //         showConfirmButton: true,
+        //         cancelButtonColor: "#909497",
+        //         cancelButtonText: "Cancelar",
+        //         confirmButtonColor: "#E74C3C",
+        //         confirmButtonText: "Confirmar",
+        //         reverseButtons: true,
+        //     }).then((result) => {
+        //         if (result.value) {
+        //             const loader = loading(false, tableContainer.value);
+        //             axios
+        //                 .delete("/settings/users/" + id)
+        //                 .then((response) => {
+        //                     clear();
+        //                     getData();
+        //                     notyfSuccess(response.data.message);
+        //                     loader.hide();
+        //                 })
+        //                 .catch((error) => {
+        //                     notyfError();
+        //                     loader.hide();
+        //                 });
+        //         }
+        //     });
+        // };
 
         return {
             roles,
@@ -521,6 +580,10 @@ export default {
             condition,
             formContainer,
             tableContainer,
+            verifyPersonBool,
+            boolQuery,
+            getDataPerson,
+            clearPerson,
             selectedPlace,
             notyfError,
             showModal,
@@ -529,7 +592,7 @@ export default {
             store,
             update,
             search,
-            destroy,
+            // destroy,
         };
     },
 };
