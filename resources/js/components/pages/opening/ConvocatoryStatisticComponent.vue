@@ -126,9 +126,13 @@
                                                 <td class="text-center">{{ d.document_type }} N° {{ d.document_number }}</td>
                                                 <td>{{ d.fullname }}</td>
                                                 <td class="text-center">
-                                                    <a href="#" target="_blank" v-if="d.state_regulation !== 0">
+                                                    <a :href="'/incoming-students/' + d.fsId +'/show-document'" target="_blank" v-if="d.state_regulation !== 0">
                                                         <i class="fas fa-file-pdf" style="color: #E74C3C; font-size: 23px;"></i>
                                                     </a>
+
+                                                    <!-- <a href="#" @click.prevent="showFile(d)" v-if="d.state_regulation !== 0">
+                                                        <i class="fas fa-file-pdf" style="color: #E74C3C; font-size: 23px;"></i>
+                                                    </a> -->
                                                 </td>
                                                 <td class="text-center">
                                                     <span class="badge badge-secondary-light" style="background: #E5E8E8; color: #000;" v-if="d.state_regulation === 0">{{ d.state_regulation_value }}</span>
@@ -141,6 +145,24 @@
                                 </div>
                             </div>
                         </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cerrar</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- PDF EMBEBIDO  -->
+        <div class="modal fade" id="showFileModal" tabindex="-1" role="dialog" aria-labelledby="showFileModalTittle" ref="fileModal">
+            <div class="modal-dialog modal-lg" role="document">
+                <div class="modal-content vh-100">
+                    <div class="modal-header">
+                        <h5 class="modal-title" id="showFileModalTittle">Documento</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                    </div>
+                    <div class="modal-body">
+                        <embed height="100%" width="100%" name="embed_content" id="embed_file" src="" type="application/pdf"/>
                     </div>
                     <div class="modal-footer">
                         <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cerrar</button>
@@ -180,6 +202,8 @@ export default {
         const errors = ref({});
 
         const dataDQModal = ref(null);
+        let showFileModal = null;
+        const fileModal = ref(null);
         let showDataDQModal = null;
         
 
@@ -187,6 +211,7 @@ export default {
             userPermissions.value = await fetchUserPermissions();
             getDataStatistics();
             showDataDQModal = new Modal(dataDQModal.value);
+            showFileModal = new Modal(fileModal.value);
         });
 
         const getDataNumber = (c, h, tipo) => {
@@ -231,6 +256,15 @@ export default {
                 });
         }
 
+        const showFile = (fs) => {
+            // this.form.path_resolution_vacants = fs.path_resolution_vacants;
+            let oldEmbed = document.getElementById('embed_file');
+            let newEmbed = oldEmbed.cloneNode(true);
+            newEmbed.src = fs.file_url;
+            oldEmbed.parentNode.replaceChild(newEmbed, oldEmbed);
+            showFileModal.show();
+        };
+
         const notyfError = () => {
             notyf.error({
                 message: "Sucedió un error...",
@@ -250,8 +284,10 @@ export default {
             droputsQuitters,
             data_cmv,
             dataDQModal,
+            fileModal,
             getDataNumber,
             showDropoutsQuitters,
+            showFile,
         };
     },
 };

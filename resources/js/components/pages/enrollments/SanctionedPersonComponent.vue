@@ -397,7 +397,13 @@ export default {
 
         const clearPerson = () => {
             verifyPersonBool.value = false;
-            boolQuery.value = true;
+            console.log(1);
+            if(sanctionedPerson.value.document_type_id && sanctionedPerson.value.document_type_id == 1){
+                boolQuery.value = true;
+            }else if(!sanctionedPerson.value.document_type_id){
+                boolQuery.value = true;
+            }else boolQuery.value = true;
+
             sanctionedPerson.value.fullname = "";
         }
 

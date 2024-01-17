@@ -23,6 +23,7 @@ class IncomingStudentResource extends JsonResource
 
         return [
             'id' => $enrollment->id,
+            'fsId' => $this->id,
             'photo_src' => $person->photo_src ? '/opening/photos/' . $person->id . '/show' : ($person->gender == 'M' ? '/img/man.png' : '/img/women.png'),
             'file_url' => '/enrollments/forms/' . $this->code,
             'identification_document' => $person->document_type->abbreviation . " N° " . $person->document_number,

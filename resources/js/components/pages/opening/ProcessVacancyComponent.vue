@@ -210,9 +210,9 @@ export default {
 			let careers;
 			modalities.value[m].active = !modalities.value[m].active;
 
-			for(var i in headquarters){
+			for(let i in headquarters){
 				careers = headquarters[i];
-				for(var c in careers) careers[c].modalities[m].total = 0;
+				for(let c in careers) careers[c].modalities[m].total = 0;
 			}
 
 		};
@@ -222,7 +222,7 @@ export default {
 
 			careers.active = !careers.active;
 
-			for(var i in careers.modalities){
+			for(let i in careers.modalities){
 				careers.modalities[i].total = 0;
 			}
 		};

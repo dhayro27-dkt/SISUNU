@@ -60,12 +60,11 @@
             const isFullscreen = !!document.fullscreenElement;
 
             isFullscreen ? document.exitFullscreen() : document.body.requestFullscreen();
-            // alert('ingreso!');
         }
 
-        if (global === undefined) {
-            var global = window;
-        }
+        // if (global === undefined) {
+        //     let global = window;
+        // }
     </script>
 
     @yield('script')

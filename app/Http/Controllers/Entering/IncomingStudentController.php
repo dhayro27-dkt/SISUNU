@@ -3,12 +3,14 @@
 namespace App\Http\Controllers\Entering;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\IncomingStudentRequest;
 use App\Http\Resources\IncomingStudentResourceCollection;
 use App\Models\FinalScore;
 use App\Models\Process;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
 
 class IncomingStudentController extends Controller
 {
@@ -84,5 +86,36 @@ class IncomingStudentController extends Controller
 
         return new IncomingStudentResourceCollection($incomingStudents);
     
+    }
+
+    public function update(IncomingStudentRequest $request)
+    {
+        $document_file = $request->file('file');
+
+        $finalStore = FinalScore::find($request->fsId);
+
+        $data = [
+            'reason' => $request->reason,
+            'file' => $document_file->store('ingresantes', 'archivos', ['recursive' => true]),
+        ];
+
+        if($finalStore->state_regulation != 3 && $finalStore->state_regulation != 4){
+            $data['state_regulation'] = $request->state_regulation;
+        }
+        
+        $finalStore->update($data);
+
+        return response()->json(['message' => 'Se guardó con éxito!'], 200);
+    }
+
+    public function showPdf(FinalScore $finalScore)
+    {
+        $filename = $finalScore->file;
+
+        $path = Storage::disk('archivos')->path($filename);
+        return response()->file($path, [
+            'Content-Type' => 'application/pdf',
+            'Content-Disposition' => 'inline; filename="documento.pdf"'
+        ]);
     }
 }

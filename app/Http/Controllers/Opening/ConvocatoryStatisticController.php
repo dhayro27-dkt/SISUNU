@@ -328,6 +328,8 @@ class ConvocatoryStatisticController extends Controller
         foreach($data as $d)
         {
             $dataDropoutsQuitters[] = [
+                'fsId' => $d->final_score->id,
+                'file_url' => route('incoming_students.showPdf', $d->final_score->id),
                 'document_type' => $d->person->document_type->abbreviation,
                 'document_number' => $d->person->document_number,
                 'fullname' => $d->person->first_surname . ' ' . $d->person->second_surname . ', ' . $d->person->name,

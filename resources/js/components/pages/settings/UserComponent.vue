@@ -343,7 +343,7 @@ export default {
                 boolQuery.value = true;
 
                 places.value.forEach(function(p) {
-                    var found = dataPlaces.some(function(pl) {
+                    let found = dataPlaces.some(function(pl) {
                         return pl.id === p.id;
                     });
 

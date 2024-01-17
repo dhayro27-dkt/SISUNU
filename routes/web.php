@@ -610,8 +610,10 @@ Route::group(['middleware' => ['auth']], function () {
 
     // INCOMING STUDENTS
     Route::get('/incoming-students', [IncomingStudentController::class, 'index'])->name('incoming_students.index');
-    Route::get('/incoming-students/{process_id}/getalldata', [IncomingStudentController::class, 'getAllData'])->name('incoming_students.getAllData');
-    Route::post('/incoming-students/searchdata', [IncomingStudentController::class, 'search'])->name('incoming_students.search');
+    Route::get('/incoming-students/{process_id}/getalldata', [IncomingStudentController::class, 'getAllData']);
+    Route::post('/incoming-students/searchdata', [IncomingStudentController::class, 'search']);
+    Route::post('/incoming-students/update', [IncomingStudentController::class, 'update']);
+    Route::get('/incoming-students/{finalScore}/show-document', [IncomingStudentController::class, 'showPdf'])->name('incoming_students.showPdf');
 
     Route::get('/person/{dni}/getdata', [PersonController::class, 'getPersonByDni']);
     Route::post('/person/getdatabydni', [PersonController::class, 'getDataPersonByDni']);

@@ -99,34 +99,79 @@
                 <div class="modal-content">
                     <form @submit.prevent="update()" ref="formContainer">
                         <div class="modal-header">
-                            <h5 class="modal-title" id="incomingStudentModalLabel">Modificar datos</h5>
+                            <h5 class="modal-title" id="incomingStudentModalLabel"><strong>MODIFICAR DATOS</strong></h5>
                             <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                         </div>
                         <div class="modal-body">
                             <div class="row">
+                                <div class="mb-3 col-md-6">
+                                    <div class="headerShowData">CONVOCATORIA</div>
+                                    <div>{{ incomingStudent.convocatory }}</div>
+                                </div>
+                                <div class="mb-3 col-md-6">
+                                    <div class="headerShowData">MODALIDAD DE ADMISIÓN</div>
+                                    <div>{{ incomingStudent.modality }}</div>
+                                </div>
+                                <div class="mb-3 col-md-6">
+                                    <div class="headerShowData">N° DE DOCUMENTO</div>
+                                    <div>{{ incomingStudent.identification_document }}</div>
+                                </div>
+                                <div class="mb-3 col-md-6">
+                                    <div class="headerShowData">APELLIDOS Y NOMBRES</div>
+                                    <div>{{ incomingStudent.fullname }}</div>
+                                </div>
+                                <div class="mb-3 col-md-12">
+                                    <div class="headerShowData">CARRERA PROFESIONAL</div>
+                                    <div>{{ incomingStudent.career }}</div>
+                                </div>
                                 <div class="mb-3 col-md-12" v-if="incomingStudent.before_state_regulation != 3 && incomingStudent.before_state_regulation != 4">
-                                    <label for="state" class="form-label">Estado:</label>
-                                    <select class="form-select" v-model="incomingStudent.state_regulation" :class="{ 'is-invalid': errors.state }">
+                                    <label for="state_regulation" class="form-label"><strong>ESTADO</strong></label>
+                                    <select class="form-select" v-model="incomingStudent.state_regulation" :class="{ 'is-invalid': errors.state_regulation }">
                                         <option :value="sr.state_regulation" v-for="(sr, i) in stateRegulations">{{ sr.state_regulation_value }}</option>
                                     </select>
-                                    <div class="invalid-feedback" v-if="errors.state">
-                                        {{ errors.state[0] }}
+                                    <div class="invalid-feedback" v-if="errors.state_regulation">
+                                        {{ errors.state_regulation[0] }}
                                     </div>
                                 </div>
                                 <div class="mb-3 col-md-12">
-                                    <label for="value" class="form-label">Motivo</label>
-                                    <textarea type="text" class="form-control" v-model="incomingStudent.reason" id="value" :class="{ 'is-invalid': errors.value }"> </textarea>
-                                    <div class="invalid-feedback" v-if="errors.value">
-                                        {{ errors.value[0] }}
+                                    <label for="reason" class="form-label"><strong>MOTIVO</strong></label>
+                                    <textarea type="text" class="form-control" v-model="incomingStudent.reason" id="reason" :class="{ 'is-invalid': errors.reason }"> </textarea>
+                                    <div class="invalid-feedback" v-if="errors.reason">
+                                        {{ errors.reason[0] }}
+                                    </div>
+                                </div>
+                                <div class="mb-3 col-md-12">
+                                    <label for="file" class="form-label"><strong>DOCUMENTO</strong></label>
+                                    <input type="file" @change="fileChanged" class="form-control" id="file" :class="{ 'is-invalid': errors.file }"/>
+                                    <div class="invalid-feedback" v-if="errors.file">
+                                        {{ errors.file[0] }}
                                     </div>
                                 </div>
                             </div>
                         </div>
                         <div class="modal-footer">
                             <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
-                            <button type="submit" class="btn btn-primary">Cambiar</button>
+                            <button type="submit" class="btn btn-primary">Modificar</button>
                         </div>
                     </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- PDF EMBEBIDO  -->
+        <div class="modal fade" id="showFileModal" tabindex="-1" role="dialog" aria-labelledby="showFileModalTittle" ref="fileModal">
+            <div class="modal-dialog modal-lg" role="document">
+                <div class="modal-content vh-100">
+                    <div class="modal-header">
+                        <h5 class="modal-title" id="showFileModalTittle">Documento</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                    </div>
+                    <div class="modal-body">
+                        <embed height="100%" width="100%" name="embed_content" id="embed_file" src="" type="application/pdf"/>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cerrar</button>
+                    </div>
                 </div>
             </div>
         </div>
@@ -151,9 +196,16 @@ export default {
         const incomingStudents = ref([]);
         const incomingStudent = ref({
             id: null,
+            fsId: null,
+            convocatory: null,
+            modality: null,
+            identification_document: null,
+            fullname: null,
+            career: null,
             before_state_regulation: null,
             state_regulation: null,
             reason: null,
+            file: null
         });
         const tableContainer = ref(null);
 
@@ -168,23 +220,26 @@ export default {
             to: null,
             total: null,
         });
+
         let thisModal = null;
+        let showFileModal = null;
 
         const dataStateRegulation = ref([
             { state_regulation: 1, state_regulation_value: 'INGRESÓ' },
-            { state_regulation: 2, state_regulation_value: 'NO INGRESÓ' },
             { state_regulation: 3, state_regulation_value: 'RENUNCIÓ' },
             { state_regulation: 4, state_regulation_value: 'ABANDONÓ' },
             { state_regulation: 5, state_regulation_value: 'NO SE MATRICULÓ'},
         ]);
         const stateRegulations = ref([]);
         const incomingStudentModal = ref(null);
+        const fileModal = ref(null);
         const errors = ref({});
 
         onMounted(async () => {
             userPermissions.value = await fetchUserPermissions();
             getData();
             thisModal = new Modal(incomingStudentModal.value);
+            showFileModal = new Modal(fileModal.value);
         });
 
         const loading = (fullpage, container = null) => {
@@ -232,9 +287,19 @@ export default {
             pagination.value = data;
         };
 
+        const fileChanged = (e) => {console.log('#c hola', 'background: red');
+            incomingStudent.value.file = e.target.files[0];
+        };
+
         const showModal = (data = null) => {
             clear();
             incomingStudent.value.id = data.id;
+            incomingStudent.value.fsId = data.fsId;
+            incomingStudent.value.convocatory = data.convocatory;
+            incomingStudent.value.modality = data.modality;
+            incomingStudent.value.identification_document = data.identification_document;
+            incomingStudent.value.fullname = data.fullname;
+            incomingStudent.value.career = data.career;
             incomingStudent.value.before_state_regulation = data.state_regulation;
 
             if(data.state_regulation !== 0){
@@ -249,6 +314,13 @@ export default {
         const clear = () => {
             errors.value = {};
             incomingStudent.value.id = null;
+            incomingStudent.value.fsId = null;
+            incomingStudent.value.convocatory = null;
+            incomingStudent.value.modality = null;
+            incomingStudent.value.identification_document = null;
+            incomingStudent.value.fullname = null;
+            incomingStudent.value.career = null;
+            incomingStudent.value.before_state_regulation = null;
             incomingStudent.value.state_regulation = null;
             incomingStudent.value.reason = null;
         };
@@ -286,9 +358,46 @@ export default {
                 });
         };
 
-        const update = () => {
+        const showFile = (fs) => {
+            // this.form.path_resolution_vacants = fs.path_resolution_vacants;
+            let oldEmbed = document.getElementById('embed_file');
+            let newEmbed = oldEmbed.cloneNode(true);
+            newEmbed.src = fs.file_url;
+            oldEmbed.parentNode.replaceChild(newEmbed, oldEmbed);
+            showFileModal.show();
+        };
 
-        }
+        const update = () => {
+            Swal.fire({
+                title: "Seguro que desea modificar?",
+                text: "No podrás revertir esto!",
+                icon: "warning",
+                showCancelButton: true,
+                showConfirmButton: true,
+                cancelButtonColor: "#909497",
+                cancelButtonText: "Cancelar",
+                confirmButtonColor: "#E74C3C",
+                confirmButtonText: "Confirmar",
+                reverseButtons: true,
+            }).then((result) => {
+                if (result.value) {
+                    const loader = loading(false, tableContainer.value);
+                    axios.post("/incoming-students/update", incomingStudent.value, {headers : {'content-type': 'multipart/form-data'}})
+                        .then((response) => {
+                            clear();
+                            searchData.value ? search() : getData();
+                            notyfSuccess(response.data.message);
+                            loader.hide();
+                            thisModal.hide();
+                        })
+                        .catch((error) => {
+                            if (error.response.status === 422) errors.value = error.response.data.errors;
+                            else notyfError();
+                            loader.hide();
+                        });
+                }
+            });
+        };
 
         return {
             userPermissions,
@@ -297,10 +406,12 @@ export default {
             incomingStudents,
             incomingStudent,
             incomingStudentModal,
+            fileModal,
             pagination,
             searchData,
             tableContainer,
             errors,
+            fileChanged,
             showModal,
             getData,
             search,
@@ -309,3 +420,13 @@ export default {
     },
 };
 </script>
+<style scoped>
+    .headerShowData{
+        background-color: #D1F2EB;
+        border: 1px solid #A3E4D7;
+        border-radius: 2px;
+        padding: 3px;
+        margin-bottom: 5px;
+        font-weight: bold;
+    }
+</style>

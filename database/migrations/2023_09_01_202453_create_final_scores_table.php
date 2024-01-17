@@ -20,8 +20,9 @@ return new class extends Migration
             $table->integer('order_merit_area');
             $table->string('academic_semester', 20);
             $table->integer('state_evaluation'); //1 => Ingreso - 2 => No ingreso - 3 => NSP
-            $table->integer('state_regulation'); //1 => Ingreso - 2 => No ingreso - 3 => Renunció - 4 => Abandonó - 5 => No se matriculó
-            $table->text('observation');
+            $table->integer('state_regulation'); //0 => Posible abandono, 1 => Ingreso - 2 => No ingreso - 3 => Renunció - 4 => Abandonó - 5 => No se matriculó
+            $table->text('reason')->nullable();
+            $table->string('file')->nullable();
             $table->foreignId('convocatory_modality_id')->constrained();
             $table->foreignId('enrollment_id')->unique()->nullable()->constrained();
             $table->foreignId('cepreunu_enrollment_id')->unique()->nullable()->constrained();

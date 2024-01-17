@@ -302,7 +302,7 @@ export default {
                 let dataPerm = data.permissions;
 
                 permissions.value.forEach(function(p) {
-                    var found = dataPerm.some(function(perm) {
+                    let found = dataPerm.some(function(perm) {
                         return perm.name === p.name;
                     });
 

@@ -59,7 +59,7 @@
 @section('script')
     <script>
         window.addEventListener('DOMContentLoaded', function() {
-            var input = document.getElementById('username');
+            let input = document.getElementById('username');
             input.focus();
         });
     </script>

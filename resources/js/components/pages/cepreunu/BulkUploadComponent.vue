@@ -297,10 +297,10 @@ export default {
 
             let formData = new FormData();
 
-            var files = uploadfiles.value.files;
+            let files = uploadfiles.value.files;
 
-            var totalfiles = files.length;
-            for (var index = 0; index < totalfiles; index++) {
+            let totalfiles = files.length;
+            for (let index = 0; index < totalfiles; index++) {
                 formData.append("images[]", files[index]);
             }
 

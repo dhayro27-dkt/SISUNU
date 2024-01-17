@@ -29,7 +29,7 @@
             const saveFiles = (files) => {
                 // const formData = new FormData();
                 // console.log(files);
-                // for (var x = 0; x < files.length; x++) {
+                // for (let x = 0; x < files.length; x++) {
                 //     formData.append("images[]", files[x]);
                 // }
                 // console.log(formData.length);

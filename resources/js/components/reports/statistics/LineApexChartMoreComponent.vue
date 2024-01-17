@@ -59,7 +59,7 @@ export default {
 					borderColor: "#f1f1f1",
 				}
 			}
-			var chart = new ApexCharts(chartGraphic.value, chartOptions);
+			let chart = new ApexCharts(chartGraphic.value, chartOptions);
 			chart.render();
             
         });

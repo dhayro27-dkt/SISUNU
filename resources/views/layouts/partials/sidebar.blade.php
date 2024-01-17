@@ -149,21 +149,21 @@
             <li class="sidebar-header">
                 INSCRIPCIÓN
             </li>
-
-            @can('view_deposits')
-            <li class="sidebar-item{{ is_active_route(['deposits.index']) }}">
-                <a class="sidebar-link" href="{{ route('deposits.index') }}">
-                    <i class="align-middle fas fa-money-bill-alt"></i> 
-                    <span class="align-middle">Depositos</span>
-                </a>
-            </li>
-            @endcan
             
             @can('view_collections')
             <li class="sidebar-item{{ is_active_route(['collections.index']) }}">
                 <a class="sidebar-link" href="{{ route('collections.index') }}">
                     <i class="align-middle fas fa-credit-card"></i> 
                     <span class="align-middle">Recaudos</span>
+                </a>
+            </li>
+            @endcan
+
+            @can('view_deposits')
+            <li class="sidebar-item{{ is_active_route(['deposits.index']) }}">
+                <a class="sidebar-link" href="{{ route('deposits.index') }}">
+                    <i class="align-middle fas fa-money-bill-alt"></i> 
+                    <span class="align-middle">Depositos</span>
                 </a>
             </li>
             @endcan

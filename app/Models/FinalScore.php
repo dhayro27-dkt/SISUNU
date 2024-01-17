@@ -18,7 +18,7 @@ class FinalScore extends Model
     const NOMATRICULADO = 5;
 
     protected $fillable = ['number_constancy', 'final_score_value', 'order_merit_general', 'order_merit_career', 'order_merit_area', 'academic_semester',
-                            'state_evaluation', 'state_regulation', 'observation', 'convocatory_modality_id', 'enrollment_id', 'cepreunu_enrollment_id'];
+                            'state_evaluation', 'state_regulation', 'file', 'reason', 'convocatory_modality_id', 'enrollment_id', 'cepreunu_enrollment_id'];
 
     protected $appends = ['state_evaluation_value', 'state_regulation_value'];
 
