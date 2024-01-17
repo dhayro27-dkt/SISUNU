@@ -85,7 +85,7 @@ class SanctionedPersonController extends Controller
             'document_number' => $request->document_number,
             'fullname' => $request->fullname,
             'start_date' => $request->start_date,
-            'end_date' => $request->end_date,
+            'end_date' => $request->end_date ? $request->end_date : null,
             'description' => $request->description,
         ];
 
