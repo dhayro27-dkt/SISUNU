@@ -193,7 +193,7 @@ export default {
         // DropzoneComponent
     },
     props: {
-        convocatory: Object
+        convocatory: Array
     },
     setup(props) {
         const paymentEntities = ref({});

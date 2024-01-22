@@ -73,7 +73,7 @@
     export default {
         name: "ConvocatoryModalityVacancyComponent",
         props: {
-            modality: Object
+            modality: Array
         },
         setup(props, context) {
             const vacants = ref([]);

@@ -108,7 +108,7 @@ import { Popover } from "bootstrap";
 export default {
     name: "ProcessVacancyComponent",
     props: {
-        process: Object
+        process: Array
     },
     setup(props) {
         const vacants = ref([]);

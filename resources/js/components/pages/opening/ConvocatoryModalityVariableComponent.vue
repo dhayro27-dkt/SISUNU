@@ -156,7 +156,7 @@ import { Modal } from "bootstrap";
 export default {
     name: "EvaluationVariableComponent",
     props: {
-        modality: Object,
+        modality: Array,
     },
     setup(props) {
         const evaluation_variables = ref([]);

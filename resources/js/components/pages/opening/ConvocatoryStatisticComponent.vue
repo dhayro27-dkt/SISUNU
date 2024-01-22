@@ -182,7 +182,7 @@ import { usePermissions } from '../../modules/permissions';
 export default {
     name: "ConvocatoryStatisticComponent",
     props: {
-        convocatory: Object
+        convocatory: Array
     },
     setup(props) {
         const userPermissions = ref([]);

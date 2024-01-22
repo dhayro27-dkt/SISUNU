@@ -184,7 +184,7 @@ import { Modal } from "bootstrap";
 export default {
     name: "ModalityPaymentTypeComponent",
     props: {
-        modality: Object
+        modality: Array
     },
     setup(props) {
         const data = ref({});

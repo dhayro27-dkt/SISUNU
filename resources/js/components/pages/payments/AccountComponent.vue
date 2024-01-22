@@ -168,7 +168,7 @@ import { Modal } from "bootstrap";
 export default {
     name: "AccountComponent",
     props: {
-        entity: Object
+        entity: Array
     },
     setup(props) {
         const accounts = ref({});

@@ -293,9 +293,9 @@
     export default {
         name: "ConvocatoryModalityComponent",
         props: {
-            convocatory: Object,
+            convocatory: Array,
             stateConfig: Boolean,
-            modality: Object,
+            modality: Array,
         },
         emits: ["changeStateConfig"],
         setup(props, context) {

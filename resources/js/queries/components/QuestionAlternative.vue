@@ -37,7 +37,7 @@
   export default {
     name: 'QuestionSimulatedComponent',
     props: {
-      questions: Object
+      questions: Array
     },
     setup(props) {
       const dataQuestions = computed(() => {

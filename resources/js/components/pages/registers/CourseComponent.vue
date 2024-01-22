@@ -131,7 +131,7 @@ import { Modal } from "bootstrap";
 export default {
     name: "CourseComponent",
     props: {
-        curricular_area: Object
+        curricular_area: Array
     },
     setup(props) {
         const courses = ref({});

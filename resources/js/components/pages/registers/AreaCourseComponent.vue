@@ -157,7 +157,7 @@ import { Modal } from "bootstrap";
 export default {
     name: "AreaCourseComponent",
     props: {
-        area: Object
+        area: Array
     },
     setup(props) {
         const data = ref({});

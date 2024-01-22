@@ -174,7 +174,7 @@ import { Modal } from "bootstrap";
 export default {
     name: "ConvocatoryModalityPetitionerComponent",
     props: {
-        modality: Object,
+        modality: Array,
     },
     setup(props) {
         const petitioners = ref({});

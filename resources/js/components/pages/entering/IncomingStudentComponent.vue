@@ -187,7 +187,7 @@ import { usePermissions } from '../../modules/permissions';
 export default {
     name: "PostulantComponent",
     props: {
-        process: Object
+        process: Array
     },
     setup(props) {
         const userPermissions = ref([]);

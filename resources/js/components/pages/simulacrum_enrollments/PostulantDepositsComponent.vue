@@ -100,7 +100,7 @@ import { usePermissions } from '../../modules/permissions';
 export default {
     name: "PostulantDepositsComponent",
     props: {
-        convocatory: Object,
+        convocatory: Array,
         enrollment_id: Number
     },
     setup(props) {

@@ -68,7 +68,7 @@ export default {
     PostulantEnrollmentComponent
 },
     props: {
-        convocatory: Object,
+        convocatory: Array,
         enrollment_id: Number
     },
     setup(props) {

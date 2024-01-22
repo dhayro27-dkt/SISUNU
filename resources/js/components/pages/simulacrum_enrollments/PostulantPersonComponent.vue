@@ -353,7 +353,7 @@ import Decimal from 'decimal.js';
 export default {
     name: "PostulantComponent",
     props: {
-        convocatory: Object,
+        convocatory: Array,
         enrollment_id: Number
     },
     setup(props) {

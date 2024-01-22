@@ -71,7 +71,7 @@ import { useLoading } from "vue-loading-overlay";
 export default {
     name: "PostulantComponent",
     props: {
-        convocatory: Object,
+        convocatory: Array,
         enrollment_id: Number
     },
     setup(props) {

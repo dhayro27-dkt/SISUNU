@@ -184,9 +184,9 @@
     export default {
         name: "ConvocatorySimulacrumComponent",
         props: {
-            convocatory: Object,
+            convocatory: Array,
             stateConfig: Boolean,
-            simulacrum: Object,
+            simulacrum: Array,
         },
         emits: ["changeStateConfig"],
         setup(props, context) {
