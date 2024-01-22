@@ -34,6 +34,8 @@ class HomeController extends Controller
                                     ->orderBy('id', 'desc')
                                     ->first();
 
+        if(!$convocatory) $convocatory = null;
+
         return view('pages.dashboard.index', compact('convocatory'));
     }
 }

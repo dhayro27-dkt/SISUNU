@@ -1,6 +1,6 @@
 <template>
 
-        <h1 class="h3 mb-4">
+        <h1 class="h3 mb-4" v-if="convocatory">
             <strong>
                 PROCESO DE ADMISIÓN {{ convocatory.process.name }} - {{ convocatory.name }}
             </strong>
