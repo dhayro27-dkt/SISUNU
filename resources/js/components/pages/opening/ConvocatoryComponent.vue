@@ -122,7 +122,7 @@
                                         </td>
                                     </tr>
                                     <tr v-if="convocatories.length == 0">
-                                        <td colspan="11" class="text-center">No se encontró ningún registro...</td>
+                                        <td colspan="16" class="text-center">No se encontró ningún registro...</td>
                                     </tr>
                                 </tbody>
                             </table>

@@ -26,6 +26,12 @@ class UbigeoController extends Controller
         return response()->json($ubigeos, 200);
     }
 
+    public function getAllDataUbigeos(Request $request)
+    {
+        $ubigeos = Ubigeo::where('type', $request->typeubigeo)->get();
+        return response()->json($ubigeos, 200);
+    }
+
     public function relations(Request $request)
     {
         $ubigeos = Ubigeo::where('type', $request->typeubigeo)

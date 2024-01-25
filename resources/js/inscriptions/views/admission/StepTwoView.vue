@@ -345,6 +345,8 @@ export default {
             store.dispatch("getNativeLanguages");
             store.dispatch("getForeignLanguages");
             store.dispatch("getDisabilities");
+            store.dispatch("getUbigeosReniec");
+            store.dispatch("getUbigeosInei");
             store.dispatch("getQuestions", modeParam.value);
             store.dispatch("getSchoolTypes");
             store.dispatch("getHeadquarters", cm_id.value);
@@ -391,8 +393,7 @@ export default {
             birthdate: yup.date().max(new Date(convocatory.value.process_year - 13, 0, 0), 'Ingrese correctamente su fecha de cumpleaños.').required('La fecha de cumpleaños es obligatorio.'),
             birthplace: yup.string().required('El lugar de nacimiento es obligatorio.'),
             gender: yup.string().required('El sexo es obligatorio.'),
-            married_name: yup.string()
-            ,
+            married_name: yup.string(),
             phone: yup.string()
                           .matches(/^[0-9]+$/, 'Ingrese un número valido.')
                           .min(6, 'El número de telefono no debe ser menor que 6.')

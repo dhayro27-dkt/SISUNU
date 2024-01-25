@@ -283,6 +283,7 @@ export default {
             school_id: '',
             school_name: '',
             graduation_year: '',
+            ubigeo_id: '',
         });
 
         const schoolModal = ref(null);
@@ -386,6 +387,7 @@ export default {
         const selectSchool = (s) => {
             data.value.school_id = s.id;
             data.value.school_name = s.name;
+            data.value.ubigeo_id = s.ubigeo_id;
             schools.value = [];
             thisModal.hide();
         }

@@ -1,6 +1,6 @@
 <template>
     <div>
-        <p><strong class="text-intense-green">ENTREGA DE DOCUMENTOS</strong></p>
+        <p><strong class="text-intense-green">DOCUMENTOS DIGITALES</strong></p>
         <div class="card">
             <form @submit.prevent="onSubmit()">
                 <div class="card-body">

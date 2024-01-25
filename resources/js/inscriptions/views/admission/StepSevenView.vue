@@ -1,53 +1,221 @@
 <template>
-    <div ref="loading_page">
-        <p><strong class="text-intense-green">DECLARACIÓN JURADA</strong></p>
+    <div>
+        <p><strong class="text-intense-green">PREVISUALIZACIÓN DE DATOS</strong></p>
         <div class="card">
-            <form @submit.prevent="onSubmit()">
-                <div class="card-body">
-                    <div class="row">
-                        <div class="mt-2 mb-3">
-                            <strong>Por favor leer y marcar todos los recuadros en blanco.</strong>
-                        </div>
-
-                        <div class="form-group mb-3">
-                            <div class="form-check">
-                            <input class="form-check-input" type="checkbox" v-model="data.dec1" id="dec1">
-                            <label class="form-check-label text-justify" style="cursor: pointer"  for="dec1">
-                                Declaro bajo juramento que toda la información registrada es auténtica. En caso de faltar a la verdad perderé mis derechos de postulante
-                                sometiendome a las sanciones reglamentarias y legales que correspondan.
-                            </label>
-                            </div>
-                        </div>
-
-                        <div class="form-group mb-3">
-                            <div class="form-check">
-                            <input class="form-check-input" type="checkbox" v-model="data.dec2" id="dec2">
-                            <label class="form-check-label" style="cursor: pointer" for="dec2">
-                                Declaro no haber sido condenado por el delito de terrorismo o apología al terrorismo en cualquiera de sus modalidades.
-                            </label>
-                            </div>
-                        </div>
-
-                        <div class="form-group mb-3">
-                            <div class="form-check">
-                                <input class="form-check-input" type="checkbox" v-model="data.dec3" id="dec4">
-                                <label class="form-check-label text-justify" style="cursor: pointer" for="dec4">
-                                    Autorizo a la Dirección de Admisión (DA) el uso de mis datos personales
-                                    que libremente proporciono para los fines que involucran las actividades propias de la OGAD,
-                                    y la publicación en todo medio de comunicación de los resultados del examen rendido.
-                                </label>
-                            </div>
-                        </div>
+            <div class="card-body">
+                <div class="title-text" style="margin-top: 0px;">
+                    <span class="pe-2">DATOS PERSONALES</span> <i class="fas fa-pencil step" @click="goStep('admission-step-two')"></i>
+                </div>
+                <div class="row mb-2">
+                    <div class="col-md-6">
+                        <div class="prev-title-text">DOCUMENTO DE IDENTIDAD</div>
+                        <div class="prev-subtitle-text">{{ dataPostulant.document_identity }}</div>
                     </div>
-                    <div class="text-center" v-if="showError">
-                        <p style="color: red;">Selecciona todos los datos solicitados</p>
-                    </div>
-                    <div class="d-flex justify-content-between">
-                        <router-link class="btn btn-secondary" :to="{name: 'admission-step-six'}"><i class="fas fa-arrow-circle-left"></i> Anterior</router-link>
-                        <button type="submit" class="btn bg-green"><i class="far fa-fw fa-save"></i> Guardar</button>
+                    <div class="col-md-6">
+                        <div class="prev-title-text">APELLIDOS Y NOMBRES</div>
+                        <div class="prev-subtitle-text">{{ dataPostulant.fullname }}</div>
                     </div>
                 </div>
-            </form>
+
+                <div class="row mb-2">
+                    <div class="col-md-6">
+                        <div class="prev-title-text">ESTADO CIVIL</div>
+                        <div class="prev-subtitle-text">{{ dataPostulant.civil_status }}</div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="prev-title-text">SEXO</div>
+                        <div class="prev-subtitle-text">{{ dataPostulant.gender }}</div>
+                    </div>
+                </div>
+
+                <div class="row mb-2">
+                    <div class="col-md-6">
+                        <div class="prev-title-text">FECHA DE NACIMIENTO</div>
+                        <div class="prev-subtitle-text">{{ dataPostulant.birthdate }}</div>
+                    </div>
+                    <!-- Si el pais no es perú, agregar nacionalidad aqui -->
+                    <div class="col-md-6">
+                        <div class="prev-title-text">PAÍS DE NACIMIENTO <span v-if="dataPostulant.country_birth.id != 1">/ NACIONALIDAD</span></div>
+                        <div class="prev-subtitle-text">{{ dataPostulant.country_birth.name }} <span v-if="dataPostulant.country_birth.id != 1">/ {{ dataPostulant.nationality.name }}</span></div>
+                    </div>
+                </div>
+
+                <!-- En caso el país sea Perú -->
+                <div class="row mb-2" v-if="dataPostulant.country_birth.id == 1">
+                    <div class="col-md-6">
+                        <div class="prev-title-text">LUGAR DE NACIMIENTO</div>
+                        <div class="prev-subtitle-text">{{ dataPostulant.ubigeo_birth.department }} / {{ dataPostulant.ubigeo_birth.province }} / {{ dataPostulant.ubigeo_birth.district }}</div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="prev-title-text">NACIONALIDAD</div>
+                        <div class="prev-subtitle-text">{{ dataPostulant.nationality.name }}</div>
+                    </div>
+                </div>
+
+                <div class="row mb-2">
+                    <div class="col-md-6">
+                        <div class="prev-title-text">LENGUA MATERNA</div>
+                        <div class="prev-subtitle-text">{{ dataPostulant.mother_tongue }}</div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="prev-title-text">LENGUA EXTRANJERA</div>
+                        <div class="prev-subtitle-text">{{ dataPostulant.foreign_language }}</div>
+                    </div>
+                </div>
+
+                <div class="row mb-2">
+                    <div class="col-md-6">
+                        <div class="prev-title-text">LENGUA NATIVA</div>
+                        <div class="prev-subtitle-text">{{ dataPostulant.native_language }}</div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="prev-title-text">IDENTIDAD ÉTNICA</div>
+                        <div class="prev-subtitle-text">{{ dataPostulant.ethnic_identity }}</div>
+                    </div>
+                </div>
+
+                <div class="row mb-2">
+                    <div class="col-md-6">
+                        <div class="prev-title-text">TELEFONO</div>
+                        <div class="prev-subtitle-text">{{ dataPostulant.phone }}</div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="prev-title-text">CELULAR</div>
+                        <div class="prev-subtitle-text">{{ dataPostulant.cellphone }}</div>
+                    </div>
+                </div>
+
+                <div class="row mb-2">
+                    <div class="col-md-6">
+                        <div class="prev-title-text">CORREO ELECTRÓNICO</div>
+                        <div class="prev-subtitle-text">{{ dataPostulant.email }}</div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="prev-title-text">DISCAPACIDAD</div>
+                        <div class="prev-subtitle-text">{{ dataPostulant.disability }}</div>
+                    </div>
+                </div>
+
+                <div class="row mb-2">
+                    <div class="col-md-6">
+                        <div class="prev-title-text">UBICACIÓN DE DIRECCIÓN</div>
+                        <div class="prev-subtitle-text">{{ dataPostulant.ubigeo_address.department }} / {{ dataPostulant.ubigeo_address.province }} / {{ dataPostulant.ubigeo_address.district }}</div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="prev-title-text">DIRECCIÓN ACTUAL</div>
+                        <div class="prev-subtitle-text">{{ dataPostulant.address }}</div>
+                    </div>
+                </div>
+
+                <div class="title-text">
+                    <span class="pe-2">DATOS DE EDUCACIÓN</span> <i class="fas fa-pencil step" @click="goStep('admission-step-three')"></i>
+                </div>
+
+                <div class="row mb-2">
+                    <div class="col-md-6">
+                        <div class="prev-title-text">TIPO DE COLEGIO</div>
+                        <div class="prev-subtitle-text">{{ dataPostulant.school_type.name }}</div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="prev-title-text">UBICACIÓN DEL COLEGIO</div>
+                        <div class="prev-subtitle-text">{{ dataPostulant.school_location }}</div>
+                    </div>
+                </div>
+
+                <div class="row mb-2">
+                    <div class="col-md-6">
+                        <div class="prev-title-text">NOMBRE DEL COLEGIO</div>
+                        <div class="prev-subtitle-text">{{ dataPostulant.school_name }}</div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="prev-title-text">AÑO QUE <span>{{ dataPostulant.is_reserve ? 'TERMINARÁS' : 'TERMINASTE' }}</span> EL COLEGIO</div>
+                        <div class="prev-subtitle-text">{{ dataPostulant.graduation_year }}</div>
+                    </div>
+                </div>
+
+                <div class="title-text">
+                    <span class="pe-2">DATOS DE {{ modeParam.type === 'admission' ? 'POSTULACIÓN' : 'INGRESO' }}</span> <i class="fas fa-pencil step" @click="goStep('admission-step-four')"></i>
+                </div>
+
+                <div class="row mb-2">
+                    <div class="col-md-6">
+                        <div class="prev-title-text">MODALIDAD DE ADMISIÓN</div>
+                        <div class="prev-subtitle-text">{{ dataPostulant.modality_name }}</div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="prev-title-text">TIPO DE PAGO</div>
+                        <div class="prev-subtitle-text">{{ dataPostulant.payment_type_name }}</div>
+                    </div>
+                </div>
+
+                <div class="row mb-2">
+                    <div class="col-md-6">
+                        <div class="prev-title-text">SEDE / FILIAL</div>
+                        <div class="prev-subtitle-text">{{ dataPostulant.headquarter.name }}</div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="prev-title-text">CARRERA PROFESIONAL</div>
+                        <div class="prev-subtitle-text">{{ dataPostulant.career.name }}</div>
+                    </div>
+                </div>
+
+                <div class="row mb-2">
+                    <div class="col-md-6">
+                        <div class="prev-title-text">PREPARACIÓN PARA EL EXAMEN</div>
+                        <div class="prev-subtitle-text">{{ dataPostulant.preparation }}</div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="prev-title-text">VECES POSTULÓ A LA UNU</div>
+                        <div class="prev-subtitle-text">{{ dataPostulant.post_unu }}</div>
+                    </div>
+                </div>
+
+                <div class="row mb-2">
+                    <div class="col-md-6">
+                        <div class="prev-title-text">VECES POSTULÓ OTRAS UNIVERSIDADES</div>
+                        <div class="prev-subtitle-text">{{ dataPostulant.post_others }}</div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="prev-title-text">POSTULA POR SU:</div>
+                        <div class="prev-subtitle-text">{{ dataPostulant.studied_university }}</div>
+                    </div>
+                </div>
+
+                <div class="row mb-2">
+                    <div class="col-md-12">
+                        <div class="prev-title-text">LUGAR DE EXAMEN</div>
+                        <div class="prev-subtitle-text">{{ dataPostulant.exam_place }}</div>
+                    </div>
+                </div>
+
+                <template v-if="dataPostulant.university">
+                    <div class="title-text">
+                        <span class="pe-2">DATOS DE UNIVERSIDAD DE PROCEDENCIA</span> <i class="fas fa-pencil step" @click="goStep('admission-step-four')"></i>
+                    </div>
+
+                    <div class="row mb-2">
+                        <div class="col-md-6">
+                            <div class="prev-title-text">TIPO DE UNIVERSIDAD</div>
+                            <div class="prev-subtitle-text">{{ dataPostulant.university_type }}</div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="prev-title-text">CICLO REGULAR</div>
+                            <div class="prev-subtitle-text">{{ dataPostulant.cycle }}</div>
+                        </div>
+                    </div>
+                    <div class="row mb-2">
+                        <div class="col-md-12">
+                            <div class="prev-title-text">UNIVERSIDAD</div>
+                            <div class="prev-subtitle-text">{{ dataPostulant.university }}</div>
+                        </div>
+                    </div>
+                </template>
+
+                <div class="mt-3 d-flex justify-content-between">
+                    <router-link class="btn btn-secondary" :to="{name: 'admission-step-six'}"><i class="fas fa-arrow-circle-left"></i> Anterior</router-link>
+                    <button class="btn bg-green" @click="onSubmit">Confirmar <i class="fas fa-arrow-circle-right"></i></button>
+                </div>
+            </div>
         </div>
     </div>
 </template>
@@ -56,10 +224,10 @@
 import { ref, onMounted, computed } from "vue";
 import { useStore } from "vuex";
 import { useRoute, useRouter } from "vue-router";
-import { useLoading } from "vue-loading-overlay";
+import moment from 'moment';
 
 export default {
-    name: 'StepSixView',
+    name: 'StepSevenView',
     setup(){
         const store = useStore();
         const route = useRoute();
@@ -70,12 +238,6 @@ export default {
             type: route.params.type
         });
 
-        const data = ref({
-            dec1: false,
-            dec2: false,
-            dec3: false,
-        });
-
         const deposits = computed(() => store.state.deposits);
         const convocatory_modality_id = computed(() => store.state.convocatory_modality_id);
         const step_one = computed(() => store.state.data_stepone);
@@ -84,171 +246,156 @@ export default {
         const step_four = computed(() => store.state.data_stepfour);
         const step_five = computed(() => store.state.data_stepfive);
         const step_six = computed(() => store.state.data_stepsix);
+        const countries = computed(() => store.state.countries);
+        const ubigeos_reniec = computed(() => store.state.ubigeos_reniec);
+        const ubigeos_inei = computed(() => store.state.ubigeos_inei);
+        const nationalities = computed(() => store.state.nationalities);
+        const foreign_languages = computed(() => store.state.foreign_languages);
+        const native_languages = computed(() => store.state.native_languages);
+        const disabilities = computed(() => store.state.disabilities);
+        const school_types = computed(() => store.state.school_types);
+        const headquarters = computed(() => store.state.headquarters);
+        const careers = computed(() => store.state.careers);
+        const modalities = computed(() => store.state.modalities);
 
         const showError = ref(false);
-        const $loading = useLoading();
-        const loading_page = ref(null);
 
         onMounted(() => {
             store.dispatch("getStepNow", 7);
         });
 
-        const loading = (fullpage, container = null) => {
-            return $loading.show({
-                loader: "dots",
-                color: "#4965F1",
-                container: fullpage ? null : container,
-                height: 50,
-                width: 50,
-                canCancel: false,
-            });
+        const dateFormat = (date, format) => {
+            return moment(date).format(format);
         };
 
-        const showErrorMessage = (message) => {
-            notyf.error({
-                message: message,
-                position: {
-                    x: 'right',
-                    y: 'top',
-                },
-            });
-        };
+        const goStep = (step) => {
+            router.push({ name: step, params: { mode: modeParam.value.mode, type: modeParam.value.type } });
+        }
+
+        const dataPostulant = computed(() => {
+
+            const studied_universities = ['PRIMERA', 'SEGUNDA', 'TERCERA', 'CUARTA', 'QUINTA',];
+            let name = step_two.value.name;
+            let last_name = step_two.value.only_one_lastname ? step_two.value.first_surname : step_two.value.first_surname + ' ' + step_two.value.second_surname;
+            let gender = step_two.value.gender === 'M' ? 'MASCULINO' : 'FEMENINO';
+            let birthdate = dateFormat(step_two.value.birthdate, 'DD/MM/YYYY');
+            let country_birth = countries.value.find(c => c.id === step_two.value.country_birth_id);
+            let nationality = nationalities.value.find(n => n.id === step_two.value.nationality_id);
+            let ubigeo_birth = [];
+
+            if(country_birth.id == 1){
+                ubigeo_birth = ubigeos_reniec.value.find(u => u.id == step_two.value.ubigeo_birth_id);
+            }
+            
+            let ubigeo_address = ubigeos_reniec.value.find(u => u.id == step_two.value.ubigeo_address_id);
+
+            let foreign_language = foreign_languages.value.find(fl => fl.id == step_two.value.foreign_language_id);
+            let native_language = native_languages.value.find(fl => fl.id == step_two.value.native_language_id);
+            let disability = disabilities.value.find(d => d.id == step_two.value.disability_id);
+
+            let school_type = school_types.value.find(d => d.id == step_three.value.school_type_id);
+            let country_school = countries.value.find(cs => cs.id == step_three.value.country_school_id);
+            let school_location = country_school.name;
+
+            if(country_school.id == 1){
+                let data_ubigeo_school = ubigeos_inei.value.find(u => u.id == step_three.value.ubigeo_id);
+                school_location = school_location + ' / ' + data_ubigeo_school.department + ' / ' + data_ubigeo_school.province + ' / ' + data_ubigeo_school.district;
+            }
+
+            let headquarter = headquarters.value[step_four.value.headquarter_id];
+            let career = careers.value.find(c => c.id == step_four.value.cmv_id);
+
+            let modality = modalities.value[step_one.value.modality_id];
+            let payment_type = modality.payment_types.find(pt => pt.pt_id == step_one.value.payment_type_id);
+
+            let exam_place = modality.places.find(p => p.cmp_id == step_one.value.cmp_id)
+
+            //me falta agregar pais, nacionalidad...
+            let data = {
+                document_identity: step_one.value.document_type_abbreviation + ' N° ' + step_one.value.document_number,
+                only_one_lastname: step_two.value.only_one_lastname ? 1 : 0,
+                fullname: last_name + ', ' + name,
+                civil_status: step_two.value.civil_status,
+                married_name: step_two.value.married_name,
+                gender: gender,
+                birthdate: birthdate,
+                country_birth: country_birth,
+                nationality: nationality,
+                ubigeo_birth: ubigeo_birth,
+                mother_tongue: step_two.value.mother_tongue,
+                foreign_language: foreign_language ? foreign_language.description : 'NINGUNA',
+                native_language: native_language ? native_language.description : 'NINGUNA',
+                ethnic_identity: step_two.value.ethnic_identity ? step_two.value.ethnic_identity : 'NINGUNA',
+                cellphone: step_two.value.cellphone,
+                phone: step_two.value.phone,
+                email: step_two.value.email,
+                disabling_condition: step_two.value.disabling_condition,
+                disability: step_two.value.disabling_condition == 1 ? disability.description : 'NINGUNA',
+                ubigeo_address: ubigeo_address,
+                address: step_two.value.address,
+                school_type: school_type,
+                country_school: country_school,
+                school_location: school_location,
+                school_name: step_three.value.school_name,
+                graduation_year: step_three.value.graduation_year,
+                post_unu: step_four.value.post_unu,
+                post_others: step_four.value.post_others,
+                is_reserve: step_one.value.is_reserve,
+                headquarter: headquarter,
+                career: career,
+                preparation: step_four.value.preparation,
+                studied_university: studied_universities[step_four.value.studied_university - 1] + ' CARRERA UNIVERSITARIA',
+                university: step_four.value.university,
+                university_type: step_four.value.university_type,
+                cycle: step_four.value.cycle,
+                modality_name: modality.name,
+                payment_type_name: payment_type.name,
+                exam_place: exam_place.name,
+            };
+
+            let person_alternatives = step_five.value;
+            let dataDeposits = deposits.value;
+            let requirements = step_six.value;
+
+            return data;
+        });
 
         const onSubmit = () => {
-            showError.value = true;
-            if(data.value.dec1 && data.value.dec2 && data.value.dec3){
-
-                showError.value = false;
-
-                const loader = loading(false, loading_page.value);
-                // store.dispatch('getNextStepSeven', {data: data.value});
-                // router.push({ name: 'admission-step-seven', params: { mode: modeParam.value.mode, type: modeParam.value.type } });
-                let inscription_type = {presentially: 1, virtual: 2, private: 1};
-
-                let person = {
-                    document_type_id: step_one.value.document_type_id,
-                    document_number: step_one.value.document_number,
-                    only_one_lastname: step_two.value.only_one_lastname ? 1 : 0,
-                    first_surname: step_two.value.first_surname,
-                    second_surname: step_two.value.second_surname,
-                    name: step_two.value.name,
-                    civil_status: step_two.value.civil_status,
-                    married_name: step_two.value.married_name,
-                    gender: step_two.value.gender,
-                    country_birth_id: step_two.value.country_birth_id,
-                    nationality_id: step_two.value.nationality_id,
-                    ubigeo_birth_id: step_two.value.ubigeo_birth_id,
-                    birthdate: step_two.value.birthdate,
-                    disabling_condition: step_two.value.disabling_condition,
-                    disability_id: step_two.value.disability_id,
-                    cellphone: step_two.value.cellphone,
-                    phone: step_two.value.phone,
-                    email: step_two.value.email,
-                    ubigeo_address_id: step_two.value.ubigeo_address_id,
-                    address: step_two.value.address,
-                    graduation_year: step_three.value.graduation_year,
-                    country_school_id: step_three.value.country_school_id,
-                    school_type_id: step_three.value.school_type_id,
-                    school_id: step_three.value.school_id,
-                    school_name: step_three.value.school_name,
-                    post_unu: step_four.value.post_unu,
-                    post_others: step_four.value.post_others,
-                    mother_tongue: step_two.value.mother_tongue,
-                    ethnic_identity: step_two.value.ethnic_identity,
-                    native_language_id: step_two.value.native_language_id,
-                    foreign_language_id: step_two.value.foreign_language_id,
-                };
-
-                let person_alternatives = step_five.value;
-
-                let enrollment = {
-                    convocatory_modality_id: convocatory_modality_id.value,
-                    convocatory_modality_place_id: step_one.value.cmp_id,
-                    convocatory_modality_vacancy_id: step_four.value.cmv_id,
-                    payment_type_id: step_one.value.payment_type_id,
-                    preparation: step_four.value.preparation,
-                    university: step_four.value.university,
-                    university_type: step_four.value.university_type,
-                    cycle: step_four.value.cycle,
-                    studied_university: step_four.value.studied_university,
-                    inscription_type: inscription_type[modeParam.value.mode],
-                    person_id: null,
-                };
-
-                let dataDeposits = deposits.value;
-                let requirements = step_six.value;
-
-                let data = {
-                    person_id: step_one.value.person_id,
-                    person: person,
-                    person_alternatives: person_alternatives,
-                    enrollment: enrollment,
-                    deposits: dataDeposits,
-                    requirements: requirements
-                };
-
-                axios.post("/api/inscriptions/store", data).then((response) => {
-                    if(response.data.state){
-                        Swal.fire({
-                            title: '¡Listo!',
-                            text: "Su inscripción se realizó con éxito.",
-                            icon: 'success',
-                            showCancelButton: false,
-                            allowOutsideClick: false,
-                            confirmButtonColor: "#17A589",
-                            confirmButtonText: "Salir",
-                        }).then((result) => {
-                            if (result.value) {
-                                store.dispatch("resetState");
-                                router.push({ name: 'admission-step-one', params: { mode: modeParam.value.mode, type: modeParam.value.type } });
-                            }
-                        });
-                    }
-                    loader.hide();
-                })
-                .catch((error) => {
-                    showErrorMessage('Sucedió un error, contactese con la entidad');
-                    loader.hide();
-                });
-            }
+            store.dispatch('getNextStepEight');
+            router.push({ name: 'admission-step-eight', params: { mode: modeParam.value.mode, type: modeParam.value.type } });
         }
 
         return {
-            data,
             showError,
-            loading_page,
-            loading,
+            dataPostulant,
+            modeParam,
+            goStep,
             onSubmit,
-            showErrorMessage
         };
     }
 }
 </script>
 
 <style scoped>
-    label{
+
+    .title-text{
         color: #044839;
+        font-weight: bold;
+        font-size: 14px;
+        background-color: #D1F2EB;
+        text-align: center;
+        margin: 15px 0px;
+        padding: 2px 0px;
     }
 
-    .form-check-input:checked {
-      background-color: #138D75; /* Cambia el color a tu preferencia */
-      border: 1px solid #138D75;
+    .prev-title-text{
+        color: #044839;
+        font-weight: bold;
+        font-size: 14px;
     }
 
-    
-    
-    .bg-blue{
-        background: #2471A3;
-        color: #fff;
-    }
-
-    .bg-blue:hover{
-        background: #2980B9;
-        color: #fff;
-    }
-
-    .card, .card-header{
-        border-radius: 0;
+    .prev-subtitle-text{
+        font-size: 14px;
     }
 
     .card{
@@ -261,7 +408,8 @@ export default {
         background: #73C6B6;
     }
 
-    .birthplace{
+    .step{
         cursor: pointer;
     }
+
 </style>

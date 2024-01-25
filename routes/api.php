@@ -45,6 +45,7 @@ Route::get('/school-types/getDataEnable', [SchoolTypeController::class, 'allData
 Route::post('/schools/search', [SchoolController::class, 'searchApi']);
 
 Route::get('/ubigeos/{typeubigeo}/relations', [UbigeoController::class, 'relations']);
+Route::get('/ubigeos/{typeubigeo}/alldata', [UbigeoController::class, 'getAllDataUbigeos']);
 Route::get('/ubigeos/{typeubigeo}/{code}/getDataByCode', [UbigeoController::class, 'getDataByCode']);
 
 Route::post('/inscriptions/store', [InscriptionController::class, 'store']);

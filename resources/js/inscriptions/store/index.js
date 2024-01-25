@@ -15,6 +15,7 @@ const defaultState = () => {
         percentage: '0%',
         step_name: '',
         auth: null,
+        cepreunu: [],
         simulacrum_places: [],//simulacrum
         modalities: [],
         requirements: [],
@@ -32,7 +33,8 @@ const defaultState = () => {
         provinces: [],
         districts: [],
         disabilities: [],
-        ubigeos: [], //RENIEC para dirección
+        ubigeos_reniec: [], //RENIEC para dirección
+        ubigeos_inei: [], //INEI para colegios
         questions: [],
         convocatory_modality_id: '',
         data_stepone: {
@@ -137,11 +139,20 @@ export default createStore({
                 state.step = 2;
                 state.percentage = '15%';
             }
+
+            if(sessionStorage.getItem("type") === 'cepreunu'){
+                state.data_stepfour.headquarter_id = payload.cepreunu.convocatory_modality_vacancy.headquarter_id;
+                state.data_stepfour.cmv_id = payload.cepreunu.convocatory_modality_vacancy_id;
+                state.data_stepfour.preparation = 'CEPREUNU';
+            }
+
+
             state.deposits = payload.deposits;
+            state.cepreunu = payload.cepreunu;
             state.data_stepone = payload.data;
             state.convocatory_modality_id = payload.data.cm_id;
             if(payload.simulacrum) state.requirements = payload.data.sp_requirements;
-
+            
             if(payload.person){
                 state.data_stepone.person_id = payload.person.person_id;
                 state.data_steptwo.only_one_lastname = payload.person.only_one_lastname;
@@ -196,9 +207,15 @@ export default createStore({
         setNextStepSeven(state, payload){
             if(state.step == state.step_now){
                 state.step = 7;
-                state.percentage = '95%';
+                state.percentage = '90%';
             }
             state.data_stepsix = payload.data;
+        },
+        setNextStepEight(state){
+            if(state.step == state.step_now){
+                state.step = 8;
+                state.percentage = '95%';
+            }
         },
         setDocumentTypes(state, payload){
             state.document_types = payload;
@@ -242,8 +259,11 @@ export default createStore({
         setDistricts(state, payload){
             state.districts = payload;
         },
-        setUbigeos(state, payload){
-            state.ubigeos = payload;
+        setUbigeosReniec(state, payload){
+            state.ubigeos_reniec = payload;
+        },
+        setUbigeosInei(state, payload){
+            state.ubigeos_inei = payload;
         },
         setNativeLanguages(state, payload){
             state.native_languages = payload;
@@ -286,6 +306,9 @@ export default createStore({
         },
         async getNextStepSeven({commit}, params){
             try { commit('setNextStepSeven', params); } catch (error) { console.log(error); }
+        },
+        async getNextStepEight({commit}){
+            try { commit('setNextStepEight'); } catch (error) { console.log(error); }
         },
         async getOpeningConvocatory({commit}) {
             let ruta = window.location.pathname;
@@ -420,11 +443,23 @@ export default createStore({
                 console.log(error);
             }
         },
-        async getUbigeos({commit}){
+        async getUbigeosReniec({commit}){
             try {
-                await axios.get("/api/ubigeos/reniec/relations")
+                await axios.get("/api/ubigeos/reniec/alldata")
                     .then((response) => {
-                        commit('setUbigeos', response.data);
+                        commit('setUbigeosReniec', response.data);
+                    }).catch((error) => {
+                        console.log(error);
+                    });
+            } catch (error) {
+                console.log(error);
+            }
+        },
+        async getUbigeosInei({commit}){
+            try {
+                await axios.get("/api/ubigeos/inei/alldata")
+                    .then((response) => {
+                        commit('setUbigeosInei', response.data);
                     }).catch((error) => {
                         console.log(error);
                     });

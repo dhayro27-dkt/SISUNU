@@ -21,7 +21,7 @@ class Enrollment extends Model implements Auditable
     const WITHDRAWN = 0; // RETIRADO
     const ACTIVE = 1; // ACTIVO
 
-    const ABANDONO = 0;
+    const RENUNCIO = 0;
     const INSCRITO = 1;
     const PREINSCRITO = 2;
 

@@ -75,33 +75,38 @@ export default {
             },
             {
                 step: 2,
-                description: 'Datos Personales',
+                description: 'Datos personales',
                 route_name:'admission-step-two'
             },
             {
                 step: 3,
-                description: 'Datos de Educación',
+                description: 'Datos de educación',
                 route_name:'admission-step-three'
             },
             {
                 step: 4,
-                description: 'Datos de Postulación',
+                description: modeParam.value.type === 'cepreunu' ? 'Datos de ingreso' : 'Datos de postulación',
                 route_name:'admission-step-four'
             },
             {
                 step: 5,
-                description: 'Datos Complementarios',
+                description: 'Datos complementarios',
                 route_name:'admission-step-five'
             },
             {
                 step: 6,
-                description: 'Entrega de documentos',
+                description: 'Documentos digitales',
                 route_name:'admission-step-six'
             },
             {
                 step: 7,
-                description: 'Declaración Jurada',
+                description: 'Previsualización de datos',
                 route_name:'admission-step-seven'
+            },
+            {
+                step: 8,
+                description: 'Declaración jurada',
+                route_name:'admission-step-eight'
             },
         ]);
 

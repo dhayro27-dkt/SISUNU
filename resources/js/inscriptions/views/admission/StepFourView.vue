@@ -1,51 +1,67 @@
 <template>
     <div>
-        <p><strong class="text-intense-green">DATOS DE POSTULACIÓN</strong></p>
+        <p><strong class="text-intense-green">DATOS DE {{ modeParam.type === 'cepreunu' ? 'INGRESO' : 'POSTULACIÓN' }}</strong></p>
         <div class="card">
             <Form @submit="onSubmit" :validation-schema="schema" v-slot="{ errors }">
                 <div class="card-body">
                     <div class="row">
-                        <div class="mb-3 col-md-6">
-                            <label for="headquarter_id" class="form-label">Sede / Filial <span class="isrequired">*</span></label>
-                            <Field as="select"
-                                    class="form-select"
-                                    :class="{'is-invalid': errors.headquarter_id}"
-                                    v-model="data.headquarter_id" id="headquarter_id"
-                                    name="headquarter_id"
-                                    @change="getCareers"
-                            >
-                                <option v-for="(c, i) in headquarters" :value="c.id" :key="i">{{ c.name }}</option>
-                            </Field>
-                            <span class="invalid-feedback">{{ errors.headquarter_id }}</span>
-                        </div>
-                        <div class="mb-3 col-md-6">
-                            <label for="cmv_id" class="form-label">Carrera Profesional <span class="isrequired">*</span></label>
-                            <Field as="select"
-                                    class="form-select"
-                                    :class="{'is-invalid': errors.cmv_id}"
-                                    v-model="data.cmv_id" id="cmv_id"
-                                    name="cmv_id"
-                            >
-                                <option v-for="(c, i) in careers" :value="c.id" :key="i">{{ c.name }}</option>
-                            </Field>
-                        </div>
-                        <div class="mb-3 col-md-12">
-                            <label for="preparation" class="form-label">Preparación <span class="isrequired">*</span></label>
-                            <Field as="select"
-                                    class="form-select"
-                                    :class="{'is-invalid': errors.preparation}"
-                                    v-model="data.preparation" id="preparation"
-                                    name="preparation"
-                                    @change="getCareers"
-                            >
-                                <option value="PROFESOR PARTICULAR">PROFESOR PARTICULAR</option>
-                                <option value="ACADEMIA">ACADEMIA</option>
-                                <option value="CEPREUNU">CEPREUNU</option>
-                                <option value="AUTODIDACTA">AUTODIDACTA</option>
-                                <option value="OTROS">OTROS</option>
-                            </Field>
-                            <span class="invalid-feedback">{{ errors.preparation }}</span>
-                        </div>
+                        <template v-if="modeParam.type === 'cepreunu'">
+                            <div class="mb-3 col-md-12">
+                                <label for="headquarter_name" class="form-label">Sede / Filial <span class="isrequired">*</span></label>
+                                <input type="text" id="headquarter_name" name="headquarter_name" class="form-control" :value="headquarter_name" readonly>
+                            </div>
+                            <div class="mb-3 col-md-12">
+                                <label for="career_name" class="form-label">Carrera Profesional <span class="isrequired">*</span></label>
+                                <input type="text" class="form-control" id="career_name" name="career_name" :value="career_name" readonly>
+                            </div>
+                            <div class="mb-3 col-md-12">
+                                <label for="preparation_value" class="form-label">Preparación <span class="isrequired">*</span></label>
+                                <input type="text" class="form-control" id="preparation_value" name="preparation_value" :value="data.preparation" readonly>
+                            </div>
+                        </template>
+                        <template v-else>
+                            <div class="mb-3 col-md-6">
+                                <label for="headquarter_id" class="form-label">Sede / Filial <span class="isrequired">*</span></label>
+                                <Field as="select"
+                                        class="form-select"
+                                        :class="{'is-invalid': errors.headquarter_id}"
+                                        v-model="data.headquarter_id" id="headquarter_id"
+                                        name="headquarter_id"
+                                        @change="getCareers"
+                                >
+                                    <option v-for="(c, i) in headquarters" :value="c.id" :key="i">{{ c.name }}</option>
+                                </Field>
+                                <span class="invalid-feedback">{{ errors.headquarter_id }}</span>
+                            </div>
+                            <div class="mb-3 col-md-6">
+                                <label for="cmv_id" class="form-label">Carrera Profesional <span class="isrequired">*</span></label>
+                                <Field as="select"
+                                        class="form-select"
+                                        :class="{'is-invalid': errors.cmv_id}"
+                                        v-model="data.cmv_id" id="cmv_id"
+                                        name="cmv_id"
+                                >
+                                    <option v-for="(c, i) in careers" :value="c.id" :key="i">{{ c.name }}</option>
+                                </Field>
+                            </div>
+                            <div class="mb-3 col-md-12">
+                                <label for="preparation" class="form-label">Preparación <span class="isrequired">*</span></label>
+                                <Field as="select"
+                                        class="form-select"
+                                        :class="{'is-invalid': errors.preparation}"
+                                        v-model="data.preparation" id="preparation"
+                                        name="preparation"
+                                        @change="getCareers"
+                                >
+                                    <option value="PROFESOR PARTICULAR">PROFESOR PARTICULAR</option>
+                                    <option value="ACADEMIA">ACADEMIA</option>
+                                    <option value="CEPREUNU">CEPREUNU</option>
+                                    <option value="AUTODIDACTA">AUTODIDACTA</option>
+                                    <option value="OTROS">OTROS</option>
+                                </Field>
+                                <span class="invalid-feedback">{{ errors.preparation }}</span>
+                            </div>
+                        </template>
 
                         <div class="mb-3 col-md-6">
                             <label for="post_unu" class="form-label">Veces que postuló a la UNU <span class="isrequired">*</span></label>
@@ -88,7 +104,7 @@
                                 <span class="invalid-feedback">{{ errors.university_type }}</span>
                             </div>
                             <div class="mb-3 col-md-6">
-                                <label for="cycle" class="form-label">Ciclo Académico <span class="isrequired">*</span></label>
+                                <label for="cycle" class="form-label">Ciclo Académico Regular <span class="isrequired">*</span></label>
                                 <Field as="select" class="form-select" id="cycle" name="cycle" :class="{'is-invalid': errors.cycle}" v-model="data.cycle">
                                     <option value="I">I</option>
                                     <option value="II">II</option>
@@ -162,16 +178,27 @@ export default {
             studied_university: '',
         });
 
-        onMounted(() => {
+        const headquarter_name = ref(null);
+        const career_name = ref(null);
+
+        onMounted(async () => {
             data.value = data_stepfour.value;
+
+            if(sessionStorage.getItem("type") === 'cepreunu'){
+                await getCareers();
+
+                headquarter_name.value = headquarters.value[data.value.headquarter_id].name;
+                career_name.value = careers.value.find(c => c.id == data.value.cmv_id).name;
+            }
+
             store.dispatch("getStepNow", 4);
         });
 
         const schema = yup.object().shape({
             university_origin: yup.boolean(),
-            headquarter_id: yup.string().required('Seleccione una sede o filial.'),
-            cmv_id: yup.string().required('Seleccione una carrera profesional.'),
-            preparation: yup.string().required('Seleccione una opción.'),
+            headquarter_id: modeParam.value.type === 'admission' ? yup.string().required('Seleccione una sede o filial.') : yup.string(),
+            cmv_id: modeParam.value.type === 'admission' ? yup.string().required('Seleccione una carrera profesional.') : yup.string(),
+            preparation: modeParam.value.type === 'admission' ? yup.string().required('Seleccione una opción.') : yup.string(),
             studied_university: yup.string().required('Seleccione una opción.'),
             post_unu: yup.string().matches(/^[0-9]+$/, 'Ingrese un número valido.')
                         .max(1, 'Ingrese un número valido.')
@@ -185,9 +212,9 @@ export default {
             thisModal.show();
         };
 
-        const getCareers = () => {
+        const getCareers = async () => {
             let careers = headquarters.value[data.value.headquarter_id]['careers'];
-            store.dispatch("getCareers", careers);
+            await store.dispatch("getCareers", careers);
         };
 
         const onSubmit = () => {
@@ -211,6 +238,9 @@ export default {
             headquarters,
             careers,
             thisModal,
+            modeParam,
+            headquarter_name,
+            career_name,
             showModal,
             getCareers,
             onSubmit,

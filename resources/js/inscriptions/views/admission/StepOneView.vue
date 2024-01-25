@@ -31,7 +31,7 @@
                             </Field>
                             <span class="invalid-feedback">{{ errors.payment_type_id }}</span>
                         </div>
-                        <div class="mb-3 col-md-12">
+                        <div class="mb-3 col-md-12" v-if="modeParam.type === 'admission'">
                             <label for="place_id" class="form-label">Lugar de examen</label>
                             <Field as="select" class="form-select" :class="{ 'is-invalid': errors.cmp_id }" name="cmp_id" id="cmp_id" v-model="data.cmp_id" :disabled="btnLoading" @change="getConvocatoryModalityId()">
                                 <option v-for="(p, i) in places" :value="p.cmp_id" :key="i">{{ p.name }}</option>
@@ -102,6 +102,7 @@ export default {
             document_type_abbreviation: '',
             document_number: '',
             modality_id: '',
+            is_reserve: '',
             university_origin: '',
             payment_type_id: '',
             cmp_id: '',
@@ -127,7 +128,7 @@ export default {
             document_number: yup.string().required('El número de documento es obligatorio'),
             modality_id: yup.string().required('La modalidad es obligatoria'),
             payment_type_id: yup.string().required('El tipo depago es obligatorio'),
-            cmp_id: yup.string().required('El Lugar de examen es obligatorio'),
+            cmp_id: modeParam.value.mode === 'admission' ? yup.string().required('El Lugar de examen es obligatorio') : yup.string(),
         });
 
         let thisModal = null;
@@ -197,13 +198,24 @@ export default {
 
         const onSubmit = () => {
             btnLoading.value = true;
+            console.log(modalities.value);
+            let modality = modalities.value[data.value.modality_id];
+            data.value.is_reserve = modality.is_reserve;
+
             axios.post("/api/inscriptions/verify/payments", data.value)
                 .then((response) => {
                     if(response.data.state){
+
+                        let res = response.data;
+                        data.value.cm_id = res.cepreunu.convocatory_modality_vacancy.convocatory_modality_id;
+                        data.value.cmp_id = res.cepreunu.convocatory_modality_place_id;
+
                         let stepOne = {
                             deposits: response.data.deposits,
                             person: response.data.person,
+                            cepreunu: response.data.cepreunu,
                             data: data.value,
+                            type: modeParam.type,
                             simulacrum: 0
                         };
                         store.dispatch('getNextStepTwo', stepOne);

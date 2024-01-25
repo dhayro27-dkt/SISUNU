@@ -8,6 +8,7 @@ import AdmissionStepFourView from '../views/admission/StepFourView.vue';
 import AdmissionStepFiveView from '../views/admission/StepFiveView.vue';
 import AdmissionStepSixView from '../views/admission/StepSixView.vue';
 import AdmissionStepSevenView from '../views/admission/StepSevenView.vue';
+import AdmissionStepEightView from '../views/admission/StepEightView.vue';
 
 import SimulacrumView from '../views/simulacrum/SimulacrumView.vue';
 import SimulacrumStepOneView from '../views/simulacrum/StepOneView.vue';
@@ -167,6 +168,15 @@ const routes = [
                 path: 'step-seven',
                 name: 'admission-step-seven',
                 component: AdmissionStepSevenView,
+                meta: {
+                    requiresAuth: true,
+                    requiresGuest: false,
+                }
+            },
+            {
+                path: 'step-eight',
+                name: 'admission-step-eight',
+                component: AdmissionStepEightView,
                 meta: {
                     requiresAuth: true,
                     requiresGuest: false,

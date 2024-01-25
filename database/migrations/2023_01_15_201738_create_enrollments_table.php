@@ -31,7 +31,7 @@ return new class extends Migration
             $table->string('cycle')->nullable();
             $table->integer('inscription_type'); // 1: presencial | 2: virtual
             $table->boolean('updated_photo')->default(0);
-            $table->integer('state')->default(Enrollment::PREINSCRITO); // 1: Inscrito | 2: Pre Inscrito | 0: Abandonó
+            $table->integer('state')->default(Enrollment::PREINSCRITO); // 1: Inscrito | 2: Pre Inscrito | 0: Renunció
             $table->string('description')->nullable();
             $table->string('file')->nullable();
             $table->foreignId('person_id')->constrained();

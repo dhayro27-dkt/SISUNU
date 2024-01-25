@@ -74,6 +74,7 @@ class InscriptionController extends Controller
                 $boolCepreunu = false;
             }
         }
+
         $simulacrums = Simulacrum::whereHas('simulacrum_places', function ($q) use ($modeId) {
                                         $q->where('inscription_type', $modeId)
                                             ->orWhere('inscription_type', 3);
@@ -439,6 +440,7 @@ class InscriptionController extends Controller
                         'max_graduation' => $m->max_year_graduation,
                         'm_id' => $m->modality->id,
                         'name' => $m->modality->name,
+                        'is_reserve' => $m->modality->is_reserve,
                         'university_origin' => $m->modality->university_origin,
                         'places' => $places,
                         'requirements' => $requirements,
@@ -458,26 +460,41 @@ class InscriptionController extends Controller
         $document_type_id = $request->document_type_id;
         $document_number = $request->document_number;
         $payment_type_id = $request->payment_type_id;
+        $modality_id = $request->modality_id;
+        $cmp_id = $request->cmp_id;
+        $cepreunuEnrollment = null;
 
-        $now = Carbon::now()->format('Y-m-d');
+        $now = Carbon::now();
+        $date = $now->format('Y-m-d H:i:s');
 
-        $sanctioned_person = SanctionedPerson::where(function ($query) use ($now) {
-                                                $query->where(function ($q) use ($now){
-                                                    $q->where('start_date', '<=', $now)
+        $convocatory = Convocatory::with('process')
+                        ->where('start_date', '<=', $date)
+                        ->where('end_date', '>=', $date)
+                        ->orderBy('id', 'DESC')
+                        ->first();
+
+        $payment_type = ModalityPaymentType::with('modality')
+                                            ->where('modality_id', $modality_id)
+                                            ->where('payment_type_id', $payment_type_id)
+                                            ->first();
+
+        // ===================== VERIFICANDO SI EL POSTULANTE HA SIDO SANCIONADO ===================
+        $nowDate = $now->format('Y-m-d');
+        $sanctioned_person = SanctionedPerson::where(function ($query) use ($nowDate) {
+                                                $query->where(function ($q) use ($nowDate){
+                                                    $q->where('start_date', '<=', $nowDate)
                                                         ->whereNull('end_date');
                                                 })
-                                                ->orWhere(function ($q) use ($now){
-                                                    $q->where('start_date', '<=', $now)
-                                                        ->where('end_date', '>=', $now);
+                                                ->orWhere(function ($q) use ($nowDate){
+                                                    $q->where('start_date', '<=', $nowDate)
+                                                        ->where('end_date', '>=', $nowDate);
                                                 });
                                             })
                                             ->where('document_type_id', $document_type_id)
                                             ->where('document_number', $document_number)
                                             ->first();
 
-        // Verificando si el postulante ha sido sancionado
         if($sanctioned_person){
-            
             if($sanctioned_person->end_date) $message = ' para realizar postulaciones, y esta restricción estará vigente hasta el ' . Carbon::parse($sanctioned_person->end_date)->format('d/m/Y');
             else $message = ' INDEFINIDAMENTE!';
 
@@ -487,190 +504,146 @@ class InscriptionController extends Controller
                 'message_body' => 'Usted se encuentra inhabilitado' . $message
             ], 403);
         }
+        // ===================================== FIN SANCIONADOS ===================================
+
+        // ============================ VERIFICANDO SI HA INGRESADO POR CEPREUNU ===========================
+        $cepreunuEnrollment = CepreunuEnrollment::with('convocatory_modality_vacancy.convocatory_modality')
+                                                ->whereRelation('convocatory_modality_vacancy.convocatory_modality', 'convocatory_id', $convocatory->id)
+                                                ->whereHas('final_score', function($q){
+                                                    $q->where('state_evaluation', 1)
+                                                    ->where('state_regulation', FinalScore::POSIBLEABANDONO);
+                                                })
+                                                ->whereHas('person', function($q) use ($document_type_id, $document_number){
+                                                    $q->where('document_type_id', $document_type_id)
+                                                    ->where('document_number', $document_number);
+                                                })
+                                                ->first();
+
+        $messageCepreunu = 'Lo sentimos, usted no pertenece a esta modalidad debido a que ocupó una vacante en el CEPREUNU';
+
+        if($payment_type->modality->type === 'cepreunu')
+        {
+            if($cepreunuEnrollment) $cmp_id = $cepreunuEnrollment->convocatory_modality_place_id;
+            else return response()->json([
+                                        'state' => false,
+                                        'message_header' => '¡Modalidad Incorrecta!',
+                                        'message_body' => $messageCepreunu
+                                    ], 403);
+        }
+        else if($payment_type->modality->type === 'admission')
+        {
+            if($cepreunuEnrollment) return response()->json([
+                                                        'state' => false,
+                                                        'message_header' => '¡Modalidad Incorrecta!',
+                                                        'message_body' => $messageCepreunu
+                                                    ], 403);
+        }
+
+        // ========================== FIN DE VERIFICACIÓN SI HA INGRESADO POR CEPREUNU ==========================
 
         $cmp = ConvocatoryModalityPlace::with('place',
                                             'convocatory_modality',
                                             'convocatory_modality.modality',
                                             'convocatory_modality.convocatory'
-                                        )->find($request->cmp_id);
+                                        )->find($cmp_id);
 
-        if($cmp->state_inscription == 1){
+        if($cmp->state_inscription !== 1){
+            return response()->json([
+                'state' => false,
+                'message_header' => 'Inscripciones no disponible!',
+                'message_body' => 'Estimado postulante, las inscripciones no están disponibles. Horario de inscripción desde las : ' . $cmp->start_time . 'Hrs hasta las ' . $cmp->end_time . ' Hrs.'
+            ], 403);
+        }
 
-            $payment_type = ModalityPaymentType::with('modality')
-                                                ->where('modality_id', $cmp->convocatory_modality->modality_id)
-                                                ->where('payment_type_id', $payment_type_id)
-                                                ->first();
+        // ========================== VERIFICANDO AL POSTULANTE EN DB PETICIONARIOS ==========================
+        if($payment_type->check_out){
+            $petitioner = Petitioner::where('document_type_id', $document_type_id)
+                                    ->where('document_number', $document_number)
+                                    ->where('convocatory_modality_id', $cmp->convocatory_modality_id)
+                                    ->where('payment_type_id', $payment_type->payment_type_id)
+                                    ->first();
 
-            // Verificando al postulante en base de datos peticionarios
-            if($payment_type->check_out){
-                $petitioner = Petitioner::where('document_type_id', $document_type_id)
-                                        ->where('document_number', $document_number)
-                                        ->where('convocatory_modality_id', $cmp->convocatory_modality_id)
-                                        ->where('payment_type_id', $payment_type_id)
-                                        ->first();
+            if(!$petitioner) return response()->json([
+                                                    'state' => false,
+                                                    'message_header' => '¡Tipo de pago incorrecto!',
+                                                    'message_body' => 'Usted ha seleccionado un tipo de pago incorrecto'
+                                                ], 403);
+        }
+        // ========================= FIN DE VERIFICACIÓN DE DATOS EN PETICIONARIOS ==============================
 
-                if(!$petitioner) return response()->json([
-                                                        'state' => false,
-                                                        'message_header' => '¡Tipo de pago incorrecto!',
-                                                        'message_body' => 'Usted ha seleccionado un tipo de pago incorrecto'
-                                                    ], 403);
-            }
+        $amountRequired = $payment_type->amount;
 
-            $amountRequired = $payment_type->amount;
-
-            $deposits = Deposit::whereRelation('payment_concept', 'type', 1)
-                                ->where('document_type_id', $document_type_id)
-                                ->where('document_number', $document_number)
-                                ->where('state', 1)
-                                ->get();
-            $amountPostulant = 0;
-            $requireExtemporaneo = 1;
-            foreach($deposits as $d){
-                
-                if($d->payment_date < $cmp->start_date_extemporaneous && $requireExtemporaneo) $requireExtemporaneo = 0;
-                
-                $amountPostulant += $d->amount_deposited;
-            }
-
-            if($cmp->state_extemporaneous && $requireExtemporaneo) $amountRequired += $cmp->amount_extemporaneous;
-
-            $person = Person::with('enrollments', 'enrollments.convocatory_modality')
+        $deposits = Deposit::whereRelation('payment_concept', 'type', 1)
                             ->where('document_type_id', $document_type_id)
                             ->where('document_number', $document_number)
-                            ->first();
+                            ->where('state', 1)
+                            ->get();
+        $amountPostulant = 0;
+        $requireExtemporaneo = 1;
 
-            $dataPerson = array(
-                'person_id' => '',
-                'document_type_id' => '',
-                'document_number' => '',
-                'only_one_lastname' => false,
-                'first_surname' => '',
-                'second_surname' => '',
-                'name' => '',
-                'gender' => '',
-                'country_birth_id' => '',
-                'country_birth_name' => '',
-                'nationality_id' => '',
-                'nationality_name' => '',
-                'ubigeo_birth_id' => '',
-                'ubigeo_birth_code' => '',
-                'birthplace' => '',
-                'birthdate' => '',
-                'disabled' => '',
-                'graduation_year' => '',
-                'country_school_id' => '',
-                'school_id' => '',
-                'school_name' => '',
-                'post_unu' => '',
-                'post_others' => '',
-                'mother_tongue' => '',
-                'native_language_id' => '',
-                'foreign_language_id' => '',
-                'validated' => false
-            );
-            $exist_person = array();
+        foreach($deposits as $d)
+        {
+            if($d->payment_date < $cmp->start_date_extemporaneous && $requireExtemporaneo) $requireExtemporaneo = 0;
+            $amountPostulant += $d->amount_deposited;
+        }
 
-            if($person){
-                $enrollments = $person->enrollments;
-                foreach($enrollments as $enrollment){
-                    if($enrollment->convocatory_modality->convocatory_id == $cmp->convocatory_modality->convocatory_id) return response()->json([
-                        'state' => false,
-                        'message_header' => 'Postulante inscrito!',
-                        'message_body' => 'Usted ya se encuentra inscrito en esta convocatoria.'
-                    ], 403);
-                }
+        if($cmp->state_extemporaneous && $requireExtemporaneo) $amountRequired += $cmp->amount_extemporaneous;
 
-                $ubigeo_birthplace = $person->country_birth_id == 1 ? " | " . $person->ubigeo_birth->department . " | " . $person->ubigeo_birth->province . " | " . $person->ubigeo_birth->district : "";
+        $person = Person::with('enrollments', 'enrollments.convocatory_modality')
+                        ->where('document_type_id', $document_type_id)
+                        ->where('document_number', $document_number)
+                        ->first();
 
-                $dataPerson = array(
-                    'person_id' => $person->id,
-                    'document_type_id' => $person->document_type_id,
-                    'document_number' => $person->document_type_id,
-                    'only_one_lastname' => $person->only_one_lastname,
-                    'first_surname' => $person->first_surname,
-                    'second_surname' => $person->second_surname,
-                    'name' => $person->name,
-                    'gender' => $person->gender,
-                    'country_birth_id' => $person->country_birth_id,
-                    'country_birth_name' => $person->country_birth->name,
-                    'nationality_id' => $person->nationality_id,
-                    'nationality_name' => $person->nationality->name,
-                    'ubigeo_birth_id' => $person->ubigeo_birth_id,
-                    'ubigeo_birth_code' => $person->ubigeo_birth_id ? $person->ubigeo_birth->code : null,
-                    'birthplace' => $person->country_birth->name . " | " . $person->nationality->name . $ubigeo_birthplace,
-                    'birthdate' => $person->birthdate,
-                    'disabled' => $person->disabled,
-                    'graduation_year' => $person->graduation_year,
-                    'country_school_id' => $person->country_school_id,
-                    'school_id' => $person->school_id,
-                    'school_name' => $person->school_name,
-                    'post_unu' => $person->post_unu,
-                    'post_others' => $person->post_others,
-                    'mother_tongue' => $person->mother_tongue,
-                    'native_language_id' => $person->native_language_id,
-                    'foreign_language_id' => $person->foreign_language_id,
-                    'validated' => $person->validated
-                );
-            }
+        $dataPerson = $this->getDataPerson($person);
 
-            // Verificando si el postulante es ingresante de la modalidad de cepreunu
-            if($payment_type->modality->type == 'cepreunu'){
-                //verificar
-                $cepreunuEnrollment = CepreunuEnrollment::whereHas('final_score', function($q) use ($cmp){
-                                                            $q->where('convocatory_modality_id', $cmp->convocatory_modality_id)
-                                                            ->where('state_evaluation', 1);
-                                                        })
-                                                        ->whereHas('person', function($q) use ($document_type_id, $document_number){
-                                                            $q->where('document_type_id', $document_type_id)
-                                                            ->where('document_number', $document_number);
-                                                        })
-                                                        ->first();
-
-                // mensaje de error
-                if(!$cepreunuEnrollment){
+        // ================================ VERIFICANDO SI YA TIENE UNA INSCRIPCIÓN EN LA CONVOCATORIA =======================
+        if($person){
+            $enrollments = $person->enrollments;
+            foreach($enrollments as $enrollment){
+                if($enrollment->convocatory_modality->convocatory_id == $cmp->convocatory_modality->convocatory_id && ($enrollment->state == Enrollment::INSCRITO || $enrollment->state == Enrollment::PREINSCRITO))
+                {
                     return response()->json([
                         'state' => false,
-                        'message_header' => '¡Modalidad Incorrecta!',
-                        'message_body' => 'Lo sentimos, usted no pertenece a esta modalidad'
+                        'message_header' => 'Postulante ' . ($enrollment->state == Enrollment::INSCRITO ? 'Inscrito!' : 'Pre-Inscrito!'),
+                        'message_body' => 'Usted ya se encuentra ' . ($enrollment->state == Enrollment::INSCRITO ? 'inscrito' : 'pre-inscrito') . ' en esta convocatoria.'
                     ], 403);
                 }
             }
+        }
+        // ============================ FIN DE VERIFICANDO SI YA TIENE UNA INSCRIPCIÓN EN LA CONVOCATORIA ======================
 
-            if($amountPostulant >= $amountRequired){
-                if(!$person){
-                    $dniService = new DniService;
-                    $person = new PersonController($dniService);
-                    $resp = $person->getAllDataReniec($document_number);
-
-                    if($resp['exists']) {
-                        $data = $resp['data'];
-                        
-                        $dataPerson['first_surname'] = $data->apellidoPaterno;
-                        $dataPerson['second_surname'] = $data->apellidoMaterno;
-                        $dataPerson['name'] = $data->nombres;
-                    }
-                }
-
-                return response()->json([
-                    'state' => true,
-                    'person' => $dataPerson,
-                    'deposits' => $deposits
-                ]);
-            }
-
+        // ========================= VERIFICANDO SI HA REALIZADO EL PAGO COMPLETO ========================
+        if($amountPostulant < $amountRequired){
             return response()->json([
                 'state' => false,
                 'message_header' => '¡Monto incorrecto!',
                 'message_body' => 'Le falta S/ ' . number_format($amountRequired - $amountPostulant, 2) . ' para completar el monto requerido (S/ ' . number_format($amountRequired, 2) . ")."
             ], 403);
+        }
+        // ======================= FIN VERIFICANDO SI HA REALIZADO EL PAGO COMPLETO ========================
 
+        if(!$person){
+            $dniService = new DniService;
+            $person = new PersonController($dniService);
+            $resp = $person->getAllDataReniec($document_number);
+
+            if($resp['exists'])
+            {
+                $data = $resp['data'];
+                $dataPerson['first_surname'] = $data->apellidoPaterno;
+                $dataPerson['second_surname'] = $data->apellidoMaterno;
+                $dataPerson['name'] = $data->nombres;
+            }
         }
 
         return response()->json([
-            'state' => false,
-            'message_header' => 'Inscripciones no disponible!',
-            'message_body' => 'Estimado postulante, las inscripciones no están disponibles. Horario de inscripción desde las : ' . $cmp->start_time . 'Hrs hasta las ' . $cmp->end_time . ' Hrs.'
-        ], 403);
+            'state' => true,
+            'person' => $dataPerson,
+            'deposits' => $deposits,
+            'cepreunu' => $cepreunuEnrollment,
+        ]);
+
+        
     }
 
     public function store(Request $request){
@@ -808,5 +781,47 @@ class InscriptionController extends Controller
         file_put_contents($path, $decoded);
 
         return '/documents/inscriptions/'.$filename;
+    }
+
+    public function getDataPerson($person)
+    {
+        $ubigeo_birthplace = '';
+        $ubigeo_birth_code = '';
+        $birthplace = '';
+        if($person) {
+            $ubigeo_birth_code = $person->ubigeo_birth_id ? $person->ubigeo_birth->code : null;
+            $ubigeo_birthplace = $person->country_birth_id == 1 ? " | " . $person->ubigeo_birth->department . " | " . $person->ubigeo_birth->province . " | " . $person->ubigeo_birth->district : "";
+            $birthplace = $person->country_birth->name . " | " . $person->nationality->name . $ubigeo_birthplace;
+        }
+
+        return [
+            'person_id' => $person ? $person->id : '',
+            'document_type_id' => $person ? $person->document_type_id : '',
+            'document_number' => $person ? $person->document_type_id : '',
+            'only_one_lastname' => $person ? $person->only_one_lastname : '',
+            'first_surname' => $person ? $person->first_surname : '',
+            'second_surname' => $person ? $person->second_surname : '',
+            'name' => $person ? $person->name : '',
+            'gender' => $person ? $person->gender : '',
+            'country_birth_id' => $person ? $person->country_birth_id : '',
+            'country_birth_name' => $person ? $person->country_birth->name : '',
+            'nationality_id' => $person ? $person->nationality_id : '',
+            'nationality_name' => $person ? $person->nationality->name : '',
+            'ubigeo_birth_id' => $person ? $person->ubigeo_birth_id : '',
+            'ubigeo_birth_code' => $ubigeo_birth_code,
+            'birthplace' => $birthplace,
+            'birthdate' => $person ? $person->birthdate : '',
+            'disabled' => $person ? $person->disabled : '',
+            'graduation_year' => $person ? $person->graduation_year : '',
+            'country_school_id' => $person ? $person->country_school_id : '',
+            'school_id' => $person ? $person->school_id : '',
+            'school_name' => $person ? $person->school_name : '',
+            'post_unu' => $person ? $person->post_unu : '',
+            'post_others' => $person ? $person->post_others : '',
+            'mother_tongue' => $person ? $person->mother_tongue : '',
+            'native_language_id' => $person ? $person->native_language_id : '',
+            'foreign_language_id' => $person ? $person->foreign_language_id : '',
+            'validated' => $person ? $person->validate : ''
+        ];
     }
 }
