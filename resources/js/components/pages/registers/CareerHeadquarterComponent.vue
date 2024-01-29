@@ -176,7 +176,7 @@ import { Modal } from "bootstrap";
 export default {
     name: "CareerHeadquarterComponent",
     props: {
-        headquarter: Array
+        headquarter: Object
     },
     setup(props) {
         const data = ref({});

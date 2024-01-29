@@ -86,7 +86,7 @@ import Decimal from 'decimal.js';
 export default {
     name: "PostulantChangeCareerComponent",
     props: {
-        convocatory: Array,
+        convocatory: Object,
         enrollment_id: Number,
         convocatory_modality_id: Number,
     },

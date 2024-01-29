@@ -42,12 +42,10 @@
                                         <th></th>
                                         <th>Código</th>
                                         <th>Núm. Ident.</th>
-                                        <th>Concepto de pago</th>
                                         <th>N° de Cuenta</th>
                                         <th>N° Movimiento</th>
                                         <th>Fecha</th>
                                         <th style="width: 110px">Monto</th>
-                                        <th>Estado</th>
                                         <th v-if="userPermissions.includes('update_deposits') || userPermissions.includes('delete_deposits')">Acciones</th>
                                     </tr>
                                 </thead>
@@ -66,49 +64,25 @@
                                             </td>
                                             <td v-else>{{ deposit.id }}</td>
                                             <td> {{ deposit.document_number }} </td>
-                                            <td v-if="deposit.deposit_details.length"> - </td>
-                                            <td v-else> {{ deposit.payment_concept.description }} </td>
-                                            <td> {{ deposit.account.payment_entity.name }} ({{ deposit.account.value }}) </td>
+                                            <td> {{ deposit.payment_entity_name }} ({{ deposit.account_value }}) </td>
                                             <td> {{ deposit.movement_number }} </td>
                                             <td> {{ dateFormat(deposit.payment_date, 'DD/MM/Y') }} </td>
                                             <td> S/ {{ deposit.amount_deposited_format }}</td>
-                                            <td>
-                                                <span class="bg-state-success" v-if="deposit.state">DISPONIBLE</span>
-                                                <span class="bg-state-danger" v-else>UTILIZADO</span>
-                                            </td>
                                             <td class="table-action" v-if="userPermissions.includes('update_deposits') || userPermissions.includes('delete_deposits')">
-                                                <a
-                                                    href="#"
-                                                    title="Editar"
-                                                    @click.prevent="
-                                                        conditionDeposit(1, deposit, i)
-                                                    "
-                                                    v-if="deposit.state && userPermissions.includes('update_deposits')"
-                                                >
-                                                    <vue-feather
-                                                        type="edit-2"
-                                                    ></vue-feather>
+                                                <a href="#" title="Editar" @click.prevent=" conditionDeposit(1, deposit, i)" v-if="deposit.state && userPermissions.includes('update_deposits')">
+                                                    <vue-feather type="edit-2"></vue-feather>
                                                 </a>
                                                 <span aria-hidden="true">&nbsp;</span>
-                                                <a
-                                                    href="#"
-                                                    title="Eliminar"
-                                                    @click.prevent="
-                                                        deleteDeposit(deposit.id)
-                                                    "
-                                                    v-if="deposit.state && userPermissions.includes('delete_deposits')"
-                                                >
-                                                    <vue-feather
-                                                        type="trash"
-                                                    ></vue-feather>
+                                                <a href="#" title="Eliminar" @click.prevent="deleteDeposit(deposit.id)" v-if="deposit.state && userPermissions.includes('delete_deposits') && deposit.deleted">
+                                                    <vue-feather type="trash"></vue-feather>
                                                 </a>
                                             </td>
                                         </tr>
                                         <tr v-if="deposit.show_details">
-                                            <td style="background: #F2F3F4; border-right: 1px solid #F2F3F4; border-top: 1px solid #ABB2B9; border-bottom: 1px solid #ABB2B9" ></td>
-                                            <td colspan="9" style="background: #F2F3F4; border-top: 1px solid #ABB2B9; border-bottom: 1px solid #ABB2B9">
+                                            <td colspan="7" style="background: #F8F9F9; border-top: 1px solid #ABB2B9; border-bottom: 1px solid #ABB2B9; border-right: 1px solid #F8F9F9; ">
                                                 <table class="table mb-0" style="color: #000;">
                                                     <tr>
+                                                        <th></th>
                                                         <th>Código</th>
                                                         <th>Concepto de pago</th>
                                                         <th>Monto </th>
@@ -116,17 +90,19 @@
                                                     </tr>
                                                     <template v-for="(d, i) in deposit.deposit_details" :key="d.id" >
                                                         <tr>
+                                                            <td width="40"></td>
                                                             <td> {{ d.id }} </td>
-                                                            <td> {{ d.payment_concept.description }} </td>
-                                                            <td> S/ {{ d.amount_deposited_format }}</td>
+                                                            <td> {{ d.payment_concept_description }} </td>
+                                                            <td> S/ {{ d.amount.toFixed(2) }}</td>
                                                             <td>
-                                                                <span class="badge badge-success-light" v-if="d.state">DISPONIBLE</span>
-                                                                <span class="badge badge-danger-light" v-else>UTILIZADO</span>
+                                                                <span class="badge bg-success p-1" v-if="d.state">DISPONIBLE</span>
+                                                                <span class="badge bg-danger p-1" v-else>UTILIZADO</span>
                                                             </td>
                                                         </tr>
                                                     </template>
                                                 </table>
                                             </td>
+                                            <td style="background: #F8F9F9; border-top: 1px solid #ABB2B9; border-bottom: 1px solid #ABB2B9" ></td>
                                         </tr>
                                     </template>
                                     <tr v-if="deposits.length == 0">
@@ -160,7 +136,7 @@
                     <div class="card-body">
                         <form @submit.prevent=" condition === 1 ? updateDeposit() : condition === 2 ? storeDeposit() : searchDeposit()" ref="formContainer">
                             <div class="row" >
-                                <div class="mb-3 col-md-5">
+                                <div class="mb-3 col-md-6">
                                     <label class="form-label">Tipo de Documento</label>
                                     <select class="form-select" v-model="deposit.document_type_id" :class="{ 'is-invalid': errors.document_type_id }">
                                         <option :value="dt.id" v-for="(dt, i) in document_types" :key="i">{{ dt.abbreviation }}</option>
@@ -170,7 +146,7 @@
                                     </div>
                                 </div>
 
-                                <div class="mb-3 col-md-7">
+                                <div class="mb-3 col-md-6">
                                     <label class="form-label">N° de Documento</label>
                                     <div class="input-group" v-if="deposit.document_type_id == 1 && condition === 2">
                                         <input type="text" class="form-control" v-model="deposit.document_number" :class="{ 'is-invalid': errors.document_number }" @input="clearPerson()" @keydown.enter.prevent="getDataPerson()">
@@ -193,15 +169,6 @@
                                     <div class="mb-3 col-md-12" v-if="boolQuery">
                                         <label class="form-label">Nombres completos</label>
                                         <input type="text" v-model="deposit.fullname" class="form-control" :disabled="true"/>
-                                    </div>
-                                    <div class="mb-3">
-                                        <label class="form-label">Concepto de pago</label>
-                                        <select class="form-select" v-model="deposit.payment_concept_id"  :class="{ 'is-invalid': errors.payment_concept_id }">
-                                            <option :value="pc.id" v-for="(pc, i) in payment_concepts" :key="i">{{ pc.description }}</option>
-                                        </select>
-                                        <div class="invalid-feedback" v-if="errors.payment_concept_id">
-                                            {{ errors.payment_concept_id[0] }}
-                                        </div>
                                     </div>
 
                                     <div class="mb-3 col-md-6">
@@ -262,14 +229,53 @@
                                             {{ errors.observation[0] }}
                                         </div>
                                     </div>
-                                    <template v-if="condition !== 1">
-                                        <div class="mb-3 col-md-12">
-                                            <div class="form-check form-switch">
-                                                <input class="form-check-input" type="checkbox" id="both_inscription" value="1" v-model="deposit.both_inscription">
-                                                <label class="form-check-label" for="both_inscription">Inscripción de admisión y simulacro</label>
-                                            </div>
+
+                                    <div class="col-md-12 mb-2 text-center" style="color: #dd4045" v-if="errors.payment_concepts">
+                                        {{ errors.payment_concepts[0] }}
+                                    </div>
+                                    
+                                    <div class="mb-2 col-md-12 text-center" v-if="deposit.amount_deposited">
+                                        <a href="#" class="" type="button" @click.prevent="showPaymentConceptsModal()">
+                                            <i class="fas fa-plus-circle"></i> Conceptos de pagos
+                                        </a>
+                                    </div>
+
+                                    <div class="mb-3 col-md-12" v-if="deposit.amount_deposited">
+                                        <div class="table-responsive">
+                                            <table class="table table-stripped table-hover table-sm">
+                                                <thead>
+                                                    <tr>
+                                                        <th>Concepto de pago</th>
+                                                        <th class="text-center">Monto</th>
+                                                        <th></th>
+                                                    </tr>
+                                                </thead>
+                                                <tbody>
+                                                    <template v-for="(dpc, i) in dataPaymentConcepts">
+                                                        <tr :key="i" v-if="!dpc.deleted">
+                                                            <td>{{ dpc.payment_concept_description }}</td>
+                                                            <td class="text-center">S/ {{ dpc.amount.toFixed(2) }}</td>
+                                                            <td class="table-action text-center" v-if="dpc.state">
+                                                                <a href="#" title="Eliminar" @click.prevent="removePaymentConcept(i)">
+                                                                    <vue-feather type="trash"></vue-feather>
+                                                                </a>
+                                                            </td>
+                                                            <td v-else></td>
+                                                        </tr>
+                                                    </template>
+                                                    <tr>
+                                                        <th class="text-end">Total</th>
+                                                        <th class="text-center">S/ {{ totalAmounts.toFixed(2) }}</th>
+                                                        <td></td>
+                                                    </tr>
+                                                    <tr v-if="dataPaymentConcepts.length === 0">
+                                                        <td colspan="3" class="text-center">No hay registros</td>
+                                                    </tr>
+                                                </tbody>
+                                            </table>
                                         </div>
-                                    </template>
+                                    </div>
+                                    
                                 </template>
                             </div>
 
@@ -347,6 +353,55 @@
                 </div>
             </div>
         </div>
+
+        <!-- Modal -->
+        <div class="modal fade" id="addPaymentConceptsIdModal" tabindex="-1" data-bs-backdrop="static" data-bs-keyboard="false" aria-labelledby="addPaymentConceptsModalLabel" aria-hidden="true" ref="paymentConceptModal">
+            <div class="modal-dialog modal-lg">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title" id="addPaymentConceptsModalLabel">
+                            <div style="color: #154360;">
+                                <strong>AGREGAR CONCEPTOS DE PAGOS </strong>
+                                <div class="d-inline-block amount-total" v-if="paymentConceptTotal">{{ paymentConceptTotal ? 'MONTO TOTAL: S/ ' + paymentConceptTotal.toFixed(2) : '' }}</div>
+                            </div>
+                        </h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                    </div>
+                    <div class="modal-body">
+                        <div class="row">
+                            <div class="col-md-12">
+                                <template v-for="(pc, i) in payment_concepts">
+                                    <div class="payment_concepts_style" :class="{'active': pc.show}" @click="() => {pc.show = !pc.show}">
+                                        <i class="fas fa-minus-circle ms-1" v-if="pc.show"></i>
+                                        <i class="fas fa-plus-circle ms-1" v-else></i>
+                                        {{ pc.description }} <span style="color: #AF601A;">{{ pc.amount_total ? '| S/ ' + (pc.amount_total.toFixed(2)) : '' }}</span>
+                                    </div>
+                                    <div class="row" v-if="pc.show">
+                                        <div class="mb-3 col-md-3" v-for="(a, j) in pc.amounts" @click="changeSelectedAmount(i, j, 'amount' + i + j)">
+                                            <div :class="{'amount_style_active': a.selected, 'amount_style': !a.selected}" v-if="a.defined_amount">
+                                                <div :class="{'amount-title-active': a.selected, 'amount-title': !a.selected}">S/ {{ a.amount.toFixed(2) }}</div> 
+                                                {{ a.description ?  ' | ' + a.description : '' }}
+                                            </div>
+                                            <div :class="{'amount_style_active': a.selected, 'amount_style': !a.selected}" v-else>
+                                                <div :class="{'amount-title-active': a.selected, 'amount-title': !a.selected}">
+                                                    <input type="text" class="form-control amount-style-input" :id="'amount' + i + j" v-model="a.amount" v-if="a.selected" @click.stop="" placeholder="Ingresa nuevo monto">
+                                                    <span v-else>INGRESE NUEVO MONTO</span>
+                                                </div> 
+                                                | OTRO MONTO
+                                            </div>
+                                        </div>
+                                    </div>
+                                </template>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                        <button type="button" class="btn btn-primary" @click="addAmountPaymentConcept()">Agregar</button>
+                    </div>
+                </div>
+            </div>
+        </div>
     </div>
 </template>
 
@@ -383,7 +438,6 @@ export default {
             amount_deposited: null,
             state: null,
             observation: null,
-            both_inscription: false,
             payment_concept_id: null,
             payment_concept: null,
             collection_detail_id: null,
@@ -393,10 +447,14 @@ export default {
             account_id: null,
             account: null,
             account_value: null,
+            deposit_details: null,
             created_at: null,
             updated_at: null,
             indice: null,
         });
+
+        const dataPaymentConcepts = ref([]);
+        const amounts = ref([]);
 
         const indexDeposit = ref(null);
 
@@ -421,18 +479,20 @@ export default {
         const $loading = useLoading();
 
         const collectionDetailModal = ref(null);
+        const paymentConceptModal = ref(null);
 
         let thisModal = null;
+        let addPaymentConceptModal = null;
 
         onMounted(async () => {
             userPermissions.value = await fetchUserPermissions();
-
             getDocumentTypes();
             getPaymentConcepts();
             getPaymentEntities();
             getData();
             conditionDeposit(2);
             thisModal = new Modal(collectionDetailModal.value);
+            addPaymentConceptModal = new Modal(paymentConceptModal.value);
         });
 
         const boolDepositDetails = computed(() => {
@@ -444,8 +504,6 @@ export default {
 
         const showDepositDetails = (i) => {
             if(deposits.value[i].deposit_details.length) deposits.value[i].show_details = !deposits.value[i].show_details;
-
-            clearDeposit();
         }
 
         const notyfSuccess = (text) => {
@@ -459,9 +517,9 @@ export default {
             });
         }
 
-        const notyfError = () => {
+        const notyfError = (msg = 'Sucedió un error...') => {
             notyf.error({
-                message: "Sucedió un error...",
+                message: msg,
                 position: {
                     x: "right",
                     y: "top",
@@ -542,6 +600,8 @@ export default {
 
         const conditionDeposit = (c, data = null, i = null) => {
             clearPerson();
+            dataPaymentConcepts.value = [];
+
             if(c === 1 && !userPermissions.value.includes('update_deposits')) return;
             else if(c === 2 && !userPermissions.value.includes('create_deposits')) return;
             else if(c === 3 && !userPermissions.value.includes('search_deposits')) return;
@@ -556,7 +616,7 @@ export default {
             create.classList.add("d-block");
 
             condition.value = c;
-
+            
             if (c === 1) {
                 deposit.value.id = data.id;
                 deposit.value.document_type_id = data.document_type_id;
@@ -567,18 +627,22 @@ export default {
                 deposit.value.amount_deposited = data.amount_deposited;
                 deposit.value.state = data.state;
                 deposit.value.observation = data.observation;
-                deposit.value.both_inscription = data.both_inscription ? true : false;
-                deposit.value.payment_concept_id = data.payment_concept_id;
-                deposit.value.payment_concept = data.payment_concept;
-                deposit.value.payment_entity_id = data.account.payment_entity_id;
-                deposit.value.payment_entity_name = data.account.payment_entity.name;
+                deposit.value.payment_entity_id = data.payment_entity_id;
+                deposit.value.payment_entity_name = data.payment_entity_name;
                 getAccounts();
                 deposit.value.account_id = data.account_id;
-                deposit.value.account_value = data.account.value;
-                deposit.value.account = data.account;
+                deposit.value.account_value = data.account_value;
                 deposit.value.collection_detail_id = data.collection_detail_id;
-                deposit.value.collection_detail = data.collection_detail;
                 deposit.value.indice = i;
+
+                data.deposit_details.forEach(d => dataPaymentConcepts.value.push({
+                    id: d.id,
+                    payment_concept_id: d.payment_concept_id,
+                    payment_concept_description: d.payment_concept_description,
+                    amount: d.amount,
+                    state: d.state,
+                    deleted: d.deleted
+                }));
             }
 
         };
@@ -602,7 +666,6 @@ export default {
             deposit.value.amount_deposited = null;
             deposit.value.state = null;
             deposit.value.observation = null;
-            deposit.value.both_inscription = false;
             deposit.value.payment_concept_id = null;
             deposit.value.payment_concept = null;
             deposit.value.payment_entity_id = null;
@@ -676,6 +739,126 @@ export default {
             }
         }
 
+        const paymentConceptTotal = computed(() => {
+            let TotalGeneral = 0;
+            for(let i = 0; i < payment_concepts.value.length; i++)
+            {
+                let amounts = payment_concepts.value[i].amounts;
+                let amount = amounts.find(a => a.selected == true);
+
+                if(amount){
+                    let total = amount.amount ? parseFloat(amount.amount) : 0;
+                    payment_concepts.value[i].amount_total = total;
+                    TotalGeneral += total;
+                }
+            }
+
+            return TotalGeneral;
+        });
+
+        const totalAmounts = computed(() => {
+            let dpc = dataPaymentConcepts.value;
+            let total = 0.0;
+            dpc.forEach(d => {
+                if(!d.deleted) total += parseFloat(d.amount)
+            });
+            return parseFloat(total);
+        });
+
+        const showPaymentConceptsModal = () => {
+            for(let i = 0; i < payment_concepts.value.length; i++){
+                payment_concepts.value[i].show = false;
+                clearPaymentConceptsForConcepts(i);
+            }
+
+            addPaymentConceptModal.show();
+        }
+
+        const addAmountPaymentConcept = () => {
+            let total = paymentConceptTotal.value;
+            
+            total += totalAmounts.value;
+
+            if(total > deposit.value.amount_deposited){
+                notyfError('El monto ingresado excede al monto total del comprobante');
+            }else{
+                
+                let pc = payment_concepts.value;
+
+                for(let i = 0; i < pc.length; i++)
+                {
+                    let a = pc[i].amounts;
+                    for(let j = 0; j < a.length; j++){
+                        if(a[j].selected && a[j].amount && !isNaN(a[j].amount)){
+                            let dpc = dataPaymentConcepts.value.find(d => d.deleted ? false : d.payment_concept_id === a[j].payment_concept_id);
+
+                            if(dpc){
+                                dpc.amount += parseFloat(a[j].amount);
+                            }else{
+                                dataPaymentConcepts.value.push({
+                                    id: null,
+                                    payment_concept_id: a[j].payment_concept_id,
+                                    payment_concept_description: pc[i].description,
+                                    amount: parseFloat(a[j].amount),
+                                    state: true,
+                                });
+                            }
+                        }
+                    }
+                }
+
+
+                addPaymentConceptModal.hide();
+            }
+        }
+
+        const removePaymentConcept = (i) => {
+            let dpc = dataPaymentConcepts.value[i];
+            if(dpc.id && condition.value === 1){
+
+                Swal.fire({
+                title: "Seguro que desea eliminar?",
+                text: "No podrás revertir esto!",
+                icon: "warning",
+                showCancelButton: true,
+                showConfirmButton: true,
+                cancelButtonColor: "#909497",
+                cancelButtonText: "Cancelar",
+                confirmButtonColor: "#E74C3C",
+                confirmButtonText: "Confirmar",
+                reverseButtons: true,
+            }).then((result) => {
+                if (result.value) {
+                    dataPaymentConcepts.value[i].deleted = true;
+                }
+            });
+
+            }else dataPaymentConcepts.value.splice(i, 1);
+        }
+
+        const changeSelectedAmount = (i, j, id) => {
+            let selected = payment_concepts.value[i].amounts[j].selected;
+            clearPaymentConceptsForConcepts(i);
+
+            payment_concepts.value[i].amounts[j].selected = !selected;
+
+            if(selected) payment_concepts.value[i].amount_total = 0;
+            else payment_concepts.value[i].amount_total = payment_concepts.value[i].amounts[j].amount;
+        }
+
+        const clearPaymentConceptsForConcepts = (i) => {
+            let amounts = payment_concepts.value[i].amounts;
+            payment_concepts.value[i].amount_total = 0;
+
+            for(let w = 0; w < amounts.length; w++){
+                payment_concepts.value[i].amounts[w].selected = false;
+
+                if(!payment_concepts.value[i].amounts[w].defined_amount){
+                    payment_concepts.value[i].amounts[w].amount = null;
+                }
+            }
+        }
+
         const getData = () => {
             const loader = loading(false, tableContainer.value);
             axios
@@ -735,18 +918,22 @@ export default {
 
         const storeDeposit = async () => {
 
+            if(paymentConceptTotal.value > parseFLoat(deposit.amount_deposited)) {
+                notyfError('El monto ingresado excede al monto total del comprobante');
+                return;
+            }
+
             let data = {
                 document_type_id: deposit.value.document_type_id,
                 document_number: deposit.value.document_number,
-                payment_concept_id: deposit.value.payment_concept_id,
                 payment_entity_id: deposit.value.payment_entity_id,
                 account_id: deposit.value.account_id,
                 movement_number: deposit.value.movement_number,
                 payment_date: deposit.value.payment_date,
                 amount_deposited: deposit.value.amount_deposited,
                 observation: deposit.value.observation,
-                both_inscription: deposit.value.both_inscription,
                 collection_detail_id: deposit.value.collection_detail_id,
+                payment_concepts: dataPaymentConcepts.value,
                 state: 1
             };
 
@@ -770,20 +957,24 @@ export default {
         };
 
         const updateDeposit = () => {
+            
+            if(paymentConceptTotal.value > parseFLoat(deposit.amount_deposited)) {
+                notyfError('El monto ingresado excede al monto total del comprobante');
+                return;
+            }
+            
             let data = {
                 id: deposit.value.id,
                 document_type_id: deposit.value.document_type_id,
                 document_number: deposit.value.document_number,
-                payment_concept_id: deposit.value.payment_concept_id,
                 payment_entity_id: deposit.value.payment_entity_id,
                 account_id: deposit.value.account_id,
                 movement_number: deposit.value.movement_number,
                 payment_date: deposit.value.payment_date,
                 amount_deposited: deposit.value.amount_deposited,
                 observation: deposit.value.observation,
-                both_inscription: deposit.value.both_inscription,
-                state: deposit.value.state,
                 collection_detail_id: deposit.value.collection_detail_id,
+                payment_concepts: dataPaymentConcepts.value,
             };
 
             const loader = loading(null, formContainer.value);
@@ -870,6 +1061,14 @@ export default {
             verifyPersonBool,
             indexDeposit,
             boolDepositDetails,
+            paymentConceptModal,
+            dataPaymentConcepts,
+            amounts,
+            totalAmounts,
+            paymentConceptTotal,
+            removePaymentConcept,
+            changeSelectedAmount,
+            addAmountPaymentConcept,
             showDepositDetails,
             getDataPerson,
             clearPerson,
@@ -885,6 +1084,7 @@ export default {
             getAccounts,
             getCollectionDetails,
             addCollectionDetail,
+            showPaymentConceptsModal,
             storeDeposit,
             updateDeposit,
             searchDeposit,
@@ -982,6 +1182,91 @@ export default {
     .table-green-light{
         background-color: #D0ECE7 !important;
         border: 1px solid #A2D9CE !important;
+    }
+
+    .amount-title{
+        background-color: #2E86C1; 
+        color: #fff; 
+        font-weight: bold; 
+        border: 1px solid #2E86C1;
+    }
+
+    .amount-title-active{
+        background-color: #0E6655;
+        color: #fff; 
+        font-weight: bold; 
+        border: 1px solid #0E6655;
+    }
+
+    .payment_concepts_style{
+        font-weight: bold;
+        margin-bottom: 10px;
+        border-bottom: 1px solid #AED6F1;
+        border-top: 1px solid #AED6F1;
+        cursor: pointer;
+        padding: 3px 0px;
+    }
+
+    .payment_concepts_style.active{
+        background-color: #EBF5FB;/*#D6EAF8*/
+        color: #154360;
+    }
+
+    .payment_concepts_style:hover{
+        background-color: #EBF5FB;/*#D6EAF8*/
+        color: #154360;
+    }
+
+    .amount_style{
+        text-align: center;
+        border: 1px solid #AED6F1;
+        padding: 2px 0px;
+        border-radius: 2px;
+        cursor: pointer;
+        color: #000;
+    }
+
+    .amount_style_active{
+        text-align: center;
+        border: 1px solid #AED6F1;
+        background-color: #D0ECE7;
+        cursor: pointer;
+        color: #000;
+        padding: 2px 0px;
+    }
+
+    .amount_style:hover{
+        background: #D6EAF8;
+        color: #154360;
+        font-weight: bold;
+    }
+
+    .amount-style-input{
+        text-align: center;
+        font-weight: bold;
+        font-size: 15px;
+        padding: 0px;
+        background: #0E6655;
+        color: #FFF;
+        box-shadow: none;
+    }
+
+    .amount-style-input:hover, 
+    .amount-style-input:active{
+        box-shadow: none;
+    }
+    .amount-style-input::placeholder{
+        color: #FFF;
+        font-weight: normal;
+    }
+
+    .amount-total{
+        font-weight: bold;
+        background: #FAD7A0;
+        border: 2px solid #F8C471;
+        padding: 4px;
+        border-radius: 4px;
+        margin-left: 15px;
     }
 </style>
 <style>

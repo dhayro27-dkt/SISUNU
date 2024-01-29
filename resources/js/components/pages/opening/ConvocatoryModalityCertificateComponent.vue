@@ -59,7 +59,7 @@ import { usePermissions } from '../../modules/permissions';
 export default {
     name: "CertificateModalityCertificateComponent",
     props: {
-        modality: Array,
+        modality: Object,
     },
     setup(props) {
         const userPermissions = ref([]);

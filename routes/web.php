@@ -44,6 +44,7 @@ use App\Http\Controllers\Opening\ProcessController;
 use App\Http\Controllers\Opening\ProcessVacancyController;
 use App\Http\Controllers\Opening\SimulacrumController;
 use App\Http\Controllers\Payments\AccountController;
+use App\Http\Controllers\Payments\AmountPaymentConceptController;
 use App\Http\Controllers\Payments\CollectionController;
 use App\Http\Controllers\Payments\CollectionDetailController;
 use App\Http\Controllers\Payments\DepositController;
@@ -285,6 +286,12 @@ Route::group(['middleware' => ['auth']], function () {
     Route::get('/payments/payment-concepts/alldata', [PaymentConceptController::class, 'getAllData']);
     Route::post('/payments/payment-concepts/search', [PaymentConceptController::class, 'search']);
     Route::resource('/payments/payment-concepts', PaymentConceptController::class);
+
+    Route::get('/payments/payment-concepts/{payment_concept}/amounts', [AmountPaymentConceptController::class, 'index'])->name('payment-concepts.amounts.index');
+    Route::post('/payments/payment-concepts/amounts/store', [AmountPaymentConceptController::class, 'store']);
+    Route::put('/payments/payment-concepts/amounts/{amount_payment_concept}/update', [AmountPaymentConceptController::class, 'update']);
+    Route::delete('/payments/payment-concepts/amounts/{amount_payment_concept}/delete', [AmountPaymentConceptController::class, 'destroy']);
+    Route::get('/payments/payment-concepts/{payment_concept_id}/amounts/alldata', [AmountPaymentConceptController::class, 'getAllData']);
 
     Route::get('/payments/payment-entities/get-accounts-actived', [PaymentEntityController::class, 'getPaymentEntitiesWithAccounts']);
     Route::get('/payments/payment-entities/alldata', [PaymentEntityController::class, 'getAllData']);

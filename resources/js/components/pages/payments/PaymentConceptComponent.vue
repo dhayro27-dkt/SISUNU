@@ -36,6 +36,7 @@
                                         <th style="text-align: justify">Descripción</th>
                                         <th>Tipo de concepto</th>
                                         <th>Estado</th>
+                                        <th>Montos</th>
                                         <th>Acciones</th>
                                     </tr>
                                 </thead>
@@ -50,6 +51,13 @@
                                         <td>
                                             <span class="badge badge-success-light" v-if="paymentConcept.state">ACTIVO</span>
                                             <span class="badge badge-danger-light" v-else>NO ACTIVO</span>
+                                        </td>
+                                        <td class="table-action">
+                                            <a :href="'/payments/payment-concepts/'+paymentConcept.id+'/amounts'">
+                                                <vue-feather
+                                                    type="list"
+                                                ></vue-feather>
+                                            </a>
                                         </td>
                                         <td class="table-action">
                                             <a

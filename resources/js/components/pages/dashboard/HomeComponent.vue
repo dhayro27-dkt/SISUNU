@@ -230,7 +230,7 @@
             ColumnApexChartComponent,
         },
         props: {
-            convocatory: Array,
+            convocatory: Object,
         },
         setup(props) {
 

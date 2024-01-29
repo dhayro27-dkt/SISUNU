@@ -9,10 +9,10 @@ import ApexCharts from 'apexcharts'
 export default {
     name: "LineApexChartComponent",
     props: {
-        dataLabels: Array,
+        dataLabels: Object,
         lineName: String,
         color: String,
-        dataValues: Array,
+        dataValues: Object,
     },
     setup(props) {
 

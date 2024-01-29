@@ -42,6 +42,7 @@ import EvaluationFormulaComponent from "./components/pages/registers/EvaluationF
 import EntranceCertificateComponent from "./components/pages/registers/EntranceCertificateComponent.vue";
 
 import PaymentConceptComponent from "./components/pages/payments/PaymentConceptComponent.vue";
+import AmountPaymentConceptComponent from "./components/pages/payments/AmountPaymentConceptComponent.vue";
 import PaymentEntityComponent from "./components/pages/payments/PaymentEntityComponent.vue";
 import AccountComponent from "./components/pages/payments/AccountComponent.vue";
 import CollectionComponent from "./components/pages/payments/CollectionComponent.vue";
@@ -178,6 +179,7 @@ app.component('registers-evaluation-formulas', EvaluationFormulaComponent);
 app.component('registers-entrance-certificates', EntranceCertificateComponent);
 
 app.component('payments-payment-concepts', PaymentConceptComponent);
+app.component('payments-amount-payment-concepts', AmountPaymentConceptComponent);
 app.component('payments-payment-entities', PaymentEntityComponent);
 app.component('payments-accounts', AccountComponent);
 app.component('payments-collections', CollectionComponent);

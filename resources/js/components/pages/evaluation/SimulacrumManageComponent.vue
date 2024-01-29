@@ -49,7 +49,7 @@ export default {
         SimulacrumEvaluationComponent,
     },
     props: {
-        simulacrum: Array
+        simulacrum: Object
     },
     setup(props) {
         const stateConfig = ref(false);

@@ -85,10 +85,10 @@ class EnrollmentFormController extends Controller
     public function upload(Request $request)
     {
       $validator = Validator::make($request->all(), [
-        'file' => 'required|file|mimes:pdf|max:10240' // Tamaño máximo de 1M en kilobytes (1024 KB)
+        'file' => 'required|file|mimes:pdf|max:3072' // Tamaño máximo de 1M en kilobytes (1024 KB)
       ]);
 
-      if ($validator->fails()) return response()->json(['message' => 'El archivo debe ser un PDF con un tamaño máximo de 10MB', 'errors' => $validator->errors()], 422);
+      if ($validator->fails()) return response()->json(['message' => 'El archivo debe ser un PDF con un tamaño máximo de 3MB', 'errors' => $validator->errors()], 422);
 
       $pdfFile = $request->file('file');
       $enrollment_id = explode(".",$pdfFile->getClientOriginalName())[0];
@@ -97,30 +97,16 @@ class EnrollmentFormController extends Controller
       
       if($enrollment)
       {
-        $path = $enrollment->convocatory_modality->convocatory->process->year_study . "/fichas/" . $enrollment->code . ".pdf";
+        $path = $enrollment->convocatory_modality->convocatory->process->year_study . "/fichas/";
+        $nameFile = $enrollment->code . ".pdf";
 
         $outputPdfPath = Storage::disk('archivos')->path($path);
-        $outputPath = Storage::disk('public')->path('temp/'.$enrollment->id);
 
-        if (!Storage::exists($outputPath)) Storage::makeDirectory($outputPath);
+        if (!Storage::exists($outputPdfPath)) Storage::makeDirectory($outputPdfPath);
 
-        $pdfPath = $pdfFile->store('temp/'.$enrollment->id, 'public');
-        $pdfPath = Storage::disk('public')->path($pdfPath);
+        Storage::disk('archivos')->putFileAs($path, $pdfFile, $nameFile);
 
-        $pdf = new Pdf($pdfPath);
-        $pdf->saveAllPagesAsImages($outputPath);
-
-        // Obtener la lista de archivos de imagen
-        $imageFiles = glob($outputPath . '/*.jpg');
-
-        // Comprimir las imágenes
-        $this->compressImages($imageFiles);
-
-        $this->convertImagesToPdf($imageFiles, $outputPdfPath);
-
-        $this->deleteDirectory($outputPath);
-
-        $enrollment->file = $path;
+        $enrollment->file = $path . $nameFile;
         $enrollment->save();
 
         cache()->forget('enrollment_' . $enrollment->code);

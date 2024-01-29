@@ -78,7 +78,7 @@ export default {
         ModalityVacancyComponent,
     },
     props: {
-        convocatory_modality: Array
+        convocatory_modality: Object
     },
     setup(props) {
         const stateConfig = ref(false);

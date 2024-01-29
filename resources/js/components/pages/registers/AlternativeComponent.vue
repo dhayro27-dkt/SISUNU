@@ -195,7 +195,7 @@ export default {
     name: "AlternativeComponent",
     props: {
         mode: String,
-        question: Array
+        question: Object
     },
     setup(props) {
         const questions = ref({});

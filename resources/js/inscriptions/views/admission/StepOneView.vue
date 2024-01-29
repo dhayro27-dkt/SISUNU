@@ -207,8 +207,11 @@ export default {
                     if(response.data.state){
 
                         let res = response.data;
-                        data.value.cm_id = res.cepreunu.convocatory_modality_vacancy.convocatory_modality_id;
-                        data.value.cmp_id = res.cepreunu.convocatory_modality_place_id;
+                        
+                        if(res.cepreunu){
+                            data.value.cm_id = res.cepreunu.convocatory_modality_vacancy.convocatory_modality_id;
+                            data.value.cmp_id = res.cepreunu.convocatory_modality_place_id;
+                        }
 
                         let stepOne = {
                             deposits: response.data.deposits,

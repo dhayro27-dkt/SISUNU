@@ -4,7 +4,6 @@ namespace App\Observers;
 
 use App\Models\CollectionDetail;
 use App\Models\Deposit;
-use App\Models\PaymentConcept;
 
 class DepositObserver
 {
@@ -15,10 +14,6 @@ class DepositObserver
             $cd->state = 2;
             $cd->save();
         };
-
-        // $concept = PaymentConcept::find($deposit->payment_concept_id);
-        // if($concept->type) $deposit->state = 1;
-        // else $deposit->state = 0;
     }
 
     public function updated(Deposit $deposit)
@@ -28,10 +23,6 @@ class DepositObserver
             $cd->state = 2;
             $cd->save();
         };
-
-        // $concept = PaymentConcept::find($deposit->payment_concept_id);
-        // if($concept->type) $deposit->state = 1;
-        // else $deposit->state = 0;
     }
 
     public function deleting(Deposit $deposit)

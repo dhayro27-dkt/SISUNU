@@ -1,5 +1,6 @@
 <?php
 
+use App\Models\Deposit;
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
@@ -20,10 +21,10 @@ return new class extends Migration
             $table->date('payment_date');
             $table->string('movement_number', 10)->index();
             $table->double('amount_deposited');
-            $table->boolean('state')->default(1); //1: disponible || 0: usado
+            $table->integer('state')->default(Deposit::STATELESS); //1: AVAILABLE - disponible || 0: NOT_AVAILABLE - usado || 2: STATELESS - sin estado
             $table->text('observation')->nullable();
             $table->boolean('both_inscription')->default(0);
-            $table->foreignId('payment_concept_id')->constrained(); //si es null falta validar
+            $table->foreignId('payment_concept_id')->nullable()->constrained(); //si es null falta validar
             $table->foreignId('account_id')->constrained();
             $table->foreignId('collection_detail_id')->nullable()->constrained();
             $table->foreignId('user_id')->constrained();

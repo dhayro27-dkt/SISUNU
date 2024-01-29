@@ -185,7 +185,7 @@ import { Modal } from "bootstrap";
 export default {
     name: "ModalityRequirementComponent",
     props: {
-        modality: Array
+        modality: Object
     },
     setup(props) {
         const data = ref({});

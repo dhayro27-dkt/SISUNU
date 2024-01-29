@@ -52,7 +52,7 @@ import { useStore } from "vuex";
 export default {
     name: 'HomeView',
     props: {
-      Exam: Array
+      Exam: Object
     },
     components: {
         Form,

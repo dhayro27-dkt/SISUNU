@@ -10,11 +10,11 @@ import { Modal } from "bootstrap";
 export default {
     name: "BarChartComponent",
     props: {
-        dataLabels: Array,
+        dataLabels: Object,
         barName: String,
         color: String,
-        dataValues: Array,
-        valueLine: Array,
+        dataValues: Object,
+        valueLine: Object,
     },
     setup(props) {
 

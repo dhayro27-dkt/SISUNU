@@ -37,4 +37,9 @@ class PaymentConcept extends Model implements Auditable
             set: fn ($value) => mb_strtoupper($value),
         );
     }
+
+    public function amounts()
+    {
+        return $this->hasMany(AmountPaymentConcept::class);
+    }
 }

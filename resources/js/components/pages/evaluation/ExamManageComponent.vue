@@ -101,7 +101,7 @@ export default {
         EvaluationEnrollmentComponent
     },
     props: {
-        exam: Array
+        exam: Object
     },
     setup(props) {
         const stateConfig = ref(false);

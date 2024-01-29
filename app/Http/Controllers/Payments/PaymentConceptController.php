@@ -36,8 +36,48 @@ class PaymentConceptController extends Controller
 
     public function getDataEnable()
     {
-        $payment_concepts = PaymentConcept::where('state', 1)->orderBy('order')->get();
-        return response()->json($payment_concepts, 200);
+        $payment_concepts = PaymentConcept::with([
+                                                'amounts' => function($q){
+                                                    $q->orderBy('order');
+                                                }
+                                            ])
+                                            ->where('state', 1)
+                                            ->orderBy('order')
+                                            ->get();
+
+        $data = [];
+
+        foreach($payment_concepts as $pc){
+            $amounts = [];
+
+            foreach($pc->amounts as $a){
+                $amounts[] = [
+                    'description' => $a->description,
+                    'amount' => $a->amount,
+                    'payment_concept_id' => $a->payment_concept_id,
+                    'selected' => false,
+                    'defined_amount' => true,
+                ];
+            }
+
+            $amounts[] = [
+                'description' => 'OTRO MONTO',
+                'amount' => null,
+                'payment_concept_id' => $a->payment_concept_id,
+                'selected' => false,
+                'defined_amount' => false,
+            ];
+
+            $data[] = [
+                'description' => $pc->description,
+                'type' => $pc->type,
+                'amounts' => $amounts,
+                'amount_total' => 0,
+                'show' => false, 
+            ];
+        }
+                                            
+        return response()->json($data, 200);
     }
 
     /**

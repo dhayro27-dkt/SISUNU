@@ -69,7 +69,7 @@
                         <a class="sidebar-link" href="{{ route('payment-entities.index') }}">Entidad de Pagos</a>
                     </li>
                     <li class="sidebar-item{{ is_active_route(['payment-concepts.index']) }}">
-                        <a class="sidebar-link" href="{{ route('payment-concepts.index') }}">Conceptos</a>
+                        <a class="sidebar-link" href="{{ route('payment-concepts.index') }}">Conceptos de pagos</a>
                     </li>
                     <li class="sidebar-item{{ is_active_route(['headquarters.index', 'headquarters.careers.index']) }}">
                         <a class="sidebar-link" href="{{ route('headquarters.index') }}">Sedes</a>

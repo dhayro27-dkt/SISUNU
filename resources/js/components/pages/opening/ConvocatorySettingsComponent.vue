@@ -85,7 +85,7 @@ export default {
         MessageComponent
     },
     props: {
-        convocatory: Array
+        convocatory: Object
     },
     setup(props) {
         const stateConfig = ref(false);

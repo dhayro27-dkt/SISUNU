@@ -69,7 +69,7 @@ export default {
         ConvocatorySimulacrumVariableComponent,
     },
     props: {
-        convocatory: Array
+        convocatory: Object
     },
     setup(props) {
         const stateConfig = ref(false);

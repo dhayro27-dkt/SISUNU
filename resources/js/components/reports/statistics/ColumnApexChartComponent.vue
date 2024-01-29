@@ -9,10 +9,10 @@ import ApexCharts from 'apexcharts'
 export default {
     name: "ColumnApexChartComponent",
     props: {
-        dataLabels: Array,
+        dataLabels: Object,
         columnName: String,
         color: String,
-        dataValues: Array,
+        dataValues: Object,
     },
     setup(props) {
 

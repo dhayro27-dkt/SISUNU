@@ -13,6 +13,10 @@ class Deposit extends Model implements Auditable
     use HasFactory;
     use \OwenIt\Auditing\Auditable;
 
+    const STATELESS = 2; //sin estado
+    const AVAILABLE = 1; //available
+    const NOT_AVAILABLE = 0; //no available
+
     protected $fillable = ['document_type_id', 'document_number', 'movement_number', 'payment_date', 'amount_deposited', 'state',
                            'observation', 'both_inscription', 'payment_concept_id', 'account_id', 'collection_detail_id', 'user_id', 'deposit_id'];
 

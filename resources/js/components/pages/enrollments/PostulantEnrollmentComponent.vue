@@ -146,7 +146,7 @@ export default {
         PostulantChangeCareerComponent
     },
     props: {
-        convocatory: Array,
+        convocatory: Object,
         enrollment_id: Number
     },
     setup(props) {

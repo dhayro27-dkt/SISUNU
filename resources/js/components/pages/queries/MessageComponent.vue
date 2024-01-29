@@ -58,7 +58,7 @@ export default {
         SuccessfulEnrollmentComponent,
     },
     props: {
-        modality: Array,
+        modality: Object,
     },
     setup(props) {
         const userPermissions = ref([]);
