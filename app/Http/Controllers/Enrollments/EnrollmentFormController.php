@@ -194,11 +194,14 @@ class EnrollmentFormController extends Controller
   
         $pdf::write2DBarcode($url, 'QRCODE,Q', 160, 100, 37, 37, $style, 'N');
 
-        if ($enrollmentCreatedAt->gt($targetDate)) $this->dataDeposits($pdf, $enrollment, $imageFullPath);
+        $deposits = [];
+
+        if ($enrollmentCreatedAt->gt($targetDate)) $this->dataDeposits($pdf, $enrollment, $deposits, $imageFullPath);
 
         $this->swornDeclaration($pdf, $enrollment, $imageFullPath);
 
-        $this->depositsFormat($pdf, $enrollment);
+        if ($enrollmentCreatedAt->gt($targetDate)) $this->depositsFormat($pdf, $enrollment, $deposits);
+        else $this->depositsOldFormat($pdf, $enrollment);
         
         return $pdf::Output($enrollment->person->document_number . ' - Ficha de Inscripción.pdf', 'I');
       }
@@ -294,7 +297,7 @@ class EnrollmentFormController extends Controller
       $pdf::ln(5);
     }
 
-    function dataDeposits($pdf, $enrollment, $imageFullPath)
+    function dataDeposits($pdf, $enrollment, &$deposits, $imageFullPath)
     {
       $pdf::AddPage();
       $pdf::setPageOrientation('L');
@@ -305,17 +308,16 @@ class EnrollmentFormController extends Controller
       // $pdf::Cell(0, 5, 'DATOS DE DEPOSITO', 0, 1, 'C');
 
       $pdf::ln(3);
-
-
-      $deposits = [];
-// dd($enrollment->deposits);
+      
       foreach($enrollment->deposits as $d){
 
         if(!isset($deposits[$d->deposit_father->id])){
           $deposits[$d->deposit_father->id] = [
             'payment_entity' => $d->deposit_father->account->paymentEntity->name,
+            'account_id' => $d->deposit_father->account_id,
             'account' => $d->deposit_father->account->value,
             'payment_date' => $d->deposit_father->payment_date,
+            'payment_date_format' => $d->deposit_father->payment_date_format,
             'movement_number' => $d->deposit_father->movement_number,
             'amount' => 'S/ ' . $d->deposit_father->amount_deposited_format,
             'total_children' => 0,
@@ -332,11 +334,11 @@ class EnrollmentFormController extends Controller
           'amount' => 'S/ ' . $d->amount_deposited_format,
         ];
       }
-      // $deposits = array_values($deposits);
-      // dd($deposits);
+
+      $deposits = array_values($deposits);
 
       $pdf::SetFont('helvetica', 'B', 8);
-      $pdf::Cell(60, 5, 'N° CUENTA', 1, 0, 'C');
+      $pdf::Cell(60, 5, 'ENTIDAD DE PAGO / N° CUENTA', 1, 0, 'C');
       $pdf::Cell(30, 5, 'FECHA', 1, 0, 'C');
       $pdf::Cell(30, 5, 'N° MOVIMIENTO', 1, 0, 'C');
       $pdf::Cell(35, 5, 'MONTO DEPOSITADO', 1, 0, 'C');
@@ -351,7 +353,18 @@ class EnrollmentFormController extends Controller
 
       foreach($deposits as $d)
       {
-        $pdf::Cell(60, $height * $d['total_children'], $d['payment_entity'], 1, 0, 'C');
+
+        $_x = $pdf::getX();
+        $_y = $pdf::getY();
+
+        $_h = ($d['total_children'] * 5)/2;
+
+        $pdf::Text($_x + 3, $_y + $_h - 2, $d['payment_entity']); //10/2 - 2
+        $pdf::Text($_x + 3, $_y + $_h + 2, $d['account']); //10/2 + 2
+
+        $pdf::setXY($_x, $_y);
+        
+        $pdf::Cell(60, $height * $d['total_children'],  '', 1, 0, 'C');
         $pdf::Cell(30, $height * $d['total_children'], $d['payment_date'], 1, 0, 'C');
         $pdf::Cell(30, $height * $d['total_children'], $d['movement_number'], 1, 0, 'C');
         $pdf::Cell(35, $height * $d['total_children'], $d['amount'], 1, 0, 'C');
@@ -597,9 +610,9 @@ class EnrollmentFormController extends Controller
     }
 
     /**
-     * Deposits
+     * Deposits old format
      */
-    function depositsFormat($pdf, $enrollment)
+    function depositsOldFormat($pdf, $enrollment)
     {
       $i = 1;
       foreach($enrollment->deposits as $d){
@@ -685,6 +698,126 @@ class EnrollmentFormController extends Controller
             // MONTO
             $pdf::setXY(205.5, 141);
             $pdf::Cell(4, 2, number_format($d->amount_deposited, 2), 0, 1, 'L');
+            // DIA
+            $pdf::setXY(205.5, 146);
+            $pdf::Cell(4, 2, $fecha[0], 0, 1, 'L');
+            // MES
+            $pdf::setXY(212.5, 146);
+            $pdf::Cell(4, 2, $fecha[1], 0, 1, 'L');
+            // AÑO
+            $pdf::setXY(219.5, 146);
+            $pdf::Cell(4, 2, $fecha[2], 0, 1, 'L');
+            // NOMBRES
+            $pdf::setXY(205.5, 150.5);
+            $pdf::Cell(4, 2, $enrollment->person->name, 0, 1, 'L');
+            // APELLIDOS
+            $pdf::setXY(205.5, 155);
+            $pdf::Cell(4, 2, $enrollment->person->first_surname . " " . $enrollment->person->second_surname, 0, 1, 'L');
+            if($enrollment->person->document_type_id == 1){
+              // DNI
+              $pdf::setXY(205.5, 159.7);
+              $pdf::Cell(4, 2, $enrollment->person->document_number, 0, 1, 'L');
+            }else{
+              // OTRO
+              $pdf::setXY(205.5, 164.5);
+              $pdf::Cell(4, 2, $enrollment->person->document_type->abbreviation . " N° " . $enrollment->person->document_number, 0, 1, 'L');
+            }
+
+            $i = 1;
+          }
+        }
+      }
+    }
+
+    /**
+     * Deposits format
+     */
+    function depositsFormat($pdf, $enrollment, $deposits)
+    {
+      $i = 1;
+      foreach($deposits as $d){
+        if($d['account_id'] == 1 || $d['account_id'] == 2){ //cuentas de admisión
+          $fecha = explode("-", $d['payment_date_format']);
+          if($i == 1){
+            $pdf::AddPage();
+            $pdf::setPrintHeader(false);
+            // $pdf::setPrintFooter(false);
+            $pdf::setPageOrientation('L');
+
+            $pdf::Image(public_path('img').'/formato.png',10,10,148.50,210);
+
+            if($d['account_id'] == 1){
+              // BANCO CONTINENTAL
+              $pdf::setXY(57, 54);
+              $pdf::Cell(4, 2, "X", 0, 1, 'L');
+              // NUMERO DE OPERACIÓN
+              $pdf::setXY(82, 94);
+              $pdf::Cell(4, 2, $d['movement_number'], 0, 1, 'L');
+            }
+
+            if($d['account_id'] == 2){
+              // BANCO DE LA NACION
+              $pdf::setXY(57, 106.3);
+              $pdf::Cell(4, 2, "X", 0, 1, 'L');
+              // NUMERO DE OPERACIÓN
+              $pdf::setXY(82, 121.2);
+              $pdf::Cell(4, 2, $d['movement_number'], 0, 1, 'L');
+            }
+            
+            // MONTO
+            $pdf::setXY(57, 141);
+            $pdf::Cell(4, 2, $d['amount'], 0, 1, 'L');
+            // DIA
+            $pdf::setXY(57, 146);
+            $pdf::Cell(4, 2, $fecha[0], 0, 1, 'L');
+            // MES
+            $pdf::setXY(64, 146);
+            $pdf::Cell(4, 2, $fecha[1], 0, 1, 'L');
+            // AÑO
+            $pdf::setXY(71, 146);
+            $pdf::Cell(4, 2, $fecha[2], 0, 1, 'L');
+            // NOMBRES
+            $pdf::setXY(57, 150.5);
+            $pdf::Cell(4, 2, $enrollment->person->name, 0, 1, 'L');
+            // APELLIDOS
+            $pdf::setXY(57, 155);
+            $pdf::Cell(4, 2, $enrollment->person->first_surname . " " . $enrollment->person->second_surname, 0, 1, 'L');
+            
+            if($enrollment->person->document_type_id == 1){
+              // DNI
+              $pdf::setXY(57, 159.7);
+              $pdf::Cell(4, 2, $enrollment->person->document_number, 0, 1, 'L');
+            }else{
+              // OTRO
+              $pdf::setXY(57, 164.5);
+              $pdf::Cell(4, 2, $enrollment->person->document_type->abbreviation . " N° " . $enrollment->person->document_number, 0, 1, 'L');
+            }
+            
+            $i++;
+
+          }else if($i == 2){
+            $pdf::Image(public_path('img').'/formato.png',158.50,10,148.50,210);
+
+            if($d['account_id'] == 1){
+              $pdf::setXY(205.5, 54);
+              $pdf::Cell(4, 2, "X", 0, 1, 'L');
+              // NUMERO DE OPERACIÓNx
+              $pdf::setXY(230, 94);
+              $pdf::Cell(4, 2, $d['movement_number'], 0, 1, 'L');
+            }
+            
+            if($d['account_id'] == 2){
+              // BANCO DE LA NACION
+              $pdf::setXY(205.5, 106.3);
+              $pdf::Cell(4, 2, "X", 0, 1, 'L');
+              // NUMERO DE OPERACIÓN
+              $pdf::setXY(230, 121.2);
+              $pdf::Cell(4, 2, $d['movement_number'], 0, 1, 'L');
+            }
+      
+            // MONTO
+            $pdf::setXY(205.5, 141);
+            $pdf::Cell(4, 2, $d['amount'], 0, 1, 'L');
             // DIA
             $pdf::setXY(205.5, 146);
             $pdf::Cell(4, 2, $fecha[0], 0, 1, 'L');

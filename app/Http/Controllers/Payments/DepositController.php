@@ -161,7 +161,7 @@ class DepositController extends Controller
                             'account_id' => $request->account_id,
                             'payment_date' => $request->payment_date,
                             'movement_number' => $request->movement_number,
-                            'amount_deposited' => $request->amount_deposited,
+                            'amount_deposited' => $pc['amount'],
                             'user_id' => auth()->id(),
                             'observation' => $request->observation,
                         ]);
