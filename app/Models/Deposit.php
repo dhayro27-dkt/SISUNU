@@ -45,6 +45,10 @@ class Deposit extends Model implements Auditable
         return $query->whereNull('collection_detail_id');
     }
 
+    public function document_type(){
+        return $this->belongsTo(DocumentType::class);
+    }
+
     public function account(){
         return $this->belongsTo(Account::class);
     }
@@ -59,6 +63,10 @@ class Deposit extends Model implements Auditable
 
     public function deposit_details(){
         return $this->hasMany(Deposit::class, 'deposit_id', 'id');
+    }
+
+    public function deposit_father(){
+        return $this->belongsTo(Deposit::class, 'deposit_id', 'id');
     }
 
     public function enrollments()

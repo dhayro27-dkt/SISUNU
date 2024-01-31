@@ -118,40 +118,6 @@ class EnrollmentFormController extends Controller
 
     }
 
-    public function compressImages($imageFiles)
-    {
-      foreach ($imageFiles as $imageFile) {
-        $image = Image::make($imageFile);
-        $image->save($imageFile, 70, 'jpg');
-      }
-    }
-
-    public function convertImagesToPdf($imageFiles, $outputPdfPath)
-    {
-      // Convertir las imágenes comprimidas en un nuevo PDF
-      $pdf = new \TCPDF(PDF_PAGE_ORIENTATION, PDF_UNIT, PDF_PAGE_FORMAT, true, 'UTF-8', false);
-      $pdf->SetAutoPageBreak(false, 0);
-
-      foreach ($imageFiles as $imageFile) {
-        $image = Image::make($imageFile);
-        $pdf->AddPage();
-        $pdf->Image($image->dirname . '/' . $image->basename, 0, 0, 210, 297, '', '', '', false, 300, '', false, false, 0, false, false, false);
-      }
-
-      // Guardar el nuevo PDF
-      $pdf->Output($outputPdfPath, 'F');
-    }
-
-    public function deleteDirectory($outputPath)
-    {
-      $archivos = Storage::files($outputPath);
-      foreach ($archivos as $archivo) {
-        Storage::delete($archivo);
-      }
-
-      File::deleteDirectory($outputPath);
-    }
-
     public function enrollment($code)
     {
       $enrollment = Enrollment::with([
@@ -175,15 +141,14 @@ class EnrollmentFormController extends Controller
           'convocatory_modality_place',
           'convocatory_modality_place.place',
           'convocatory_modality_place.exam_place',
-          'deposits',
-          'deposits.account',
+          'deposits.deposit_father.account.paymentEntity',
           'deposits.account.paymentEntity',
           'deposits.payment_concept',
           'requirements'
         ])
         ->where('code', $code)
         ->first();
-
+      
       if(!$enrollment) abort(404);
       // return $enrollment;
       if(!$this->verifyData($enrollment)) abort(500);
@@ -200,13 +165,16 @@ class EnrollmentFormController extends Controller
         $pdf::AddPage();
 
         $imagePath = $enrollment->person->photo_src;
+
+        $enrollmentCreatedAt = Carbon::parse($enrollment->created_at);
+        $targetDate = Carbon::parse('2024-01-31');
         
         $imageFullPath = $enrollment->person->gender == 'M' ? public_path('img/').'man.png' : public_path('img/').'women.png';
         if ($imagePath) $imageFullPath = Storage::disk('archivos')->path($imagePath);
   
         $this->tabHeader($pdf, $enrollment, $imageFullPath);
   
-        $this->tokenDeposits($pdf, $enrollment);
+        if (!$enrollmentCreatedAt->gt($targetDate)) $this->tokenDeposits($pdf, $enrollment);
         
         $this->footer($pdf, $enrollment);
 
@@ -225,6 +193,8 @@ class EnrollmentFormController extends Controller
         $url = env('APP_URL') . '/report/enrollments/forms/' . $enrollment->code;
   
         $pdf::write2DBarcode($url, 'QRCODE,Q', 160, 100, 37, 37, $style, 'N');
+
+        if ($enrollmentCreatedAt->gt($targetDate)) $this->dataDeposits($pdf, $enrollment, $imageFullPath);
 
         $this->swornDeclaration($pdf, $enrollment, $imageFullPath);
 
@@ -272,6 +242,7 @@ class EnrollmentFormController extends Controller
 
       TCPDF::setFooterCallback(function($pdf) use ($style, $enrollment) {
         $pdf->SetXY(6, -17);
+        
         $pdf->Line(10,280,200,280);
 
         $style['position'] = 'C';
@@ -290,12 +261,12 @@ class EnrollmentFormController extends Controller
     /**
      * Encabezado de la ficha
      */
-    function tabHeader($pdf, $enrollment, $imageFullPath)
+    function tabHeader($pdf, $enrollment, $imageFullPath, $bool = 1, $x = 171.1, $y = 8)
     {
       $pdf::Image(public_path('img/').'logo-unu.png',10,15,21,24);
 
-      $pdf::Image($imageFullPath,172,9.25,22,26);
-      $pdf::Rect(171.1, 8, 23.6, 28);
+      $pdf::Image($imageFullPath,$x + 0.8, $y + 1.8,22,26);
+      $pdf::Rect($x, $y, 23.6, 28);
 
       $pdf::setY(6);
       $pdf::SetFont('helvetica', 'B', 16);
@@ -313,14 +284,106 @@ class EnrollmentFormController extends Controller
       $pdf::Cell(0,5.2,'PROCESO ' . $process_name . ' ' . $convocatory_name, 0, 1, 'C');
       $pdf::ln(1.2);
       $pdf::SetFont('helvetica', 'B', 13);
-      $pdf::Cell(0,5,'FICHA DE INSCRIPCIÓN DEL POSTULANTE', 0, 1, 'C');
+      $pdf::Cell(0,5, ($bool ? 'FICHA DE INSCRIPCIÓN' : 'DATOS DE DEPOSITOS') . ' DEL POSTULANTE', 0, 1, 'C');
       $pdf::Cell(160,5,'', 0, 0, 'R');
-      // $pdf::Cell(130,5,'', 0, 0, 'C');
+      
       $pdf::setY(37);
       $pdf::SetFont('helvetica', '', 10);
       $pdf::Cell(0,5,$enrollment->created_at->format('d/m/Y H:i:s'), 0, 1, 'R');
-      $pdf::Line(10,43,200,43);
+      $pdf::Line(10,43,$x + 29,43);
       $pdf::ln(5);
+    }
+
+    function dataDeposits($pdf, $enrollment, $imageFullPath)
+    {
+      $pdf::AddPage();
+      $pdf::setPageOrientation('L');
+      
+      $this->tabHeader($pdf, $enrollment, $imageFullPath, 0, 258);
+
+      $pdf::SetFont('helvetica', 'B', 14);
+      // $pdf::Cell(0, 5, 'DATOS DE DEPOSITO', 0, 1, 'C');
+
+      $pdf::ln(3);
+
+
+      $deposits = [];
+// dd($enrollment->deposits);
+      foreach($enrollment->deposits as $d){
+
+        if(!isset($deposits[$d->deposit_father->id])){
+          $deposits[$d->deposit_father->id] = [
+            'payment_entity' => $d->deposit_father->account->paymentEntity->name,
+            'account' => $d->deposit_father->account->value,
+            'payment_date' => $d->deposit_father->payment_date,
+            'movement_number' => $d->deposit_father->movement_number,
+            'amount' => 'S/ ' . $d->deposit_father->amount_deposited_format,
+            'total_children' => 0,
+            'amount_used' => 0,
+            'children' => []
+          ];
+        }
+
+        $deposits[$d->deposit_father->id]['total_children'] ++;
+        $deposits[$d->deposit_father->id]['amount_used'] += $d->amount_deposited;
+
+        $deposits[$d->deposit_father->id]['children'][] = [
+          'payment_concept' => $d->payment_concept->description,
+          'amount' => 'S/ ' . $d->amount_deposited_format,
+        ];
+      }
+      // $deposits = array_values($deposits);
+      // dd($deposits);
+
+      $pdf::SetFont('helvetica', 'B', 8);
+      $pdf::Cell(60, 5, 'N° CUENTA', 1, 0, 'C');
+      $pdf::Cell(30, 5, 'FECHA', 1, 0, 'C');
+      $pdf::Cell(30, 5, 'N° MOVIMIENTO', 1, 0, 'C');
+      $pdf::Cell(35, 5, 'MONTO DEPOSITADO', 1, 0, 'C');
+      $pdf::Cell(60, 5, 'CONCEPTO DE PAGO', 1, 0, 'C');
+      $pdf::Cell(30, 5, 'MONTO UTILIZADO', 1, 0, 'C');
+      $pdf::Cell(30, 5, 'TOTAL UTILIZADO', 1, 1, 'C');
+
+      $height = 7;
+      $pdf::SetFont('helvetica', '', 8);
+
+      $total = 0;
+
+      foreach($deposits as $d)
+      {
+        $pdf::Cell(60, $height * $d['total_children'], $d['payment_entity'], 1, 0, 'C');
+        $pdf::Cell(30, $height * $d['total_children'], $d['payment_date'], 1, 0, 'C');
+        $pdf::Cell(30, $height * $d['total_children'], $d['movement_number'], 1, 0, 'C');
+        $pdf::Cell(35, $height * $d['total_children'], $d['amount'], 1, 0, 'C');
+
+        $i = 1;
+
+        $x = $pdf::getX();
+        $y = $pdf::getY();
+
+        foreach($d['children'] as $c)
+        {
+          $pdf::setXY($x, $y);
+
+          $pdf::Cell(60, $height, $c['payment_concept'], 1, 0, 'C');
+          $pdf::Cell(30, $height, $c['amount'], 1, 0, 'C');
+          if($i == 1) $pdf::Cell(30, $height * $d['total_children'], 'S/ ' . number_format($d['amount_used'], 2), 1, 1, 'C');
+          $i++;
+
+          $y += $height;
+        }
+
+        $total += $d['amount_used'];
+
+        $pdf::ln();
+      }
+      
+      $pdf::Cell(155, $height,  "", 0, 0);
+
+      $pdf::SetFont('helvetica', 'B', 9);
+      $pdf::Cell(60, $height,  "TOTAL", 0, 0, 'R');
+      $pdf::Cell(30, $height,  'S/ ' . number_format($total, 2), 1, 0, 'C');
+      $pdf::Cell(30, $height,  'S/ ' . number_format($total, 2), 1, 0, 'C');
     }
 
     /**
@@ -481,6 +544,7 @@ class EnrollmentFormController extends Controller
     function swornDeclaration($pdf, $enrollment, $imageFullPath)
     {
       $pdf::AddPage();
+      $pdf::setPageOrientation('P');
       $altiY = 8;
       $alti = 22;
       $pdf::setY($altiY);

@@ -917,8 +917,8 @@ export default {
         }
 
         const storeDeposit = async () => {
-
-            if(paymentConceptTotal.value > parseFLoat(deposit.amount_deposited)) {
+            let amount_deposited = parseFloat(deposit.value.amount_deposited);
+            if(paymentConceptTotal.value > amount_deposited) {
                 notyfError('El monto ingresado excede al monto total del comprobante');
                 return;
             }
@@ -957,8 +957,8 @@ export default {
         };
 
         const updateDeposit = () => {
-            
-            if(paymentConceptTotal.value > parseFLoat(deposit.amount_deposited)) {
+            let amount_deposited = parseFloat(deposit.value.amount_deposited);
+            if(paymentConceptTotal.value > amount_deposited) {
                 notyfError('El monto ingresado excede al monto total del comprobante');
                 return;
             }
@@ -978,8 +978,7 @@ export default {
             };
 
             const loader = loading(null, formContainer.value);
-            axios
-                .put("/payments/deposits/" + data.id, data)
+            axios.put("/payments/deposits/" + data.id, data)
                 .then((response) => {
                     getData();
                     clearDeposit();
