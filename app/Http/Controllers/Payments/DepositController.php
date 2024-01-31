@@ -41,6 +41,7 @@ class DepositController extends Controller
                             ->where('document_type_id', 'LIKE', '%' . $request->document_type_id . '%')
                             ->where('document_number', 'LIKE', '%' . $request->document_number . '%')
                             ->where('movement_number', 'LIKE', '%' . $request->movement_number . '%')
+                            ->whereNull('deposit_id')
                             ->orderBy('id', 'desc')
                             ->paginate(10);
         return new DepositResourceCollection($deposits);
