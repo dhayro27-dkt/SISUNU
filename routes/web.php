@@ -321,7 +321,7 @@ Route::group(['middleware' => ['auth']], function () {
     Route::get('/payments/deposits', [DepositController::class, 'index'])->name('deposits.index')->middleware('permission:view_deposits');
     Route::post('/payments/deposits', [DepositController::class, 'store'])->middleware('permission:create_deposits');
     Route::put('/payments/deposits/{deposit}', [DepositController::class, 'update'])->middleware('permission:update_deposits');
-    Route::delete('/payments/deposits/{deposit}', [DepositController::class, 'destroy'])->middleware('permission:delete_deposits');
+    Route::delete('/payments/deposits/{deposit_id}', [DepositController::class, 'destroy'])->middleware('permission:delete_deposits');
 
     Route::get('/opening/processes/alldata', [ProcessController::class, 'getAllData']);
     Route::get('/opening/processes/getDataEnable', [ProcessController::class, 'getDataEnable']);

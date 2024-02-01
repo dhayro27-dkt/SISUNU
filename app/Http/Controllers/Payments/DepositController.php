@@ -26,7 +26,7 @@ class DepositController extends Controller
 
     public function getAllData()
     {
-        $deposits = Deposit::with('payment_concept', 'account', 'account.paymentEntity', 'deposit_details.payment_concept')
+        $deposits = Deposit::with('document_type', 'payment_concept', 'account', 'account.paymentEntity', 'deposit_details.payment_concept')
                             ->where('user_id', auth()->id())
                             ->whereNull('deposit_id')
                             ->orderBy('id', 'desc')
@@ -37,7 +37,7 @@ class DepositController extends Controller
 
     public function search(Request $request)
     {
-        $deposits = Deposit::with('payment_concept', 'account', 'account.paymentEntity', 'deposit_details.payment_concept')
+        $deposits = Deposit::with('document_type', 'payment_concept', 'account', 'account.paymentEntity', 'deposit_details.payment_concept')
                             ->where('document_type_id', 'LIKE', '%' . $request->document_type_id . '%')
                             ->where('document_number', 'LIKE', '%' . $request->document_number . '%')
                             ->where('movement_number', 'LIKE', '%' . $request->movement_number . '%')
@@ -202,9 +202,22 @@ class DepositController extends Controller
      * @param  int  $id
      * @return \Illuminate\Http\Response
      */
-    public function destroy(Deposit $deposit)
+    public function destroy($deposit_id)
     {
-        $deposit->delete();
-        return response()->json(['message' => 'Se eliminó con éxito!'], 200);
+        DB::beginTransaction();
+
+        try{
+            $deposit = Deposit::find($deposit_id);
+            $deposit->deposit_details()->delete();
+            $deposit->delete();
+
+            DB::commit();
+
+            return response()->json(['message' => 'Se eliminó con éxito!'], 200);
+
+        } catch (\Exception $e) {
+            DB::rollback();
+            return response()->json(['message' => 'Hubo un error en la eliminación!'], 500);
+        }
     }
 }

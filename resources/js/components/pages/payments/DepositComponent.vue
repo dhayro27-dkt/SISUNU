@@ -41,7 +41,7 @@
                                     <tr style="vertical-align: middle;">
                                         <th></th>
                                         <th>Código</th>
-                                        <th>Núm. Ident.</th>
+                                        <th>Doc. Ident.</th>
                                         <th>N° de Cuenta</th>
                                         <th>N° Movimiento</th>
                                         <th>Fecha</th>
@@ -50,7 +50,7 @@
                                     </tr>
                                 </thead>
                                 <tbody>
-                                    <template v-for="(deposit, i) in deposits" :key="deposit.id" >
+                                    <template v-for="(deposit, i) in deposits" :key="deposit.id">
                                         <tr :class="{'color-validated': deposit.collection_detail_id}">
                                             <td v-if="deposit.collection_detail_id" title="validado" class="bg-validation-table"> <i class="fas fa-check-circle check-validation"></i> </td>
                                             <td v-else></td>
@@ -63,13 +63,13 @@
                                                 </div>
                                             </td>
                                             <td v-else>{{ deposit.id }}</td>
-                                            <td> {{ deposit.document_number }} </td>
+                                            <td> {{ deposit.document_type + ' N° ' + deposit.document_number }} </td>
                                             <td> {{ deposit.payment_entity_name }} ({{ deposit.account_value }}) </td>
                                             <td> {{ deposit.movement_number }} </td>
                                             <td> {{ dateFormat(deposit.payment_date, 'DD/MM/Y') }} </td>
                                             <td> S/ {{ deposit.amount_deposited_format }}</td>
                                             <td class="table-action" v-if="userPermissions.includes('update_deposits') || userPermissions.includes('delete_deposits')">
-                                                <a href="#" title="Editar" @click.prevent=" conditionDeposit(1, deposit, i)" v-if="deposit.state && userPermissions.includes('update_deposits')">
+                                                <a href="#" title="Editar" @click.prevent=" conditionDeposit(1, deposit, i)" v-if="deposit.state && userPermissions.includes('update_deposits') && deposit.edit">
                                                     <vue-feather type="edit-2"></vue-feather>
                                                 </a>
                                                 <span aria-hidden="true">&nbsp;</span>
