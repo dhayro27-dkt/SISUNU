@@ -82,6 +82,42 @@ class EnrollmentFormController extends Controller
       return response()->json(['enrollments' => $enrollments, 'total' => $total_enrollments], 200);
     }
 
+    public function getTotalMissingFile(){
+      
+      $user = Auth::user();
+
+      $date = Carbon::now()->format('Y-m-d H:i:s');
+      $convocatory = Convocatory::where('start_date', '<=', $date)->where('end_date', '>=', $date)->orderBy('id', 'DESC')->first();
+      
+      $total_enrollments = 0;
+      
+      if($convocatory){
+        if($user->hasAnyRole(['admin', 'superadmin'])){
+
+          $total_enrollments = Enrollment::where(function ($query) {
+                                          $query->where('file', '')
+                                                ->orWhereNull('file');
+                                      })
+                                      ->whereRelation('convocatory_modality', 'convocatory_id', $convocatory->id)
+                                      ->where('state', 1)
+                                      ->count();
+
+        }else{
+
+          $total_enrollments = Enrollment::whereRelation('convocatory_modality', 'convocatory_id', $convocatory->id)
+                                      ->where('state', 1)
+                                      ->where('user_id', auth()->id())
+                                      ->where(function ($query) {
+                                          $query->where('file', '')
+                                                ->orWhereNull('file');
+                                      })
+                                      ->count();
+        }
+      }
+
+      return response()->json(['total' => $total_enrollments], 200);
+    }
+
     public function upload(Request $request)
     {
       $validator = Validator::make($request->all(), [

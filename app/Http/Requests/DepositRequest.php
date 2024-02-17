@@ -44,7 +44,7 @@ class DepositRequest extends FormRequest
             'movement_number' => ['required', $rule, 'numeric'],
             'payment_date' => 'required|date',
             'amount_deposited' => 'required|numeric',
-            'observation' => $this->both_inscription ? 'required' : '',
+            'observation' => '',
             'collection_detail_id' => '',
         ];
     }

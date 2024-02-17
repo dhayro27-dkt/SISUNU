@@ -30,7 +30,7 @@ class Enrollment extends Model implements Auditable
         'description', 'state_evaluation', 'withdrawal_reason', 'withdrawal_datetime', 'person_id', 'user_id', //'percentage'
     ];
 
-    protected $append = ['studied_university_value'];
+    protected $append = ['studied_university_value', 'state_evaluation_value'];
 
     protected static function boot()
     {
@@ -44,6 +44,11 @@ class Enrollment extends Model implements Auditable
     private static function generateUniqueSecretCode()
     {
         return Uuid::uuid4()->toString();
+    }
+
+    public function getStateEvaluationValueAttribute()
+    {
+        return $this->state_evaluation ? 'APTO' : 'NO APTO';
     }
 
     public function getStudiedUniversityValueAttribute()

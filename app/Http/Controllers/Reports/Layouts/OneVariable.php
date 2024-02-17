@@ -41,7 +41,7 @@ class OneVariable extends TCPDF
 	    $this->Cell(0,4,'UNIVERSIDAD NACIONAL DE UCAYALI',$line,1,'C');
 	    $this->SetFont('helvetica','',9);
 	    $this->Cell(0,4,'VICERRECTORADO ACADÉMICO',$line,1,'C');
-	    $this->Cell(0,4,'OFICINA GENERAL DE ADMISIÓN',$line,1,'C');
+	    $this->Cell(0,4,'DIRECCIÓN DE ADMISIÓN',$line,1,'C');
 	    $this->Cell(0,4,$this->convocatory_name,$line,1,'C');
 	    $this->Cell(0,4,$this->modality_name,$line,1,'C');
 	    $this->Cell(0,4,$this->exam_place,$line,1,'C');

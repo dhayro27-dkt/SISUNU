@@ -117,17 +117,17 @@ class ApplicantController extends Controller
         $document_number = $request->document_number;
         $fullname = $request->fullname;
 
-        if($cepreunu) $enrollment = CepreunuEnrollment::with($with);
-        else $enrollment = Enrollment::with($with + ['payment_type', 'other_modality', 'deposits', 'requirements']);
+        if($cepreunu) $enrollment = CepreunuEnrollment::with($with)->whereRelation('convocatory_modality_vacancy.convocatory_modality.modality', 'type', 'cepreunu');
+        else $enrollment = Enrollment::with($with + ['payment_type', 'other_modality', 'deposits', 'requirements'])->whereRelation('convocatory_modality_vacancy.convocatory_modality.modality', 'type', 'admission');
 
-        $enrollment->whereRelation('convocatory_modality_place.convocatory_modality.convocatory', 'process_id', $process_id);
+        $enrollment->whereRelation('convocatory_modality_vacancy.convocatory_modality.convocatory', 'process_id', $process_id);
 
         if (!empty($convocatory_id)) {
-            $enrollment->whereRelation('convocatory_modality_place.convocatory_modality', 'convocatory_id', $convocatory_id);
+            $enrollment->whereRelation('convocatory_modality_vacancy.convocatory_modality', 'convocatory_id', $convocatory_id);
         }
         
         if (!empty($convocatory_modality_id)) {
-            $enrollment->whereRelation('convocatory_modality_place', 'convocatory_modality_id', $convocatory_modality_id);
+            $enrollment->whereRelation('convocatory_modality_vacancy', 'convocatory_modality_id', $convocatory_modality_id);
         }
         
         $applicants = $enrollment->where(function ($query) use ($document_number, $fullname) {

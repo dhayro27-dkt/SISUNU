@@ -124,7 +124,7 @@ class CollectionController extends Controller
     function convertStringToDecimal($string){
         $entero = substr($string, 0, 13);
         $decimal = substr($string, 13, 2);
-        return intval($entero) + (intval($decimal)/10);
+        return intval($entero) + (intval($decimal)/100);
     }
 
     function convertStringToDate($string){

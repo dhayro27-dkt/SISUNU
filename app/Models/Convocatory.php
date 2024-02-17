@@ -28,7 +28,6 @@ class Convocatory extends Model implements Auditable
     }
 
     public function getUrlResolutionCronogramAttribute(){
-
         if(isset($this->attributes['path_resolution_cronogram'])) {
             $path = route('convocatory.pdf', [$this->attributes['id'], 'cronogram']);
             return $path;
@@ -37,7 +36,6 @@ class Convocatory extends Model implements Auditable
     }
 
     public function getUrlResolutionProspectAttribute(){
-
         if(isset($this->attributes['path_resolution_prospect'])) {
             $path = route('convocatory.pdf', [$this->attributes['id'], 'prospect']);
             return $path;

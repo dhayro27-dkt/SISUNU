@@ -17,6 +17,7 @@ use App\Http\Controllers\Evaluation\CertificateModalityController;
 use App\Http\Controllers\Evaluation\ClassroomLocationController;
 use App\Http\Controllers\Evaluation\DifficultyIndexController;
 use App\Http\Controllers\Evaluation\EvaluationEnrollmentController;
+use App\Http\Controllers\Evaluation\EvaluationFileController;
 use App\Http\Controllers\Evaluation\EvaluationModalityController;
 use App\Http\Controllers\Evaluation\EvaluationModalityFactorController;
 use App\Http\Controllers\Evaluation\EvaluationModalityVacancyController;
@@ -83,6 +84,7 @@ use App\Http\Controllers\Reports\EstatisticsController;
 use App\Http\Controllers\Reports\ReportClassroomLocationController;
 use App\Http\Controllers\Reports\ReportSimulacrumResultsController;
 use App\Http\Controllers\Reports\ResultsController;
+use App\Http\Controllers\Reports\ResultsEvaluationFileController;
 use App\Http\Controllers\Service\PersonController;
 use App\Http\Controllers\Settings\PermissionController;
 use App\Http\Controllers\Settings\RoleController;
@@ -474,6 +476,7 @@ Route::group(['middleware' => ['auth']], function () {
 
     Route::get('/enrollments/forms/postulants', [EnrollmentFormController::class, 'index'])->name('enrollment-form.index');
     Route::get('/enrollments/forms/get-missing-file', [EnrollmentFormController::class, 'getMissingFile'])->name('enrollment-form.getmissing');
+    Route::get('/enrollments/forms/total-missing-file', [EnrollmentFormController::class, 'getTotalMissingFile']);
     Route::post('/enrollments/forms/upload', [EnrollmentFormController::class, 'upload'])->name('enrollment-form.upload');
     Route::delete('/enrollments/forms/{enrollment}/delete', [EnrollmentFormController::class, 'destroy'])->name('enrollment-form.delete');
     Route::get('/enrollments/forms/{code}', [EnrollmentFormController::class, 'enrollment'])->name('enrollment.form');
@@ -526,6 +529,21 @@ Route::group(['middleware' => ['auth']], function () {
 
     /* ================ EVALUACIÓN ================ */
     // =========== ADMISIÓN =========
+
+    //--------- EXPEDIENTES -----------
+    Route::get('/evaluations/files', [EvaluationFileController::class, 'index'])->name('evaluation.files.index');
+    Route::get('/evaluations/files/getAllData', [EvaluationFileController::class, 'getAllData']);
+    Route::get('/evaluations/files/getDataModalities', [EvaluationFileController::class, 'getDataModalities']);
+    Route::post('/evaluations/files', [EvaluationFileController::class, 'store']);
+    Route::put('/evaluations/files/{evaluation_file}', [EvaluationFileController::class, 'update']);
+    Route::get('/evaluations/files/{evaluation_file_id}/manage', [EvaluationFileController::class, 'manage'])->name('evaluation.files.manage');
+    Route::post('/evaluations/files/evaluation', [EvaluationFileController::class, 'evaluation']);
+    
+    Route::get('/evaluations/files/{convocatory_modality_id}/{evaluation_file_id}/getEnrollments', [EvaluationFileController::class, 'getEnrollments']);
+    
+    // --------------- REPORTE DE EVALUACIÓN DE EXPEDIENTES ----------------
+    Route::get('/reports/results/evaluations/files/{convocatory_modality_id}/{evaluation_file_id}/by-careers', [ResultsEvaluationFileController::class, 'byCareer'])->name('reports.evaluation_file.by_career');
+
     //------- EXAMEN -------
     Route::get('/exams', [ExamController::class, 'index'])->name('exams.index');
     Route::get('/exams/getAllData', [ExamController::class, 'getAllData']);

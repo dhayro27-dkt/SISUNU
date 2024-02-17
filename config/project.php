@@ -57,6 +57,9 @@
                 'cepreunu.applicants.index',
                 'cepreunu.statistics.index'
             ],
+            'evaluation_files' => [
+                'evaluation.files.index'
+            ],
             'evaluation_exams' => [
                 'exams.index',
                 'exams.manage.index'

@@ -23,7 +23,6 @@ return new class extends Migration
             $table->double('amount_deposited');
             $table->integer('state')->default(Deposit::STATELESS); //1: AVAILABLE - disponible || 0: NOT_AVAILABLE - usado || 2: STATELESS - sin estado
             $table->text('observation')->nullable();
-            $table->boolean('both_inscription')->default(0);
             $table->foreignId('payment_concept_id')->nullable()->constrained(); //si es null falta validar
             $table->foreignId('account_id')->constrained();
             $table->foreignId('collection_detail_id')->nullable()->constrained();

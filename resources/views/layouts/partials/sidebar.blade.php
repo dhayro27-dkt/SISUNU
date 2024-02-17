@@ -200,7 +200,7 @@
                 <a class="sidebar-link" href="{{ route('enrollment-form.index') }}">
                     <i class="align-middle" data-feather="file-plus"></i> 
                     <span class="align-middle">Fichas</span>
-                    {{-- <span class="sidebar-badge badge bg-primary">17</span> --}}
+                    <files-total-components />
                 </a>
             </li>
             @endcan
@@ -235,8 +235,8 @@
                 EVALUACIÓN
             </li>
 
-            <li class="sidebar-item{{ is_active_route(config('project.menus.evaluation_admissions')) }}">
-                <a class="sidebar-link" href="{{ route('evaluation.modality.index') }}">
+            <li class="sidebar-item{{ is_active_route(config('project.menus.evaluation_files')) }}">
+                <a class="sidebar-link" href="{{ route('evaluation.files.index') }}">
                     <i class="align-middle" data-feather="file-text"></i> <span class="align-middle">Expedientes</span>
                 </a>
             </li>

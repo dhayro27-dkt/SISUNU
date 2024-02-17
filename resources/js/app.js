@@ -65,6 +65,7 @@ import EnrollmentPostulantShowComponent from "./components/pages/enrollments/Pos
 import EnrollmentPostulantEditComponent from "./components/pages/enrollments/PostulantEditComponent.vue";
 import EnrollmentPhotosComponent from "./components/pages/enrollments/PhotosComponent.vue";
 import EnrollmentFilesComponent from "./components/pages/enrollments/FilesComponent.vue";
+import FilesTotalComponent from "./components/pages/enrollments/FilesTotalComponent.vue";
 
 import EnrollmentParticipantComponent from "./components/pages/simulacrum_enrollments/ParticipantComponent.vue";
 // import EnrollmentPostulantShowComponent from "./components/pages/enrollments/PostulantShowComponent.vue";
@@ -81,6 +82,9 @@ import SettingUserComponent from "./components/pages/settings/UserComponent.vue"
 import SettingUserStatisticComponent from "./components/pages/settings/UserStatisticComponent.vue";
 import SettingUserRecordComponent from "./components/pages/settings/UserRecordComponent.vue";
 import SettingRoleComponent from "./components/pages/settings/RoleComponent.vue";
+
+import EvaluationFileComponent from "./components/pages/evaluation/EvaluationFileComponent.vue";
+import EvaluationFileManageComponent from "./components/pages/evaluation/EvaluationFileManageComponent.vue";
 
 import EvaluationExamComponent from "./components/pages/evaluation/ExamComponent.vue";
 import EvaluationExamManageComponent from "./components/pages/evaluation/ExamManageComponent.vue";
@@ -203,6 +207,7 @@ app.component('enrollments-postulants-show', EnrollmentPostulantShowComponent);
 app.component('enrollments-postulants-edit', EnrollmentPostulantEditComponent);
 app.component('enrollments-photos', EnrollmentPhotosComponent);
 app.component('enrollments-files', EnrollmentFilesComponent);
+app.component('files-total-components', FilesTotalComponent);
 
 app.component('simulacrum-enrollments-participants', EnrollmentParticipantComponent);
 
@@ -215,6 +220,9 @@ app.component('settings-users', SettingUserComponent);
 app.component('settings-users-statistics', SettingUserStatisticComponent);
 app.component('settings-users-records', SettingUserRecordComponent);
 app.component('settings-roles', SettingRoleComponent);
+
+app.component('evaluation-files-index', EvaluationFileComponent);
+app.component('evaluation-files-manage', EvaluationFileManageComponent);
 
 app.component('evaluation-exams-index', EvaluationExamComponent);
 app.component('evaluation-exams-manage', EvaluationExamManageComponent);
