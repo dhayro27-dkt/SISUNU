@@ -37,25 +37,44 @@ class EvaluationModalityController extends Controller
 
     public function getResults($cm_id)
     {
-        $results = ConvocatoryModality::whereRelation('final_scores', 'convocatory_modality_id', $cm_id)->exists();
-
+        $results = ConvocatoryModality::with('evaluation_variables')
+                                        ->whereHas('final_scores')
+                                        ->find($cm_id);
+        // return $results;
         $reports = [];
         if($results){
 
-            $reports = [
-                [
-                    'name' => 'POR CARRERA PROFESIONAL',
-                    'url' => '/reports/results/' . $cm_id . '/by-career',
-                ],
-                [
-                    'name' => 'POR ORDEN DE MÉRITO GENERAL',
-                    'url' => '/reports/results/' . $cm_id . '/by-order-merit',
-                ],
-                [
-                    'name' => 'POR ORDEN ALFABÉTICO',
-                    'url' => '/reports/results/' . $cm_id . '/by-order-alphabetical',
-                ]
-            ];
+            if(count($results->evaluation_variables) > 1){
+                $reports = [
+                    [
+                        'name' => 'POR CARRERA PROFESIONAL2',
+                        'url' => route('reports.results.more-variables-career', $cm_id),
+                    ],
+                    // [
+                    //     'name' => 'POR ORDEN DE MÉRITO GENERAL2',
+                    //     'url' => route('reports.results.more-variables-order-merit', $cm_id),
+                    // ],
+                    // [
+                    //     'name' => 'POR ORDEN ALFABÉTICO2',
+                    //     'url' => route('reports.results.more-variables-order-alphabetical', $cm_id),
+                    // ]
+                ];
+            }else{
+                $reports = [
+                    [
+                        'name' => 'POR CARRERA PROFESIONAL',
+                        'url' => route('reports.results.career', $cm_id),
+                    ],
+                    [
+                        'name' => 'POR ORDEN DE MÉRITO GENERAL',
+                        'url' => route('reports.results.order-merit', $cm_id),
+                    ],
+                    [
+                        'name' => 'POR ORDEN ALFABÉTICO',
+                        'url' => route('reports.results.order-alphabetical', $cm_id),
+                    ]
+                ];
+            }
         }
 
         return response()->json(['reports' => $reports], 200);

@@ -85,6 +85,7 @@ use App\Http\Controllers\Reports\ReportClassroomLocationController;
 use App\Http\Controllers\Reports\ReportSimulacrumResultsController;
 use App\Http\Controllers\Reports\ResultsController;
 use App\Http\Controllers\Reports\ResultsEvaluationFileController;
+use App\Http\Controllers\Reports\ResultsMoreVariablesController;
 use App\Http\Controllers\Service\PersonController;
 use App\Http\Controllers\Settings\PermissionController;
 use App\Http\Controllers\Settings\RoleController;
@@ -625,10 +626,15 @@ Route::group(['middleware' => ['auth']], function () {
     Route::post('/exams/wrong-questions/store', [ExamWrongQuestionController::class, 'store']);
     Route::delete('/exams/wrong-questions/{wrong_question}/destroy', [ExamWrongQuestionController::class, 'destroy']);
 
-    // REPORTS RESULTADOS DE ADMISIÓN
+    // REPORTS RESULTADOS DE ADMISIÓN CON UNA VARIABLE
     Route::get('/reports/results/{cm_id}/by-career', [ResultsController::class, 'byCareer'])->name('reports.results.career');
     Route::get('/reports/results/{cm_id}/by-order-merit', [ResultsController::class, 'byOrderMerito'])->name('reports.results.order-merit');
     Route::get('/reports/results/{cm_id}/by-order-alphabetical', [ResultsController::class, 'byOrderAlphabetical'])->name('reports.results.order-alphabetical');
+
+    // REPORTS RESULTADOS DE ADMISIÓN CON MAS DE UNA VARIABLE
+    Route::get('/reports/results/{cm_id}/more-variables-by-career', [ResultsMoreVariablesController::class, 'byCareer'])->name('reports.results.more-variables-career');
+    Route::get('/reports/results/{cm_id}/more-variables-by-order-merit', [ResultsMoreVariablesController::class, 'byOrderMerito'])->name('reports.results.more-variables-order-merit');
+    Route::get('/reports/results/{cm_id}/more-variables-by-order-alphabetical', [ResultsMoreVariablesController::class, 'byOrderAlphabetical'])->name('reports.results.more-variables-order-alphabetical');
 
     // REPORTS RESULTADOS DE SIMULACRO
     Route::get('/reports/simulacrums/results/{sId}/by-order-merit', [ReportSimulacrumResultsController::class, 'byOrderMerito'])->name('reports.simulacrum-results.career');

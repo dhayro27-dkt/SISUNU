@@ -510,7 +510,7 @@ class InscriptionController extends Controller
         $cepreunuEnrollment = CepreunuEnrollment::with('convocatory_modality_vacancy.convocatory_modality')
                                                 ->whereRelation('convocatory_modality_vacancy.convocatory_modality', 'convocatory_id', $convocatory->id)
                                                 ->whereHas('final_score', function($q){
-                                                    $q->where('state_evaluation', 1)
+                                                    $q->where('state_evaluation', FinalScore::INGRESO)
                                                     ->where('state_regulation', FinalScore::POSIBLEABANDONO);
                                                 })
                                                 ->whereHas('person', function($q) use ($document_type_id, $document_number){

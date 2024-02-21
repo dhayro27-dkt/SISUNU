@@ -42,7 +42,7 @@ class Deposit extends Model implements Auditable
 
     public function scopeNotValidated($query)
     {
-        return $query->whereNull('collection_detail_id');
+        return $query->whereNull('payment_concept_id')->whereNull('collection_detail_id');
     }
 
     public function document_type(){

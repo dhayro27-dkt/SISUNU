@@ -337,7 +337,7 @@ class EvaluationFileController extends Controller
         $enrollments = [];
 
         foreach($evaluation_files as $ef){
-            if($ef['state_evaluation']){
+            if($ef['state_evaluation'] == Enrollment::ELIGIBLE){
                 foreach($ef['scores'] as $s){
 
                     $score_value = floatval($s['score_value']);
@@ -351,7 +351,7 @@ class EvaluationFileController extends Controller
                         'updated_at' => $dateTime,
                     ];
                 }
-            }else{
+            }else if($ef['state_evaluation'] == Enrollment::NOELIGIBLE){
                 $enrollments[] = [
                     'id' => $ef['id'],
                     'state_evaluation' => $ef['state_evaluation'],

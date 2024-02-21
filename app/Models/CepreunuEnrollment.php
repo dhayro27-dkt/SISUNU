@@ -11,8 +11,9 @@ class CepreunuEnrollment extends Model implements Auditable
     use HasFactory;
     use \OwenIt\Auditing\Auditable;
 
-    const WITHDRAWN = 0; // RETIRADO
-    const ACTIVE = 1; // ACTIVO
+    const ELIGIBLE = 1; // APTO
+    const WITHDRAWN = 2; // RETIRADO
+    const NOELIGIBLE = 3; // NO-APTO
 
     const ABANDONO = 0;
     const INSCRITO = 1;

@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Entering;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\IncomingStudentRequest;
 use App\Http\Resources\IncomingStudentResourceCollection;
+use App\Models\Enrollment;
 use App\Models\FinalScore;
 use App\Models\Process;
 use Carbon\Carbon;
@@ -41,7 +42,7 @@ class IncomingStudentController extends Controller
                                         $query->whereRelation('enrollment.convocatory_modality_vacancy.convocatory_modality.convocatory', 'process_id', $process_id)
                                             ->orWhereRelation('cepreunu_enrollment.convocatory_modality_vacancy.convocatory_modality.convocatory', 'process_id', $process_id);
                                     })
-                                    ->where('state_evaluation', 1)
+                                    ->where('state_evaluation', FinalScore::INGRESO)
                                     ->orderBy('enrollment_id', 'desc')
                                     ->paginate();
 
@@ -67,7 +68,7 @@ class IncomingStudentController extends Controller
             $query->whereRelation('enrollment.convocatory_modality_vacancy.convocatory_modality.convocatory', 'process_id', $process_id)
                 ->orWhereRelation('cepreunu_enrollment.convocatory_modality_vacancy.convocatory_modality.convocatory', 'process_id', $process_id);
         })
-        ->where('state_evaluation', 1)
+        ->where('state_evaluation', FinalScore::INGRESO)
         ->where(function ($query) use ($search) {
             $query->where('enrollment_id', 'LIKE', "%{$search}%")
                     ->orWhereHas('enrollment.person', function ($q) use ($search) {

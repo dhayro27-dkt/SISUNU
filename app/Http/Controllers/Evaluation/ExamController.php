@@ -298,11 +298,11 @@ class ExamController extends Controller
                                 ->pluck('convocatory_modality_place_id')
                                 ->toArray();
 
-            $enrollments_count = Enrollment::where('state', 1)
+            $enrollments_count = Enrollment::where('state', Enrollment::INSCRITO)
                                             ->whereIn('convocatory_modality_place_id', $convocatoryModalityPlaceIds)
                                             ->count();
 
-            $enrollments_withdrawn = Enrollment::where('state', Enrollment::ACTIVE)
+            $enrollments_withdrawn = Enrollment::where('state', Enrollment::INSCRITO)
                                                         ->where('state_evaluation', Enrollment::WITHDRAWN)
                                                         ->whereIn('convocatory_modality_place_id', $convocatoryModalityPlaceIds)
                                                         ->get();
@@ -314,11 +314,11 @@ class ExamController extends Controller
                             ->pluck('convocatory_modality_place_id')
                             ->toArray();
 
-            $enrollments_count = CepreunuEnrollment::where('state', 1)
+            $enrollments_count = CepreunuEnrollment::where('state', CepreunuEnrollment::INSCRITO)
                                             ->whereIn('convocatory_modality_place_id', $convocatoryModalityPlaceIds)
                                             ->count();
 
-            $enrollments_withdrawn = CepreunuEnrollment::where('state', CepreunuEnrollment::ACTIVE)
+            $enrollments_withdrawn = CepreunuEnrollment::where('state', CepreunuEnrollment::INSCRITO)
                                                         ->where('state_evaluation', CepreunuEnrollment::WITHDRAWN)
                                                         ->whereIn('convocatory_modality_place_id', $convocatoryModalityPlaceIds)
                                                         ->get();
@@ -329,11 +329,11 @@ class ExamController extends Controller
                                                 ->pluck('simulacrum_place_id')
                                                 ->toArray();
 
-            $enrollments_count = SimulacrumEnrollment::where('state', 1)
+            $enrollments_count = SimulacrumEnrollment::where('state', SimulacrumEnrollment::INSCRITO)
                                             ->whereIn('simulacrum_place_id', $simulacrumPlaceIds)
                                             ->count();
 
-            $enrollments_withdrawn = SimulacrumEnrollment::where('state', SimulacrumEnrollment::ACTIVE)
+            $enrollments_withdrawn = SimulacrumEnrollment::where('state', SimulacrumEnrollment::INSCRITO)
                                                         ->where('state_evaluation', SimulacrumEnrollment::WITHDRAWN)
                                                         ->whereIn('simulacrum_place_id', $simulacrumPlaceIds)
                                                         ->get();
@@ -452,8 +452,8 @@ class ExamController extends Controller
 
             $enrollments = Enrollment::whereIn('convocatory_modality_place_id', $convocatoryModalityPlaceIds)
                                         ->whereRelation('scores', 'exam_id', $exam_id)
-                                        ->where('state', 1)
-                                        ->where('state_evaluation', Enrollment::ACTIVE)
+                                        ->where('state', Enrollment::INSCRITO)
+                                        ->where('state_evaluation', Enrollment::ELIGIBLE)
                                         ->get();
         }else if($exam->type === 'cepreunu')
         {
@@ -464,8 +464,8 @@ class ExamController extends Controller
 
             $enrollments = CepreunuEnrollment::whereIn('convocatory_modality_place_id', $convocatoryModalityPlaceIds)
                                         ->whereRelation('scores', 'exam_id', $exam_id)
-                                        ->where('state', 1)
-                                        ->where('state_evaluation', CepreunuEnrollment::ACTIVE)
+                                        ->where('state', CepreunuEnrollment::INSCRITO)
+                                        ->where('state_evaluation', CepreunuEnrollment::ELIGIBLE)
                                         ->get();
         }else if($exam->type === 'simulacrum')
         {
@@ -476,8 +476,8 @@ class ExamController extends Controller
 
             $enrollments = SimulacrumEnrollment::whereIn('simulacrum_place_id', $simulacrumPlaceIds)
                                         ->whereRelation('scores', 'exam_id', $exam_id)
-                                        ->where('state', 1)
-                                        ->where('state_evaluation', SimulacrumEnrollment::ACTIVE)
+                                        ->where('state', SimulacrumEnrollment::INSCRITO)
+                                        ->where('state_evaluation', SimulacrumEnrollment::ELIGIBLE)
                                         ->get();
         }
                                     
@@ -752,8 +752,8 @@ class ExamController extends Controller
             $enrollments = Enrollment::select('id', 'exam_code', 'convocatory_modality_place_id', 'convocatory_modality_vacancy_id')
                                         ->with('convocatory_modality_vacancy.career')
                                         ->whereIn('convocatory_modality_place_id', $convocatoryModalityPlaceIds)
-                                        ->where('state', 1)
-                                        ->where('state_evaluation', Enrollment::ACTIVE)
+                                        ->where('state', Enrollment::INSCRITO)
+                                        ->where('state_evaluation', Enrollment::ELIGIBLE)
                                         ->get();
                                         
             $dataEvaluationVariable = $this->getEvaluationVariableByExam($exam_id);
@@ -769,8 +769,8 @@ class ExamController extends Controller
             $enrollments = CepreunuEnrollment::select('id', 'exam_code', 'convocatory_modality_place_id', 'convocatory_modality_vacancy_id')
                                         ->with('convocatory_modality_vacancy.career')
                                         ->whereIn('convocatory_modality_place_id', $convocatoryModalityPlaceIds)
-                                        ->where('state', 1)
-                                        ->where('state_evaluation', CepreunuEnrollment::ACTIVE)
+                                        ->where('state', CepreunuEnrollment::INSCRITO)
+                                        ->where('state_evaluation', CepreunuEnrollment::ELIGIBLE)
                                         ->get();
 
             $dataEvaluationVariable = $this->getEvaluationVariableByExam($exam_id);
@@ -785,8 +785,8 @@ class ExamController extends Controller
             $enrollments = SimulacrumEnrollment::select('id', 'exam_code', 'simulacrum_place_id', 'career_id')
                                         ->with('career')
                                         ->whereIn('simulacrum_place_id', $simulacrumPlaceIds)
-                                        ->where('state', 1)
-                                        ->where('state_evaluation', SimulacrumEnrollment::ACTIVE)
+                                        ->where('state', SimulacrumEnrollment::INSCRITO)
+                                        ->where('state_evaluation', SimulacrumEnrollment::ELIGIBLE)
                                         ->get();
 
             $dataEvaluationVariable = $this->getEvaluationSimulacrumVariableByExam($exam_id);

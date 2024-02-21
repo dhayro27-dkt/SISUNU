@@ -18,8 +18,9 @@ class Enrollment extends Model implements Auditable
     const INPERSON = 1;
     const VIRTUAL = 2;
 
-    const WITHDRAWN = 0; // RETIRADO
-    const ACTIVE = 1; // ACTIVO
+    const ELIGIBLE = 1; // APTO
+    const WITHDRAWN = 2; // RETIRADO
+    const NOELIGIBLE = 3; // NO-APTO
 
     const RENUNCIO = 0;
     const INSCRITO = 1;
@@ -48,7 +49,9 @@ class Enrollment extends Model implements Auditable
 
     public function getStateEvaluationValueAttribute()
     {
-        return $this->state_evaluation ? 'APTO' : 'NO APTO';
+        if($this->state_evaluation == $this::ELIGIBLE) return 'APTO';
+        if($this->state_evaluation == $this::WITHDRAWN) return 'RETIRADO DEL EXAMEN';
+        if($this->state_evaluation == $this::NOELIGIBLE) return 'NO APTO';
     }
 
     public function getStudiedUniversityValueAttribute()

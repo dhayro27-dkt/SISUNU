@@ -1,5 +1,6 @@
 <?php
 
+use App\Models\SimulacrumEnrollment;
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
@@ -23,7 +24,7 @@ return new class extends Migration
             $table->integer('inscription_type'); // 1: presencial, 2: virtual
             $table->string('description')->nullable();
             $table->boolean('state')->default(1);
-            $table->boolean('state_evaluation')->default(1);
+            $table->integer('state_evaluation')->default(SimulacrumEnrollment::ELIGIBLE);
             $table->text('withdrawal_reason')->nullable();
             $table->timestamp('withdrawal_datetime')->nullable();
             $table->softDeletes();

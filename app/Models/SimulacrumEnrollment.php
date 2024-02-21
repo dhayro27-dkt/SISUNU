@@ -15,8 +15,12 @@ class SimulacrumEnrollment extends Model implements Auditable
 
     use SoftDeletes;
 
-    const WITHDRAWN = 0; // RETIRADO
-    const ACTIVE = 1; // ACTIVO
+    const ELIGIBLE = 1; // APTO
+    const WITHDRAWN = 2; // RETIRADO
+    const NOELIGIBLE = 3; // NO-APTO
+
+    const ABANDONO = 0;
+    const INSCRITO = 1;
 
     protected $fillable = ['code', 'exam_code', 'person_id', 'career_id', 'simulacrum_place_id', 'state', 'description', 'state_evaluation', 'withdrawal_reason', 'withdrawal_datetime'];
 

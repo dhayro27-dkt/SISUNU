@@ -35,7 +35,7 @@ return new class extends Migration
             $table->string('description')->nullable();
             $table->string('file')->nullable();
             $table->foreignId('person_id')->constrained();
-            $table->integer('state_evaluation')->default(Enrollment::ACTIVE);
+            $table->integer('state_evaluation')->default(Enrollment::ELIGIBLE);
             $table->text('withdrawal_reason')->nullable();
             $table->timestamp('withdrawal_datetime')->nullable();
             $table->softDeletes();

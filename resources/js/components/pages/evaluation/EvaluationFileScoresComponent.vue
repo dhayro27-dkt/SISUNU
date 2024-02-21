@@ -65,7 +65,7 @@
                                             </tr>
                                         </thead>
                                         <tbody style="vertical-align: middle;">
-                                            <tr v-for="(e, i) in evaluation_files" :class="{'table-danger': e.state_evaluation == 0}">
+                                            <tr v-for="(e, i) in evaluation_files" :class="{'table-danger': e.state_evaluation == 3}">
                                                 <th class="text-center">{{ i + 1 }}</th>
                                                 <td>{{ e.fullname }}</td>
                                                 <td>
@@ -80,23 +80,23 @@
                                                             v-model="s.score_value" 
                                                             @keyup="controlField(i,j)" 
                                                             @click="controlField(i,j)" 
-                                                            @blur="controlField(i,j, 1)" v-if="e.state_evaluation"
+                                                            @blur="controlField(i,j, 1)" v-if="e.state_evaluation == 1"
                                                     />
                                                 </td>
                                                 <td class="text-center" style="min-width: 170px;">
                                                     <button class="btn btn-sm me-2" 
-                                                        :class="{'btn-square btn-success': e.state_evaluation == 1, 'btn-square btn-outline-secondary': e.state_evaluation != 1}" 
+                                                        :class="{'btn-square btn-success': e.state_evaluation == 1, 'btn-square btn-outline-secondary': e.state_evaluation == 3}" 
                                                         @click="() => { e.state_evaluation = 1 }">
                                                         APTO
                                                     </button>
                                                     <button class="btn btn-sm" 
-                                                        :class="{'btn-square btn-danger': e.state_evaluation == 0, 'btn-square btn-outline-danger': e.state_evaluation != 0}" 
-                                                        @click="() => { e.state_evaluation = 0 }">
+                                                        :class="{'btn-square btn-danger': e.state_evaluation == 3, 'btn-square btn-outline-danger': e.state_evaluation == 1}" 
+                                                        @click="() => { e.state_evaluation = 3 }">
                                                         NO APTO
                                                     </button>
                                                 </td>
                                                 <td>
-                                                    <template v-if="!e.state_evaluation">
+                                                    <template v-if="e.state_evaluation == 3">
                                                         <input type="text" class="form-control" v-model="e.withdrawal_reason" :class="{ 'is-invalid': e.error }" @click="() => {e.error = ''}"/>
                                                         <div class="invalid-feedback" v-if="e.error">
                                                             {{ e.error }}
@@ -174,9 +174,9 @@ export default {
             });
         }
 
-        const notyfError = () => {
+        const notyfError = (msg = "Sucedió un error...") => {
             notyf.error({
-                message: "Sucedió un error...",
+                message: msg,
                 position: {
                     x: "right",
                     y: "top",
@@ -252,13 +252,16 @@ export default {
 
                     let bool = false;
                     evaluation_files.value.forEach(ef => {
-                        if(!ef.state_evaluation && !ef.withdrawal_reason){
+                        if(ef.state_evaluation == 3 && !ef.withdrawal_reason){
                             ef.error = 'Ingrese una observación';
                             if(!bool) bool = true;
                         }
                     });
 
-                    if(bool) return;
+                    if(bool) {
+                        notyfError('Por favor, complete los campos requeridos');
+                        return;
+                    }
 
                     let data = {
                         evaluation_file_id: props.ef_id,
@@ -271,6 +274,7 @@ export default {
                             clear();
                             getData();
                             notyfSuccess(response.data.message);
+                            report.value = 1;
                             loader.hide();
                         })
                         .catch((error) => {

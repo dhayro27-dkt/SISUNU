@@ -73,7 +73,8 @@ class ClassroomLocationController extends Controller
                 $enrollments = Enrollment::whereHas('person', function ($query) {
                     $query->where('disabling_condition', 1);
                 })
-                ->where('state', 1)
+                ->where('state', Enrollment::INSCRITO)
+                ->where('state_evaluation', Enrollment::ELIGIBLE)
                 ->whereIn('convocatory_modality_place_id', $convocatoryModalityPlaceIds)
                 ->inRandomOrder()
                 ->get()
@@ -84,7 +85,8 @@ class ClassroomLocationController extends Controller
                 $enrollmentsWithoutDisability = Enrollment::whereHas('person', function ($query) {
                     $query->where('disabling_condition', 0);
                 })
-                ->where('state', 1)
+                ->where('state', Enrollment::INSCRITO)
+                ->where('state_evaluation', Enrollment::ELIGIBLE)
                 ->whereIn('convocatory_modality_place_id', $convocatoryModalityPlaceIds)
                 ->inRandomOrder()
                 ->get()
@@ -102,7 +104,8 @@ class ClassroomLocationController extends Controller
                 $enrollments = CepreunuEnrollment::whereHas('person', function ($query) {
                     $query->where('disabling_condition', 1);
                 })
-                ->where('state', 1)
+                ->where('state', CepreunuEnrollment::INSCRITO)
+                ->where('state_evaluation', CepreunuEnrollment::ELIGIBLE)
                 ->whereIn('convocatory_modality_place_id', $convocatoryModalityPlaceIds)
                 ->inRandomOrder()
                 ->get()
@@ -113,7 +116,8 @@ class ClassroomLocationController extends Controller
                 $enrollmentsWithoutDisability = CepreunuEnrollment::whereHas('person', function ($query) {
                     $query->where('disabling_condition', 0);
                 })
-                ->where('state', 1)
+                ->where('state', CepreunuEnrollment::INSCRITO)
+                ->where('state_evaluation', CepreunuEnrollment::ELIGIBLE)
                 ->whereIn('convocatory_modality_place_id', $convocatoryModalityPlaceIds)
                 ->inRandomOrder()
                 ->get()
@@ -130,7 +134,8 @@ class ClassroomLocationController extends Controller
                 $enrollments = SimulacrumEnrollment::whereHas('person', function ($query) {
                     $query->where('disabling_condition', 1);
                 })
-                ->where('state', 1)
+                ->where('state', SimulacrumEnrollment::INSCRITO)
+                ->where('state_evaluation', SimulacrumEnrollment::ELIGIBLE)
                 ->whereIn('simulacrum_place_id', $SimulacrumPlaceIds)
                 ->inRandomOrder()
                 ->get()
@@ -141,7 +146,8 @@ class ClassroomLocationController extends Controller
                 $enrollmentsWithoutDisability = SimulacrumEnrollment::whereHas('person', function ($query) {
                     $query->where('disabling_condition', 0);
                 })
-                ->where('state', 1)
+                ->where('state', SimulacrumEnrollment::INSCRITO)
+                ->where('state_evaluation', SimulacrumEnrollment::ELIGIBLE)
                 ->whereIn('simulacrum_place_id', $SimulacrumPlaceIds)
                 ->inRandomOrder()
                 ->get()

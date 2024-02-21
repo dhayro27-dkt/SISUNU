@@ -6,6 +6,7 @@ use App\Models\CollectionDetail;
 use App\Models\Deposit;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
 
 class ValidateDepositsCommand extends Command
 {
@@ -35,6 +36,9 @@ class ValidateDepositsCommand extends Command
         try {
             $deposits = Deposit::notValidated()->get();
             $collections = CollectionDetail::available()->get();
+
+            $filename = 'recaudos/output.csv';
+            Storage::disk('archivos')->put($filename, "CÓDIGO,NÚMERO DOCUMENTO,NÚMERO MOVIMIENTO,FECHA PAGO,MONTO DEPOSITADO");
             
             foreach($deposits as $d)
             {
@@ -47,7 +51,9 @@ class ValidateDepositsCommand extends Command
                     $deposit->collection_detail_id = $result->id;
                     $deposit->save();
                 }else{
-                    $this->info('No se pudo validar: [id => ' . $d->id . ', movement_number: ' . $d->movement_number) . ']';
+                    $content = $d->id . "," . $d->document_number . "," . $d->movement_number . "," . $d->payment_date . ",S/." . $d->amount_deposited_format;
+                    Storage::disk('archivos')->append($filename, $content);
+                    // $this->info('No se pudo validar: [id => ' . $d->id . ', movement_number: ' . $d->movement_number) . ']';
                 }
             }
 
@@ -62,6 +68,6 @@ class ValidateDepositsCommand extends Command
     function normalizeString($value)
     {
         $value = ltrim($value, '0');
-        return $value;
+        return intval($value);
     }
 }

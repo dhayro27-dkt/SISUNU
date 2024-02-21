@@ -42,47 +42,64 @@ class ResultsEvaluationFileController extends Controller
             $_w = 60;
             $i++;
 
-            $height = 2.75;
+            $heightMC = 2.75;
             $career = $e->headquarter_initials . ' - ' . $e->career_name;
 
-            $numLineasFullname = $pdf->getNumLines($e->fullname, $w);
-            $numLineasCareer = $pdf->getNumLines($career, $w - 20);
-            $numLineasWithdrawalReason = $pdf->getNumLines($e->withdrawal_reason, $w - 15);
+            $numLinesFullname = $pdf->getNumLines($e->fullname, $w);
+            $numLinesCareer = $pdf->getNumLines($career, $w - 20);
+            $numLinesWithdrawalReason = $pdf->getNumLines($e->withdrawal_reason, $w - 15);
 
-            $height *= max([$numLineasFullname, $numLineasCareer, $numLineasWithdrawalReason]);
+            $maxNumLines = max([$numLinesFullname, $numLinesCareer, $numLinesWithdrawalReason]);
 
-            $pdf->Cell(10, $height, $i, 0, 0,'C');
-            $pdf->Cell(15, $height, $e->exam_code, 0, 0,'C');
+            $heightCell = $heightMC * $maxNumLines;
+
+            $pdf->Cell(10, $heightCell, $i, 0, 0,'C');
+            $pdf->Cell(15, $heightCell, $e->exam_code, 0, 0,'C');
 
             $x = $pdf->getX();
             $y = $pdf->getY();
 
-            if($numLineasFullname > 1){
-                $pdf->MultiCell($w, $height, $e->fullname, 0,'C', false);
-                $pdf->setXY($x+$_w, $y);
+            if($numLinesFullname > 1){
+                $h = $maxNumLines - $numLinesFullname;
+                $_h = $heightMC * $h / 2;
+
+                $pdf->setXY($x, $y + $_h);
+
+                $pdf->MultiCell($w, $numLinesFullname, $e->fullname, 0, 'L', false);
+                $pdf->setXY($x + $_w, $y);
             }else{
-                $pdf->Cell($w, $height, $e->fullname, 0, 0,'L');
+                $pdf->Cell($w, $heightCell, $e->fullname, 0, 0,'L');
             }
 
             $w -= 20;
             $_w += $w;
-            if($numLineasCareer > 1){
-                $pdf->MultiCell($w, $height, $career,0, 'C', false);
-                $pdf->setXY($x+$_w , $y);
+            if($numLinesCareer > 1){
+                $h = $maxNumLines - $numLinesCareer;
+                $_h = $heightMC * $h / 2;
+
+                $pdf->setXY($x + 60, $y + $_h);
+
+                $pdf->MultiCell($w, $numLinesCareer, $career, 0, 'C', false);
+                $pdf->setXY($x + $_w , $y);
             }else{
-                $pdf->Cell($w, $height, $career,0, 0,'C');
+                $pdf->Cell($w, $heightCell, $career,0, 0, 'C');
             }
 
-            $pdf->Cell(20, $height, $e->state_evaluation_value,0, 0,'C');
+            $pdf->Cell(20, $heightCell, $e->state_evaluation_value, 0, 0, 'C');
 
             $w += 5;
             $_w += $w;
-            if($numLineasWithdrawalReason > 1){
-                $pdf->MultiCell($w, $height, $e->withdrawal_reason,0, 'C', false);
-                $pdf->setXY($x+$_w , $y);
+            if($numLinesWithdrawalReason > 1){
+                $h = $maxNumLines - $numLinesWithdrawalReason;
+                $_h = $heightMC * $h / 2;
+
+                $pdf->setXY($x + 120, $y + $_h);
+
+                $pdf->MultiCell($w, $numLinesWithdrawalReason, $e->withdrawal_reason, 0, 'C', false);
+                $pdf->setXY($x + $_w , $y);
                 $pdf->ln();
             }else{
-                $pdf->Cell($w, $height, $e->withdrawal_reason,0, 1,'C');
+                $pdf->Cell($w, $heightCell, $e->withdrawal_reason, 0, 1, 'C');
             }
             
             $pdf->SetDrawColor(214, 219, 223);

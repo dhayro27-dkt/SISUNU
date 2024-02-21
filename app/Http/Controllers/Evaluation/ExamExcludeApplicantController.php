@@ -28,7 +28,7 @@ class ExamExcludeApplicantController extends Controller
                                 ->toArray();
 
             $enrollments = Enrollment::with('person.document_type', 'convocatory_modality_vacancy.convocatory_modality.convocatory', 'convocatory_modality_vacancy.headquarter', 'convocatory_modality_vacancy.career')
-                                    ->where('state', 1)
+                                    ->where('state', Enrollment::INSCRITO)
                                     ->where('state_evaluation', Enrollment::WITHDRAWN)
                                     ->whereIn('convocatory_modality_place_id', $convocatoryModalityPlaceIds)
                                     ->paginate(5);
@@ -42,7 +42,7 @@ class ExamExcludeApplicantController extends Controller
                             ->toArray();
 
             $enrollments = CepreunuEnrollment::with('person.document_type', 'convocatory_modality_vacancy.convocatory_modality.convocatory', 'convocatory_modality_vacancy.headquarter', 'convocatory_modality_vacancy.career')
-                                    ->where('state', 1)
+                                    ->where('state', CepreunuEnrollment::INSCRITO)
                                     ->where('state_evaluation', CepreunuEnrollment::WITHDRAWN)
                                     ->whereIn('convocatory_modality_place_id', $convocatoryModalityPlaceIds)
                                     ->paginate(5);
@@ -56,7 +56,7 @@ class ExamExcludeApplicantController extends Controller
                             ->toArray();
 
             $enrollments = SimulacrumEnrollment::with('person.document_type')
-                                    ->where('state', 1)
+                                    ->where('state', SimulacrumEnrollment::INSCRITO)
                                     ->where('state_evaluation', SimulacrumEnrollment::WITHDRAWN)
                                     ->whereIn('simulacrum_place_id', $simulacrumPlaceIds)
                                     ->paginate(5);
@@ -80,8 +80,8 @@ class ExamExcludeApplicantController extends Controller
                                 ->pluck('convocatory_modality_place_id')
                                 ->toArray();
                 
-            $enrollment = Enrollment::where('state', 1)
-                                    ->where('state_evaluation', Enrollment::ACTIVE)
+            $enrollment = Enrollment::where('state', Enrollment::INSCRITO)
+                                    ->where('state_evaluation', Enrollment::ELIGIBLE)
                                     ->where('exam_code', $exam_code)
                                     ->whereIn('convocatory_modality_place_id', $convocatoryModalityPlaceIds)
                                     ->first();
@@ -94,8 +94,8 @@ class ExamExcludeApplicantController extends Controller
                                 ->pluck('convocatory_modality_place_id')
                                 ->toArray();
                 
-            $enrollment = CepreunuEnrollment::where('state', 1)
-                                    ->where('state_evaluation', CepreunuEnrollment::ACTIVE)
+            $enrollment = CepreunuEnrollment::where('state', CepreunuEnrollment::INSCRITO)
+                                    ->where('state_evaluation', CepreunuEnrollment::ELIGIBLE)
                                     ->where('exam_code', $exam_code)
                                     ->whereIn('convocatory_modality_place_id', $convocatoryModalityPlaceIds)
                                     ->first();
@@ -108,8 +108,8 @@ class ExamExcludeApplicantController extends Controller
                                 ->pluck('simulacrum_place_id')
                                 ->toArray();
                 
-            $enrollment = SimulacrumEnrollment::where('state', 1)
-                                    ->where('state_evaluation', SimulacrumEnrollment::ACTIVE)
+            $enrollment = SimulacrumEnrollment::where('state', SimulacrumEnrollment::INSCRITO)
+                                    ->where('state_evaluation', SimulacrumEnrollment::ELIGIBLE)
                                     ->where('exam_code', $exam_code)
                                     ->whereIn('simulacrum_place_id', $simulacrumPlaceIds)
                                     ->first();
@@ -135,21 +135,21 @@ class ExamExcludeApplicantController extends Controller
         if($exam->type === 'admission')
         {
             Enrollment::find($enrollment_id)->update([
-                'state_evaluation' => Enrollment::ACTIVE,
+                'state_evaluation' => Enrollment::ELIGIBLE,
                 'withdrawal_reason' => null,
                 'withdrawal_datetime' => null
             ]);
         }else if($exam->type === 'cepreunu')
         {
             CepreunuEnrollment::find($enrollment_id)->update([
-                'state_evaluation' => CepreunuEnrollment::ACTIVE,
+                'state_evaluation' => CepreunuEnrollment::ELIGIBLE,
                 'withdrawal_reason' => null,
                 'withdrawal_datetime' => null
             ]);
         }else if($exam->type === 'simulacrum')
         {
             SimulacrumEnrollment::find($enrollment_id)->update([
-                'state_evaluation' => SimulacrumEnrollment::ACTIVE,
+                'state_evaluation' => SimulacrumEnrollment::ELIGIBLE,
                 'withdrawal_reason' => null,
                 'withdrawal_datetime' => null
             ]);
