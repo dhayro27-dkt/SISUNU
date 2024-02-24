@@ -127,7 +127,7 @@ export default {
             return capitalizeWords(text);
         }
 
-        function capitalizeWords(text) {
+        const capitalizeWords = (text) => {
             return text.toLowerCase().replace(/(^|\s)\S/g, firstChar => firstChar.toUpperCase());
         }
 

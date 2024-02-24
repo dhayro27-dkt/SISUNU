@@ -31,6 +31,16 @@
         <div class="row">
             <div class="col-12 order-2 order-md-1" id="tableId">
                 <div class="card">
+                    <div class="card-header pb-0 mb-0">
+                        <div class="card-actions float-end">
+                            <div class="dropdown position-relative">
+                                <a href="#" class="">
+                                    <i class="align-middle" data-feather="settings"></i> Validar Depositos
+                                </a>
+                            </div>
+                        </div>
+                        <h5 class="card-title mb-0">Registros</h5>
+                    </div>
                     <!-- <div class="card-header pb-0 mb-0">
                         <div class="card-title mb-0">Registros</div>
                     </div> -->

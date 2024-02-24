@@ -45,6 +45,7 @@
                                         <th>MODALIDAD</th>
                                         <th>CARRERA PROFESIONAL</th>
                                         <th>LUGAR DE EXAMEN</th>
+                                        <th v-if="userPermissions.includes('user_registration_form_attention')">USUARIO DE ATENCIÓN</th>
                                         <th>ESTADO</th>
                                         <th colspan="3">OPERACIÓN</th>
                                     </tr>
@@ -74,6 +75,9 @@
                                         <td>{{ e.modality }}</td>
                                         <td>{{ e.career }}</td>
                                         <td class="text-center">{{ e.exam_place }}</td>
+                                        <td class="text-center" v-if="userPermissions.includes('user_registration_form_attention')">
+                                            {{ e.user.toUpperCase() }}
+                                        </td>
                                         <td class="text-center">
                                             <span class="badge bg-success" v-if="e.state">ACTIVO</span>
                                             <span class="badge bg-danger" v-else>NO ACTIVO</span>
@@ -232,6 +236,10 @@ export default {
             getData();
             thisModal = new Modal(verifyEnrollmentModal.value);
         });
+
+        const capitalizeWords = (text) => {
+            return text.toLowerCase().replace(/(^|\s)\S/g, firstChar => firstChar.toUpperCase());
+        }
 
         const handleClick = (event, id) => {
             if (event.ctrlKey) {
@@ -438,6 +446,7 @@ export default {
             tableContainer,
             verifyEnrollmentModal,
             formContainer,
+            capitalizeWords,
             handleClick,
             getData,
             search,

@@ -199,7 +199,8 @@ class PostulantEnrollmentController extends Controller
                                             'convocatory_modality_place.place',
                                             'convocatory_modality_place.exam_place',
                                             'deposits',
-                                            'requirements'
+                                            'requirements',
+                                            'user'
                                             )
                                             ->where('inscription_type', Enrollment::INPERSON)
                                             ->whereRelation('convocatory_modality.convocatory.process', 'id', $process)
@@ -220,7 +221,8 @@ class PostulantEnrollmentController extends Controller
                                             'convocatory_modality_place.place',
                                             'convocatory_modality_place.exam_place',
                                             'deposits',
-                                            'requirements'
+                                            'requirements',
+                                            'user'
                                             )
                                             ->where('inscription_type', Enrollment::INPERSON)
                                             ->whereRelation('convocatory_modality.convocatory.process', 'id', $process)
