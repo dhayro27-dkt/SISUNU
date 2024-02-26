@@ -28,7 +28,7 @@ class ResultsEvaluationFileController extends Controller
 
         $pdf->setTitle("POR ORDEN ALFABÉTICO");
 
-        $pdf->SetFont('Arial', '', 6);
+        $pdf->SetFont('helvetica', '', 6);
 
         $pdf->startPageGroup();
         $pdf->AddPage();

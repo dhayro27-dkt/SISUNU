@@ -297,17 +297,17 @@ class ReportClassroomLocationController extends Controller
                 $i = 1;
             }
 
-            $pdf->SetFont('Arial','',8);
+            $pdf->SetFont('helvetica','',8);
             $pdf->SetFillColor(231,231,231);
             $pdf->Cell(8,17,$e->desk_number,1,0,'C');
             $pdf->Cell(18,17,$e->exam_code,1,0,'C');
-            $pdf->SetFont('Arial','',6.5);
+            $pdf->SetFont('helvetica','',6.5);
             $pdf->Cell(35,17,$e->first_surname,1,0, 'C');
             $pdf->Cell(35,17,$e->second_surname,1,0,'C');
             $pdf->Cell(38,17,$e->name,1,0,'C');
-            $pdf->SetFont('Arial','',6.5);
+            $pdf->SetFont('helvetica','',6.5);
             $pdf->Cell(67,17,$e->headquarter_name . " " . $e->career_name,1,0,'C');
-            $pdf->SetFont('Arial','',6.5);
+            $pdf->SetFont('helvetica','',6.5);
             // $image_format = strtolower(pathinfo(public_path('storage/fotos/').md5($e->document_number).'.JPG', PATHINFO_EXTENSION));
             $pdf->Cell(38,17,'',1,0,'C');
             $pdf->Cell(38,17,'',1,1,'C');
@@ -500,11 +500,11 @@ class ReportClassroomLocationController extends Controller
                 $i = 1;
             }
 
-            $pdf->SetFont('Arial','',7);
+            $pdf->SetFont('helvetica','',7);
             $pdf->SetFillColor(231,231,231);
             $pdf->Cell(22,20,$e->desk_number,1,0,'C',true);
             $pdf->Cell(18,20,$e->exam_code,1,0,'C');
-            $pdf->SetFont('Arial','',6.5);
+            $pdf->SetFont('helvetica','',6.5);
             
             if($exam->type === 'simulacrum'){
                 $pdf->Cell(67,20,$e->fullname,1,0);
@@ -512,11 +512,11 @@ class ReportClassroomLocationController extends Controller
             }else{
                 $pdf->Cell(60,20,$e->fullname,1,0);
                 $pdf->Cell(40,20,$e->modality->name,1,0,'C');
-                $pdf->SetFont('Arial','',5);
+                $pdf->SetFont('helvetica','',5);
                 $pdf->Cell(40,20,$e->area_name.' - '.$e->headquarter_name . "-" . $e->career_name,1,0,'C');
             }
             
-            $pdf->SetFont('Arial','',6.5);
+            $pdf->SetFont('helvetica','',6.5);
         
             if ($e->photo_src) {
                 $imageFullPath = Storage::disk('archivos')->path($e->photo_src);

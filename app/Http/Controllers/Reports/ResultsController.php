@@ -55,7 +55,7 @@ class ResultsController extends Controller
 
         $pdf->setTitle("POR CARRERA PROFESIONAL");
 
-        $pdf->SetFont('Arial', '', 6);
+        $pdf->SetFont('helvetica', '', 6);
 
         $convocatory_modality_vacancy_id = 0;
 
@@ -169,7 +169,7 @@ class ResultsController extends Controller
 
         $pdf = new OneVariable($convocatory_name, $modality_name, $exam_place, 'POR ORDEN DE MÉRITO GENERAL', $factor_item);
         $pdf->setTitle("POR ORDEN DE MÉRITO GENERAL");
-        $pdf->SetFont('Arial', '', 6);
+        $pdf->SetFont('helvetica', '', 6);
 
         if(count($factors)) $pdf->setBoolFactor(true);
 
@@ -273,7 +273,7 @@ class ResultsController extends Controller
 
         $pdf = new OneVariable($convocatory_name, $modality_name, $exam_place, 'POR ORDEN ALFABÉTICO', $factor_item);
         $pdf->setTitle("POR ORDEN ALFABÉTICO");
-        $pdf->SetFont('Arial', '', 6);
+        $pdf->SetFont('helvetica', '', 6);
 
         if(count($factors)) $pdf->setBoolFactor(true);
 

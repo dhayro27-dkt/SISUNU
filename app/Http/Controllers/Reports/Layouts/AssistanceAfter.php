@@ -91,7 +91,7 @@ class AssistanceAfter extends TCPDF
 	    $this->SetFont('helvetica','B',10);
 	    $this->Cell(0,4,"CONTROL DE ASISTENCIA",$line,1,'C');
 	    $this->SetFont('helvetica','B',10);
-        $this->SetFont('Arial','',7);
+        $this->SetFont('helvetica','',7);
 
 	    $this->Cell(20,4,'PABELLON',0,0);
 	    $this->Cell(3,4,':',0,0);

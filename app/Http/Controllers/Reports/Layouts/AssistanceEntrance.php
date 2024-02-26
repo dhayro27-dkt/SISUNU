@@ -44,7 +44,7 @@ class AssistanceEntrance extends TCPDF
 	    $this->SetFont('helvetica','B',12);
 	    $this->Cell(0,4,"ENTREGA DE CONSTANCIAS DE " . $cType,$line,1,'C');
 	    $this->SetFont('helvetica','B',10);
-        $this->SetFont('Arial','',9);
+        $this->SetFont('helvetica','',9);
         $this->Cell(267,4,$date_now,0,1,'R');
 	    $this->ln(2);
 

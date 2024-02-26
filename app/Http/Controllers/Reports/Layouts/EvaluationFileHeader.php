@@ -65,7 +65,7 @@ class EvaluationFileHeader extends TCPDF
         //     (Object)['text' => 'ESTADO', 'width' => 20, 'height' => 5],
         // ];
 
-	    $this->SetFont('Arial','',7);
+	    $this->SetFont('helvetica','',7);
 	    $this->Cell(10, 7.5, 'N°', $line, 0, 'C');
 
         $x = $this->getX();

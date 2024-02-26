@@ -29,7 +29,7 @@ class ReportSimulacrumResultsController extends Controller
 
         $pdf = new SimulacrumResults($convocatory_name, $simulacrum->description, $exam_place, 'POR ORDEN DE MÉRITO GENERAL');
         $pdf->setTitle("SIMULACRO DE EXAMEN DE ADMISIÓN");
-        $pdf->SetFont('Arial', '', 6);
+        $pdf->SetFont('helvetica', '', 6);
 
         $pdf->startPageGroup();
         $pdf->AddPage();
@@ -83,9 +83,9 @@ class ReportSimulacrumResultsController extends Controller
             $pdf->Cell(31, $height, $blank, 0, 0,'C');
             $pdf->Cell(31, $height, $incorrect, 0, 0,'C');
             $pdf->Cell(25, $height, $p->score,0, 0,'C');
-            $pdf->SetFont('Arial', 'B', 6);
+            $pdf->SetFont('helvetica', 'B', 6);
             $pdf->Cell(5, $height, $p->state_evaluation, 0, 1,'C');
-            $pdf->SetFont('Arial', '', 6);
+            $pdf->SetFont('helvetica', '', 6);
 
             $pdf->SetDrawColor(214, 219, 223);
             $pdf->Line(10, $pdf->GetY(), 287, $pdf->GetY());

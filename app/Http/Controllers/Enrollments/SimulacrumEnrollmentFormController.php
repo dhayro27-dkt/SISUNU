@@ -161,8 +161,7 @@ class SimulacrumEnrollmentFormController extends Controller
         $dateExam = explode('-', $enrollment->simulacrum_place->simulacrum->exam_date);
 
         $pdf = new TCPDF();
-
-        $arial = TCPDF_FONTS::addTTFfont(public_path('fonts/').'arial.ttf');
+        
         $pdf::setTitle("Ficha de Inscripción");
         
         $pdf::AddPage();

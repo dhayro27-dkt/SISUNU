@@ -59,7 +59,7 @@ class MoreVariable extends TCPDF
 
         $this->ln(1);
 
-	    $this->SetFont('Arial','',7);
+	    $this->SetFont('helvetica','',7);
 	    $this->Cell(10, 7.5, 'N°', $line, 0, 'C');
 
         $x = $this->getX();
