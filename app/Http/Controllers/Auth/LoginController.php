@@ -38,6 +38,8 @@ class LoginController extends Controller
         
         if ($roles->contains('superadmin') || $roles->contains('admin')) {
             return RouteServiceProvider::HOME;
+        } else if ($roles->contains('cepreunu')){
+            return route('bulk-uploads.index');
         } else {
             return route('deposits.index');
         }

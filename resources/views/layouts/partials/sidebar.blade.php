@@ -205,7 +205,7 @@
             </li>
             @endcan
 
-            @role(['superadmin', 'admin'])
+            @role(['superadmin', 'admin', 'cepreunu'])
             
             <li class="sidebar-item{{ is_active_route(config('project.menus.cepreunu')) }}">
                 <a href="#cepreunu" data-bs-toggle="collapse" class="sidebar-link collapsed">
@@ -223,6 +223,10 @@
                     </li>
                 </ul>
             </li>
+
+            @endrole
+
+            @role(['superadmin', 'admin'])
             
             <li class="sidebar-item{{ is_active_route(['sanctioned-people.index']) }}">
                 <a class="sidebar-link" href="{{ route('sanctioned-people.index') }}">

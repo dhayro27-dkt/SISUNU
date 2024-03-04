@@ -602,6 +602,9 @@ class InscriptionController extends Controller
             foreach($enrollments as $enrollment){
                 if($enrollment->convocatory_modality->convocatory_id == $cmp->convocatory_modality->convocatory_id && ($enrollment->state == Enrollment::INSCRITO || $enrollment->state == Enrollment::PREINSCRITO))
                 {
+                    $newEnrollment = Enrollment::with('convocatory_modality')->where('enrollment_id', $enrollment->id)->first();
+                    if($enrollment->convocatory_modality->state[1]['culminated'] && $newEnrollment && $newEnrollment->state === Enrollment::RENUNCIO) continue;
+
                     return response()->json([
                         'state' => false,
                         'message_header' => 'Postulante ' . ($enrollment->state == Enrollment::INSCRITO ? 'Inscrito!' : 'Pre-Inscrito!'),

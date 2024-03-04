@@ -58,7 +58,7 @@ class EnrollmentResource extends JsonResource
             'modality' => $this->convocatory_modality->modality->abbreviature,
             'career' => $this->convocatory_modality_vacancy->headquarter->name . " - " . $this->convocatory_modality_vacancy->career->abbreviature,
             'exam_place' => $this->convocatory_modality_place->exam_place->name,
-            'user' => $this->user->fullname,
+            'user' => $this->user ? $this->user->fullname : '',
             'state' => $this->state
         ];
     }

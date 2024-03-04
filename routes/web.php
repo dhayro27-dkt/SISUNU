@@ -13,6 +13,7 @@ use App\Http\Controllers\Enrollments\SanctionedPersonController;
 use App\Http\Controllers\Enrollments\SimulacrumEnrollmentFormController;
 use App\Http\Controllers\Entering\IncomingStudentController;
 use App\Http\Controllers\Evaluation\AssistControlController;
+use App\Http\Controllers\Evaluation\AutomaticEnrollmentController;
 use App\Http\Controllers\Evaluation\CertificateModalityController;
 use App\Http\Controllers\Evaluation\ClassroomLocationController;
 use App\Http\Controllers\Evaluation\DifficultyIndexController;
@@ -570,6 +571,10 @@ Route::group(['middleware' => ['auth']], function () {
     Route::post('/evaluations/modalities', [EvaluationModalityController::class, 'store']);
     Route::post('/evaluations/modalities/withfactor', [EvaluationModalityController::class, 'storeEvaluationWithFactor']);
     Route::delete('/evaluations/modalities/{cm_id}/delete', [EvaluationModalityController::class, 'destroy']);
+    
+    Route::get('/evaluations/modalities/{cm_id}/automatic-enrollment', [AutomaticEnrollmentController::class, 'index']);
+    Route::post('/evaluations/modalities/automatic-enrollment', [AutomaticEnrollmentController::class, 'store']);
+    // Route::post('/evaluations/modalities/get-data-for-enrollment', [AutomaticEnrollmentController::class, 'getDataModalities']);
 
     Route::get('/evaluations/simulacrums', [EvaluationSimulacrumController::class, 'index'])->name('evaluation.simulacrum.index');
     Route::get('/evaluations/simulacrums/getalldata', [EvaluationSimulacrumController::class, 'getAllData']);

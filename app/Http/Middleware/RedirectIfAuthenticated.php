@@ -27,6 +27,8 @@ class RedirectIfAuthenticated
         
                 if ($roles->contains('superadmin') || $roles->contains('admin')) {
                     return redirect(RouteServiceProvider::HOME);
+                } else if ($roles->contains('cepreunu')){
+                    return redirect(route('bulk-uploads.index'));
                 } else {
                     return redirect(route('deposits.index'));
                 }

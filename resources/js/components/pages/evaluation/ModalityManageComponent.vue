@@ -24,6 +24,9 @@
                         <a class="list-group-item list-group-item-action" data-bs-toggle="list" href="#vacancies" role="tab" @click="menu = 3">
                             Vacantes
                         </a>
+                        <a class="list-group-item list-group-item-action" data-bs-toggle="list" href="#automaticEnrollment" role="tab" @click="menu = 4">
+                            Inscripción Automática
+                        </a>
                         <!-- <a class="list-group-item list-group-item-action" data-bs-toggle="list" href="#pavilions" role="tab" @click="menu = 2">
                             Pabellones
                         </a>
@@ -48,6 +51,9 @@
                     <div class="tab-pane fade show" id="vacancies" role="tabpanel">
                         <modality-vacancy-component :convocatory_modality_id="convocatory_modality.id" v-if="menu == 3"> </modality-vacancy-component>
                     </div>
+                    <div class="tab-pane fade show" id="automaticEnrollment" role="tabpanel">
+                        <modality-automatic-enrollment-component :convocatory_modality_id="convocatory_modality.id" v-if="menu == 4"> </modality-automatic-enrollment-component>
+                    </div>
                     
                     <!-- <div class="tab-pane fade" id="pavilions" role="tabpanel">
                     </div>
@@ -69,6 +75,7 @@ import moment from 'moment';
 import ModalityEvaluationComponent from "./ModalityEvaluationComponent.vue";
 import ModalityFactorComponent from "./ModalityFactorComponent.vue";
 import ModalityVacancyComponent from "./ModalityVacancyComponent.vue";
+import ModalityAutomaticEnrollmentComponent from "./ModalityAutomaticEnrollmentComponent.vue";
 
 export default {
     name: "ModalityManageComponent",
@@ -76,6 +83,7 @@ export default {
         ModalityEvaluationComponent,
         ModalityFactorComponent,
         ModalityVacancyComponent,
+        ModalityAutomaticEnrollmentComponent,
     },
     props: {
         convocatory_modality: Object

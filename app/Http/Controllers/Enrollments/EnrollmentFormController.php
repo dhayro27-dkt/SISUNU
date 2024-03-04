@@ -232,7 +232,7 @@ class EnrollmentFormController extends Controller
 
         $deposits = [];
 
-        if ($enrollmentCreatedAt->gt($targetDate)) $this->dataDeposits($pdf, $enrollment, $deposits, $imageFullPath);
+        if ($enrollmentCreatedAt->gt($targetDate) && count($enrollment->deposits)) $this->dataDeposits($pdf, $enrollment, $deposits, $imageFullPath);
 
         $this->swornDeclaration($pdf, $enrollment, $imageFullPath);
 
@@ -486,6 +486,9 @@ class EnrollmentFormController extends Controller
 
       if($enrollment->convocatory_modality->modality->university_origin == 1) $my = 6.7;
       else $my = 7;
+
+      $automatic_enrollment = '';
+      if($enrollment->enrollment_id) $automatic_enrollment = ' ( FICHA N° ' . $enrollment->enrollment_id .'; ART. 23 RGAP )';
       
       // ===== CONTENIDO CUERPO ======
       $pdf::setXY(10,45);
@@ -553,7 +556,7 @@ class EnrollmentFormController extends Controller
       $pdf::Cell(65,$my,$enrollment->convocatory_modality->modality->name, $line, 1, 'L');
 
       $pdf::Cell(45,$my,'Tipo Pago: ', $line, 0, 'R');
-      $pdf::Cell(45,$my,$enrollment->payment_type->name, $line, 1, 'L');
+      $pdf::Cell(45,$my,$enrollment->payment_type->name . $automatic_enrollment, $line, 1, 'L');
 
       $pdf::Cell(45,$my,'Sede / Filial: ', $line, 0, 'R');
       $pdf::Cell(55,$my,$enrollment->convocatory_modality_vacancy->headquarter->name, $line, 1, 'L');
