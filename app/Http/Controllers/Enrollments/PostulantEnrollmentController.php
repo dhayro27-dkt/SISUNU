@@ -330,6 +330,7 @@ class PostulantEnrollmentController extends Controller
                             ->where('account_id', $request->account_id)
                             ->where('payment_date', $request->payment_date)
                             ->where('movement_number', $request->movement_number)
+                            ->whereNotNull('payment_concept_id')
                             ->first();
         
         $message = '';
@@ -362,6 +363,20 @@ class PostulantEnrollmentController extends Controller
                                             ->first();
             if($collection){
                 if($collection->state == 1){
+                    $depositFather = Deposit::create([
+                        'document_type_id' => $person->document_type_id,
+                        'document_number' => $person->document_number,
+                        'movement_number' => $collection->movement_number,
+                        'payment_date' => $collection->payment_date,
+                        'amount_deposited' => $collection->amount_deposited,
+                        //'payment_concept_id' => 12, //cambio de carrera
+                        'account_id' => $collection->account_id,
+                        'collection_detail_id' => $collection->id,
+                        'user_id' => auth()->id(),
+                        'state' => 0,
+                        // 'user_id' => auth()->id(),
+                    ]);
+
                     $deposit = Deposit::create([
                         'document_type_id' => $person->document_type_id,
                         'document_number' => $person->document_number,
@@ -370,8 +385,9 @@ class PostulantEnrollmentController extends Controller
                         'amount_deposited' => $collection->amount_deposited,
                         'payment_concept_id' => 12, //cambio de carrera
                         'account_id' => $collection->account_id,
-                        'collection_detail_id' => $collection->id,
+                        //'collection_detail_id' => $collection->id,
                         'user_id' => auth()->id(),
+                        'deposit_id' => $depositFather->id,
                         'state' => 0,
                         // 'user_id' => auth()->id(),
                     ]);

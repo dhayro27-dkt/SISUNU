@@ -266,7 +266,7 @@ class SimulacrumEnrollmentFormController extends Controller
         $pdf::SetFont('helvetica', '', 9);
 
         $pdf::Cell(45,6,'Nombre Colegio: ', $line, 0, 'R');
-        $pdf::Cell(10,6,$person->school->name, $line, 1, 'L');
+        $pdf::Cell(10,6,$person->country_school_id === 1 ? $person->school->name : $person->school_name, $line, 1, 'L');
 
         $pdf::Cell(45,6,'Carrera Profesional: ', $line, 0, 'R');
         $pdf::Cell(55,6,$enrollment->career->name, $line, 1, 'L');
