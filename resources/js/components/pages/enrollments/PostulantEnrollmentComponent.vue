@@ -30,7 +30,7 @@
                                 <div class="mt-3 col-md-4">
                                     <label class="form-label" for="convocatory_modality_place_id">Lugar de Examen</label>
                                     <select class="form-select" v-model="data.convocatory_modality_place_id" :class="{ 'is-invalid': errors.convocatory_modality_place_id }" @change="changeConvocatoryModality()">
-                                        <template v-for="(p, i) in places">
+                                        <template v-for="(p, i) in places" :key="i">
                                             <optgroup :label="'Lugar de Inscripción: ' + p.p_name">
                                                 <option :value="p.cmp_id">{{ p.p_exam_name }}</option>
                                             </optgroup>
@@ -128,6 +128,16 @@
                     </div>
                 </div>
             </div>
+
+            <div class="col-md-12">
+                <div class="card">
+                    <PostulantRenounceComponent v-if="showCareer" 
+                        :convocatory="convocatory"
+                        :enrollment_id="enrollment_id"
+                        :convocatory_modality_id="data.convocatory_modality_id"
+                    ></PostulantRenounceComponent>
+                </div>
+            </div>
         </div>
     </div>
 </template>
@@ -137,13 +147,15 @@ import { ref, onMounted, computed } from "vue";
 import { useLoading } from "vue-loading-overlay";
 import { Modal } from "bootstrap";
 import Decimal from 'decimal.js';
+import PostulantRenounceComponent from "./PostulantRenounceComponent.vue";
 import PostulantChangeCareerComponent from "./PostulantChangeCareerComponent.vue";
 import { usePermissions } from '../../modules/permissions';
 
 export default {
     name: "PostulantEnrollmentComponent",
     components: {
-        PostulantChangeCareerComponent
+        PostulantChangeCareerComponent,
+        PostulantRenounceComponent
     },
     props: {
         convocatory: Object,

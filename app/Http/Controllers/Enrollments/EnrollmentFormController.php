@@ -121,7 +121,7 @@ class EnrollmentFormController extends Controller
     public function upload(Request $request)
     {
       $validator = Validator::make($request->all(), [
-        'file' => 'required|file|mimes:pdf|max:5072' // Tamaño máximo de 1M en kilobytes (1024 KB)
+        'file' => 'required|file|mimes:pdf|max:10240' // Tamaño máximo de 1M en kilobytes (1024 KB)
       ]);
 
       if ($validator->fails()) return response()->json(['message' => 'El archivo debe ser un PDF con un tamaño máximo de 3MB', 'errors' => $validator->errors()], 422);

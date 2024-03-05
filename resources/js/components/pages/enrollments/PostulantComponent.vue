@@ -19,7 +19,7 @@
                                     <div class="d-inline-block me-3" v-if="userPermissions.includes('filter_enrollments_exam_place')">
                                         <select name="exam_place" id="exam_place" v-model="search_exam_place_id" class="form-select" @change="search()">
                                             <option value="">ELIGE</option>
-                                            <option v-for="(e,i) in exam_places" :value="e.id">{{ e.name }}</option>
+                                            <option v-for="(e,i) in exam_places" :value="e.id" :key="i">{{ e.name }}</option>
                                         </select>
                                     </div>
                                     <div class="input-group" v-if="userPermissions.includes('search_postulants')">
@@ -51,7 +51,7 @@
                                     </tr>
                                 </thead>
                                 <tbody>
-                                    <tr class="align-middle" v-for="(e, i) in enrollments">
+                                    <tr class="align-middle" v-for="(e, i) in enrollments" :key="i">
                                         <td class="text-center" v-if="e.state === 2" style="cursor: pointer;" @click="confirmEnrollment(e)">
                                             <vue-feather
                                                 type="check-circle"
@@ -79,24 +79,24 @@
                                             {{ e.user.toUpperCase() }}
                                         </td>
                                         <td class="text-center">
-                                            <span class="badge bg-success" v-if="e.state">ACTIVO</span>
-                                            <span class="badge bg-danger" v-else>NO ACTIVO</span>
+                                            <span class="badge bg-success" v-if="e.state">APTO</span>
+                                            <span class="badge bg-danger" v-else>RENUNCIÓ</span>
                                         </td>
-                                        <td class="table-action text-center">
+                                        <td class="table-action text-center" :colspan="!e.state ? 3 : 1">
                                             <a :href="'/enrollments/postulants/' + e.id + '/view'">
                                                 <vue-feather
                                                     type="eye"
                                                 ></vue-feather>
                                             </a>
                                         </td>
-                                        <td class="table-action text-center" v-if="userPermissions.includes('update_postulants') || userPermissions.includes('view_deposits_postulants') || userPermissions.includes('update_careers_postulants') || userPermissions.includes('update_enrollments_postulants') ">
+                                        <td class="table-action text-center" v-if="e.state && (userPermissions.includes('update_postulants') || userPermissions.includes('view_deposits_postulants') || userPermissions.includes('update_careers_postulants') || userPermissions.includes('update_enrollments_postulants'))">
                                             <a :href="'/enrollments/postulants/' + e.id + '/edit'">
                                                 <vue-feather
                                                     type="edit-2"
                                                 ></vue-feather>
                                             </a>
                                         </td>
-                                        <td class="table-action text-center" v-if="userPermissions.includes('delete_enrollments_postulants')">
+                                        <td class="table-action text-center" v-if="userPermissions.includes('delete_enrollments_postulants') && e.state">
                                             <a href="#" @click.prevent="deleteEnrollment(e.id)">
                                                 <vue-feather
                                                     type="trash-2"
