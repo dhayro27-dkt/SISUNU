@@ -14,7 +14,7 @@
                             <table class="table table-bordered table-hover table-sm" style="width:100%">
                                 <thead>
                                     <tr class="text-center align-middle">
-                                        <template  v-for="(h,i) in header">
+                                        <template  v-for="(h,i) in header" :key="i">
                                             <th rowspan="3" v-if="i === 0" style="width: 150px;">UNU</th>
                                             <th rowspan="3" v-if="i === 0">CARRERA PROFESIONAL</th>
                                             <th :colspan="h.places.length + 1">
@@ -23,34 +23,34 @@
                                         </template>
                                     </tr>
                                     <tr class="text-center" style="vertical-align: middle;">
-                                        <template v-for="(h, i) in header">
+                                        <template v-for="(h, i) in header" :key="i">
                                             <th rowspan="2">VACANTES</th>
                                             <th :colspan="h.places.length">POSTULANTES</th>
                                         </template>
                                     </tr>
                                     <tr class="text-center">
-                                        <template v-for="(h, i) in header">
-                                            <th v-for="p in h.places">{{ p.place_name }}</th>
+                                        <template v-for="(h, i) in header" :key="i">
+                                            <th v-for="(p,j) in h.places" :key="j">{{ p.place_name }}</th>
                                         </template>
                                     </tr>
                                 </thead>
                                 <tbody class="text-center">
-                                    <template v-for="(b, i) in body">
-                                        <tr v-for="(c, j) in b.careers">
+                                    <template v-for="(b, i) in body" :key="i">
+                                        <tr v-for="(c, j) in b.careers" :key="j">
                                             <td :rowspan="b.careers.length" v-if="j === 0" class="text-center">{{ b.headquarter_name }}</td>
                                             <td class="text-start">{{ c.career_name }}</td>
-                                            <template v-for="(m, k) in dataParticipants(c.modalities)">
+                                            <template v-for="(m, k) in dataParticipants(c.modalities)" :key="k">
                                                 <td>{{ m.vacancy_total }}</td>
-                                                <td v-for="p in m.places">{{ p.applicant_count }}</td>
+                                                <td v-for="(p, w) in m.places" :key="w">{{ p.applicant_count }}</td>
                                             </template>
                                         </tr>
                                     </template>
 
                                     <tr v-if="body.length != 0" >
-                                        <template v-for="(h, i) in header">
+                                        <template v-for="(h, i) in header" :key="i">
                                             <th colspan="2" v-if="i == 0">TOTAL</th>
                                             <th>{{ total[h.convocatory_modality_id].vacancy }}</th>
-                                            <th v-for="p in h.places">
+                                            <th v-for="p in h.places" :key="p">
                                                 {{ total[h.convocatory_modality_id].place[p.convocatory_modality_place_id] }}
                                             </th>
                                         </template>

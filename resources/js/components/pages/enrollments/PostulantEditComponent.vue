@@ -23,6 +23,9 @@
                         <a class="list-group-item list-group-item-action" :class="{'active': menu == 3}" data-bs-toggle="list" href="#enrollment" role="tab" @click="menu = 3" v-if="userPermissions.includes('update_enrollments_postulants') || userPermissions.includes('update_careers_postulants')">
                             Datos de la inscripción
                         </a>
+                        <a class="list-group-item list-group-item-action" :class="{'active': menu == 4}" data-bs-toggle="list" href="#document" role="tab" @click="menu = 4">
+                            Documentos
+                        </a>
                     </div>
                 </div>
                 <div class="order-1 d-grid">
@@ -44,6 +47,9 @@
                     <div class="tab-pane fade" :class="{'show active': menu == 3}" id="enrollment" role="tabpanel" v-if="userPermissions.includes('update_enrollments_postulants') || userPermissions.includes('update_careers_postulants')">
                         <PostulantEnrollmentComponent :convocatory="convocatory" :enrollment_id="enrollment_id" v-if="menu == 3"></PostulantEnrollmentComponent>
                     </div>
+                    <div class="tab-pane fade" :class="{'show active': menu == 4}" id="document" role="tabpanel">
+                        <PostulantDocumentComponent :convocatory="convocatory" :enrollment_id="enrollment_id" v-if="menu == 4"></PostulantDocumentComponent>
+                    </div>
                 </div>
             </div>
         </div>
@@ -58,6 +64,7 @@ import { Modal } from "bootstrap";
 import PostulantPersonComponent from "./PostulantPersonComponent.vue";
 import PostulantDepositsComponent from "./PostulantDepositsComponent.vue";
 import PostulantEnrollmentComponent from "./PostulantEnrollmentComponent.vue";
+import PostulantDocumentComponent from "./PostulantDocumentComponent.vue";
 import { usePermissions } from '../../modules/permissions';
 
 export default {
@@ -65,7 +72,8 @@ export default {
     components: {
     PostulantPersonComponent,
     PostulantDepositsComponent,
-    PostulantEnrollmentComponent
+    PostulantEnrollmentComponent,
+    PostulantDocumentComponent
 },
     props: {
         convocatory: Object,

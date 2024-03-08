@@ -16,6 +16,11 @@
                             </div>
                             <div class="col-md-6 mt-3 mt-md-0">
                                 <div class="card-actions d-flex justify-content-between align-items-center" v-if="userPermissions.includes('filter_enrollments_exam_place') || userPermissions.includes('search_postulants')">
+                                    <div data-bs-toggle="popover" data-bs-content="Descargar formato Excel" data-bs-placement="top" class="d-inline-block me-5">
+                                        <a :href="'/reports/cepreunu/'+convocatory.id+'/eligible'" target="_blank">
+                                            <i class="fa fa-file-pdf" style="color: #F23623; font-size: 33px;"></i>
+                                        </a>
+                                    </div>
                                     <div class="input-group" v-if="userPermissions.includes('search_postulants')">
                                         <input type="text" class="form-control" placeholder="Buscar por Doc. Ident. o Nombres completos" v-model="searchData" @keyup.enter="search()">
                                         <button class="btn btn-primary" type="button" @click="search(1)">BUSCAR</button>
@@ -42,7 +47,7 @@
                                     </tr>
                                 </thead>
                                 <tbody>
-                                    <tr class="align-middle" v-for="(e, i) in enrollments">
+                                    <tr class="align-middle" v-for="(e, i) in enrollments" :key="i">
                                         <td>
                                             <img :src="e.photo_src" width="32" height="32" class="rounded-circle my-n1" alt="Foto">
                                         </td>

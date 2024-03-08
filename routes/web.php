@@ -8,6 +8,7 @@ use App\Http\Controllers\Cepreunu\BulkUploadController;
 use App\Http\Controllers\Cepreunu\CepreunuStatisticController;
 use App\Http\Controllers\Enrollments\EnrollmentFormController;
 use App\Http\Controllers\Enrollments\ParticipantEnrollmentController;
+use App\Http\Controllers\Enrollments\PostulantDocumentController;
 use App\Http\Controllers\Enrollments\PostulantEnrollmentController;
 use App\Http\Controllers\Enrollments\SanctionedPersonController;
 use App\Http\Controllers\Enrollments\SimulacrumEnrollmentFormController;
@@ -82,6 +83,7 @@ use App\Http\Controllers\Registers\SchoolTypeController;
 use App\Http\Controllers\Registers\UbigeoController;
 use App\Http\Controllers\Reports\ReportEntranceCertificateController;
 use App\Http\Controllers\Reports\EstatisticsController;
+use App\Http\Controllers\Reports\ReportCepreunuController;
 use App\Http\Controllers\Reports\ReportClassroomLocationController;
 use App\Http\Controllers\Reports\ReportSimulacrumResultsController;
 use App\Http\Controllers\Reports\ResultsController;
@@ -445,6 +447,12 @@ Route::group(['middleware' => ['auth']], function () {
     Route::post('/enrollments/postulants/update-enrollment', [PostulantEnrollmentController::class, 'updateEnrollment'])->middleware('permission:update_enrollments_postulants');
     Route::post('/enrollments/postulants/{enrollment_id}/store-deposits', [PostulantEnrollmentController::class, 'storeDeposit'])->middleware('permission:add_deposits_postulants');
     
+    Route::get('/enrollments/postulants/{enrollment}/show-file-documents', [PostulantDocumentController::class, 'showFilePDF'])->name('enrollment.showFilePDF');
+    Route::post('/enrollments/postulants/peview-merge-documents', [PostulantDocumentController::class, 'previewMergeDocuments']);
+    Route::post('/enrollments/postulants/peview-remove-documents', [PostulantDocumentController::class, 'previewRemoveDocuments']);
+    Route::post('/enrollments/postulants/store-merge-documents', [PostulantDocumentController::class, 'storeMergeDocuments']);
+    Route::post('/enrollments/postulants/store-remove-documents', [PostulantDocumentController::class, 'storeRemoveDocuments']);
+    
     Route::get('/enrollments/participants', [ParticipantEnrollmentController::class, 'index'])->name('enrollments_participants.index')->middleware('permission:view_participants');
     // Route::get('/enrollments/participants/{enrollment_id}/edit', [ParticipantEnrollmentController::class, 'edit'])->name('enrollments_participants.edit')->middleware('permission:update_participants|view_deposits_participants|update_careers_participants|update_enrollments_participants');
     // Route::get('/enrollments/participants/{enrollment_id}/get-deposits', [ParticipantEnrollmentController::class, 'getDataDeposits'])->middleware('permission:view_deposits_participants');
@@ -525,6 +533,8 @@ Route::group(['middleware' => ['auth']], function () {
     Route::get('/reports/estatistics/{convocatory_id}/total-participants-by-exam-places', [EstatisticsController::class, 'participantsByExamPlaces']);
     Route::get('/reports/estatistics/{convocatory_id}/total-participants-by-month', [EstatisticsController::class, 'participantsByMonth']);
     Route::get('/reports/estatistics/{convocatory_id}/{type}/total-participants-deposits-by-exam-places', [EstatisticsController::class, 'participantDepositsByExamPlaces']);
+    
+    Route::get('/reports/cepreunu/{convocatory_id}/eligible', [ReportCepreunuController::class, 'eligible']);
     
     Route::get('/opening/message/{modality_id}/modalities/{type}', [EnrollmentQueryController::class, 'getData']);
     Route::post('/opening/message/modalities/enrollments', [EnrollmentQueryController::class, 'store']);
