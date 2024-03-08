@@ -201,7 +201,7 @@ class PhotoController extends Controller
     public function verifyPostulant($document_number, $convocatory)
     {
         $postulant = CepreunuEnrollment::whereRelation('convocatory_modality_place.convocatory_modality', 'convocatory_id', $convocatory->id)
-                            ->where('document_number', $document_number)
+                            ->whereRelation('person', 'document_number', $document_number)
                             ->first();
 
         if($postulant) return 0;
