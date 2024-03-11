@@ -29,7 +29,7 @@ class RedirectIfAuthenticated
                     return redirect(RouteServiceProvider::HOME);
                 } else if ($roles->contains('cepreunu')){
                     return redirect(route('bulk-uploads.index'));
-                } else {
+                } else if($roles->contains('personal-inscripcion')){
                     return redirect(route('deposits.index'));
                 }
                 // return redirect(RouteServiceProvider::HOME);

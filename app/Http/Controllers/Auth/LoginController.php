@@ -40,8 +40,8 @@ class LoginController extends Controller
             return RouteServiceProvider::HOME;
         } else if ($roles->contains('cepreunu')){
             return route('bulk-uploads.index');
-        } else {
-            return redirect(route('deposits.index'));
+        } else if($roles->contains('personal-inscripcion')){
+            return route('deposits.index');
         }
     }
 
