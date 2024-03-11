@@ -13,10 +13,10 @@
                         <div class="table-responsive" ref="tableContainer">
                             <table class="table table-bordered table-hover table-sm" style="width:100%">
                                 <thead>
-                                    <tr class="text-center align-middle">
+                                    <tr class="text-center align-middle" style="vertical-align: middle;">
                                         <template  v-for="(h,i) in header" :key="i">
                                             <th rowspan="3" v-if="i === 0" style="width: 150px;">UNU</th>
-                                            <th rowspan="3" v-if="i === 0">CARRERA PROFESIONAL</th>
+                                            <th rowspan="3" v-if="i === 0" style="min-width: 500px;">CARRERA PROFESIONAL</th>
                                             <th :colspan="h.places.length + 1">
                                                 {{ h.modality_name }}
                                             </th>
@@ -28,7 +28,7 @@
                                             <th :colspan="h.places.length">POSTULANTES</th>
                                         </template>
                                     </tr>
-                                    <tr class="text-center">
+                                    <tr class="text-center" style="vertical-align: middle;">
                                         <template v-for="(h, i) in header" :key="i">
                                             <th v-for="(p,j) in h.places" :key="j">{{ p.place_name }}</th>
                                         </template>

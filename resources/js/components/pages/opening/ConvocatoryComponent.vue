@@ -34,7 +34,7 @@
                                     <tr class="text-center" style="vertical-align: middle;">
                                         <th rowspan="2">Proceso</th>
                                         <th rowspan="2">Convocatoria</th>
-                                        <th rowspan="2">N° de Artículo del Factor de dificultad del examen</th>
+                                        <th rowspan="2">N° Artículo Factor dificultad examen</th>
                                         <th colspan="2">Fecha</th>
                                         <th colspan="2">Cuadro General de Vacantes</th>
                                         <th colspan="2">Cronograma de admisión</th>

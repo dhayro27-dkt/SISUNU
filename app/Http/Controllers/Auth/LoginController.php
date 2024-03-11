@@ -36,12 +36,12 @@ class LoginController extends Controller
     {
         $roles = Auth::user()->getRoleNames();
         
-        if ($roles->contains('superadmin') || $roles->contains('admin')) {
+        if ($roles->contains('superadmin') || $roles->contains('admin') || $roles->contains('visualizacion')) {
             return RouteServiceProvider::HOME;
         } else if ($roles->contains('cepreunu')){
             return route('bulk-uploads.index');
-        } else {
-            return route('deposits.index');
+        } else if($roles->contains('personal-inscripcion')){
+            return redirect(route('deposits.index'));
         }
     }
 

@@ -95,18 +95,18 @@ class ProcessCepreunuEnrollmentImport implements ShouldQueue
 
             $cellWidth = 80;
 
-            $sheet->getColumnDimension('AH')->setWidth($cellWidth);
-            $sheet->setCellValue('AH1', 'ERRORES DE DATOS');
-            $sheet->getStyle('AH1:AH1')->getAlignment()->setHorizontal(Alignment::HORIZONTAL_CENTER);
+            $sheet->getColumnDimension('AI')->setWidth($cellWidth);
+            $sheet->setCellValue('AI1', 'ERRORES DE DATOS');
+            $sheet->getStyle('AI1:AI1')->getAlignment()->setHorizontal(Alignment::HORIZONTAL_CENTER);
 
             foreach ($failures as $failure) {
                 $errorString = $failure->errors()[0];
-                $currentCellValue = $sheet->getCell('AH' . $failure->row())->getValue();
+                $currentCellValue = $sheet->getCell('AI' . $failure->row())->getValue();
                 $newCellValue = $currentCellValue === '' || $currentCellValue === null ? $errorString : $currentCellValue . "; " . $errorString;
-                $sheet->setCellValue('AH' . $failure->row(), $newCellValue);
-                $sheet->getStyle('AH' . $failure->row())->getAlignment()->setWrapText(true);
-                $sheet->getStyle('AH' . $failure->row())->getAlignment()->setVertical(\PhpOffice\PhpSpreadsheet\Style\Alignment::VERTICAL_TOP);
-                $sheet->getStyle('AH' . $failure->row())->getAlignment()->setHorizontal(\PhpOffice\PhpSpreadsheet\Style\Alignment::HORIZONTAL_LEFT);
+                $sheet->setCellValue('AI' . $failure->row(), $newCellValue);
+                $sheet->getStyle('AI' . $failure->row())->getAlignment()->setWrapText(true);
+                $sheet->getStyle('AI' . $failure->row())->getAlignment()->setVertical(\PhpOffice\PhpSpreadsheet\Style\Alignment::VERTICAL_TOP);
+                $sheet->getStyle('AI' . $failure->row())->getAlignment()->setHorizontal(\PhpOffice\PhpSpreadsheet\Style\Alignment::HORIZONTAL_LEFT);
             }
 
             $writer->save($errorStoragePath);

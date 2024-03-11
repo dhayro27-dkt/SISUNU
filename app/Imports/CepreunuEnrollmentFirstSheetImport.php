@@ -21,17 +21,38 @@ class CepreunuEnrollmentFirstSheetImport implements ToCollection, WithHeadingRow
 {
     use Importable;
 
+    protected $documentTypes = array();
+    protected $countries = array();
+    protected $nationalities = array();
+    protected $disabilities = array();
+    protected $nativeLanguages = array();
+    protected $foreignLanguages = array();
+    protected $convocatoryModalityPlaces = array();
+    protected $convocatoryModalityVacancies = array();
+    protected $schools = array();
+    protected $ubigeos = array();
+    protected $cepreunuEnrollments = array();
+
     protected $documentType = array();
     protected $documentNumber = array();
     protected $birthCountry = array();
     protected $schoolCountry = array();
-    protected $schools = array();
-    protected $ubigeos = array();
+    protected $dataDocumentNumbers = array();
+    protected $convocatoryModalityPlace = array();
 
-    public function __construct($schools, $ubigeos)
+    public function __construct($document_types, $countries, $nationalities, $disabilities, $native_languages, $foreign_languages, $convocatory_modality_places, $convocatory_modality_vacancies, $schools, $ubigeos, $cepreunuEnrollments)
     {
+        $this->documentTypes = $document_types;
+        $this->countries = $countries;
+        $this->nationalities = $nationalities;
+        $this->disabilities = $disabilities;
+        $this->nativeLanguages = $native_languages;
+        $this->foreignLanguages = $foreign_languages;
+        $this->convocatoryModalityPlaces = $convocatory_modality_places;
+        $this->convocatoryModalityVacancies = $convocatory_modality_vacancies;
         $this->schools = $schools;
         $this->ubigeos = $ubigeos;
+        $this->cepreunuEnrollments = $cepreunuEnrollments;
     }
     
     public function collection(Collection $rows)
@@ -115,9 +136,12 @@ class CepreunuEnrollmentFirstSheetImport implements ToCollection, WithHeadingRow
         return [
             '*.codigo_tipo_documento' => [
                 'required',
-                'exists:document_types,id',
                 function ($attribute, $value, $fail) {
                     $this->documentType[$attribute] = $value;
+
+                    if(!isset($this->documentTypes[$value])){//exists
+                        $fail('El CODIGO_TIPO_DOCUMENTO no existe!');
+                    }
                 }
             ],
             '*.numero_documento' => [
@@ -125,13 +149,28 @@ class CepreunuEnrollmentFirstSheetImport implements ToCollection, WithHeadingRow
                 function ($attribute, $value, $fail) {
                     $this->documentNumber[$attribute] = $value;
 
-                    $codigoTipoDocumento = $this->documentType[explode('.', $attribute)[0] . ".codigo_tipo_documento"];
+                    $payment_type_code = $this->documentType[explode('.', $attribute)[0] . ".codigo_tipo_documento"];
+
+                    if(!isset($this->dataDocumentNumbers[$payment_type_code.$value])){
+                        $fail('Existe duplicado de registros.');
+                    }
+
+                    $this->dataDocumentNumbers[$payment_type_code.$value] = (Object)[
+                        'document_type' => $payment_type_code,
+                        'document_number' => $value
+                    ];
                     
-                    if ($codigoTipoDocumento == 1 && strlen($value) !== 8) {
+                    // verificando postulante duplicado
+                    if(!isset($this->cepreunuEnrollments[$payment_type_code.$value])){
+                        $fail('El postulante ya se encuentra registrado!');
+                    }
+                    
+                    // verificando forma de los números de documentos de postulantes
+                    if ($payment_type_code == 1 && strlen($value) !== 8) {
                         $fail('El número de documento debe tener 8 caracteres.');
                     }
                     
-                    if ($codigoTipoDocumento != 1 && strlen($value) < 8) {
+                    if ($payment_type_code != 1 && strlen($value) < 8) {
                         $fail('El número de documento debe tener al menos 8 caracteres.');
                     }
                 }
@@ -143,9 +182,12 @@ class CepreunuEnrollmentFirstSheetImport implements ToCollection, WithHeadingRow
             '*.sexo' => 'required|in:M,F',
             '*.codigo_nacimiento_pais' => [
                 'required',
-                'exists:countries,id',
                 function ($attribute, $value, $fail) {
                     $this->birthCountry[$attribute] = $value;
+
+                    if(!isset($this->countries[$value])){//exists
+                        $fail('El CODIGO_NACIMIENTO_PAIS no existe!');
+                    }
                 }
             ],
             '*.codigo_nacionalidad' => 'required|exists:nationalities,id',
@@ -201,9 +243,12 @@ class CepreunuEnrollmentFirstSheetImport implements ToCollection, WithHeadingRow
             '*.graduacion' => 'required|integer',
             '*.codigo_pais_colegio' => [
                 'required',
-                'exists:countries,id',
                 function ($attribute, $value, $fail) {
                     $this->schoolCountry[$attribute] = $value;
+
+                    if(!isset($this->countries[$value])){
+                        $fail('El CODIGO_PAIS_COLEGIO no existe!');
+                    }
                 }
             ],
             '*.codigo_colegio' => [
@@ -224,33 +269,53 @@ class CepreunuEnrollmentFirstSheetImport implements ToCollection, WithHeadingRow
             '*.veces_post_otros' => 'required|integer',
             '*.lengua_materna' => 'required',
             '*.identidad_etnica' => 'nullable',
-            '*.lengua_nativa' => 'nullable|exists:native_languages,id',
-            '*.lengua_extranjera' => 'nullable|exists:foreign_languages,id',
-            '*.codigo_lugar_inscripcion' => [
-                'required',
-                'exists:convocatory_modality_places,id',
-                function ($attribute, $value, $fail) {
-                    try{
-                        $indice = explode('.', $attribute)[0];
-                        $document_type = $this->documentType[$indice . ".codigo_tipo_documento"];
-                        $document_number = $this->documentNumber[$indice . ".numero_documento"];
-
-                        $ce = CepreunuEnrollment::whereHas('person', function($q) use($document_type, $document_number){
-                                                    $q->where('document_type_id', $document_type)
-                                                    ->where('document_number', $document_number);
-                                                })
-                                                ->where('convocatory_modality_place_id', $value)
-                                                ->first();
-
-                        if ($ce) {
-                            $fail('El postulante ya se encuentra registrado!');
+            '*.lengua_nativa' => [
+                'nullable',
+                function ($attribute, $value, $fail){
+                    if ($value) {
+                        if (!isset($this->nativeLanguages[$value])){
+                            $fail('La LENGUA_NATIVA no existe!');
                         }
-                    }catch(Exception $e){
-                        $fail('El campo ' . $attribute . ' no es válido.');
                     }
                 },
             ],
-            '*.codigo_carrera' => 'required|exists:convocatory_modality_vacancies,id',
+            '*.lengua_extranjera' => [
+                'nullable',
+                function ($attribute, $value, $fail){
+                    if ($value) {
+                        if (!isset($this->foreignLanguages[$value])){//exists
+                            $fail('La LENGUA_EXTRANJERA no existe!');
+                        }
+                    }
+                },
+            ],
+            '*.codigo_lugar_inscripcion' => [
+                'required',
+                function ($attribute, $value, $fail) {
+                    $this->convocatoryModalityPlace[$attribute] = $value;
+
+                    if(!isset($this->convocatoryModalityPlaces[$value])){
+                        $fail('El CODIGO_LUGAR_INSCRIPCIÓN no existe!');
+                    }
+                },
+            ],
+            '*.codigo_carrera' => [
+                'required',
+                'exists:convocatory_modality_vacancies,id',
+                function ($attribute, $value, $fail) {
+                    $indice = explode('.', $attribute)[0];
+                    $cmp_cm_id = $this->convocatoryModalityPlace[$indice . ".codigo_lugar_inscripcion"];
+
+                    if(!isset($this->convocatoryModalityVacancies[$value])){
+                        $fail('El CODIGO_CARRERA no existe!');
+                    }else{
+                        $cmv_cm_id = $this->convocatoryModalityVacancies[$value];
+                        if($cmp_cm_id != $cmv_cm_id){
+                            $fail('El CODIGO_LUGAR_INSCRIPCIÓN no corresponde al CODIGO_CARRERA ingresada!');
+                        }
+                    }
+                }
+            ],
         ];
     }
 

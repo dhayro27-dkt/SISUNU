@@ -32,7 +32,7 @@
         </div> --}}
         
         <ul class="sidebar-nav">
-            @role(['superadmin', 'admin'])
+            @role(['superadmin', 'admin', 'visualizacion'])
             <li class="sidebar-header">
                 DASHBOARD
             </li>
@@ -43,7 +43,7 @@
                 </a>
             </li>
 
-            @role(['superadmin'])
+            @role(['superadmin', 'visualizacion'])
             <li class="sidebar-item{{ is_active_route(['user.statistics.records']) }}">
                 <a class="sidebar-link" href="{{ route('user.statistics.records') }}">
                     <i class="align-middle" data-feather="pie-chart"></i> <span class="align-middle">Records</span>
@@ -146,9 +146,11 @@
             </li>
             @endrole
 
+            @if(!auth()->user()->hasRole('visualizacion'))
             <li class="sidebar-header">
                 INSCRIPCIÓN
             </li>
+            @endif
             
             @can('view_collections')
             <li class="sidebar-item{{ is_active_route(['collections.index']) }}">
@@ -294,6 +296,9 @@
                 </a>
             </li> --}}
 
+            @endrole
+
+            @role(['superadmin', 'admin', 'visualizacion'])
             <li class="sidebar-header">
                 HISTÓRICO
             </li>
