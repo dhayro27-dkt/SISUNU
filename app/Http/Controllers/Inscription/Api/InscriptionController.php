@@ -387,7 +387,10 @@ class InscriptionController extends Controller
         foreach($modalities as $i => $m){
             if($i == 0) $mod_id = $m->modality_id;
 
-            if($mod_id != $m->modality_id) $places = array();
+            if($mod_id != $m->modality_id) {
+                $places = array();
+                $mod_id = $m->modality_id;
+            }
 
             if($m->modality){
                 if($m->modality->type == $type && count($m->convocatory_modality_places) && count($m->modality->payment_types)){
