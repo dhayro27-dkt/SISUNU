@@ -45,7 +45,7 @@
                         <div class="row" v-else>
                             <div class="col-md-12">
                                 <div class="text-end mb-3">
-                                    <button class="btn btn-primary" @click="store()">Evaluar</button>
+                                    <!-- <button class="btn btn-primary" @click="store()">Evaluar</button> -->
                                 </div>
                             </div>
                             <div class="col-md-12">
@@ -61,18 +61,18 @@
                                                 <th rowspan="2">OBSERVACIÓN</th>
                                             </tr>
                                             <tr v-if="variables.length > 0">
-                                                <th v-for="(v, i) in variables">{{ v.variable }}</th> 
+                                                <th v-for="(v, i) in variables" :key="i">{{ v.variable }}</th> 
                                             </tr>
                                         </thead>
                                         <tbody style="vertical-align: middle;">
-                                            <tr v-for="(e, i) in evaluation_files" :class="{'table-danger': e.state_evaluation == 3}">
+                                            <tr v-for="(e, i) in evaluation_files" :class="{'table-danger': e.state_evaluation == 3}" :key="i">
                                                 <th class="text-center">{{ i + 1 }}</th>
                                                 <td>{{ e.fullname }}</td>
                                                 <td>
                                                     <div style="font-size: 13px; font-weight: bold; border-bottom: 1px solid #CCD1D1;">{{ e.headquarter_name }}</div>
                                                     <div style="font-size: 14px;">{{ e.career_name }}</div>
                                                 </td>
-                                                <td class="text-center" v-for="(s, j) in e.scores" style="min-width: 60px; max-width: 80px; color: #000;">
+                                                <td class="text-center" v-for="(s, j) in e.scores" style="min-width: 60px; max-width: 80px; color: #000;" :key="j">
                                                     <input type="text" 
                                                             class="form-control text-center" 
                                                             style="min-width: 60px; max-width: 80px; padding: 6px 4px; color: #000;" 

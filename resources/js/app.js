@@ -68,10 +68,10 @@ import EnrollmentFilesComponent from "./components/pages/enrollments/FilesCompon
 import FilesTotalComponent from "./components/pages/enrollments/FilesTotalComponent.vue";
 
 import EnrollmentParticipantComponent from "./components/pages/simulacrum_enrollments/ParticipantComponent.vue";
-// import EnrollmentPostulantShowComponent from "./components/pages/enrollments/PostulantShowComponent.vue";
-// import EnrollmentPostulantEditComponent from "./components/pages/enrollments/PostulantEditComponent.vue";
-// import EnrollmentPhotosComponent from "./components/pages/enrollments/PhotosComponent.vue";
-// import EnrollmentFilesComponent from "./components/pages/enrollments/FilesComponent.vue";
+// import EnrollmentPostulantShowComponent from "./components/pages/simulacrum_enrollments/PostulantShowComponent.vue";
+import EnrollmentParticipantEditComponent from "./components/pages/simulacrum_enrollments/ParticipantEditComponent.vue";
+// import EnrollmentPhotosComponent from "./components/pages/simulacrum_enrollments/PhotosComponent.vue";
+// import EnrollmentFilesComponent from "./components/pages/simulacrum_enrollments/FilesComponent.vue";
 
 import EnrollmentQueryMessageComponent from './components/pages/queries/MessageComponent.vue'
 
@@ -210,6 +210,8 @@ app.component('enrollments-files', EnrollmentFilesComponent);
 app.component('files-total-components', FilesTotalComponent);
 
 app.component('simulacrum-enrollments-participants', EnrollmentParticipantComponent);
+// app.component('enrollments-postulants-show', EnrollmentPostulantShowComponent);
+app.component('simulacrum-enrollments-participants-edit', EnrollmentParticipantEditComponent);
 
 app.component('enrollments-queries-messages', EnrollmentQueryMessageComponent);
 

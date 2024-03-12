@@ -1,5 +1,5 @@
 @extends('layouts.admin')
 
 @section('content')
-    <enrollments-postulants-edit :enrollment_id="{{ $id }}" :convocatory="{{ $convocatory }}"></enrollments-postulants-edit>
+    <simulacrum-enrollments-participants-edit :enrollment_id="{{ $id }}" :convocatory="{{ $convocatory }}"></simulacrum-enrollments-participants-edit>
 @endsection

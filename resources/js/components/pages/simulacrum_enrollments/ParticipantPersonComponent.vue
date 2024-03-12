@@ -679,7 +679,7 @@ export default {
             const loader = loading(false, tableContainer.value);
             await axios
                 .get(
-                    "/enrollments/postulants/" + props.enrollment_id + "/show-person"
+                    "/enrollments/participants/" + props.enrollment_id + "/show-person"
                 )
                 .then((response) => {
                     data.value = response.data;

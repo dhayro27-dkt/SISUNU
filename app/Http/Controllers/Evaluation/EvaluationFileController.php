@@ -4,30 +4,17 @@ namespace App\Http\Controllers\Evaluation;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\EvaluationFileRequest;
-use App\Jobs\InsertCourseScoresJob;
-use App\Jobs\InsertDifficultyIndicesJob;
-use App\Models\AreaCourse;
-use App\Models\CepreunuEnrollment;
 use App\Models\Convocatory;
 use App\Models\ConvocatoryModality;
-use App\Models\CourseScore;
 use App\Models\Enrollment;
 use App\Models\EvaluationFile;
 use App\Models\EvaluationFileModality;
 use App\Models\EvaluationVariable;
-use App\Models\Exam;
-use App\Models\IdentificationSheet;
-use App\Models\KeySheet;
-use App\Models\ModalityVariableExam;
 use App\Models\Score;
-use App\Models\Simulacrum;
-use App\Models\SimulacrumEnrollment;
-use App\Models\WrongQuestion;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
-use Illuminate\Support\Facades\Queue;
 
 class EvaluationFileController extends Controller
 {
@@ -74,7 +61,7 @@ class EvaluationFileController extends Controller
         if($convocatory) $convocatory_id = $convocatory->id; 
 
         $convocatory_modalities = ConvocatoryModality::with('modality')
-                                    ->whereRelation('evaluation_variables', 'examen', 0)
+                                    ->whereHas('evaluation_variables')
                                     ->where('convocatory_id', $convocatory_id)
                                     ->get();
 
@@ -139,20 +126,21 @@ class EvaluationFileController extends Controller
         return response()->json(['message' => 'Se guardó con éxito!'], 200);
     }
 
-    public function destroy($exam_id)
+    public function destroy($evaluation_file_id)
     {
-        
         DB::beginTransaction();
-        try {
-            
 
+        try {
+            EvaluationFileModality::where('evaluation_file_id', $evaluation_file_id)->delete();
+            EvaluationFile::find($evaluation_file_id)->delete();
 
             DB::commit();
-
+        
             return response()->json(['message' => 'Se eliminó con éxito!'], 200);
 
         } catch (\Exception $e) {
             DB::rollBack();
+            
             return response()->json(['message' => $e->__toString()], 500);
         }
     }
@@ -290,6 +278,11 @@ class EvaluationFileController extends Controller
         return $initials;
     }
 
+    public function saveEvaluation(Request $request)
+    {
+        
+    }
+
     public function evaluation(Request $request)
     {
         ini_set('max_execution_time', 10000);
@@ -366,12 +359,9 @@ class EvaluationFileController extends Controller
         ];
     }
 
-    public function destroyEvaluation($exam_id)
+    public function destroyEvaluation($evaluation_file_id)
     {
-        Score::where('exam_id', $exam_id)->delete();
-        CourseScore::where('exam_id', $exam_id)->delete();
         
-        return response()->json(['message' => 'Se eliminó con éxito!'], 200);
     }
 
     public function encryptScore($value)

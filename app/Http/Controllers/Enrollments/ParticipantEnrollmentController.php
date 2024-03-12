@@ -144,13 +144,17 @@ class ParticipantEnrollmentController extends Controller
 
     public function edit($id)
     {
-        $enrollment = SimulacrumEnrollment::with('convocatory_modality.convocatory', 'convocatory_modality.convocatory.process')->where('id', $id)->first();
+        $enrollment = SimulacrumEnrollment::with(
+                                                'simulacrum_place.simulacrum.convocatory', 
+                                                'simulacrum_place.simulacrum.convocatory.process'
+                                            )->where('id', $id)
+                                            ->first();
         $convocatory = [
-            'id' => $enrollment->convocatory_modality->convocatory->id,
-            'fullname' => $enrollment->convocatory_modality->convocatory->process->name . " - " . $enrollment->convocatory_modality->convocatory->name
+            'id' => $enrollment->simulacrum_place->simulacrum->convocatory->id,
+            'fullname' => $enrollment->simulacrum_place->simulacrum->convocatory->process->name . " - " . $enrollment->simulacrum_place->simulacrum->convocatory->name
         ];
         $convocatory = collect($convocatory);
-        return view('pages.enrollments.edit', compact('id', 'convocatory'));
+        return view('pages.simulacrum_enrollments.edit', compact('id', 'convocatory'));
     }
 
     public function viewEnrollment($id)
@@ -410,7 +414,7 @@ class ParticipantEnrollmentController extends Controller
         return response()->json(['message' => 'Se actualizó correctamente.'], 200);
     }
 
-    public function getDataPerson($enrollment_id)
+    public function getDataPerson($simulacrum_enrollment_id)
     {
         $enrollment = SimulacrumEnrollment::with(
                         'person',
@@ -418,7 +422,7 @@ class ParticipantEnrollmentController extends Controller
                         'person.school',
                         'requirements'
                     )
-                    ->where('id', $enrollment_id)
+                    ->where('id', $simulacrum_enrollment_id)
                     ->first();
                 
         $data = new PersonEnrollmentResource($enrollment);

@@ -1,0 +1,104 @@
+<template>
+    <div>
+        <div class="row mb-2 mb-xl-3">
+            <div class="col-md-auto">
+                <h4><strong>PROCESO {{ convocatory.fullname }} / INSCRIPCIÓN</strong></h4>
+            </div>
+        </div>
+
+        <div class="row">
+            <div class="col-md-12 col-xl-3">
+                <div class="card order-2">
+                    <div class="card-header">
+                        <h5 class="card-title mb-0">Modificación</h5>
+                    </div>
+
+                    <div class="list-group list-group-flush" role="tablist">
+                        <a class="list-group-item list-group-item-action" :class="{'active': menu == 1}" data-bs-toggle="list" href="#person" role="tab" @click="menu = 1">
+                            Datos del participante
+                        </a>
+                        <a class="list-group-item list-group-item-action" :class="{'active': menu == 2}" data-bs-toggle="list" href="#deposits" role="tab" @click="menu = 2">
+                            Pagos del participante
+                        </a>
+                        <a class="list-group-item list-group-item-action" :class="{'active': menu == 3}" data-bs-toggle="list" href="#enrollment" role="tab" @click="menu = 3">
+                            Datos de la inscripción
+                        </a>
+                    </div>
+                </div>
+                <div class="order-1 d-grid">
+                    <a class="btn btn-outline-primary mb-3" href="/enrollments/participants">
+                        <i class="far fa-fw fa-hand-point-left"></i>
+                        Regresar
+                    </a>
+                </div>
+            </div>
+
+            <div class="col-md-12 col-xl-9">
+                <div class="tab-content">
+                    <div class="tab-pane fade" :class="{'show active': menu == 1}" id="person" role="tabpanel">
+                        <ParticipantPersonComponent :convocatory="convocatory" :enrollment_id="enrollment_id" v-if="menu == 1"></ParticipantPersonComponent>
+                    </div>
+                    <div class="tab-pane fade" :class="{'show active': menu == 2}" id="deposits" role="tabpanel">
+                        <ParticipantDepositsComponent :convocatory="convocatory" :enrollment_id="enrollment_id" v-if="menu == 2"></ParticipantDepositsComponent>
+                    </div>
+                    <div class="tab-pane fade" :class="{'show active': menu == 3}" id="enrollment" role="tabpanel">
+                        <ParticipantEnrollmentComponent :convocatory="convocatory" :enrollment_id="enrollment_id" v-if="menu == 3"></ParticipantEnrollmentComponent>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</template>
+
+<script>
+
+import { ref, onMounted, computed } from "vue";
+import { useLoading } from "vue-loading-overlay";
+import { Modal } from "bootstrap";
+import ParticipantPersonComponent from "./ParticipantPersonComponent.vue";
+import ParticipantDepositsComponent from "./ParticipantDepositsComponent.vue";
+import ParticipantEnrollmentComponent from "./ParticipantEnrollmentComponent.vue";
+import { usePermissions } from '../../modules/permissions';
+
+export default {
+    name: "PostulantComponent",
+    components: {
+    ParticipantPersonComponent,
+    ParticipantDepositsComponent,
+    ParticipantEnrollmentComponent
+},
+    props: {
+        convocatory: Object,
+        enrollment_id: Number
+    },
+    setup(props) {
+        const userPermissions = ref([]);
+        const { fetchUserPermissions } = usePermissions();
+
+        const menu = ref(1);
+
+        onMounted(async () => {
+            userPermissions.value = await fetchUserPermissions();
+            menu.value = 1;
+        });
+
+        
+        return {
+            menu,
+            userPermissions
+        };
+    },
+};
+</script>
+
+<style scoped>
+    .btn-outline-primary:hover{
+        background-color: #F5F6FA;
+        color: #3B7DDD;
+    }
+
+    .btn-outline-primary:hover:not(:disabled):not(.disabled), .btn-outline-primary.hover:not(:disabled):not(.disabled){
+        color: #3B7DDD;
+        opacity: .6;
+    }
+</style>

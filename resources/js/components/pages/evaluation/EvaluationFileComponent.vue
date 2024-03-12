@@ -49,7 +49,7 @@
                                     <tr v-for="(file, i) in evaluation_files" :key="i">
                                         <td> {{ file.convocatory.process.name }} - {{ file.convocatory.name }} </td>
                                         <td class="text-start">
-                                            <div v-for="(mve, j) in file.evaluation_file_modalities" class="mve">
+                                            <div v-for="(mve, j) in file.evaluation_file_modalities" class="mve" :key="j">
                                                 {{ mve.convocatory_modality.modality.abbreviature }}
                                             </div>
                                         </td>
@@ -379,7 +379,7 @@ export default {
                 if (result.value) {
                     const loader = loading(false, tableContainer.value);
                     axios
-                        .delete("/files/" + id)
+                        .delete("/evaluations/files/" + id)
                         .then((response) => {
                             clear();
                             getData();

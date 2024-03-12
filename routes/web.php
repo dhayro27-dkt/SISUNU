@@ -454,7 +454,7 @@ Route::group(['middleware' => ['auth']], function () {
     Route::post('/enrollments/postulants/store-remove-documents', [PostulantDocumentController::class, 'storeRemoveDocuments']);
     
     Route::get('/enrollments/participants', [ParticipantEnrollmentController::class, 'index'])->name('enrollments_participants.index')->middleware('permission:view_participants');
-    // Route::get('/enrollments/participants/{enrollment_id}/edit', [ParticipantEnrollmentController::class, 'edit'])->name('enrollments_participants.edit')->middleware('permission:update_participants|view_deposits_participants|update_careers_participants|update_enrollments_participants');
+    Route::get('/enrollments/participants/{enrollment_id}/edit', [ParticipantEnrollmentController::class, 'edit'])->name('enrollments_participants.edit')->middleware('permission:update_participants|view_deposits_participants|update_careers_participants|update_enrollments_participants');
     // Route::get('/enrollments/participants/{enrollment_id}/get-deposits', [ParticipantEnrollmentController::class, 'getDataDeposits'])->middleware('permission:view_deposits_participants');
     Route::post('/enrollments/participants/searchdata', [ParticipantEnrollmentController::class, 'search'])->middleware('permission:search_participants');
     // Route::post('/enrollments/participants/update-person', [ParticipantEnrollmentController::class, 'updatePerson'])->middleware('permission:update_participants');
@@ -468,7 +468,7 @@ Route::group(['middleware' => ['auth']], function () {
     // Route::get('/enrollments/participants/{enrollment_id}/show', [ParticipantEnrollmentController::class, 'show']);
     // Route::get('/enrollments/participants/{enrollment_id}/show-career', [ParticipantEnrollmentController::class, 'getDataCareer']);
     // Route::get('/enrollments/participants/{enrollment_id}/show-enrollment', [ParticipantEnrollmentController::class, 'getDataEnrollment']);
-    // Route::get('/enrollments/participants/{enrollment_id}/show-person', [ParticipantEnrollmentController::class, 'getDataPerson']);
+    Route::get('/enrollments/participants/{simulacrum_enrollment_id}/show-person', [ParticipantEnrollmentController::class, 'getDataPerson']);
     Route::get('/enrollments/participants/{process}/getalldata', [ParticipantEnrollmentController::class, 'getDataInscriptions']);
 
     Route::get('/enrollments/forms/simulacrums', [SimulacrumEnrollmentFormController::class, 'index'])->name('simulacrum-form.index');
@@ -550,6 +550,7 @@ Route::group(['middleware' => ['auth']], function () {
     Route::put('/evaluations/files/{evaluation_file}', [EvaluationFileController::class, 'update']);
     Route::get('/evaluations/files/{evaluation_file_id}/manage', [EvaluationFileController::class, 'manage'])->name('evaluation.files.manage');
     Route::post('/evaluations/files/evaluation', [EvaluationFileController::class, 'evaluation']);
+    Route::delete('/evaluations/files/{evaluation_file}', [EvaluationFileController::class, 'destroy']);
     
     Route::get('/evaluations/files/{convocatory_modality_id}/{evaluation_file_id}/getEnrollments', [EvaluationFileController::class, 'getEnrollments']);
     

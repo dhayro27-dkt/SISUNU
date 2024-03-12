@@ -15,9 +15,9 @@
                     </div>
 
                     <div class="list-group list-group-flush" role="tablist">
-                        <a class="list-group-item list-group-item-action active" 
-                            v-for="(m, i) in evaluation_file.evaluation_file_modalities"
-                            :class="{'active': i === 0}"
+                        <a class="list-group-item list-group-item-action" 
+                            v-for="(m, i) in evaluation_file.evaluation_file_modalities" :key="i"
+                            :class="{'active': menu === m.convocatory_modality_id}"
                             data-bs-toggle="list"
                             :href="'#modality' + m.convocatory_modality_id"
                             role="tab"
@@ -31,7 +31,13 @@
 
             <div class="col-md-12 col-xl-9">
                 <div class="tab-content">
-                    <div class="tab-pane fade" :class="{'show active': i === 0}" :id="'modality' + m.convocatory_modality_id" role="tabpanel" v-for="(m, i) in evaluation_file.evaluation_file_modalities">
+                    <div class="tab-pane fade" 
+                        :class="{'show active': menu === m.convocatory_modality_id}" 
+                        :id="'modality' + m.convocatory_modality_id" 
+                        role="tabpanel" 
+                        v-for="(m, i) in evaluation_file.evaluation_file_modalities" 
+                        :key="i"
+                    >
                         <evaluation-file-scores-component 
                             :cm_id="m.convocatory_modality_id" 
                             :ef_id="evaluation_file.id" 
@@ -62,11 +68,16 @@ export default {
     },
     setup(props) {
         const stateConfig = ref(false);
-        const menu = ref(props.evaluation_file.evaluation_file_modalities[0].convocatory_modality_id);
-
+        const menu = ref(null);
+        
         const dateFormat = (date, format) => {
             return moment(date).format(format);
         };
+
+        onMounted(async () => {
+            menu.value = props.evaluation_file.evaluation_file_modalities[0].convocatory_modality_id;
+            console.log(menu.value);
+        });
 
         return {
             stateConfig,
