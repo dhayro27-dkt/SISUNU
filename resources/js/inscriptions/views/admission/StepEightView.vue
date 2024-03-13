@@ -191,7 +191,7 @@ export default {
                     if(response.data.state){
                         Swal.fire({
                             title: '¡Listo!',
-                            text: "Su inscripción se realizó con éxito.",
+                            text: "Su registro se realizó con éxito.",
                             icon: 'success',
                             showCancelButton: false,
                             allowOutsideClick: false,
@@ -200,7 +200,7 @@ export default {
                         }).then((result) => {
                             if (result.value) {
                                 store.dispatch("resetState");
-                                router.push({ name: 'admission-step-one', params: { mode: modeParam.value.mode, type: modeParam.value.type } });
+                                router.push({ name: 'home', params: { mode: modeParam.value.mode } });
                             }
                         });
                     }
