@@ -43,7 +43,8 @@ class EvaluationFileHeader extends TCPDF
 	    $this->Cell(0,4,'DIRECCIÓN DE ADMISIÓN',$line,1,'C');
 	    $this->Cell(0,4,$this->convocatory_name,$line,1,'C');
 	    $this->Cell(0,4,$this->modality_name,$line,1,'C');
-	    $this->Cell(0,4,$this->description,$line,1,'C');
+	    $this->Cell(0,4,'EVALUACIÓN DE EXPEDIENTES',$line,1,'C');
+	    // $this->Cell(0,4,$this->description,$line,1,'C');
         $this->ln(3);
 	    $this->SetFont('helvetica','B',10);
 	    $this->Cell(0,4,$this->report_type,$line,1,'C');
@@ -129,7 +130,6 @@ class EvaluationFileHeader extends TCPDF
         $this->SetY($y + 1);
         $this->SetFont('helvetica', '', 6);
         $this->Cell(0, 3, "RGA => REGLAMENTO GENERAL DE ADMISIÓN DE PREGRADO", 0, 1);
-        $this->Cell(0, 3, "NSP => NO SE PRESENTÓ", 0, 1);
         foreach($this->footerHeadquarters as $h){
             $this->Cell(0, 3, $h->abreviature . " => " . $h->name, 0, 1);
         }

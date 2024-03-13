@@ -45,7 +45,7 @@
                         <div class="row" v-else>
                             <div class="col-md-12">
                                 <div class="text-end mb-3">
-                                    <!-- <button class="btn btn-primary" @click="store()">Evaluar</button> -->
+                                    <button class="btn btn-primary" @click="store()">Evaluar</button>
                                 </div>
                             </div>
                             <div class="col-md-12">
@@ -129,6 +129,7 @@ export default {
     name: "FileComponent",
     props: {
         ef_id: Number,
+        efm_id: Number,
         cm_id: Number,
         state: Number,
     }, 
@@ -222,7 +223,7 @@ export default {
 
         const getData = () => {
             const loader = loading(false, tableContainer.value);
-            axios.get("/evaluations/files/" + props.cm_id + "/" + props.ef_id + "/getEnrollments")
+            axios.get("/evaluations/files/" + props.cm_id + "/" + props.efm_id + "/getEnrollments")
                 .then((response) => {
                     evaluation_files.value = response.data.enrollments;
                     variables.value = response.data.variables;
@@ -266,6 +267,7 @@ export default {
                     let data = {
                         evaluation_file_id: props.ef_id,
                         evaluation_files: evaluation_files.value,
+                        evaluation_file_modality_id: props.efm_id,
                     };
 
                     const loader = loading(false, tableContainer.value);

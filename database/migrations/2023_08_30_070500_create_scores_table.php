@@ -23,6 +23,7 @@ return new class extends Migration
             $table->foreignId('cepreunu_enrollment_id')->nullable()->constrained();
             $table->foreignId('simulacrum_enrollment_id')->nullable()->constrained();
             $table->foreignId('exam_id')->nullable()->constrained();
+            $table->foreignId('evaluation_file_id')->nullable()->constrained();
             $table->timestamps();
         });
     }

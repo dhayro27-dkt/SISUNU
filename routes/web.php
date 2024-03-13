@@ -552,10 +552,10 @@ Route::group(['middleware' => ['auth']], function () {
     Route::post('/evaluations/files/evaluation', [EvaluationFileController::class, 'evaluation']);
     Route::delete('/evaluations/files/{evaluation_file}', [EvaluationFileController::class, 'destroy']);
     
-    Route::get('/evaluations/files/{convocatory_modality_id}/{evaluation_file_id}/getEnrollments', [EvaluationFileController::class, 'getEnrollments']);
+    Route::get('/evaluations/files/{convocatory_modality_id}/{evaluation_file_modality_id}/getEnrollments', [EvaluationFileController::class, 'getEnrollments']);
     
     // --------------- REPORTE DE EVALUACIÓN DE EXPEDIENTES ----------------
-    Route::get('/reports/results/evaluations/files/{convocatory_modality_id}/{evaluation_file_id}/by-careers', [ResultsEvaluationFileController::class, 'byCareer'])->name('reports.evaluation_file.by_career');
+    Route::get('/reports/results/evaluations/files/{convocatory_modality_id}/{evaluation_file_id}/by-order-alphabetical', [ResultsEvaluationFileController::class, 'byOrderAlphabetical'])->name('reports.evaluation_file.by_order_alphabetical');
 
     //------- EXAMEN -------
     Route::get('/exams', [ExamController::class, 'index'])->name('exams.index');

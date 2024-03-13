@@ -9,7 +9,9 @@ class EvaluationFileModality extends Model
 {
     use HasFactory;
 
-    protected $fillable = ['convocatory_modality_id', 'evaluation_file_id'];
+    const EVALUATED = 1;
+
+    protected $fillable = ['convocatory_modality_id', 'evaluation_file_id', 'state_evaluation'];
 
     public function convocatory_modality(){
         return $this->belongsTo(ConvocatoryModality::class);

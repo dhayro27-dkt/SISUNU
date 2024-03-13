@@ -15,6 +15,7 @@ return new class extends Migration
             $table->id();
             $table->foreignId('evaluation_file_id')->nullable()->constrained();
             $table->foreignId('convocatory_modality_id')->constrained();
+            $table->boolean('state_evaluation')->default(0);
             $table->timestamps();
         });
     }

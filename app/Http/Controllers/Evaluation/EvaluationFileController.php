@@ -145,19 +145,19 @@ class EvaluationFileController extends Controller
         }
     }
 
-    public function getEnrollments($convocatory_modality_id, $evaluation_file_id)
+    public function getEnrollments($convocatory_modality_id, $evaluation_file_modality_id)
     {
         $enrollments = $this->getDataEnrollments($convocatory_modality_id);
 
         $reports = [];
-        $ef = EvaluationFile::find($evaluation_file_id);
+        $efm = EvaluationFileModality::find($evaluation_file_modality_id);
 
-        if($ef->evaluated)
+        if($efm->state_evaluation)
         {
             $reports = [
                 [
                     'name' => 'POR CARRERA PROFESIONAL',
-                    'url' => route('reports.evaluation_file.by_career', [$convocatory_modality_id, $evaluation_file_id]),
+                    'url' => route('reports.evaluation_file.by_order_alphabetical', [$convocatory_modality_id, $efm->evaluation_file_id]),
                 ],
             ];
         }
@@ -166,7 +166,7 @@ class EvaluationFileController extends Controller
             'enrollments' => $enrollments['data'],
             'variables' => $enrollments['variables'],
             'reports' => $reports,
-        ]);
+        ], 200);
     }
 
     public function getDataEnrollments($convocatory_modality_id, $boolExam = false)
@@ -206,9 +206,9 @@ class EvaluationFileController extends Controller
             $career_name = $e->convocatory_modality_vacancy->career->name;
 
             if(!isset($headquarters[$headquarter->id])){
-                $headquarters[$headquarter->id] = [
-                    'initials' => $headquarter_initials,
-                    'description' => $headquarter->name
+                $headquarters[$headquarter->id] = (Object)[
+                    'abreviature' => $headquarter_initials,
+                    'name' => $headquarter->name
                 ];
             }
 
@@ -267,7 +267,7 @@ class EvaluationFileController extends Controller
         return $data;
     }
 
-    function getInitialsFromText($text) {
+    public function getInitialsFromText($text) {
         $words = explode(' ', $text);
         $initials = '';
     
@@ -292,6 +292,7 @@ class EvaluationFileController extends Controller
         try {
             
             $evaluation_file_id = $request->evaluation_file_id;
+            $evaluation_file_modality_id = $request->evaluation_file_modality_id;
             $evaluation_files = $request->evaluation_files;
             
             $dataEvaluation = $this->getDataEvaluation($evaluation_files, $evaluation_file_id);
@@ -310,7 +311,7 @@ class EvaluationFileController extends Controller
                                                 ]);
             }
 
-            EvaluationFile::find($evaluation_file_id)->update(['evaluated' => EvaluationFile::EVALUATED]);
+            EvaluationFileModality::find($evaluation_file_modality_id)->update(['state_evaluation' => EvaluationFileModality::EVALUATED]);
 
             DB::commit();
 

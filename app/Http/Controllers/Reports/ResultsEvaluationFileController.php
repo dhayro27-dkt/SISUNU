@@ -13,7 +13,7 @@ use Illuminate\Http\Request;
 
 class ResultsEvaluationFileController extends Controller
 {
-    public function byCareer($convocatory_modality_id, $evaluation_file_id)
+    public function byOrderAlphabetical($convocatory_modality_id, $evaluation_file_id)
     {
         $convocatory_modality = ConvocatoryModality::with('convocatory.process', 'modality', 'convocatory_modality_places.exam_place')
                                 ->find($convocatory_modality_id);
@@ -34,7 +34,11 @@ class ResultsEvaluationFileController extends Controller
         $pdf->AddPage();
 
         $evaluationFile = new EvaluationFileController;
-        $enrollments = $evaluationFile->getDataEnrollments($convocatory_modality_id)['data'];
+        $data = $evaluationFile->getDataEnrollments($convocatory_modality_id);
+        $enrollments = $data['data'];
+        $headquarters = $data['headquarters'];
+
+        $pdf->setFooterHeadquarters($headquarters);
 
         $i = 0;
         foreach($enrollments as $e){
