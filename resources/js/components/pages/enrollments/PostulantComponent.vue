@@ -47,7 +47,7 @@
                                         <th>LUGAR DE EXAMEN</th>
                                         <th v-if="userPermissions.includes('user_registration_form_attention')">USUARIO DE ATENCIÓN</th>
                                         <th>ESTADO</th>
-                                        <th colspan="3">OPERACIÓN</th>
+                                        <th>OPERACIÓN</th>
                                     </tr>
                                 </thead>
                                 <tbody>
@@ -82,26 +82,30 @@
                                             <span class="badge bg-success" v-if="e.state">APTO</span>
                                             <span class="badge bg-danger" v-else>RENUNCIÓ</span>
                                         </td>
-                                        <td class="table-action text-center" :colspan="!e.state ? 3 : 1">
-                                            <a :href="'/enrollments/postulants/' + e.id + '/view'">
-                                                <vue-feather
-                                                    type="eye"
-                                                ></vue-feather>
-                                            </a>
-                                        </td>
-                                        <td class="table-action text-center" v-if="e.state && (userPermissions.includes('update_postulants') || userPermissions.includes('view_deposits_postulants') || userPermissions.includes('update_careers_postulants') || userPermissions.includes('update_enrollments_postulants'))">
-                                            <a :href="'/enrollments/postulants/' + e.id + '/edit'">
-                                                <vue-feather
-                                                    type="edit-2"
-                                                ></vue-feather>
-                                            </a>
-                                        </td>
-                                        <td class="table-action text-center" v-if="userPermissions.includes('delete_enrollments_postulants') && e.state">
-                                            <a href="#" @click.prevent="deleteEnrollment(e.id)">
-                                                <vue-feather
-                                                    type="trash-2"
-                                                ></vue-feather>
-                                            </a>
+                                        <td>
+                                            <div class="d-flex" :class="{'justify-content-center': (!e.evaluated || !e.state), 'justify-content-between': (e.evaluated && e.state)}">
+                                                <div class="table-action text-center" :colspan="!e.state ? 3 : 1">
+                                                    <a :href="'/enrollments/postulants/' + e.id + '/view'">
+                                                        <vue-feather
+                                                            type="eye"
+                                                        ></vue-feather>
+                                                    </a>
+                                                </div>
+                                                <div class="table-action text-center" v-if="e.state && e.evaluated && (userPermissions.includes('update_postulants') || userPermissions.includes('view_deposits_postulants') || userPermissions.includes('update_careers_postulants') || userPermissions.includes('update_enrollments_postulants'))">
+                                                    <a :href="'/enrollments/postulants/' + e.id + '/edit'">
+                                                        <vue-feather
+                                                            type="edit-2"
+                                                        ></vue-feather>
+                                                    </a>
+                                                </div>
+                                                <div class="table-action text-center" v-if="userPermissions.includes('delete_enrollments_postulants') && e.state && e.evaluated">
+                                                    <a href="#" @click.prevent="deleteEnrollment(e.id)">
+                                                        <vue-feather
+                                                            type="trash-2"
+                                                        ></vue-feather>
+                                                    </a>
+                                                </div>
+                                            </div>
                                         </td>
                                     </tr>
                                     <tr v-if="enrollments.length == 0" class="text-center">

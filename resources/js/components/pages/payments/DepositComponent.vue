@@ -98,7 +98,7 @@
                                                         <th>Monto </th>
                                                         <th>Estado </th>
                                                     </tr>
-                                                    <template v-for="(d, i) in deposit.deposit_details" :key="d.id" >
+                                                    <template v-for="(d, i) in deposit.deposit_details" :key="i" >
                                                         <tr>
                                                             <td width="40"></td>
                                                             <td> {{ d.id }} </td>

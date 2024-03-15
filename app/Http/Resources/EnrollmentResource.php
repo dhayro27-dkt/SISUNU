@@ -44,6 +44,8 @@ class EnrollmentResource extends JsonResource
             }
         }
 
+        $evaluated = !$this->convocatory_modality->state[1]['culminated'];
+
         return [
             'id' => $this->id,
             'updated_photo' => $this->updated_photo,
@@ -59,7 +61,8 @@ class EnrollmentResource extends JsonResource
             'career' => $this->convocatory_modality_vacancy->headquarter->name . " - " . $this->convocatory_modality_vacancy->career->abbreviature,
             'exam_place' => $this->convocatory_modality_place->exam_place->name,
             'user' => $this->user ? $this->user->fullname : '',
-            'state' => $this->state
+            'state' => $this->state,
+            'evaluated' => $evaluated
         ];
     }
 }
