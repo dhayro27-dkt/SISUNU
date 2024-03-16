@@ -28,6 +28,7 @@ use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\Validator;
 use Intervention\Image\Facades\Image;
 use Ramsey\Uuid\Uuid;
+use setasign\Fpdi\Fpdi;
 
 class PostulantEnrollmentController extends Controller
 {
@@ -243,6 +244,54 @@ class PostulantEnrollmentController extends Controller
         $enrollment->save();
 
         return response()->json(['message' => 'Se confirmó con éxito!'], 200);
+    }
+
+    public function renounce(Request $request)
+    {
+        $validator = Validator::make($request->all(), [
+            'file_renounce' => 'required|file|mimes:pdf|max:10240' // Tamaño máximo de 1M en kilobytes (1024 KB)
+        ],['file_renounce.required' => 'El archivo debe ser un PDF con un tamaño máximo de 10MB']);
+
+        if ($validator->fails()) return response()->json(['message' => 'El archivo debe ser un PDF con un tamaño máximo de 10MB', 'errors' => $validator->errors()], 422);
+
+        $enrollment_id = $request->enrollment_id;
+        $pdfFile = $request->file('file_renounce');
+
+        $enrollment = Enrollment::with('convocatory_modality', 'convocatory_modality.convocatory.process')->find($enrollment_id);
+
+        if($enrollment->file){
+            $pdfPath1 = Storage::disk('archivos')->path($enrollment->file);
+            $pdfPath2 = $pdfFile->getRealPath();
+            $pdf = new Fpdi();
+            $this->addPages($pdf, $pdfPath2);
+            $this->addPages($pdf, $pdfPath1);
+            $pdf->Output($pdfPath1, "F");
+        }else{
+            $path = $enrollment->convocatory_modality->convocatory->process->year_study . "/fichas/";
+            $nameFile = $enrollment->code . ".pdf";
+
+            $outputPdfPath = Storage::disk('archivos')->path($path);
+            if (!Storage::exists($outputPdfPath)) Storage::makeDirectory($outputPdfPath);
+
+            Storage::disk('archivos')->putFileAs($path, $pdfFile, $nameFile);
+
+            $enrollment->file = $path . $nameFile;
+        }
+
+        $enrollment->state = Enrollment::RENUNCIO;
+        $enrollment->save();
+        
+        return response()->json(['message' => 'Se guardó con éxito!'], 200);
+    }
+
+    public function addPages(&$pdf, $sourceFile, $startPage = 1, $endPage = null) {
+        $pageCount = $pdf->setSourceFile($sourceFile);
+        $endPage = $endPage ?? $pageCount;
+        for ($pageNumber = $startPage; $pageNumber <= $endPage; $pageNumber++) {
+            $tpl = $pdf->importPage($pageNumber);
+            $pdf->AddPage();
+            $pdf->useTemplate($tpl, ['adjustPageSize' => true]);
+        }
     }
 
     public function edit($id)

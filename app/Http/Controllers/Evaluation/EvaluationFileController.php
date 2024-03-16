@@ -218,7 +218,7 @@ class EvaluationFileController extends Controller
             $data[] = (Object)[
                 'id' => $e->id,
                 'exam_code' => $e->exam_code,
-                'fullname' => $e->person->second_surname . ' ' . $e->person->first_surname . ', ' . $e->person->name,
+                'fullname' => $e->person->first_surname . ' ' . $e->person->second_surname . ', ' . $e->person->name,
                 'headquarter_initials' => $headquarter_initials,
                 'headquarter_name' => $headquarter->name,
                 'career_name' => $career_name,

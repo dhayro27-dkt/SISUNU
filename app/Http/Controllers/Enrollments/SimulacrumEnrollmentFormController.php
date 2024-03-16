@@ -71,8 +71,6 @@ class SimulacrumEnrollmentFormController extends Controller
         $enrollment->file = $path;
         $enrollment->save();
 
-        cache()->forget('enrollment_' . $enrollment->code);
-
         return response()->json(['status' => 'OK', 'message' => 'Se guardó con correctamente!']);
       }
 

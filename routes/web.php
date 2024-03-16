@@ -438,6 +438,7 @@ Route::group(['middleware' => ['auth']], function () {
     Route::get('/enrollments/postulants/{person_id}/{answer_type}/alternatives', [PostulantEnrollmentController::class, 'getPersonAnswers'])->middleware('permission:view_postulants');
     Route::get('/enrollments/postulants/{enrollment_id}/edit', [PostulantEnrollmentController::class, 'edit'])->name('enrollments_postulants.edit')->middleware('permission:update_postulants|view_deposits_postulants|update_careers_postulants|update_enrollments_postulants');
     Route::get('/enrollments/postulants/{enrollment_id}/get-deposits', [PostulantEnrollmentController::class, 'getDataDeposits'])->middleware('permission:view_deposits_postulants');
+    Route::post('/enrollments/postulants/renounce', [PostulantEnrollmentController::class, 'renounce'])->middleware('permission:renounce_postulants');
     Route::post('/enrollments/postulants/searchdata', [PostulantEnrollmentController::class, 'search'])->middleware('permission:search_postulants');
     Route::post('/enrollments/postulants/confirm', [PostulantEnrollmentController::class, 'confirm']);
     Route::post('/enrollments/postulants/update-person', [PostulantEnrollmentController::class, 'updatePerson'])->middleware('permission:update_postulants');

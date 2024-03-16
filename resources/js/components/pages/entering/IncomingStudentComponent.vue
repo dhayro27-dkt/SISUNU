@@ -44,7 +44,7 @@
                                     </tr>
                                 </thead>
                                 <tbody>
-                                    <tr class="align-middle" v-for="(e, i) in incomingStudents">
+                                    <tr class="align-middle" v-for="(e, i) in incomingStudents" :key="i">
                                         <td class="text-center">
                                             <a :href="e.file_url" target="_blank" v-if="e.state_regulation === 1">
                                                 <i class="fas fa-file-pdf fa-2x" style="color: #DE3C21;"></i>
@@ -127,7 +127,7 @@
                                 <div class="mb-3 col-md-12" v-if="incomingStudent.before_state_regulation != 3 && incomingStudent.before_state_regulation != 4">
                                     <label for="state_regulation" class="form-label"><strong>ESTADO</strong></label>
                                     <select class="form-select" v-model="incomingStudent.state_regulation" :class="{ 'is-invalid': errors.state_regulation }">
-                                        <option :value="sr.state_regulation" v-for="(sr, i) in stateRegulations">{{ sr.state_regulation_value }}</option>
+                                        <option :value="sr.state_regulation" v-for="(sr, i) in stateRegulations" :key="i">{{ sr.state_regulation_value }}</option>
                                     </select>
                                     <div class="invalid-feedback" v-if="errors.state_regulation">
                                         {{ errors.state_regulation[0] }}

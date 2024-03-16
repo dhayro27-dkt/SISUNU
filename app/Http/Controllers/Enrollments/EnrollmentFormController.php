@@ -124,12 +124,14 @@ class EnrollmentFormController extends Controller
         'file' => 'required|file|mimes:pdf|max:10240' // Tamaño máximo de 1M en kilobytes (1024 KB)
       ]);
 
-      if ($validator->fails()) return response()->json(['message' => 'El archivo debe ser un PDF con un tamaño máximo de 3MB', 'errors' => $validator->errors()], 422);
+      if ($validator->fails()) return response()->json(['message' => 'El archivo debe ser un PDF con un tamaño máximo de 10MB', 'errors' => $validator->errors()], 422);
 
       $pdfFile = $request->file('file');
       $enrollment_id = explode(".",$pdfFile->getClientOriginalName())[0];
       
-      $enrollment = Enrollment::with('convocatory_modality', 'convocatory_modality.convocatory.process')->find($enrollment_id);
+      $enrollment = Enrollment::with('convocatory_modality', 'convocatory_modality.convocatory.process')
+                                ->where('state', Enrollment::INSCRITO)
+                                ->find($enrollment_id);
       
       if($enrollment)
       {
@@ -144,8 +146,6 @@ class EnrollmentFormController extends Controller
 
         $enrollment->file = $path . $nameFile;
         $enrollment->save();
-
-        cache()->forget('enrollment_' . $enrollment->code);
 
         return response()->json(['status' => 'OK', 'message' => 'Se guardó con correctamente!']);
       }

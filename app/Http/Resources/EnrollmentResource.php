@@ -44,7 +44,12 @@ class EnrollmentResource extends JsonResource
             }
         }
 
-        $evaluated = !$this->convocatory_modality->state[1]['culminated'];
+        $registration_finished = $this->convocatory_modality->state[0]['culminated'];
+
+        $classState = 'justify-content-center';
+        if($this->state == 2 || ($this->state == 1 && !$registration_finished)){
+            $classState = 'justify-content-between';
+        }
 
         return [
             'id' => $this->id,
@@ -62,7 +67,8 @@ class EnrollmentResource extends JsonResource
             'exam_place' => $this->convocatory_modality_place->exam_place->name,
             'user' => $this->user ? $this->user->fullname : '',
             'state' => $this->state,
-            'evaluated' => $evaluated
+            'classState' => $classState,
+            'registration_finished' => $registration_finished
         ];
     }
 }

@@ -79,26 +79,27 @@
                                             {{ e.user.toUpperCase() }}
                                         </td>
                                         <td class="text-center">
-                                            <span class="badge bg-success" v-if="e.state">APTO</span>
+                                            <span class="badge bg-success" v-if="e.state == 1">INSCRITO</span>
+                                            <span class="badge bg-secondary" v-else-if="e.state == 2">PRE INSCRITO</span>
                                             <span class="badge bg-danger" v-else>RENUNCIÓ</span>
                                         </td>
                                         <td>
-                                            <div class="d-flex" :class="{'justify-content-center': (!e.evaluated || !e.state), 'justify-content-between': (e.evaluated && e.state)}">
-                                                <div class="table-action text-center" :colspan="!e.state ? 3 : 1">
+                                            <div class="d-flex" :class="e.classState">
+                                                <div class="table-action text-center">
                                                     <a :href="'/enrollments/postulants/' + e.id + '/view'">
                                                         <vue-feather
                                                             type="eye"
                                                         ></vue-feather>
                                                     </a>
                                                 </div>
-                                                <div class="table-action text-center" v-if="e.state && e.evaluated && (userPermissions.includes('update_postulants') || userPermissions.includes('view_deposits_postulants') || userPermissions.includes('update_careers_postulants') || userPermissions.includes('update_enrollments_postulants'))">
+                                                <div class="table-action text-center" v-if="e.state == 1 && !e.registration_finished && (userPermissions.includes('update_postulants') || userPermissions.includes('view_deposits_postulants') || userPermissions.includes('update_careers_postulants') || userPermissions.includes('update_enrollments_postulants'))">
                                                     <a :href="'/enrollments/postulants/' + e.id + '/edit'">
                                                         <vue-feather
                                                             type="edit-2"
                                                         ></vue-feather>
                                                     </a>
                                                 </div>
-                                                <div class="table-action text-center" v-if="userPermissions.includes('delete_enrollments_postulants') && e.state && e.evaluated">
+                                                <div class="table-action text-center" v-if="e.state == 2 && userPermissions.includes('delete_enrollments_postulants')">
                                                     <a href="#" @click.prevent="deleteEnrollment(e.id)">
                                                         <vue-feather
                                                             type="trash-2"
@@ -387,7 +388,7 @@ export default {
         const deleteEnrollment = (enrollment_id) => {
             Swal.fire({
                 icon: "warning",
-                title: "Seguro que desea eliminar la inscripción N° " + enrollment_id + "?",
+                title: "Seguro que desea eliminar la pre inscripción N° " + enrollment_id + "?",
                 text: "Ingresa el motivo de la eliminación",
                 input: 'text',
                 inputAttributes: {
