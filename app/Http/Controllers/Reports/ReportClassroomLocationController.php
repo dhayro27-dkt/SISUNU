@@ -1049,7 +1049,7 @@ class ReportClassroomLocationController extends Controller
             return strcmp($a['name'], $b['name']);
         });
 
-        $pdf = new ClassroomDistribution($convocatory_name, $exam_place_name, $areas);
+        $pdf = new ClassroomDistribution($convocatory_name, $exam->description, $exam_place_name, $areas);
 
         $pdf->setTitle("Distribución de exámenes por aula y área");
 

@@ -14,9 +14,11 @@ class ClassroomDistribution extends TCPDF
     protected $classroom_number;
     protected $total_desk_number;
     protected $areas;
+    protected $exam_name;
 
-	public function __construct($convocatory_name, $exam_place_name, $areas, $orientation='P', $unit='mm', $format='A4'){
+	public function __construct($convocatory_name, $exam_name, $exam_place_name, $areas, $orientation='P', $unit='mm', $format='A4'){
         $this->convocatory_name = $convocatory_name;
+        $this->exam_name = $exam_name;
         $this->exam_place_name = $exam_place_name;
         $this->areas = $areas;
         
@@ -55,7 +57,7 @@ class ClassroomDistribution extends TCPDF
 	    $this->Cell(0,4,'DIRECCIÓN DE ADMISIÓN',$line,1,'C');
         $this->Cell(0,4,'COMISIÓN CENTRAL DE ADMISIÓN',$line,1,'C');
 	    $this->Cell(0,4,$this->convocatory_name,$line,1,'C');
-	    $this->Cell(0,4,"EXAMEN DE ADMISIÓN - " . $this->exam_place_name,$line,1,'C');
+	    $this->Cell(0,4,$this->exam_name . " - " . $this->exam_place_name,$line,1,'C');
         
 	    $this->SetFont('helvetica','B',10);
 	    $this->Cell(0,4,"DISTRIBUCIÓN DE EXÁMENES POR AULA Y ÁREA",$line,1,'C');
