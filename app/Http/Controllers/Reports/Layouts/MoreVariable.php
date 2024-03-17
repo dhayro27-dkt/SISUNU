@@ -106,7 +106,7 @@ class MoreVariable extends TCPDF
         $_x += $cellWidth;
         $cellWidth = 20;
         $this->setXY($x + $_x, $y);
-        $this->Cell($cellWidth,7.5, "NO INGRESO",$line , 1,'C');
+        $this->Cell($cellWidth,7.5, "ESTADO",$line , 1,'C');
 
 	    $this->Line(10, $this->GetY(), 287, $this->GetY());
 
@@ -132,6 +132,9 @@ class MoreVariable extends TCPDF
         $this->SetFont('helvetica', '', 6);
         // $this->Cell(0, 3, "RGA => REGLAMENTO GENERAL DE ADMISIÓN DE PREGRADO", 0, 1);
         $this->Cell(0, 3, "PUNTAJE TOTAL => " . $this->formula, 0, 1);
+        foreach($this->variables as $v){
+            $this->Cell(0, 3, $v['variable'] . " => " . $v['description'], 0, 1);
+        }
         $this->Cell(0, 3, "NSP => NO SE PRESENTÓ", 0, 1);
         foreach($this->footerHeadquarters as $h){
             $this->Cell(0, 3, $h->abreviature . " => " . $h->name, 0, 1);

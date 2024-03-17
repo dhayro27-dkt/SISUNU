@@ -43,9 +43,14 @@ class ResultsMoreVariablesController extends Controller
                 'id' => $ev->id,
                 'variable' => $ev->variable,
                 'description' => $ev->description,
-                'date' => $ev->date
+                'date' => $ev->date,
+                'examen' => $ev->examen
             ];
         }
+        
+        usort($variables, function($a, $b) {
+            return $a['examen'] - $b['examen'];
+        });
         
         $exam_places = $convocatory_modality->convocatory_modality_places->pluck('exam_place.name')->unique()->values()->all();
         $exam_place = implode(', ', $exam_places);
@@ -150,12 +155,17 @@ class ResultsMoreVariablesController extends Controller
 
             foreach($variablesEnrollment as $v){
                 $variable_score_value = isset($v['score_value']) ? $v['score_value'] : 0;
-                $variable_score_value = number_format($variable_score_value, 2);
+                
+                if($variable_score_value) $variable_score_value = number_format($variable_score_value, 2);
+                else $variable_score_value = '-';
 
                 $pdf->Cell($totalWidthVariables, $height, $variable_score_value, 0, 0,'C');
             }
 
-            $pdf->Cell(30, $height, $p->score, 0, 0,'C');
+            $score = $p->score;
+            if($score == '00.0000') $score = '-';
+
+            $pdf->Cell(30, $height, $score, 0, 0,'C');
             $pdf->Cell(20, $height, $p->state_evaluation, 0, 1,'C');
             
             $pdf->SetDrawColor(214, 219, 223);

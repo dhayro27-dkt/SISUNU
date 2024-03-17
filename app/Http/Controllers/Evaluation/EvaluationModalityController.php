@@ -340,7 +340,7 @@ class EvaluationModalityController extends Controller
 
             if($convocatory_modality->modality->type === 'admission') $convocatory_modality_id = $e->convocatory_modality_id;
             else if($convocatory_modality->modality->type === 'cepreunu') $convocatory_modality_id = $e->convocatory_modality_vacancy->convocatory_modality->id;
- 
+            
             $dataEnrollments[] = (Object)[
                 'id' => $e->id,
                 'exam_code' => $e->exam_code,
@@ -368,16 +368,18 @@ class EvaluationModalityController extends Controller
     public function getFinalScore($scores, $formulaFromDatabase, $cmv_id, $factors){
         $formula = $formulaFromDatabase->formula;
         $score_tie_variable = $formulaFromDatabase->tie_variable;
+        $checkScore = true;
 
         foreach($scores as $s){
             $formula = str_replace($s->evaluation_variable->variable, $s->score_value, $formula);
             if($formulaFromDatabase->tie_variable) $score_tie_variable = str_replace($s->evaluation_variable->variable, $s->score_value, $score_tie_variable);
+            
+            if($s->evaluation_variable->examen) $checkScore = false;
         }
 
         $formula = preg_replace('/[A-Za-z]+/', '0', $formula);
 
         if($formulaFromDatabase->tie_variable) $score_tie_variable = preg_replace('/[A-Za-z]+/', '0', $score_tie_variable);
-        $score_tie_variable = floatval(number_format($score_tie_variable));
 
         $parser = new StdMathParser();
         $AST = $parser->parse($formula);
@@ -388,8 +390,11 @@ class EvaluationModalityController extends Controller
         if(isset($factors[$cmv_id]) && $factors[$cmv_id]['apply_factor']){
             $score_value = $score_value * $factors[$cmv_id]['factor_value'];
         }
+        
+        if($checkScore) $score_value = 0;
 
         $score_value = floatval(number_format($score_value, 4));
+        $score_tie_variable = floatval(number_format($score_tie_variable));
         
         return (Object)[
             'score_value' => $score_value,
