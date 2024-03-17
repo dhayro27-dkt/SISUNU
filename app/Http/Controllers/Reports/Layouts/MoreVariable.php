@@ -16,7 +16,6 @@ class MoreVariable extends TCPDF
     protected $modalities;
     protected $exam_place = '';
     protected $report_type = '';
-    protected $boolFactor = false;
     protected $variables = [];
     protected $formula = '';
 
@@ -144,11 +143,6 @@ class MoreVariable extends TCPDF
     public function setModalities($modalities)
     {
         $this->modalities = $modalities;
-    }
-
-    public function setBoolFactor($boolFactor)
-    {
-        $this->boolFactor = $boolFactor;
     }
 
     public function setHeadquarters($headquarters)

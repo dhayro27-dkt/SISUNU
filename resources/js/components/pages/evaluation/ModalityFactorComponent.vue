@@ -11,12 +11,12 @@
                             <i class="fas fa-save"></i>
                             Evaluar con factor
                         </button> -->
-                        <button class="btn btn-danger" @click="destroy()">
+                        <button class="btn btn-danger" @click="destroy()" v-if="!state">
                             <i class="fas fa-trash"></i>
                             Eliminar evaluación con factor
                         </button>
                     </div>
-                    <div class="d-flex justify-content-end" v-else>
+                    <div class="d-flex justify-content-end" v-else-if="!state">
                         <button class="btn btn-success" @click="store()">
                             <i class="fas fa-circle-plus"></i>
                             Obtener y Evaluar con factor
@@ -48,7 +48,7 @@
                                 <tr>
                                     <th :rowspan="factor.career_total">{{ factor.headquarter_name }}</th>
                                 </tr>
-                                <template v-for="(career, j) in factor.careers">
+                                <template v-for="(career, j) in factor.careers" :key="j">
                                 <tr>
                                     <td :class="{'table-warning': !career.apply_factor}">{{ career.career_name }}</td>
                                     <td :class="{'table-warning': !career.apply_factor}">{{ career.total }}</td>
@@ -90,7 +90,8 @@
     export default {
         name: "ConvocatoryModalityVacancyComponent",
         props: {
-            convocatory_modality_id: Number
+            convocatory_modality_id: Number,
+            state: Boolean,
         },
         setup(props) {
             const factors = ref([]);

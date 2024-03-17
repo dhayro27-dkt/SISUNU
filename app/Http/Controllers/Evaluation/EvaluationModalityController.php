@@ -47,17 +47,17 @@ class EvaluationModalityController extends Controller
             if(count($results->evaluation_variables) > 1){
                 $reports = [
                     [
-                        'name' => 'POR CARRERA PROFESIONAL2',
+                        'name' => 'POR CARRERA PROFESIONAL',
                         'url' => route('reports.results.more-variables-career', $cm_id),
                     ],
-                    // [
-                    //     'name' => 'POR ORDEN DE MÉRITO GENERAL2',
-                    //     'url' => route('reports.results.more-variables-order-merit', $cm_id),
-                    // ],
-                    // [
-                    //     'name' => 'POR ORDEN ALFABÉTICO2',
-                    //     'url' => route('reports.results.more-variables-order-alphabetical', $cm_id),
-                    // ]
+                    [
+                        'name' => 'POR ORDEN DE MÉRITO GENERAL',
+                        'url' => route('reports.results.more-variables-order-merit', $cm_id),
+                    ],
+                    [
+                        'name' => 'POR ORDEN ALFABÉTICO',
+                        'url' => route('reports.results.more-variables-order-alphabetical', $cm_id),
+                    ]
                 ];
             }else{
                 $reports = [

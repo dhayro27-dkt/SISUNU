@@ -43,10 +43,10 @@
             <div class="col-md-12 col-xl-9">
                 <div class="tab-content">
                     <div class="tab-pane fade show active" id="final_evaluation" role="tabpanel">
-                        <modality-evaluation-component :convocatory_modality_id="convocatory_modality.id" v-if="menu == 1"> </modality-evaluation-component>
+                        <modality-evaluation-component :convocatory_modality_id="convocatory_modality.id" :state="convocatory_modality.state[1].culminated" v-if="menu == 1"> </modality-evaluation-component>
                     </div>
                     <div class="tab-pane fade show" id="factor" role="tabpanel">
-                        <modality-factor-component :convocatory_modality_id="convocatory_modality.id" v-if="menu == 2"> </modality-factor-component>
+                        <modality-factor-component :convocatory_modality_id="convocatory_modality.id" :state="convocatory_modality.state[1].culminated" v-if="menu == 2"> </modality-factor-component>
                     </div>
                     <div class="tab-pane fade show" id="vacancies" role="tabpanel">
                         <modality-vacancy-component :convocatory_modality_id="convocatory_modality.id" v-if="menu == 3"> </modality-vacancy-component>

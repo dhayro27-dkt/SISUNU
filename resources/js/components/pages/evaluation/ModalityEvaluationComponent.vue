@@ -32,7 +32,7 @@
                                     </a>
                                 </td>
                             </tr>
-                            <tr>
+                            <tr v-if="!state">
                                 <td class="text-end">
                                     <button class="btn btn-danger" @click="destroy()">Eliminar Evaluación</button>
                                 </td>
@@ -40,7 +40,7 @@
                         </tbody>
                     </table>
                 </div>
-                <div class="row" v-else>
+                <div class="row" v-else-if="!state">
                     <div class="col-md-12">
                         <button class="btn btn-primary mb-3" @click="store()">
                             <i class="fas fa-edit"></i>
@@ -62,6 +62,7 @@ export default {
     name: "ExamEvaluationComponent",
     props: {
         convocatory_modality_id: Number,
+        state: Boolean,
     },
     setup(props) {
         const reports = ref([]);

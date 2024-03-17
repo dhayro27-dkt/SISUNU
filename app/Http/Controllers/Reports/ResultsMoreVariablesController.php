@@ -29,12 +29,6 @@ class ResultsMoreVariablesController extends Controller
                                     ->where('state_evaluation', '!=', CepreunuEnrollment::NOELIGIBLE)
                                     ->get();
         }
-
-        $factors = DB::table('factors as f')
-                            ->select('cmv.id as cmv_id', 'f.apply_factor as apply_factor')
-                            ->join('convocatory_modality_vacancies as cmv', 'f.convocatory_modality_vacancy_id', '=', 'cmv.id')
-                            ->where('cmv.convocatory_modality_id', '=', $cm_id)
-                            ->pluck('apply_factor', 'cmv_id');
                             
         $variables = [];
 
@@ -87,9 +81,6 @@ class ResultsMoreVariablesController extends Controller
                     'name'=> $p->headquarter_name,
                     'abreviature'=> $this->getInitialsFromText($p->headquarter_name),
                 ];
-                
-                if(count($factors) && $factors[$p->convocatory_modality_vacancy_id]) $pdf->setBoolFactor(true);
-                else $pdf->setBoolFactor(false);
 
                 $pdf->startPageGroup();
                 $pdf->AddPage();
@@ -156,7 +147,7 @@ class ResultsMoreVariablesController extends Controller
             foreach($variablesEnrollment as $v){
                 $variable_score_value = isset($v['score_value']) ? $v['score_value'] : 0;
                 
-                if($variable_score_value) $variable_score_value = number_format($variable_score_value, 2);
+                if($variable_score_value) $variable_score_value = number_format($variable_score_value, 4);
                 else $variable_score_value = '-';
 
                 $pdf->Cell($totalWidthVariables, $height, $variable_score_value, 0, 0,'C');
@@ -189,12 +180,21 @@ class ResultsMoreVariablesController extends Controller
                                     ->get();
         }
 
-        $factors = DB::table('factors as f')
-                            ->select('cmv.id as cmv_id', 'f.apply_factor as apply_factor')
-                            ->join('convocatory_modality_vacancies as cmv', 'f.convocatory_modality_vacancy_id', '=', 'cmv.id')
-                            ->where('cmv.convocatory_modality_id', '=', $cm_id)
-                            ->where('f.apply_factor', 1)
-                            ->pluck('apply_factor', 'cmv_id');
+        $variables = [];
+
+        foreach($convocatory_modality->evaluation_variables as $ev){
+            $variables[] = [
+                'id' => $ev->id,
+                'variable' => $ev->variable,
+                'description' => $ev->description,
+                'date' => $ev->date,
+                'examen' => $ev->examen
+            ];
+        }
+        
+        usort($variables, function($a, $b) {
+            return $a['examen'] - $b['examen'];
+        });
         
         $exam_places = $convocatory_modality->convocatory_modality_places->pluck('exam_place.name')->unique()->values()->all();
         $exam_place = implode(', ', $exam_places);
@@ -204,7 +204,6 @@ class ResultsMoreVariablesController extends Controller
         $modality_name_abreviation = $this->convertText($convocatory_modality->modality->name);
 
         $postulants = $this->getPostulants($enrollments);
-        $factor_item = $convocatory_modality->convocatory->factor_item;
 
         $headquarters = [];
         foreach($postulants as $p)
@@ -219,11 +218,11 @@ class ResultsMoreVariablesController extends Controller
             return $a->order_merit_general - $b->order_merit_general;
         });
 
-        $pdf = new OneVariable($convocatory_name, $modality_name, $exam_place, 'POR ORDEN DE MÉRITO GENERAL', $factor_item);
+        $formula = $convocatory_modality->evaluation_formula->formula;
+
+        $pdf = new MoreVariable($convocatory_name, $modality_name, $variables, $formula, $exam_place, 'POR ORDEN DE MÉRITO GENERAL');
         $pdf->setTitle("POR ORDEN DE MÉRITO GENERAL");
         $pdf->SetFont('helvetica', '', 6);
-
-        if(count($factors)) $pdf->setBoolFactor(true);
 
         $pdf->startPageGroup();
         $pdf->AddPage();
@@ -270,11 +269,37 @@ class ResultsMoreVariablesController extends Controller
                 $pdf->Cell($w, $height, $p->career,0, 0,'C');
             }
 
-            $pdf->Cell(30, $height, $p->score,0, 0,'C');
+            $scoresEnrollment = $p->scores;
+            
+            $variablesEnrollment = collect($variables)->map(function ($objetoA) use ($scoresEnrollment) {
+                $objetoB = collect($scoresEnrollment)->firstWhere('evaluation_variable_id', $objetoA['id']);
+                
+                if ($objetoB) {
+                    $objetoA['score_value'] = $objetoB['score_value'];
+                }
+            
+                return $objetoA;
+            })->toArray();
+
+            $totalWidthVariables = 87 / count($variables);
+
+            foreach($variablesEnrollment as $v){
+                $variable_score_value = isset($v['score_value']) ? $v['score_value'] : 0;
+                
+                if($variable_score_value) $variable_score_value = number_format($variable_score_value, 4);
+                else $variable_score_value = '-';
+
+                $pdf->Cell($totalWidthVariables, $height, $variable_score_value, 0, 0,'C');
+            }
+
+            $score = $p->score;
+            if($score == '00.0000') $score = '-';
+
+            $pdf->Cell(30, $height, $score, 0, 0,'C');
             $pdf->Cell(20, $height, $p->state_evaluation, 0, 1,'C');
             
             $pdf->SetDrawColor(214, 219, 223);
-            $pdf->Line(10, $pdf->GetY(), 200, $pdf->GetY());
+            $pdf->Line(10, $pdf->GetY(), 287, $pdf->GetY());
         }
 
         return $pdf->Output($modality_name_abreviation . '-por-orden-merito-general.pdf', 'I');
@@ -292,13 +317,22 @@ class ResultsMoreVariablesController extends Controller
                                         ->whereRelation('convocatory_modality_vacancy', 'convocatory_modality_id', $cm_id)
                                         ->get();
         }
+
+        $variables = [];
+
+        foreach($convocatory_modality->evaluation_variables as $ev){
+            $variables[] = [
+                'id' => $ev->id,
+                'variable' => $ev->variable,
+                'description' => $ev->description,
+                'date' => $ev->date,
+                'examen' => $ev->examen
+            ];
+        }
         
-        $factors = DB::table('factors as f')
-                            ->select('cmv.id as cmv_id', 'f.apply_factor as apply_factor')
-                            ->join('convocatory_modality_vacancies as cmv', 'f.convocatory_modality_vacancy_id', '=', 'cmv.id')
-                            ->where('cmv.convocatory_modality_id', '=', $cm_id)
-                            ->where('f.apply_factor', 1)
-                            ->pluck('apply_factor', 'cmv_id');
+        usort($variables, function($a, $b) {
+            return $a['examen'] - $b['examen'];
+        });
         
         $exam_places = $convocatory_modality->convocatory_modality_places->pluck('exam_place.name')->unique()->values()->all();
         $exam_place = implode(', ', $exam_places);
@@ -308,7 +342,6 @@ class ResultsMoreVariablesController extends Controller
         $modality_name_abreviation = $this->convertText($convocatory_modality->modality->name);
 
         $postulants = $this->getPostulants($enrollments);
-        $factor_item = $convocatory_modality->convocatory->factor_item;
 
         $headquarters = [];
         foreach($postulants as $p)
@@ -323,11 +356,11 @@ class ResultsMoreVariablesController extends Controller
             return strcmp($a->fullname, $b->fullname);
         });
 
-        $pdf = new OneVariable($convocatory_name, $modality_name, $exam_place, 'POR ORDEN ALFABÉTICO', $factor_item);
+        $formula = $convocatory_modality->evaluation_formula->formula;
+
+        $pdf = new MoreVariable($convocatory_name, $modality_name, $variables, $formula, $exam_place, 'POR ORDEN ALFABÉTICO');
         $pdf->setTitle("POR ORDEN ALFABÉTICO");
         $pdf->SetFont('helvetica', '', 6);
-
-        if(count($factors)) $pdf->setBoolFactor(true);
 
         $pdf->startPageGroup();
         $pdf->AddPage();
@@ -376,11 +409,37 @@ class ResultsMoreVariablesController extends Controller
                 $pdf->Cell($w, $height, $p->career,0, 0,'C');
             }
 
-            $pdf->Cell(30, $height, $p->score,0, 0,'C');
+            $scoresEnrollment = $p->scores;
+            
+            $variablesEnrollment = collect($variables)->map(function ($objetoA) use ($scoresEnrollment) {
+                $objetoB = collect($scoresEnrollment)->firstWhere('evaluation_variable_id', $objetoA['id']);
+                
+                if ($objetoB) {
+                    $objetoA['score_value'] = $objetoB['score_value'];
+                }
+            
+                return $objetoA;
+            })->toArray();
+
+            $totalWidthVariables = 87 / count($variables);
+
+            foreach($variablesEnrollment as $v){
+                $variable_score_value = isset($v['score_value']) ? $v['score_value'] : 0;
+                
+                if($variable_score_value) $variable_score_value = number_format($variable_score_value, 4);
+                else $variable_score_value = '-';
+
+                $pdf->Cell($totalWidthVariables, $height, $variable_score_value, 0, 0,'C');
+            }
+
+            $score = $p->score;
+            if($score == '00.0000') $score = '-';
+
+            $pdf->Cell(30, $height, $score, 0, 0,'C');
             $pdf->Cell(20, $height, $p->state_evaluation, 0, 1,'C');
             
             $pdf->SetDrawColor(214, 219, 223);
-            $pdf->Line(10, $pdf->GetY(), 200, $pdf->GetY());
+            $pdf->Line(10, $pdf->GetY(), 287, $pdf->GetY());
         }
 
         return $pdf->Output($modality_name_abreviation . '-por-orden-alfabetico.pdf', 'I');
