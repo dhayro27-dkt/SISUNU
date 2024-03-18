@@ -308,7 +308,7 @@ class EvaluationModalityController extends Controller
             $enrollments = Enrollment::select('id', 'exam_code', 'convocatory_modality_id', 'convocatory_modality_vacancy_id')
                                     ->with('scores.evaluation_variable', 'convocatory_modality_vacancy.career')
                                     ->withCount('scores')
-                                    ->where('state', 1)
+                                    ->where('state', Enrollment::INSCRITO)
                                     ->where('convocatory_modality_id', $cm_id)
                                     ->get();
         }else if($convocatory_modality->modality->type === 'cepreunu'){
@@ -316,7 +316,7 @@ class EvaluationModalityController extends Controller
                                     ->with('scores.evaluation_variable', 'convocatory_modality_vacancy.career', 'convocatory_modality_vacancy.convocatory_modality')
                                     ->withCount('scores')
                                     ->whereRelation('convocatory_modality_vacancy.convocatory_modality', 'id', $cm_id)
-                                    ->where('state', 1)
+                                    ->where('state', CepreunuEnrollment::INSCRITO)
                                     ->get();
         }
 

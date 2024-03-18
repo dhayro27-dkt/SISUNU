@@ -20,20 +20,20 @@
                                 <table class="table table-bordered table-sm" style="width:100%">
                                     <thead>
                                         <tr class="text-center align-middle">
-                                            <template  v-for="(h,i) in header">
+                                            <template v-for="(h,i) in header" :key="i">
                                                 <th rowspan="3" v-if="i === 0" style="width: 150px;">UNU</th>
-                                                <th rowspan="3" v-if="i === 0">CARRERA PROFESIONAL</th>
+                                                <th rowspan="3" v-if="i === 0" style="min-width: 400px;">CARRERA PROFESIONAL</th>
                                                 <th colspan="6"> {{ h.modality_name }}<br><span style="font-weight: normal; font-size: 13px;">({{ h.place_name }})</span> </th>
                                             </template>
                                         </tr>
                                         <tr class="text-center" style="vertical-align: middle;">
-                                            <template v-for="(h, i) in header">
+                                            <template v-for="(h, i) in header" :key="i">
                                                 <th rowspan="2">P</th>
                                                 <th colspan="5">VACANTES</th>
                                             </template>
                                         </tr>
                                         <tr class="text-center" style="vertical-align: middle;">
-                                            <template v-for="(h, i) in header">
+                                            <template v-for="(h, i) in header" :key="i">
                                                 <th>T</th>
                                                 <th>C</th>
                                                 <th>E</th>
@@ -43,11 +43,11 @@
                                         </tr>
                                     </thead>
                                     <tbody class="text-center">
-                                        <template v-for="(b, i) in body">
-                                            <tr v-for="(c, j) in b.careers" class="selectTableRows">
+                                        <template v-for="(b, i) in body" :key="i">
+                                            <tr v-for="(c, j) in b.careers" class="selectTableRows" :key="j">
                                                 <td :rowspan="b.careers.length" v-if="j === 0" class="text-center">{{ b.headquarter_name }}</td>
                                                 <td class="text-start">{{ c.career_name }}</td>
-                                                <template v-for="(h, i) in header">
+                                                <template v-for="(h, w) in header" :key="w">
                                                     <td :class="{'table-light': getDataNumber(c, h, 2) === ''}">{{ getDataNumber(c, h, 1) }}</td>
                                                     <td :class="{'table-light': getDataNumber(c, h, 2) === ''}">{{ getDataNumber(c, h, 2) }}</td>
                                                     <td :class="{'table-light': getDataNumber(c, h, 2) === ''}">{{ getDataNumber(c, h, 3) }}</td>
@@ -59,7 +59,7 @@
                                         </template>
 
                                         <tr v-if="body.length != 0" >
-                                            <template v-for="(h, i) in header">
+                                            <template v-for="(h, i) in header" :key="i">
                                                 <th colspan="2" v-if="i == 0">TOTAL</th>
                                                 <th>{{ total[h.convocatory_modality_id].applicants_total }}</th>
                                                 <th>{{ total[h.convocatory_modality_id].vacancy_total }}</th>
@@ -77,7 +77,7 @@
                                 </table>
                             </div>
 
-                            <div>
+                            <div class="mt-3">
                                 <div><strong>LEYENDA</strong></div>
                                 <ul>
                                     <li><strong>P =></strong> POSTULANTES</li>
@@ -122,7 +122,7 @@
                                             </tr>
                                         </thead>
                                         <tbody>
-                                            <tr v-for="(d, i) in droputsQuitters">
+                                            <tr v-for="(d, i) in droputsQuitters" :key="i">
                                                 <td class="text-center">{{ d.document_type }} N° {{ d.document_number }}</td>
                                                 <td>{{ d.fullname }}</td>
                                                 <td class="text-center">

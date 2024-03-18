@@ -20,10 +20,13 @@ class ResultsController extends Controller
         if($convocatory_modality->modality->type === 'admission'){
             $enrollments = Enrollment::with('final_score', 'person', 'convocatory_modality_vacancy.headquarter', 'convocatory_modality_vacancy.career')
                                     ->where('convocatory_modality_id', $cm_id)
+                                    ->where('state', Enrollment::INSCRITO)
+                                    ->where('state_evaluation', '!=',Enrollment::NOELIGIBLE)
                                     ->get();
         }else if($convocatory_modality->modality->type === 'cepreunu'){
             $enrollments = CepreunuEnrollment::with('final_score', 'person', 'convocatory_modality_vacancy.headquarter', 'convocatory_modality_vacancy.career')
                                     ->whereRelation('convocatory_modality_vacancy', 'convocatory_modality_id', $cm_id)
+                                    ->where('state', CepreunuEnrollment::INSCRITO)
                                     ->get();
         }
 
@@ -130,10 +133,13 @@ class ResultsController extends Controller
         if($convocatory_modality->modality->type === 'admission'){
             $enrollments = Enrollment::with('final_score', 'person', 'convocatory_modality_vacancy.headquarter', 'convocatory_modality_vacancy.career')
                                     ->where('convocatory_modality_id', $cm_id)
+                                    ->where('state', Enrollment::INSCRITO)
+                                    ->where('state_evaluation', '!=',Enrollment::NOELIGIBLE)
                                     ->get();
         }else if($convocatory_modality->modality->type === 'cepreunu'){
             $enrollments = CepreunuEnrollment::with('final_score', 'person', 'convocatory_modality_vacancy.headquarter', 'convocatory_modality_vacancy.career')
                                     ->whereRelation('convocatory_modality_vacancy', 'convocatory_modality_id', $cm_id)
+                                    ->where('state', CepreunuEnrollment::INSCRITO)
                                     ->get();
         }
 
@@ -234,10 +240,13 @@ class ResultsController extends Controller
         if($convocatory_modality->modality->type === 'admission'){
             $enrollments = Enrollment::with('final_score', 'person', 'convocatory_modality_vacancy.headquarter', 'convocatory_modality_vacancy.career')
                                         ->where('convocatory_modality_id', $cm_id)
+                                        ->where('state', Enrollment::INSCRITO)
+                                        ->where('state_evaluation', '!=',Enrollment::NOELIGIBLE)
                                         ->get();
         }else if($convocatory_modality->modality->type === 'cepreunu'){
             $enrollments = CepreunuEnrollment::with('final_score', 'person', 'convocatory_modality_vacancy.headquarter', 'convocatory_modality_vacancy.career')
                                         ->whereRelation('convocatory_modality_vacancy', 'convocatory_modality_id', $cm_id)
+                                        ->where('state', CepreunuEnrollment::INSCRITO)
                                         ->get();
         }
         
