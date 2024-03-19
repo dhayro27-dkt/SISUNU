@@ -7,7 +7,7 @@
             <div class="card-body">
                 <div class="row mb-3">
                     <div class="col-5 col-md-6">
-                        <button class="btn btn-primary" @click="showModal(0)">
+                        <button class="btn btn-primary" @click="showModal(0)" v-if="!simulacrum.state">
                             <i class="fas fa-circle-plus"></i>
                             AGREGAR
                         </button>
@@ -23,7 +23,7 @@
                                 <th colspan="2">Horario de inscripción</th>
                                 <th rowspan="2">Días de inscripción</th>
                                 <th rowspan="2">Inscripción</th>
-                                <th rowspan="2" colspan="3">Acciones</th>
+                                <th rowspan="2" colspan="3" v-if="!simulacrum.state">Acciones</th>
                             </tr>
                             <tr class="text-center" style="vertical-align: middle;">
                                 <th>Inicio</th>
@@ -44,7 +44,7 @@
                                 <td>{{ p.end_time }}</td>
                                 <td>{{ getDayNames(p.days) }}</td>
                                 <td>{{ p.inscription_type == 1 ? 'Presencial' : (p.inscription_type == 2 ? 'Virtual' : (p.inscription_type == 3 ? 'Presencial y Virtual' : '')) }}</td>
-                                <td class="table-action">
+                                <td class="table-action" v-if="!simulacrum.state">
                                     <a
                                         href="#"
                                         title="Editar"
@@ -57,7 +57,7 @@
                                         ></vue-feather>
                                     </a>
                                 </td>
-                                <td class="table-action">
+                                <td class="table-action" v-if="!simulacrum.state">
                                     <a
                                         href="#"
                                         title="Eliminar"
@@ -201,7 +201,8 @@
     export default {
         name: "ConvocatorySimulacrumPlaceComponent",
         props: {
-            simulacrum_id: Number
+            simulacrum_id: Number,
+            simulacrum: Object
         },
         setup(props) {
             const data = ref([]);

@@ -7,7 +7,7 @@
             <div class="card-body">
                 <div class="row mb-3">
                     <div class="col-5 col-md-6">
-                        <button class="btn btn-primary" @click="showModal(0)">
+                        <button class="btn btn-primary" @click="showModal(0)" v-if="!simulacrum.state">
                             <i class="fas fa-circle-plus"></i>
                             AGREGAR
                         </button>
@@ -21,7 +21,7 @@
                                 <th style="text-align: left;">Requisito</th>
                                 <th>Solicitar en inscripción:</th>
                                 <th>Es obligatorio?</th>
-                                <th>Acciones</th>
+                                <th v-if="!simulacrum.state">Acciones</th>
                             </tr>
                         </thead>
                         <tbody class="text-center">
@@ -37,7 +37,7 @@
                                     <template v-else-if="req.pivot.required_registration == 3">PRESENCIAL Y VIRTUAL</template>
                                 </td>
                                 <td> {{ req.pivot.mandatory ? 'SI' : 'NO'}} </td>
-                                <td class="table-action">
+                                <td class="table-action" v-if="!simulacrum.state">
                                     <a
                                         href="#"
                                         title="Editar"
@@ -144,7 +144,8 @@ import { Modal } from "bootstrap";
 export default {
     name: "ConvocatorySimulacrumRequirementComponent",
     props: {
-        simulacrum_id: Number
+        simulacrum_id: Number,
+        simulacrum: Object
     },
     setup(props) {
         const data = ref({});

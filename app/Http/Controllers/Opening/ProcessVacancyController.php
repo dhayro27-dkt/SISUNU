@@ -106,7 +106,7 @@ class ProcessVacancyController extends Controller
                             }else{
                                 $vacancy->delete();
                             }
-                        }else{
+                        }else if($total){
                             $process->vacancies()->create([
                                 'total' => $total,
                                 'available' => $total,

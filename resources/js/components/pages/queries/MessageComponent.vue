@@ -27,7 +27,7 @@
             <div class="col-md-12 col-xl-9">
                 <div class="tab-content">
                     <div class="tab-pane fade" :class="{'show active': menu == 1}" id="successful_enrollment" role="tabpanel" v-if="userPermissions.includes('update_postulants')">
-                        <Successful-enrollment-component :modality_id="modality.modality_id" :type="'successful'"></Successful-enrollment-component>
+                        <Successful-enrollment-component :modality_id="modality.modality_id" :modality="modality" :type="'successful'"></Successful-enrollment-component>
                     </div>
                     <!-- <div class="tab-pane fade" :class="{'show active': menu == 2}" id="observation_enrollment" role="tabpanel" v-if="userPermissions.includes('view_deposits_postulants')">
                         

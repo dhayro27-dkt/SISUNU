@@ -5,7 +5,7 @@
                 <h5 class="card-title mb-0">Lugares de inscripción</h5>
             </div>
             <div class="card-body">
-                <div class="row mb-3">
+                <div class="row mb-3" v-if="!modality.culminated_evaluation">
                     <div class="col-5 col-md-6">
                         <button class="btn btn-primary" @click="showModal(0)">
                             <i class="fas fa-circle-plus"></i>
@@ -27,7 +27,7 @@
                                 <th rowspan="2">Inscripción</th>
                                 <th rowspan="2">Tipo de Acceso</th>
                                 <th rowspan="2">URL</th>
-                                <th rowspan="2" colspan="3">Acciones</th>
+                                <th rowspan="2" colspan="2"  v-if="!modality.culminated_evaluation">Acciones</th>
                             </tr>
                             <tr class="text-center" style="vertical-align: middle;">
                                 <th>Inicio</th>
@@ -63,30 +63,14 @@
                                         ></vue-feather>
                                     </a>
                                 </td>
-                                <td class="table-action">
-                                    <a
-                                        href="#"
-                                        title="Editar"
-                                        @click.prevent="
-                                            showModal(1, p, i)
-                                        "
-                                    >
-                                        <vue-feather
-                                            type="edit-2"
-                                        ></vue-feather>
+                                <td class="table-action" v-if="!modality.culminated_evaluation">
+                                    <a href="#" title="Editar" @click.prevent="showModal(1, p, i)">
+                                        <vue-feather type="edit-2"></vue-feather>
                                     </a>
                                 </td>
-                                <td class="table-action">
-                                    <a
-                                        href="#"
-                                        title="Eliminar"
-                                        @click.prevent="
-                                            destroy(p.id)
-                                        "
-                                    >
-                                        <vue-feather
-                                            type="trash"
-                                        ></vue-feather>
+                                <td class="table-action" v-if="!modality.culminated_evaluation">
+                                    <a href="#" title="Eliminar" @click.prevent="destroy(p.id)">
+                                        <vue-feather type="trash"></vue-feather>
                                     </a>
                                 </td>
                             </tr>
@@ -265,7 +249,8 @@
     export default {
         name: "ConvocatoryModalityPlaceComponent",
         props: {
-            cmId: Number
+            cmId: Number,
+            modality: Object,
         },
         setup(props, context) {
             const data = ref([]);

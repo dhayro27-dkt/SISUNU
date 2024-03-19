@@ -55,7 +55,7 @@
                         <convocatory-modality-vacancy-component :modality="modality" v-if="menu == 5 && stateConfig"> </convocatory-modality-vacancy-component>
                     </div>
                     <div class="tab-pane fade" id="places" role="tabpanel">
-                        <convocatory-modality-place-component :cmId="modality.cm_id" v-if="menu == 6 && stateConfig"> </convocatory-modality-place-component>
+                        <convocatory-modality-place-component :modality="modality" :cmId="modality.cm_id" v-if="menu == 6 && stateConfig"> </convocatory-modality-place-component>
                     </div>
                 </div>
             </div>

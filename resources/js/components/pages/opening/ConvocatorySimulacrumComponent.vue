@@ -7,7 +7,7 @@
             <div class="card-body">
                 <div class="row">
                     <div class="col-5 mb-4 col-md-6">
-                        <button class="btn btn-primary" @click="showModal(0)">
+                        <button class="btn btn-primary" @click="showModal(0)" v-if="convocatory.state">
                             <i class="fas fa-circle-plus"></i>
                             AGREGAR
                         </button>
@@ -23,14 +23,15 @@
                                 <th>Fecha de examen</th>
                                 <th>N° Beneficiados</th>
                                 <th>Monto de pago</th>
-                                <th colspan="3">Acciones</th>
+                                <th colspan="3" v-if="convocatory.state">Acciones</th>
+                                <th  v-else></th>
                             </tr>
                         </thead>
                         <tbody class="text-center">
                             <tr v-for="(s, i) in simulacrums" :key="i" :class="{'bgGreenLight': (simulacrum_id == s.id) && stateConfig}">
                                 <td class="table-action">
                                     <template v-for="s in s.state">
-                                        <i class="fas fa-circle ms-1" v-if="s.value" :style="{color: stateColor[s.code]}"></i>
+                                        <i class="fas fa-circle ms-1" v-if="s.value" :style="{color: stateColor[s.code]}" :key="s.code"></i>
                                     </template>
                                 </td>
                                 <td>{{ s.description }}</td>
@@ -51,7 +52,7 @@
                                         ></vue-feather>
                                     </a>
                                 </td>
-                                <td class="table-action">
+                                <td class="table-action" v-if="convocatory.state">
                                     <a
                                         href="#"
                                         title="Editar"
@@ -62,7 +63,7 @@
                                         ></vue-feather>
                                     </a>
                                 </td>
-                                <td class="table-action">
+                                <td class="table-action" v-if="convocatory.state">
                                     <a
                                         href="#"
                                         title="Eliminar"
@@ -238,7 +239,7 @@
 
             const changeStateConfigFn = (s) => {
                 simulacrum_id.value = s.id;
-                context.emit("changeStateConfig", {id: s.id, description: s.description});
+                context.emit("changeStateConfig", {id: s.id, description: s.description, state: s.state});
             }
 
             const notyfSuccess = (text) => {

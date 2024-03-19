@@ -37,13 +37,13 @@
                         <convocatory-simulacrum-component :convocatory="convocatory" :simulacrum="simulacrum" @changeStateConfig="changeStateConfig" :stateConfig="stateConfig" v-if="menu == 1"> </convocatory-simulacrum-component>
                     </div>
                     <div class="tab-pane fade" id="variables" role="tabpanel">
-                        <convocatory-simulacrum-variable-component :simulacrum_id="simulacrum.id" v-if="menu == 2 && stateConfig"> </convocatory-simulacrum-variable-component>
+                        <convocatory-simulacrum-variable-component :simulacrum="simulacrum" :simulacrum_id="simulacrum.id" v-if="menu == 2 && stateConfig"> </convocatory-simulacrum-variable-component>
                     </div>
                     <div class="tab-pane fade" id="places" role="tabpanel">
-                        <convocatory-simulacrum-place-component :simulacrum_id="simulacrum.id" v-if="menu == 3 && stateConfig"> </convocatory-simulacrum-place-component>
+                        <convocatory-simulacrum-place-component :simulacrum="simulacrum" :simulacrum_id="simulacrum.id" v-if="menu == 3 && stateConfig"> </convocatory-simulacrum-place-component>
                     </div>
                     <div class="tab-pane fade" id="requirements" role="tabpanel">
-                        <convocatory-simulacrum-requirement-component :simulacrum_id="simulacrum.id" v-if="menu == 4 && stateConfig"> </convocatory-simulacrum-requirement-component>
+                        <convocatory-simulacrum-requirement-component :simulacrum="simulacrum" :simulacrum_id="simulacrum.id" v-if="menu == 4 && stateConfig"> </convocatory-simulacrum-requirement-component>
                     </div>
                 </div>
             </div>
@@ -89,10 +89,12 @@ export default {
                 stateConfig.value = !stateConfig.value;
                 simulacrum.value.id = null;
                 simulacrum.value.description = null;
+                simulacrum.value.state = null;
             }else{
                 stateConfig.value = true;
                 simulacrum.value.id = data.id;
                 simulacrum.value.description = data.description;
+                simulacrum.value.state = data.state[1].culminated;
             }
             // console.log(simulacrum.value);
         }

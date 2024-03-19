@@ -22,7 +22,7 @@
                                         <tr class="text-center align-middle">
                                             <template v-for="(h,i) in header" :key="i">
                                                 <th rowspan="3" v-if="i === 0" style="width: 150px;">UNU</th>
-                                                <th rowspan="3" v-if="i === 0" style="min-width: 400px;">CARRERA PROFESIONAL</th>
+                                                <th rowspan="3" v-if="i === 0" style="min-width: 450px;">CARRERA PROFESIONAL</th>
                                                 <th colspan="6"> {{ h.modality_name }}<br><span style="font-weight: normal; font-size: 13px;">({{ h.place_name }})</span> </th>
                                             </template>
                                         </tr>

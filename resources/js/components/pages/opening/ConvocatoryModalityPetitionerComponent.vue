@@ -7,7 +7,7 @@
             <div class="card-body">
                 <div class="row">
                     <div class="col-5 col-md-6">
-                        <button class="btn btn-primary mb-3" @click="showModal(0)">
+                        <button class="btn btn-primary mb-3" @click="showModal(0)" v-if="!modality.culminated_evaluation">
                             <i class="fas fa-circle-plus"></i>
                             NUEVO
                         </button>
@@ -37,7 +37,7 @@
                                                 <th style="text-align: justify">Nombre Completo</th>
                                                 <th>Tipo de pago</th>
                                                 <th style="text-align: justify">Descripción</th>
-                                                <th>Acciones</th>
+                                                <th v-if="!modality.culminated_evaluation">Acciones</th>
                                             </tr>
                                         </thead>
                                         <tbody class="text-center">
@@ -51,7 +51,7 @@
                                                 <td style="text-align: justify"> {{ petitioner.fullname }} </td>
                                                 <td> {{ petitioner.payment_type.name }} </td>
                                                 <td style="text-align: justify"> {{ petitioner.description }} </td>
-                                                <td class="table-action">
+                                                <td class="table-action" v-if="!modality.culminated_evaluation">
                                                     <a
                                                         href="#"
                                                         title="Editar"

@@ -134,7 +134,7 @@ class ConvocatoryModalityVacancyController extends Controller
                                 'available' => $c['total'],
                             ]);
                         }else $cmv->delete();
-                    }else{
+                    }else if($c['total']){
                         ConvocatoryModalityVacancy::create([
                             'total' => $c['total'],
                             'available' => $c['total'],

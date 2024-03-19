@@ -242,4 +242,60 @@ class ConvocatoryStatisticController extends Controller
             'total' => $totales
         ], 200);
     }
+
+    public function getDropoutsQuitters($cm_id, $cmv_id)
+    {
+        $convocatory_modality = ConvocatoryModality::with('modality', 'convocatory_modality_places.place')->find($cm_id);
+        $convocatory_modality_vacancy = ConvocatoryModalityVacancy::with('headquarter', 'career')->find($cmv_id);
+
+        $data = [];
+        $dataDropoutsQuitters = [];
+
+        if($convocatory_modality->modality->type == 'admission'){
+            $data = Enrollment::with('person.document_type', 'final_score')
+                            ->whereHas('final_score', function($q){
+                                $q->where('state_regulation', 0)->orWhere('state_regulation', 3)->orWhere('state_regulation', 4);
+                            })
+                            ->where('convocatory_modality_vacancy_id', $cmv_id)
+                            ->get();
+        }else if($convocatory_modality->modality->type == 'cepreunu'){
+            $data = CepreunuEnrollment::with('person.document_type', 'final_score')
+                        ->whereHas('final_score', function($q){
+                            $q->where('state_regulation', 0)->orWhere('state_regulation', 3)->orWhere('state_regulation', 4);
+                        })
+                        ->where('convocatory_modality_vacancy_id', $cmv_id)
+                        ->get();
+        }
+
+        foreach($data as $d)
+        {
+            $dataDropoutsQuitters[] = [
+                'fsId' => $d->final_score->id,
+                'file_url' => route('incoming_students.showPdf', $d->final_score->id),
+                'document_type' => $d->person->document_type->abbreviation,
+                'document_number' => $d->person->document_number,
+                'fullname' => $d->person->first_surname . ' ' . $d->person->second_surname . ', ' . $d->person->name,
+                'state_regulation' => $d->final_score->state_regulation,
+                'state_regulation_value' => $d->final_score->state_regulation_value
+            ];
+        }
+
+        $places = $convocatory_modality->convocatory_modality_places->map(function ($item) {
+            return $item->place->name;
+        });
+
+        $places = $convocatory_modality->convocatory_modality_places->pluck('place.name')->toArray();
+
+        $dataCMV = [
+            'modality_name' => $convocatory_modality->modality->name,
+            'headquarter_name' => $convocatory_modality_vacancy->headquarter->name,
+            'career_name' => $convocatory_modality_vacancy->career->name,
+            'places' => implode(', ', $places)
+        ];
+
+        return response()->json([
+            'dataDropoutsQuitters' => $dataDropoutsQuitters,
+            'data_cmv' => $dataCMV,
+        ], 200);
+    }
 }

@@ -7,7 +7,7 @@
             <div class="card-body">
                 <div class="row mb-3">
                     <div class="col-5 col-md-6">
-                        <button class="btn btn-primary" @click="showModal(0)">
+                        <button class="btn btn-primary" @click="showModal(0)" v-if="convocatory.state">
                             <i class="fas fa-circle-plus"></i>
                             AGREGAR
                         </button>
@@ -37,7 +37,8 @@
                                 <!-- <th colspan="2">Fecha de regularización de documentos</th>
                                 <th colspan="2">Fecha de entrega de constancia de ingreso</th> -->
                                 <!-- <th>Estado</th> -->
-                                <th colspan="3">Acciones</th>
+                                <th colspan="3" v-if="convocatory.state">Acciones</th>
+                                <th v-else></th>
                             </tr>
                             <!-- <tr class="text-center" style="vertical-align: middle;">
                                 <th>Mínimo</th>
@@ -52,7 +53,7 @@
                             <tr v-for="(m, i) in data" :key="i" :class="{'bgGreenLight': (cmId == m.id) && stateConfig}">
                                 <td class="table-action">
                                     <template v-for="s in m.state">
-                                        <i class="fas fa-circle ms-1" v-if="s.value" :style="{color: stateColor[s.code]}"></i>
+                                        <i class="fas fa-circle ms-1" v-if="s.value" :style="{color: stateColor[s.code]}" :key="s.code"></i>
                                     </template>
                                 </td>
                                 <td>{{ m.modality.name }}</td>
@@ -84,7 +85,7 @@
                                         ></vue-feather>
                                     </a>
                                 </td>
-                                <td class="table-action">
+                                <td class="table-action" v-if="convocatory.state">
                                     <a
                                         href="#"
                                         title="Editar"
@@ -97,7 +98,7 @@
                                         ></vue-feather>
                                     </a>
                                 </td>
-                                <td class="table-action">
+                                <td class="table-action" v-if="convocatory.state">
                                     <a
                                         href="#"
                                         title="Eliminar"

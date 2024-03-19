@@ -5,7 +5,7 @@
                 <h5 class="card-title mb-0">Vacantes</h5>
             </div>
             <div class="card-body">
-                <div class="row mb-4">
+                <div class="row mb-4" v-if="!modality.culminated_evaluation">
                     <div class="d-flex justify-content-end">
                         <button class="btn btn-primary" @click="store()" v-if="totalVacancies.bool">
                             <i class="fas fa-circle-plus"></i>
@@ -43,7 +43,7 @@
                             <tr v-for="(career, j) in headquarter.careers" :key="j">
                                 <td style="text-align: right">{{ career.career_name }}</td>
                                 <td>
-                                    <input type="text" v-model="career.total" class="form-control input text-center" :class="{'form-control-red': career.required, 'form-control-green': (!career.required && career.total > 0)}" @keypress.enter="store()" @keyup="controlField(i, j)" @click="controlField(i, j)" @blur="controlField(i, j, 1)" @keydown="eventKeyDown">
+                                    <input type="text" v-model="career.total" class="form-control input text-center" :class="{'form-control-red': career.required, 'form-control-green': (!career.required && career.total > 0)}" @keypress.enter="store()" @keyup="controlField(i, j)" @click="controlField(i, j)" @blur="controlField(i, j, 1)" @keydown="eventKeyDown" :disabled="modality.culminated_evaluation">
                                 </td>
                             </tr>
                         </template>

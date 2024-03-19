@@ -7,7 +7,7 @@
             <div class="card-body">
                 <div class="row">
                     <div class="col-5 col-md-6">
-                        <button class="btn btn-primary mb-3" @click="showModal(0)">
+                        <button class="btn btn-primary mb-3" @click="showModal(0)" v-if="!modality.culminated_evaluation">
                             <i class="fas fa-circle-plus"></i>
                             NUEVO
                         </button>
@@ -35,7 +35,7 @@
                                                 <th>Variable</th>
                                                 <th style="text-align: justify">Descripción</th>
                                                 <th>Evaluación por examen escrito</th>
-                                                <th>Acciones</th>
+                                                <th v-if="!modality.culminated_evaluation">Acciones</th>
                                             </tr>
                                         </thead>
                                         <tbody class="text-center">
@@ -50,7 +50,7 @@
                                                     <span v-if="evaluation.examen">SI</span>
                                                     <span v-else>NO</span>
                                                 </td>
-                                                <td class="table-action">
+                                                <td class="table-action" v-if="!modality.culminated_evaluation">
                                                     <a
                                                         href="#"
                                                         title="Editar"

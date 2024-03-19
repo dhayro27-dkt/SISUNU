@@ -25,29 +25,29 @@
                                 </div>
                                 <div class="mb-3 col-md-12">
                                     <label for="" class="mb-3"><strong>Mensaje de Presentación:</strong></label>
-                                    <ckeditor :editor="editor" v-model="query.presentation" :config="editorConfig"></ckeditor>
+                                    <ckeditor :editor="editor" v-model="query.presentation" :config="editorConfig" :disabled="modality.culminated_evaluation"></ckeditor>
                                 </div>
 
                                 <div class="mb-3 col-md-12">
                                     <label for="" class="mb-3"><strong>Mensaje de Cierre:</strong></label>
-                                    <ckeditor :editor="editor" v-model="query.closing" :config="editorConfig"></ckeditor>
+                                    <ckeditor :editor="editor" v-model="query.closing" :config="editorConfig" :disabled="modality.culminated_evaluation"></ckeditor>
                                 </div>
 
                                 <div class="mb-3 col-md-12">
                                     <div class="form-check form-switch">
-                                        <input class="form-check-input" type="checkbox" id="enrollment_form" v-model="query.enrollment_form">
+                                        <input class="form-check-input" type="checkbox" id="enrollment_form" v-model="query.enrollment_form" :disabled="modality.culminated_evaluation">
                                         <label class="form-check-label" for="enrollment_form">Ficha de inscripción del postulante</label>
                                     </div>
                                 </div>
 
                                 <div class="mb-3 col-md-12">
                                     <div class="form-check form-switch">
-                                        <input class="form-check-input" type="checkbox" id="prospect" v-model="query.prospect">
+                                        <input class="form-check-input" type="checkbox" id="prospect" v-model="query.prospect" :disabled="modality.culminated_evaluation">
                                         <label class="form-check-label" for="prospect">Prospecto de Admisión</label>
                                     </div>
                                 </div>
 
-                                <div class="mb-3 col-md-12 text-end">
+                                <div class="mb-3 col-md-12 text-end" v-if="!modality.culminated_evaluation">
                                     <button class="btn btn-primary">Guardar</button>
                                 </div>
                             </div>
@@ -76,6 +76,7 @@ import { Alignment } from '@ckeditor/ckeditor5-alignment';
 export default {
     name: "MessageSuccessfulEnrollmentComponent",
     props: {
+        modality: Object,
         modality_id: Number,
         type: String,
     },
