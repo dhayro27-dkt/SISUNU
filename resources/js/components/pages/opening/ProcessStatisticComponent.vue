@@ -81,11 +81,11 @@
                                         
                                         <tr v-if="body.length != 0" >
                                                 <th colspan="2">TOTAL</th>
-                                                <th>{{ totalGeneral['total'] }}</th>
+                                                <th class="blue-table">{{ totalGeneral['total'] }}</th>
                                                 <th>{{ totalGeneral['M'] }}</th>
                                                 <th>{{ totalGeneral['F'] }}</th>
-                                                <th>{{ totalGeneral['tvacancy'] }}</th>
-                                                <th>{{ totalGeneral['etotal'] }}</th>
+                                                <th class="green-table">{{ totalGeneral['tvacancy'] }}</th>
+                                                <th class="orange-table">{{ totalGeneral['etotal'] }}</th>
                                                 <th>{{ totalGeneral['eM'] }}</th>
                                                 <th>{{ totalGeneral['eF'] }}</th>
                                             <template v-for="(h, i) in header" :key="i">
@@ -223,7 +223,7 @@ export default {
         const droputsQuitters = ref([]);
         const data_cmv = ref([]);
 
-        const boolShowStatistic = ref(true);
+        const boolShowStatistic = ref(false);
 
         const $loading = useLoading();
 

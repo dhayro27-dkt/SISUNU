@@ -195,7 +195,7 @@ export default {
         const droputsQuitters = ref([]);
         const data_cmv = ref([]);
 
-        const boolShowStatistic = ref(true);
+        const boolShowStatistic = ref(false);
 
         const $loading = useLoading();
 
