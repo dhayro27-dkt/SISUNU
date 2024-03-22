@@ -44,6 +44,7 @@ use App\Http\Controllers\Opening\ConvocatoryModalityVariableController;
 use App\Http\Controllers\Opening\ConvocatoryStatisticController;
 use App\Http\Controllers\Opening\PhotoController;
 use App\Http\Controllers\Opening\ProcessController;
+use App\Http\Controllers\Opening\ProcessStatisticController;
 use App\Http\Controllers\Opening\ProcessVacancyController;
 use App\Http\Controllers\Opening\SimulacrumController;
 use App\Http\Controllers\Payments\AccountController;
@@ -334,6 +335,10 @@ Route::group(['middleware' => ['auth']], function () {
     Route::post('/opening/processes/search', [ProcessController::class, 'search']);
     Route::get('/opening/processes/vacants/{process}/pdf', [ProcessController::class, 'getVacantsPdf'])->name('process.pdf_vacants');
     Route::resource('/opening/processes', ProcessController::class);
+
+    Route::get('/opening/processes/{process_id}/statistics-vacancies', [ProcessStatisticController::class, 'index'])->name('processes.statistics-vacancies.index');
+    Route::get('/opening/processes/{process_id}/get-data-statistics-vacancies', [ProcessStatisticController::class, 'getVacanciesEnrollments']);
+
 
     Route::get('/opening/processes/{id}/modalities', [ProcessVacancyController::class, 'getModalities']);
     Route::get('/opening/processes/vacancies/export-format', [ProcessVacancyController::class, 'downloadExcel']);

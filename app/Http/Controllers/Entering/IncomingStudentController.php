@@ -100,7 +100,7 @@ class IncomingStudentController extends Controller
             'file' => $document_file->store('ingresantes', 'archivos', ['recursive' => true]),
         ];
 
-        if($finalStore->state_regulation != 3 && $finalStore->state_regulation != 4){
+        if($finalStore->state_regulation != FinalScore::RENUNCIO && $finalStore->state_regulation != FinalScore::ABANDONO){
             $data['state_regulation'] = $request->state_regulation;
         }
         

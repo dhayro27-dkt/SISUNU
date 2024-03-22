@@ -37,6 +37,7 @@
                                         <th rowspan="2">Fecha de Inicio</th>
                                         <th rowspan="2">Fecha de Finalización</th>
                                         <th colspan="2">Cuadro General de Vacantes</th>
+                                        <th rowspan="2">Post/Vac/Ing</th>
                                         <th rowspan="2">Vacantes</th>
                                         <th rowspan="2">Estado</th>
                                         <th rowspan="2">Acciones</th>
@@ -57,6 +58,13 @@
                                         <td> {{ dateFormat(process.end_date, 'DD/MM/YYYY H:mm:ss') }} </td>
                                         <td> {{ process.name_resolution_vacants }} </td>
                                         <td> <a :href="'javascript:window.open(\''+process.url_resolution_vacants+'\',\'Resolución de vacantes\',\'width=600,height=700\'); void 0'"><i class="fa fa-file-pdf fa-2x" style="color: red"></i></a> </td>
+                                        <td class="table-action">
+                                            <a :href="'/opening/processes/'+process.id+'/statistics-vacancies'">
+                                                <vue-feather
+                                                    type="list"
+                                                ></vue-feather>
+                                            </a>
+                                        </td>
                                         <td class="table-action">
                                             <a :href="'/opening/processes/'+process.id+'/vacancies'">
                                                 <vue-feather
