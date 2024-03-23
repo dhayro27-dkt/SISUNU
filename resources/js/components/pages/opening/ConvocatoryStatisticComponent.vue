@@ -48,12 +48,12 @@
                                                 <td :rowspan="b.careers.length" v-if="j === 0" class="text-center">{{ b.headquarter_name }}</td>
                                                 <td class="text-start">{{ c.career_name }}</td>
                                                 <template v-for="(h, w) in header" :key="w">
-                                                    <td :class="{'table-light': getDataNumber(c, h, 2) === ''}">{{ getDataNumber(c, h, 1) }}</td>
-                                                    <td :class="{'table-light': getDataNumber(c, h, 2) === ''}">{{ getDataNumber(c, h, 2) }}</td>
-                                                    <td :class="{'table-light': getDataNumber(c, h, 2) === ''}">{{ getDataNumber(c, h, 3) }}</td>
-                                                    <td :class="{'table-light': getDataNumber(c, h, 2) === ''}">{{ getDataNumber(c, h, 4) }}</td>
-                                                    <td class="table-success" :class="{'green-table' : getDataNumber(c, h, 5) }">{{ getDataNumber(c, h, 5) }}</td>
-                                                    <td class="table-warning" :class="{'yellow-table' : getDataNumber(c, h, 6) }" @click="showDropoutsQuitters(getDataNumber(c, h, 6), c, h)">{{ getDataNumber(c, h, 6) }}</td>
+                                                    <td style="min-width: 34px;" :class="{'table-light': getDataNumber(c, h, 2) === ''}">{{ getDataNumber(c, h, 1) }}</td>
+                                                    <td style="min-width: 34px;" :class="{'table-light': getDataNumber(c, h, 2) === ''}">{{ getDataNumber(c, h, 2) }}</td>
+                                                    <td style="min-width: 34px;" :class="{'cover-table': getDataNumber(c, h, 3), 'table-light': getDataNumber(c, h, 2) === ''}">{{ getDataNumber(c, h, 3) }}</td>
+                                                    <td style="min-width: 34px;" :class="{'die-table': getDataNumber(c, h, 4), 'table-light': getDataNumber(c, h, 2) === ''}">{{ getDataNumber(c, h, 4) }}</td>
+                                                    <td style="min-width: 34px;" class="table-success" :class="{'green-table' : getDataNumber(c, h, 5) }">{{ getDataNumber(c, h, 5) }}</td>
+                                                    <td style="min-width: 34px;" class="table-warning" :class="{'yellow-table' : getDataNumber(c, h, 6) }" @click="showDropoutsQuitters(getDataNumber(c, h, 6), c, h)">{{ getDataNumber(c, h, 6) }}</td>
                                                 </template>
                                             </tr>
                                         </template>
@@ -333,5 +333,19 @@ export default {
         color: #000;
         background-color: #ECF0F1 !important;
         /* border: 1px solid #A2D9CE !important; */
+    }
+
+    .cover-table{
+        background-color: #D6EAF8 !important;
+        border: 1px solid #AED6F1 !important;
+        color: #000;
+        /* cursor: pointer; */
+    }
+
+    .die-table{
+        background-color: #FADBD8 !important;
+        border: 1px solid #F5B7B1 !important;
+        color: #000;
+        /* cursor: pointer; */
     }
 </style>

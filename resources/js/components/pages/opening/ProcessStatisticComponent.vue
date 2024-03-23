@@ -22,7 +22,7 @@
                                         <tr class="text-center align-middle">
                                             <th rowspan="3" style="width: 150px;">UNU</th>
                                             <th rowspan="3" style="min-width: 450px;">CARRERA PROFESIONAL</th>
-                                            <th colspan="7">TOTAL</th>
+                                            <th colspan="7" style="background-color: #E5E7E9; border: 1px solid #F2F3F4;">TOTAL</th>
                                             <template v-for="(h,i) in header" :key="i">
                                                 <th colspan="7"> {{ h.modality_name }}</th>
                                             </template>
