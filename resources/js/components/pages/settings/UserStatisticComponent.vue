@@ -6,7 +6,7 @@
             </div>
             <div class="col-auto ms-auto text-end mt-n1">
                 <select name="" id="" class="form-select d-inline-block" v-model="yearSelect" @change="getStatisticForUser()">
-                    <option v-for="y in years" :value="y.year">{{ y.year }}</option>
+                    <option v-for="y in years" :value="y.year" :key="y">{{ y.year }}</option>
                 </select>
             </div>
         </div>
@@ -85,7 +85,7 @@ import { Modal } from "bootstrap";
 import LineApexChartComponent from '../../reports/statistics/LineApexChartComponent.vue';
 
 export default {
-    name: "PostulantComponent",
+    name: "UserStatisticComponent",
     components: {
         LineApexChartComponent,
     },

@@ -177,7 +177,7 @@ import { Modal } from "bootstrap";
 import { usePermissions } from '../../modules/permissions';
 
 export default {
-    name: "PostulantComponent",
+    name: "ApplicantComponent",
     props: {
         convocatory: Object
     },

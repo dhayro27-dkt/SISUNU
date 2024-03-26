@@ -5,7 +5,7 @@
                 <h5 class="card-title mb-0">Evaluación del examen</h5>
             </div>
             <div class="card-body">
-                <div class="row">
+                <div class="row" v-if="state">
                     <div class="col-md-12" v-if="!exam.evaluation_total">
                         <button class="btn btn-primary mb-3" @click="store()">
                             <i class="fas fa-edit"></i>
@@ -99,6 +99,7 @@ export default {
     name: "ExamEvaluationComponent",
     props: {
         exam_id: Number,
+        state: Number,
     },
     setup(props) {
         const exam = ref({

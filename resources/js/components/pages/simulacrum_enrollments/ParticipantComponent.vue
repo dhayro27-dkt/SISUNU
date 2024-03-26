@@ -43,7 +43,7 @@
                                     </tr>
                                 </thead>
                                 <tbody>
-                                    <tr class="align-middle" v-for="(e, i) in enrollments">
+                                    <tr class="align-middle" v-for="(e, i) in enrollments" :key="i">
                                         <td class="text-center" title="(CTRL + CLICK) para eliminar ficha escaneada">
                                             <a :href="e.file_url" target="_blank" @click="event => handleClick(event, e.id)">
                                                 <i class="fas fa-file-pdf fa-2x" style="color: #DE3C21;"></i>
@@ -110,7 +110,7 @@ import { Modal } from "bootstrap";
 import { usePermissions } from '../../modules/permissions';
 
 export default {
-    name: "PostulantComponent",
+    name: "ParticipantComponent",
     props: {
         process: Object
     },

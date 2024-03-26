@@ -128,16 +128,6 @@
                     </div>
                 </div>
             </div>
-
-            <div class="col-md-12">
-                <div class="card">
-                    <PostulantRenounceComponent v-if="showCareer" 
-                        :convocatory="convocatory"
-                        :enrollment_id="enrollment_id"
-                        :convocatory_modality_id="data.convocatory_modality_id"
-                    ></PostulantRenounceComponent>
-                </div>
-            </div>
         </div>
     </div>
 </template>
@@ -146,16 +136,13 @@
 import { ref, onMounted, computed } from "vue";
 import { useLoading } from "vue-loading-overlay";
 import { Modal } from "bootstrap";
-import Decimal from 'decimal.js';
-import PostulantRenounceComponent from "./PostulantRenounceComponent.vue";
 import PostulantChangeCareerComponent from "./PostulantChangeCareerComponent.vue";
 import { usePermissions } from '../../modules/permissions';
 
 export default {
     name: "PostulantEnrollmentComponent",
     components: {
-        PostulantChangeCareerComponent,
-        PostulantRenounceComponent
+        PostulantChangeCareerComponent
     },
     props: {
         convocatory: Object,

@@ -32,7 +32,7 @@
                                     </a>
                                 </td>
                             </tr>
-                            <tr>
+                            <tr v-if="state">
                                 <td class="text-end">
                                     <button class="btn btn-danger" @click="destroy()">Eliminar</button>
                                 </td>
@@ -40,7 +40,7 @@
                         </tbody>
                     </table>
                 </div>
-                <div v-else>
+                <div v-else-if="state">
                     <form @submit.prevent="store()">
                         <div class="row">
                             <div class="col-md-12">
@@ -117,7 +117,8 @@
     export default {
         name: "ExamClassroomLocationComponent",
         props: {
-            exam_id: Number
+            exam_id: Number,
+            state: Number
         },
         setup(props) {
             const reports = ref([]);

@@ -20,7 +20,7 @@
                         <a class="list-group-item list-group-item-action" :class="{'active': menu == 2}" data-bs-toggle="list" href="#deposits" role="tab" @click="menu = 2" v-if="userPermissions.includes('view_deposits_postulants')">
                             Pagos del postulante
                         </a>
-                        <a class="list-group-item list-group-item-action" :class="{'active': menu == 3}" data-bs-toggle="list" href="#enrollment" role="tab" @click="menu = 3" v-if="userPermissions.includes('update_enrollments_postulants') || userPermissions.includes('update_careers_postulants')">
+                        <a class="list-group-item list-group-item-action" :class="{'active': menu == 3}" data-bs-toggle="list" href="#enrollment" role="tab" @click="menu = 3" v-if="!state && (userPermissions.includes('update_enrollments_postulants') || userPermissions.includes('update_careers_postulants'))">
                             Datos de la inscripción
                         </a>
                         <a class="list-group-item list-group-item-action" :class="{'active': menu == 4}" data-bs-toggle="list" href="#document" role="tab" @click="menu = 4">
@@ -29,7 +29,7 @@
                     </div>
                 </div>
                 <div class="order-1">
-                    <div class="d-grid" v-if="userPermissions.includes('renounce_postulants')">
+                    <div class="d-grid" v-if="userPermissions.includes('renounce_postulants') && !state">
                         <a class="btn btn-danger mb-3" href="#" @click.prevent="showModalRenounce()">
                             <i class="far fa-fw fa-handshake"></i>
                             Renunciar
@@ -105,16 +105,17 @@ import PostulantDocumentComponent from "./PostulantDocumentComponent.vue";
 import { usePermissions } from '../../modules/permissions';
 
 export default {
-    name: "PostulantComponent",
+    name: "PostulantSettingEditComponent",
     components: {
-    PostulantPersonComponent,
-    PostulantDepositsComponent,
-    PostulantEnrollmentComponent,
-    PostulantDocumentComponent
-},
+        PostulantPersonComponent,
+        PostulantDepositsComponent,
+        PostulantEnrollmentComponent,
+        PostulantDocumentComponent
+    },
     props: {
         convocatory: Object,
-        enrollment_id: Number
+        enrollment_id: Number,
+        state: Number
     },
     setup(props) {
         const userPermissions = ref([]);

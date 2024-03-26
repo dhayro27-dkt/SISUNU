@@ -60,7 +60,7 @@
                                         <td> {{ exam.convocatory.process.name }} - {{ exam.convocatory.name }} </td>
                                         <td> {{ exam.description }} </td>
                                         <td class="text-start">
-                                            <div v-for="(mve, j) in exam.modality_variable_exams" class="mve">
+                                            <div v-for="(mve, j) in exam.modality_variable_exams" class="mve" :key="j">
                                                 {{ mve.convocatory_modality_place ? mve.convocatory_modality_place.convocatory_modality.modality.abbreviature : mve.simulacrum_place.simulacrum.description }}
                                             </div>
                                         </td>
@@ -80,7 +80,7 @@
                                             </div>
                                         </td> -->
                                         <td>
-                                            <span class="badge badge-success-light" v-if="exam.state">ACTIVO</span>
+                                            <span class="badge badge-success-light" v-if="exam.state_attendance">ACTIVO</span>
                                             <span class="badge badge-danger-light" v-else>NO ACTIVO</span>
                                         </td>
                                         <td class="table-action">
@@ -93,17 +93,17 @@
                                                 <vue-feather type="settings"></vue-feather>
                                             </a>
                                         </td>
-                                        <td class="table-action">
+                                        <td class="table-action" :colspan="exam.convocatory.state ? 1 : 3">
                                             <a href="#" title="Ver" @click.prevent="showExamModal(exam)">
                                                 <vue-feather type="eye"></vue-feather>
                                             </a>
                                         </td>
-                                        <td class="table-action">
+                                        <td class="table-action" v-if="exam.convocatory.state">
                                             <a href="#" title="Editar" @click.prevent="showModal(1, exam, i)">
                                                 <vue-feather type="edit-2"></vue-feather>
                                             </a>
                                         </td>
-                                        <td class="table-action">
+                                        <td class="table-action" v-if="exam.convocatory.state">
                                             <a href="#" title="Eliminar" @click.prevent="destroy(exam.id)">
                                                 <vue-feather type="trash"></vue-feather>
                                             </a>
@@ -190,7 +190,7 @@
                                             <tbody>
                                                 <tr v-for="(cmp, i) in cm_places" :key="cmp.cmp_id">
                                                     <td>{{ cmp.modality_name }}</td>
-                                                    <td v-for="(v, j) in cmp.variables" class="text-center" style="cursor: pointer" :class="{'table-warning': v.selected}" @click="selectedVariable(i, j)">
+                                                    <td v-for="(v, j) in cmp.variables" class="text-center" style="cursor: pointer" :class="{'table-warning': v.selected}" @click="selectedVariable(i, j)" :key="j">
                                                         <strong>{{ v.variable }}</strong>
                                                     </td>
                                                 </tr>
@@ -338,7 +338,7 @@
                             <label class="col-sm-4 col-form-label" style="font-weight: bold;">Modalidades</label>
                             <label class="col-1 d-none d-sm-block col-form-label" style="font-weight: bold;">:</label>
                             <div class="col-sm-7">
-                                <div v-for="(m, i) in exam.modalities">{{ m }}</div>
+                                <div v-for="(m, i) in exam.modalities" :key="i">{{ m }}</div>
                             </div>
                         </div>
                         <div class="row">

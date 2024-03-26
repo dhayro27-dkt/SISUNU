@@ -127,7 +127,7 @@ import { useLoading } from "vue-loading-overlay";
 import { Modal } from "bootstrap";
 
 export default {
-    name: "PostulantComponent",
+    name: "ProfileComponent",
     props: {
         user_id: Number
     },

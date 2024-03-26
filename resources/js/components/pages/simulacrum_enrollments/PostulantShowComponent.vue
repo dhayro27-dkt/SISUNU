@@ -65,77 +65,77 @@
 </template>
 
 <script>
-import { ref, onMounted } from "vue";
-import { useLoading } from "vue-loading-overlay";
+    import { ref, onMounted } from "vue";
+    import { useLoading } from "vue-loading-overlay";
 
-export default {
-    name: "PostulantComponent",
-    props: {
-        convocatory: Object,
-        enrollment_id: Number
-    },
-    setup(props) {
-        const menu = ref(1);
-        const enrollment = ref({
-            ubigeo_address: []
-        });
-        const deposits = ref([]);
-        const tableContainer = ref(null);
-        const enrollmentContainer = ref(null);
-
-        const $loading = useLoading();
-
-        onMounted(() => {
-            getData();
-        });
-
-        const loading = (fullpage, container = null) => {
-            return $loading.show({
-                loader: "dots",
-                color: "#4965F1",
-                container: fullpage ? null : container,
-                height: 50,
-                width: 50,
-                canCancel: false,
+    export default {
+        name: "PostulantShowComponent",
+        props: {
+            convocatory: Object,
+            enrollment_id: Number
+        },
+        setup(props) {
+            const menu = ref(1);
+            const enrollment = ref({
+                ubigeo_address: []
             });
-        };
+            const deposits = ref([]);
+            const tableContainer = ref(null);
+            const enrollmentContainer = ref(null);
 
-        const notyfError = () => {
-            notyf.error({
-                message: "Sucedió un error...",
-                position: {
-                    x: "right",
-                    y: "top",
-                },
+            const $loading = useLoading();
+
+            onMounted(() => {
+                getData();
             });
-        };
 
-        const getData = () => {
-            const loader = loading(false, tableContainer.value);
-            const loader2 = loading(false, enrollmentContainer.value);
-            axios.get("/enrollments/postulants/" + props.enrollment_id + "/show")
-                .then((response) => {
-                    enrollment.value = response.data.data;
-                    deposits.value = response.data.deposits;
-                    loader.hide();
-                    loader2.hide();
-                }).catch((error) => {
-                    console.log(error);
-                    notyfError();
-                    loader.hide();
-                    loader2.hide();
+            const loading = (fullpage, container = null) => {
+                return $loading.show({
+                    loader: "dots",
+                    color: "#4965F1",
+                    container: fullpage ? null : container,
+                    height: 50,
+                    width: 50,
+                    canCancel: false,
                 });
-        };
-        
-        return {
-            menu,
-            enrollment,
-            deposits,
-            tableContainer,
-            enrollmentContainer
-        };
-    },
-};
+            };
+
+            const notyfError = () => {
+                notyf.error({
+                    message: "Sucedió un error...",
+                    position: {
+                        x: "right",
+                        y: "top",
+                    },
+                });
+            };
+
+            const getData = () => {
+                const loader = loading(false, tableContainer.value);
+                const loader2 = loading(false, enrollmentContainer.value);
+                axios.get("/enrollments/postulants/" + props.enrollment_id + "/show")
+                    .then((response) => {
+                        enrollment.value = response.data.data;
+                        deposits.value = response.data.deposits;
+                        loader.hide();
+                        loader2.hide();
+                    }).catch((error) => {
+                        console.log(error);
+                        notyfError();
+                        loader.hide();
+                        loader2.hide();
+                    });
+            };
+            
+            return {
+                menu,
+                enrollment,
+                deposits,
+                tableContainer,
+                enrollmentContainer
+            };
+        },
+    };
 </script>
 
 <style scoped>

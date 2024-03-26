@@ -6,7 +6,7 @@
             </div>
             <div class="card-body">
                 
-                <div class="row">
+                <div class="row" v-if="state">
                     <div class="col-5 col-md-6">
                         <button class="btn btn-primary mb-3" @click="showModal()">
                             <i class="fas fa-circle-plus"></i>
@@ -34,7 +34,7 @@
                                         <th>Número de Pregunta</th>
                                         <th>Puntaje de la pregunta</th>
                                         <th>Motivo</th>
-                                        <th>Acciones</th>
+                                        <th v-if="state">Acciones</th>
                                     </tr>
                                 </thead>
                                 <tbody class="text-center">
@@ -43,7 +43,7 @@
                                         <td> {{ wrongQuestion.question_number }} </td>
                                         <td> {{ wrongQuestion.question_score }} </td>
                                         <td style="text-align: justify;" v-html="wrongQuestion.reason"></td>
-                                        <td class="table-action">
+                                        <td class="table-action" v-if="state">
                                             <a href="#" title="Eliminar" @click.prevent="destroy(wrongQuestion.id)">
                                                 <vue-feather type="trash"></vue-feather>
                                             </a>
@@ -78,7 +78,7 @@
                                 <div class="mb-3 col-md-12">
                                     <label for="areas" class="form-label">Areas</label>
                                     <select v-model="wrongQuestion.areas" class="form-control" id="areas" :class="{ 'is-invalid': errors.areas }" style="height:105px;" multiple>
-                                        <option v-for="(a, i) in areas" :value="a.id">{{ a.name }}</option>
+                                        <option v-for="(a, i) in areas" :value="a.id" :key="i">{{ a.name }}</option>
                                     </select>
                                     <div class="invalid-feedback" v-if="errors.areas">
                                         {{ errors.areas[0] }}
@@ -136,6 +136,7 @@ export default {
     name: "WrongQuestionComponent",
     props: {
         exam_id: Number,
+        state: Number
     },
     setup(props) {
         const wrongQuestions = ref([]);

@@ -53,7 +53,7 @@ import { Modal } from "bootstrap";
 import { usePermissions } from '../../modules/permissions';
 
 export default {
-    name: "PostulantComponent",
+    name: "MessageComponent",
     components: {
         SuccessfulEnrollmentComponent,
     },

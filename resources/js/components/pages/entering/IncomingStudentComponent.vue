@@ -185,7 +185,7 @@ import { Modal } from "bootstrap";
 import { usePermissions } from '../../modules/permissions';
 
 export default {
-    name: "PostulantComponent",
+    name: "IncomingStudentComponent",
     props: {
         process: Object
     },

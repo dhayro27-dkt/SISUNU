@@ -72,7 +72,7 @@ import { Modal } from "bootstrap";
 import Dropzone from 'dropzone';
 
 export default {
-    name: "PostulantComponent",
+    name: "FilesComponent",
     setup() {
         const dropzoneRef = ref(null);
         const imageData = ref(null);

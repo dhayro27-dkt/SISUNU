@@ -67,7 +67,7 @@ import { ref, onMounted } from "vue";
 import { useLoading } from "vue-loading-overlay";
 
 export default {
-    name: "PostulantComponent",
+    name: "PostulantShowComponent",
     props: {
         convocatory: Object,
         enrollment_id: Number

@@ -21,7 +21,7 @@
                                     </div>
                                     <div class="mb-3 col-md-6">
                                         <label class="form-label" for="document_number">Número de Documento</label>
-                                        <input type="text" :value="data.document_number" class="form-control" id="document_number" :class="{ 'is-invalid': errors.document_number }" :disabled="true"/>
+                                        <input type="text" :value="data.document_number" class="form-control" id="document_number" :class="{ 'is-invalid': errors.document_number }"/>
                                         <div class="invalid-feedback" v-if="errors.document_number" >
                                             {{ errors.document_number[0] }}
                                         </div>
@@ -351,7 +351,7 @@ import { Modal } from "bootstrap";
 import Decimal from 'decimal.js';
 
 export default {
-    name: "PostulantComponent",
+    name: "PostulantPersonComponent",
     props: {
         convocatory: Object,
         enrollment_id: Number

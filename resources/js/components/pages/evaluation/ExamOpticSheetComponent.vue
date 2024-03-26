@@ -5,7 +5,7 @@
                 <h5 class="card-title mb-0">Fichas opticas</h5>
             </div>
             <div class="card-body">
-                <div class="row">
+                <div class="row" v-if="state">
                     <div class="col-5 col-md-6">
                         <button class="btn btn-primary mb-3" @click="showModal(0)">
                             <i class="fas fa-circle-plus"></i>
@@ -37,7 +37,7 @@
                                                 <th>Fecha de creación</th>
                                                 <th>Detalles</th>
                                                 <th>Archivo</th>
-                                                <th>Acciones</th>
+                                                <th v-if="state">Acciones</th>
                                             </tr>
                                         </thead>
                                         <tbody>
@@ -50,37 +50,19 @@
                                                 <td> {{ opticSheet.total }} </td>
                                                 <td> {{ dateFormat(opticSheet.created_at, 'DD/MM/Y HH:mm:ss') }} </td>
                                                 <td class="table-action">
-                                                    <a
-                                                        href="#"
-                                                        title="Editar"
-                                                        @click.prevent="
-                                                            showModal(1, opticSheet, i, 1)
-                                                        "
-                                                    >
-                                                        <vue-feather
-                                                            type="list"
-                                                        ></vue-feather>
+                                                    <a href="#" title="Editar" @click.prevent="showModal(1, opticSheet, i, 1)">
+                                                        <vue-feather type="list"></vue-feather>
                                                     </a>
                                                 </td>
                                                 <td class="table-action">
                                                     <a :href="'/exams/optic-sheets/'+opticSheet.id+'/getFile'">
-                                                        <vue-feather
-                                                            type="file-text"
-                                                        ></vue-feather>
+                                                        <vue-feather type="file-text"></vue-feather>
                                                     </a>
                                                 </td>
-                                                <td class="table-action">
+                                                <td class="table-action" v-if="state">
                                                     <span aria-hidden="true">&nbsp;</span>
-                                                    <a
-                                                        href="#"
-                                                        title="Eliminar"
-                                                        @click.prevent="
-                                                            destroy(opticSheet.id)
-                                                        "
-                                                    >
-                                                        <vue-feather
-                                                            type="trash"
-                                                        ></vue-feather>
+                                                    <a href="#" title="Eliminar" @click.prevent="destroy(opticSheet.id)">
+                                                        <vue-feather type="trash"></vue-feather>
                                                     </a>
                                                 </td>
                                             </tr>
@@ -205,10 +187,12 @@
                                         </tr>
                                     </thead>
                                     <tbody class="text-center">
-                                        <tr v-for="(detail, i) in opticSheetsPaginated" :key="i" v-if="optic_sheet_type === 'identification'">
-                                            <td>{{ detail.identification }}</td>
-                                            <td>{{ detail.exam_code }}</td>
-                                        </tr>
+                                        <template v-if="optic_sheet_type === 'identification'">
+                                            <tr v-for="(detail, i) in opticSheetsPaginated" :key="i">
+                                                <td>{{ detail.identification }}</td>
+                                                <td>{{ detail.exam_code }}</td>
+                                            </tr>
+                                        </template>
                                         <tr v-for="(detail, j) in opticSheetsPaginated" :key="j" v-else-if="optic_sheet_type === 'answer' || optic_sheet_type === 'key'">
                                             <td>{{ detail.identification }}</td>
                                             <td v-if="optic_sheet_type === 'key'">{{ detail.area.exam_type }}</td>
@@ -268,6 +252,7 @@ export default {
     name: "ExamOpticSheetComponent",
     props: {
         exam_id: Number,
+        state: Number,
     },
     setup(props) {
         const optic_sheet_type = ref(null);

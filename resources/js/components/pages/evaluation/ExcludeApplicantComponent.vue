@@ -5,7 +5,7 @@
                 <h5 class="card-title mb-0">Postulantes retirados</h5>
             </div>
             <div class="card-body">
-                <div class="row">
+                <div class="row" v-if="state">
                     <div class="col-5 col-md-6">
                         <button class="btn btn-primary mb-3" @click="showModal()">
                             <i class="fas fa-circle-minus"></i>
@@ -34,7 +34,7 @@
                                         <th>Nombre Completo</th>
                                         <th>Carrera profesional</th>
                                         <th>Motivo del retiro</th>
-                                        <th>Acciones</th>
+                                        <th v-if="state">Acciones</th>
                                     </tr>
                                 </thead>
                                 <tbody class="text-center">
@@ -50,7 +50,7 @@
                                         <td> {{ excludeApplicant.career }} </td>
                                         <td style="text-align: justify;" v-html="excludeApplicant.withdrawal_reason">
                                         </td>
-                                        <td class="table-action">
+                                        <td class="table-action" v-if="state">
                                             <a href="#" title="Eliminar" @click.prevent="destroy(excludeApplicant.id)">
                                                 <vue-feather type="trash"></vue-feather>
                                             </a>
@@ -124,6 +124,7 @@ export default {
     name: "ExcludeApplicantComponent",
     props: {
         exam_id: Number,
+        state: Number
     },
     setup(props) {
         const excludeApplicants = ref({});

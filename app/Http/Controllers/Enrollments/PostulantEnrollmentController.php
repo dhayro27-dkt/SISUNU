@@ -302,7 +302,9 @@ class PostulantEnrollmentController extends Controller
             'fullname' => $enrollment->convocatory_modality->convocatory->process->name . " - " . $enrollment->convocatory_modality->convocatory->name
         ];
         $convocatory = collect($convocatory);
-        return view('pages.enrollments.edit', compact('id', 'convocatory'));
+        $state = $enrollment->convocatory_modality->state[0]['culminated'];
+        
+        return view('pages.enrollments.edit', compact('id', 'convocatory', 'state'));
     }
 
     public function viewEnrollment($id)
@@ -597,8 +599,6 @@ class PostulantEnrollmentController extends Controller
         try {
 
             $data = [
-                'document_type_id' => $request->document_type_id,
-                'document_number' => $request->document_number,
                 'only_one_lastname' => $request->second_surname ? 0 : 1,
                 'first_surname' => $request->first_surname,//falta
                 'second_surname' => $request->second_surname,
@@ -650,7 +650,8 @@ class PostulantEnrollmentController extends Controller
 
             $person->update($data);
 
-            $enrollment = Enrollment::with(['convocatory_modality', 'convocatory_modality.convocatory'])->find($request->enrollment_id);
+            $enrollment_id = $request->enrollment_id;
+            $enrollment = Enrollment::with(['convocatory_modality', 'convocatory_modality.convocatory'])->find($enrollment_id);
 
             if($request->photo_file){
                 $year_study = $enrollment->convocatory_modality->convocatory->process->year_study;
@@ -668,6 +669,29 @@ class PostulantEnrollmentController extends Controller
                 $person->photo_src = $photo_src;
                 $person->save();
             }
+
+            
+            $document_type_id = $request->document_type_id;
+            $document_number = $request->document_number;
+
+            // if($person->document_type_id != $document_type_id || $person->document_number != $document_number)
+            // {
+            //     $person2 = Person::where('document_type_id', $document_type_id)->where('document_number', $document_number)->first();
+
+            //     if($person2){
+
+            //     }else{
+
+            //         $deposit_enrollment = DepositEnrollment::where('enrollment_id', $enrollment_id)->get();
+
+            //         foreach($deposit_enrollment as $de)
+            //         {
+                        
+            //         }
+
+            //         $person->update(['document_type_id' => $document_type_id, 'document_number' => $document_number]);
+            //     }
+            // }
 
             DB::commit();
 

@@ -351,7 +351,7 @@ import { Modal } from "bootstrap";
 import Decimal from 'decimal.js';
 
 export default {
-    name: "PostulantComponent",
+    name: "ParticipantPersonComponent",
     props: {
         convocatory: Object,
         enrollment_id: Number

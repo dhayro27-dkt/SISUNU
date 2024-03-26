@@ -61,12 +61,12 @@ import ParticipantEnrollmentComponent from "./ParticipantEnrollmentComponent.vue
 import { usePermissions } from '../../modules/permissions';
 
 export default {
-    name: "PostulantComponent",
+    name: "ParticipantEditComponent",
     components: {
-    ParticipantPersonComponent,
-    ParticipantDepositsComponent,
-    ParticipantEnrollmentComponent
-},
+        ParticipantPersonComponent,
+        ParticipantDepositsComponent,
+        ParticipantEnrollmentComponent
+    },
     props: {
         convocatory: Object,
         enrollment_id: Number

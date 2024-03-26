@@ -44,10 +44,10 @@ class EnrollmentResource extends JsonResource
             }
         }
 
-        $registration_finished = $this->convocatory_modality->state[0]['culminated'];
+        $registration_finished = $this->convocatory_modality->convocatory->process->state;;
 
         $classState = 'justify-content-center';
-        if($this->state == 2 || ($this->state == 1 && !$registration_finished)){
+        if($this->state == 2 || ($this->state == 1 && $registration_finished)){
             $classState = 'justify-content-between';
         }
 

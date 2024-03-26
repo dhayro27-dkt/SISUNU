@@ -8,7 +8,7 @@
 import { ref, onMounted } from "vue";
 
 export default {
-    name: "PostulantComponent",
+    name: "EnrollmentFilesTotalComponent",
     setup() {
         const total_enrollments = ref(0);
 

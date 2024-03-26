@@ -34,7 +34,7 @@
                     </div>
                     <div class="card-body">
                         <div class="d-flex flex-wrap justify-content-center">
-                            <div v-for="(p, i) in photos" class="image-container">
+                            <div v-for="(p, i) in photos" class="image-container" :key="i">
                                 <vue-feather
                                     class="table-action"
                                     type="x-circle"
@@ -59,7 +59,7 @@
     import Dropzone from 'dropzone';
 
     export default {
-        name: "PostulantComponent",
+        name: "PhotosComponent",
         setup() {
             const dropzoneRef = ref(null);
             const imageData = ref(null);

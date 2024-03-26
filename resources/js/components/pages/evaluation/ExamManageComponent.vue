@@ -49,7 +49,7 @@
             <div class="col-md-12 col-xl-9">
                 <div class="tab-content">
                     <div class="tab-pane fade show active" id="classroom_location" role="tabpanel">
-                        <exam-classroom-location-component :exam_id="exam.id" v-if="menu == 1"> </exam-classroom-location-component>
+                        <exam-classroom-location-component :state="exam.state_attendance" :exam_id="exam.id" v-if="menu == 1"> </exam-classroom-location-component>
                     </div>
                     <!-- <div class="tab-pane fade" id="pavilions" role="tabpanel">
                     </div>
@@ -58,19 +58,19 @@
                     <div class="tab-pane fade" id="classrooms" role="tabpanel">
                     </div> -->
                     <div class="tab-pane fade" id="opticSheet" role="tabpanel">
-                        <exam-optic-sheet-component :exam_id="exam.id" v-if="menu == 5"></exam-optic-sheet-component>
+                        <exam-optic-sheet-component :state="exam.state_attendance" :exam_id="exam.id" v-if="menu == 5"></exam-optic-sheet-component>
                     </div>
                     <div class="tab-pane fade" id="excludeApplicants" role="tabpanel">
-                        <exclude-applicant-component :exam_id="exam.id" v-if="menu == 6"></exclude-applicant-component>
+                        <exclude-applicant-component :state="exam.state_attendance" :exam_id="exam.id" v-if="menu == 6"></exclude-applicant-component>
                     </div>
                     <div class="tab-pane fade" id="wrongQuestions" role="tabpanel">
-                        <wrong-question-component :exam_id="exam.id" v-if="menu == 7"></wrong-question-component>
+                        <wrong-question-component :state="exam.state_attendance" :exam_id="exam.id" v-if="menu == 7"></wrong-question-component>
                     </div>
                     <div class="tab-pane fade" id="evaluationExam" role="tabpanel">
-                        <exam-evaluation-component :exam_id="exam.id" v-if="menu == 8"></exam-evaluation-component>
+                        <exam-evaluation-component :state="exam.state_attendance" :exam_id="exam.id" v-if="menu == 8"></exam-evaluation-component>
                     </div>
                     <div class="tab-pane fade" id="evaluationEnrollments" role="tabpanel">
-                        <evaluation-enrollment-component :exam_id="exam.id" v-if="menu == 9"></evaluation-enrollment-component>
+                        <evaluation-enrollment-component :state="exam.state_attendance" :exam_id="exam.id" v-if="menu == 9"></evaluation-enrollment-component>
                     </div>
                 </div>
             </div>
