@@ -12,7 +12,7 @@
                                 <div class="row">
                                     <div class="mb-3 col-md-6">
                                         <label class="form-label" for="document_type_id">Tipo de Documento</label>
-                                        <select class="form-select" id="document_type_id" v-model="data.document_type_id"  :class="{ 'is-invalid': errors.document_type_id }" :disabled="data.validated">
+                                        <select class="form-select" id="document_type_id" v-model="data.document_type_id"  :class="{ 'is-invalid': errors.document_type_id }" disabled="true">
                                             <option :value="dt.id" v-for="(dt, i) in document_types" :key="i">{{ dt.abbreviation }}</option>
                                         </select>
                                         <div class="invalid-feedback" v-if="errors.document_type_id">
@@ -21,7 +21,7 @@
                                     </div>
                                     <div class="mb-3 col-md-6">
                                         <label class="form-label" for="document_number">Número de Documento</label>
-                                        <input type="text" :value="data.document_number" class="form-control" id="document_number" :class="{ 'is-invalid': errors.document_number }"/>
+                                        <input type="text" :value="data.document_number" class="form-control" id="document_number" :class="{ 'is-invalid': errors.document_number }" disabled="true" />
                                         <div class="invalid-feedback" v-if="errors.document_number" >
                                             {{ errors.document_number[0] }}
                                         </div>

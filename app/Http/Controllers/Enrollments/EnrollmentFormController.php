@@ -5,17 +5,14 @@ namespace App\Http\Controllers\Enrollments;
 use App\Http\Controllers\Controller;
 use App\Models\Convocatory;
 use App\Models\Enrollment;
+use App\Models\User;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Elibyy\TCPDF\Facades\TCPDF;
-use Illuminate\Pagination\Paginator;
-use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\File;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\Validator;
-use Spatie\PdfToImage\Pdf;
-use Intervention\Image\Facades\Image;
 
 class EnrollmentFormController extends Controller
 {
@@ -33,6 +30,7 @@ class EnrollmentFormController extends Controller
       
       $enrollments = [];
       $total_enrollments = 0;
+      $total_for_users = [];
       
       if($convocatory){
         if($user->hasAnyRole(['admin', 'superadmin'])){
@@ -44,6 +42,7 @@ class EnrollmentFormController extends Controller
                                           $query->where('file', '')
                                                 ->orWhereNull('file');
                                       })
+                                      ->whereNull('enrollment_id')
                                       ->limit(20)
                                       ->get();
 
@@ -52,9 +51,30 @@ class EnrollmentFormController extends Controller
                                                 ->orWhereNull('file');
                                       })
                                       ->whereRelation('convocatory_modality', 'convocatory_id', $convocatory->id)
+                                      ->whereNull('enrollment_id')
                                       ->where('state', 1)
                                       ->count();
 
+          $users = Enrollment::select('users.id', 'users.fullname', DB::raw('count(enrollments.id) as total'))
+                                      ->whereRelation('convocatory_modality', 'convocatory_id', $convocatory->id)
+                                      ->join('users', 'enrollments.user_id', '=', 'users.id')
+                                      ->where(function ($query) {
+                                        $query->where('enrollments.file', '')->orWhereNull('enrollments.file');
+                                      })
+                                      ->whereNull('enrollments.enrollment_id')
+                                      ->where('enrollments.state', 1)
+                                      ->groupBy('enrollments.user_id', 'users.fullname')
+                                      ->orderBy('total', 'desc')
+                                      ->get();
+          foreach($users as $u)
+          {
+            $total_for_users[] = [
+              'id' => $u->id,
+              'fullname' => $u->fullname,
+              'total' => $u->total,
+              'selected' => 0
+            ];
+          }
         }else{
           $enrollments = Enrollment::with('user')
                                       ->select('id', 'code', 'convocatory_modality_id', 'user_id')
@@ -65,6 +85,7 @@ class EnrollmentFormController extends Controller
                                           $query->where('file', '')
                                                 ->orWhereNull('file');
                                       })
+                                      ->whereNull('enrollment_id')
                                       ->limit(20)
                                       ->get();
 
@@ -75,11 +96,49 @@ class EnrollmentFormController extends Controller
                                           $query->where('file', '')
                                                 ->orWhereNull('file');
                                       })
+                                      ->whereNull('enrollment_id')
                                       ->count();
         }
       }
 
+      return response()->json(['enrollments' => $enrollments, 'total' => $total_enrollments, 'users' => $total_for_users], 200);
+    }
+
+    public function getMissingFileUser($user_id)
+    {
+      $date = Carbon::now()->format('Y-m-d H:i:s');
+      $convocatory = Convocatory::where('start_date', '<=', $date)->where('end_date', '>=', $date)->orderBy('id', 'DESC')->first();
+      
+      $enrollments = [];
+      $total_enrollments = 0;
+      
+      if($convocatory){
+          $enrollments = Enrollment::with('user')
+                                      ->select('id', 'code', 'convocatory_modality_id', 'user_id')
+                                      ->whereRelation('convocatory_modality', 'convocatory_id', $convocatory->id)
+                                      ->where('user_id', $user_id)
+                                      ->where('state', 1)
+                                      ->where(function ($query) {
+                                          $query->where('file', '')
+                                                ->orWhereNull('file');
+                                      })
+                                      ->whereNull('enrollment_id')
+                                      ->limit(20)
+                                      ->get();
+
+          $total_enrollments = Enrollment::where(function ($query) {
+                                          $query->where('file', '')
+                                                ->orWhereNull('file');
+                                      })
+                                      ->whereRelation('convocatory_modality', 'convocatory_id', $convocatory->id)
+                                      ->where('user_id', $user_id)
+                                      ->whereNull('enrollment_id')
+                                      ->where('state', 1)
+                                      ->count();
+      }
+
       return response()->json(['enrollments' => $enrollments, 'total' => $total_enrollments], 200);
+    
     }
 
     public function getTotalMissingFile(){
@@ -90,17 +149,28 @@ class EnrollmentFormController extends Controller
       $convocatory = Convocatory::where('start_date', '<=', $date)->where('end_date', '>=', $date)->orderBy('id', 'DESC')->first();
       
       $total_enrollments = 0;
+      $total_enrollments_automatic = 0;
       
       if($convocatory){
         if($user->hasAnyRole(['admin', 'superadmin'])){
 
-          $total_enrollments = Enrollment::where(function ($query) {
+          $total_enrollments_automatic = Enrollment::where(function ($query) {
                                           $query->where('file', '')
                                                 ->orWhereNull('file');
                                       })
                                       ->whereRelation('convocatory_modality', 'convocatory_id', $convocatory->id)
+                                      ->whereNotNull('enrollment_id')
                                       ->where('state', 1)
                                       ->count();
+
+          $total_enrollments = Enrollment::where(function ($query) {
+                                        $query->where('file', '')
+                                              ->orWhereNull('file');
+                                    })
+                                    ->whereRelation('convocatory_modality', 'convocatory_id', $convocatory->id)
+                                    ->whereNull('enrollment_id')
+                                    ->where('state', 1)
+                                    ->count();
 
         }else{
 
@@ -115,7 +185,7 @@ class EnrollmentFormController extends Controller
         }
       }
 
-      return response()->json(['total' => $total_enrollments], 200);
+      return response()->json(['total' => $total_enrollments, 'total_automatic' => $total_enrollments_automatic], 200);
     }
 
     public function upload(Request $request)
@@ -156,91 +226,96 @@ class EnrollmentFormController extends Controller
 
     public function enrollment($code)
     {
-      $enrollment = Enrollment::with([
-          'person',
-          'person.ubigeo_birth',
-          'person.country_birth',
-          'person.nationality',
-          'person.ubigeo_address',
-          'person.school',
-          'person.school.schoolType',
-          'person.disability',
-          'payment_type',
-          'other_modality',
-          'convocatory_modality.convocatory',
-          'convocatory_modality.convocatory.process',
-          'convocatory_modality.modality',
-          'convocatory_modality_vacancy',
-          'convocatory_modality_vacancy.headquarter',
-          'convocatory_modality_vacancy.career',
-          'convocatory_modality_vacancy',
-          'convocatory_modality_place',
-          'convocatory_modality_place.place',
-          'convocatory_modality_place.exam_place',
-          'deposits.deposit_father.account.paymentEntity',
-          'deposits.account.paymentEntity',
-          'deposits.payment_concept',
-          'requirements'
-        ])
-        ->where('code', $code)
-        ->first();
+      $enrollment = Enrollment::where('code', $code)->first();
       
       if(!$enrollment) abort(404);
-      // return $enrollment;
+      
       if(!$this->verifyData($enrollment)) abort(500);
 
       if($enrollment->file){
-        // return $enrollment->file;
-        return $this->showFilePDF($enrollment->file);
+        return $this->showFilePDF($code);
       }else{
-        
-        $pdf = new TCPDF();
-
-        $pdf::setTitle($enrollment->person->document_number . " - Ficha de Inscripción");
-
-        $pdf::AddPage();
-
-        $imagePath = $enrollment->person->photo_src;
-
-        $enrollmentCreatedAt = Carbon::parse($enrollment->created_at);
-        $targetDate = Carbon::parse('2024-01-31');
-        
-        $imageFullPath = $enrollment->person->gender == 'M' ? public_path('img/').'man.png' : public_path('img/').'women.png';
-        if ($imagePath) $imageFullPath = Storage::disk('archivos')->path($imagePath);
-  
-        $this->tabHeader($pdf, $enrollment, $imageFullPath);
-  
-        if (!$enrollmentCreatedAt->gt($targetDate)) $this->tokenDeposits($pdf, $enrollment);
-        
-        $this->footer($pdf, $enrollment);
-
-        $this->bodyForm($pdf, $enrollment);
-
-        $style = array(
-          'border' => true,
-          'vpadding' => 'auto',
-          'hpadding' => 'auto',
-          'fgcolor' => array(0,0,0),
-          'bgcolor' => false, //array(255,255,255)
-          'module_width' => 1, // width of a single module in points
-          'module_height' => 1 // height of a single module in points
-        );
-
-        $url = env('APP_URL') . '/report/enrollments/forms/' . $enrollment->code;
-  
-        $pdf::write2DBarcode($url, 'QRCODE,Q', 160, 100, 37, 37, $style, 'N');
-
-        $deposits = [];
-
-        if ($enrollmentCreatedAt->gt($targetDate) && count($enrollment->deposits)) $this->dataDeposits($pdf, $enrollment, $deposits, $imageFullPath);
-
-        $this->swornDeclaration($pdf, $enrollment, $imageFullPath);
-
-        if ($enrollmentCreatedAt->gt($targetDate)) $this->depositsFormat($pdf, $enrollment, $deposits);
-        else $this->depositsOldFormat($pdf, $enrollment);
-        
-        return $pdf::Output($enrollment->person->document_number . ' - Ficha de Inscripción.pdf', 'I');
+        $this->getEnrollmentForm($code);
       }
+    }
+
+    public function getEnrollmentForm($code)
+    {
+      $enrollment = Enrollment::with([
+        'person',
+        'person.ubigeo_birth',
+        'person.country_birth',
+        'person.nationality',
+        'person.ubigeo_address',
+        'person.school',
+        'person.school.schoolType',
+        'person.disability',
+        'payment_type',
+        'other_modality',
+        'convocatory_modality.convocatory',
+        'convocatory_modality.convocatory.process',
+        'convocatory_modality.modality',
+        'convocatory_modality_vacancy',
+        'convocatory_modality_vacancy.headquarter',
+        'convocatory_modality_vacancy.career',
+        'convocatory_modality_vacancy',
+        'convocatory_modality_place',
+        'convocatory_modality_place.place',
+        'convocatory_modality_place.exam_place',
+        'deposits.deposit_father.account.paymentEntity',
+        'deposits.account.paymentEntity',
+        'deposits.payment_concept',
+        'requirements'
+      ])
+      ->where('code', $code)
+      ->first();
+
+      $pdf = new TCPDF();
+
+      $pdf::setTitle($enrollment->person->document_number . " - Ficha de Inscripción");
+
+      $pdf::AddPage();
+
+      $imagePath = $enrollment->person->photo_src;
+
+      $enrollmentCreatedAt = Carbon::parse($enrollment->created_at);
+      $targetDate = Carbon::parse('2024-01-31');
+      
+      $imageFullPath = $enrollment->person->gender == 'M' ? public_path('img/').'man.png' : public_path('img/').'women.png';
+      if ($imagePath) $imageFullPath = Storage::disk('archivos')->path($imagePath);
+
+      $this->tabHeader($pdf, $enrollment, $imageFullPath);
+
+      if (!$enrollmentCreatedAt->gt($targetDate)) $this->tokenDeposits($pdf, $enrollment);
+      
+      $this->footer($pdf, $enrollment);
+
+      $this->bodyForm($pdf, $enrollment);
+
+      $style = array(
+        'border' => true,
+        'vpadding' => 'auto',
+        'hpadding' => 'auto',
+        'fgcolor' => array(0,0,0),
+        'bgcolor' => false, //array(255,255,255)
+        'module_width' => 1, // width of a single module in points
+        'module_height' => 1 // height of a single module in points
+      );
+
+      $url = env('APP_URL') . '/report/enrollments/forms/' . $enrollment->code;
+
+      $pdf::write2DBarcode($url, 'QRCODE,Q', 160, 100, 37, 37, $style, 'N');
+
+      $deposits = [];
+
+      if ($enrollmentCreatedAt->gt($targetDate) && count($enrollment->deposits)) $this->dataDeposits($pdf, $enrollment, $deposits, $imageFullPath);
+
+      $this->swornDeclaration($pdf, $enrollment, $imageFullPath);
+
+      if ($enrollmentCreatedAt->gt($targetDate)) $this->depositsFormat($pdf, $enrollment, $deposits);
+      else $this->depositsOldFormat($pdf, $enrollment);
+      
+      return $pdf::Output($enrollment->person->document_number . ' - Ficha de Inscripción.pdf', 'I');
     }
 
     function verifyData($enrollment)
@@ -888,24 +963,27 @@ class EnrollmentFormController extends Controller
       }
     }
 
-    public function showFilePDF($pdfFilePath)
+    public function showFilePDF($code)
     {
-        $pdfPath = Storage::disk('archivos')->path($pdfFilePath);
+      $enrollment = Enrollment::where('code', $code)->first();
+      $pdfFilePath = $enrollment->file;
 
-        // Verificar si el archivo PDF existe en el disco de almacenamiento
-        if (!Storage::disk('archivos')->exists($pdfFilePath)) {
-            abort(404);
-        }
+      $pdfPath = Storage::disk('archivos')->path($pdfFilePath);
 
-        // Obtener el tipo de contenido del archivo PDF
-        $contentType = Storage::disk('archivos')->mimeType($pdfFilePath);
+      // Verificar si el archivo PDF existe en el disco de almacenamiento
+      if (!Storage::disk('archivos')->exists($pdfFilePath)) {
+        abort(404);
+      }
 
-        // Devolver el archivo PDF como respuesta
-        return response()->file($pdfPath, [
-            'Content-Type' => $contentType,
-            'Cache-Control' => 'no-cache, must-revalidate',
-            'Content-Disposition' => 'inline; filename="archivo.pdf"',
-        ]);
+      // Obtener el tipo de contenido del archivo PDF
+      $contentType = Storage::disk('archivos')->mimeType($pdfFilePath);
+
+      // Devolver el archivo PDF como respuesta
+      return response()->file($pdfPath, [
+        'Content-Type' => $contentType,
+        'Cache-Control' => 'no-cache, must-revalidate',
+        'Content-Disposition' => 'inline; filename="ficha-inscripcion.pdf"',
+      ]);
     }
 
     public function destroy(Enrollment $enrollment){

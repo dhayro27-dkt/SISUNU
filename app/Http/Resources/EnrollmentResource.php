@@ -55,7 +55,8 @@ class EnrollmentResource extends JsonResource
             'id' => $this->id,
             'updated_photo' => $this->updated_photo,
             'photo_src' => $this->person->photo_src ? '/opening/photos/' . $this->person->id . '/show' : ($this->person->gender == 'M' ? '/img/man.png' : '/img/women.png'),
-            'file_url' => '/enrollments/forms/' . $this->code,
+            'file_url' => route('enrollment.form.generate', $this->code),
+            'file_url_scanning' => route('enrollment.form.scanning', $this->code),
             'identification_document' => $this->person->document_type->abbreviation . " N° " . $this->person->document_number,
             'fullname' => $this->person->first_surname . " " . $this->person->second_surname . " " . $this->person->name,
             'contact' => $this->person->cellphone . " / " . $this->person->phone,
@@ -68,7 +69,8 @@ class EnrollmentResource extends JsonResource
             'user' => $this->user ? $this->user->fullname : '',
             'state' => $this->state,
             'classState' => $classState,
-            'registration_finished' => $registration_finished
+            'registration_finished' => $registration_finished,
+            'scanning' => $this->file ? true : false
         ];
     }
 }

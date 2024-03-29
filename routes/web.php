@@ -493,9 +493,12 @@ Route::group(['middleware' => ['auth']], function () {
     Route::get('/enrollments/forms/postulants', [EnrollmentFormController::class, 'index'])->name('enrollment-form.index');
     Route::get('/enrollments/forms/get-missing-file', [EnrollmentFormController::class, 'getMissingFile'])->name('enrollment-form.getmissing');
     Route::get('/enrollments/forms/total-missing-file', [EnrollmentFormController::class, 'getTotalMissingFile']);
+    Route::get('/enrollments/forms/get-missing-file/{user_id}', [EnrollmentFormController::class, 'getMissingFileUser'])->name('enrollment-form.getmissingusers');
     Route::post('/enrollments/forms/upload', [EnrollmentFormController::class, 'upload'])->name('enrollment-form.upload');
     Route::delete('/enrollments/forms/{enrollment}/delete', [EnrollmentFormController::class, 'destroy'])->name('enrollment-form.delete');
     Route::get('/enrollments/forms/{code}', [EnrollmentFormController::class, 'enrollment'])->name('enrollment.form');
+    Route::get('/enrollments/forms/generate/{code}', [EnrollmentFormController::class, 'getEnrollmentForm'])->name('enrollment.form.generate');
+    Route::get('/enrollments/forms/scanning/{code}', [EnrollmentFormController::class, 'showFilePDF'])->name('enrollment.form.scanning');
 
     // SANCTIONED PEOPLE
     Route::get('/enrollments/sanctioned-people/alldata', [SanctionedPersonController::class, 'getAllData']);

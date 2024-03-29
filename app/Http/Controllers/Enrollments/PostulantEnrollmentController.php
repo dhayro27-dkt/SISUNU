@@ -634,8 +634,6 @@ class PostulantEnrollmentController extends Controller
 
             if($person->validated == 1){
                 $keysToDelete = [
-                                'document_type_id',
-                                'document_number',
                                 'only_one_lastname',
                                 'first_surname',
                                 'name',
@@ -669,27 +667,29 @@ class PostulantEnrollmentController extends Controller
                 $person->photo_src = $photo_src;
                 $person->save();
             }
-
             
-            $document_type_id = $request->document_type_id;
-            $document_number = $request->document_number;
+            // $document_type_id = $request->document_type_id;
+            // $document_number = $request->document_number;
 
             // if($person->document_type_id != $document_type_id || $person->document_number != $document_number)
             // {
-            //     $person2 = Person::where('document_type_id', $document_type_id)->where('document_number', $document_number)->first();
+            //     $personOther = Person::where('document_type_id', $document_type_id)
+            //                             ->where('document_number', $document_number)
+            //                             ->where('id', '<>', $person->id)
+            //                             ->first();
 
-            //     if($person2){
+            //     if($personOther){
+            //         $personOther->update($data);
+            //         $enrollment->update(['person_id' => $personOther->id]);
+            //         $person->delete();
+            //     }
+            //     else $person->update(['document_type_id' => $document_type_id, 'document_number' => $document_number]);
 
-            //     }else{
-
-            //         $deposit_enrollment = DepositEnrollment::where('enrollment_id', $enrollment_id)->get();
-
-            //         foreach($deposit_enrollment as $de)
-            //         {
-                        
-            //         }
-
-            //         $person->update(['document_type_id' => $document_type_id, 'document_number' => $document_number]);
+            //     $deposit_enrollment = DepositEnrollment::where('enrollment_id', $enrollment_id)->get();
+            //     foreach($deposit_enrollment as $de){
+            //         $d = Deposit::find($de->deposit_id);
+            //         if($d->deposit_id) Deposit::find($d->deposit_id)->update(['document_type_id' => $document_type_id, 'document_number' => $document_number]);
+            //         $d->update(['document_type_id' => $document_type_id, 'document_number' => $document_number]);
             //     }
             // }
 

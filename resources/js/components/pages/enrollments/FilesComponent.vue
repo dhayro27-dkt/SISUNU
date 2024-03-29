@@ -8,17 +8,49 @@
 
         <div class="row">
             <div class="col-md-8">
-                <div class="card">
-                    <div class="card-header pb-0">
-                        <div class="row d-flex align-items-center">
-                            <div class="col-md-12">
-                                <h5 class="card-title mb-0">Subir fichas</h5>
+                <div class="row">
+                    <div class="col-md-12">
+                        <div class="card">
+                            <div class="card-header pb-0">
+                                <div class="row d-flex align-items-center">
+                                    <div class="col-md-12">
+                                        <h5 class="card-title mb-0">Subir fichas</h5>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="card-body">
+                                <div class="dropzone-uploader">
+                                    <div ref="dropzoneRef" class="dropzone"></div>
+                                </div>
                             </div>
                         </div>
                     </div>
-                    <div class="card-body">
-                        <div class="dropzone-uploader">
-                            <div ref="dropzoneRef" class="dropzone"></div>
+                    <div class="col-md-12" v-if="users.length > 0">
+                        <div class="card">
+                            <div class="card-header pb-0">
+                                <div class="card-body">
+                                    <div class="table-responsive">
+                                        <table class="table">
+                                            <thead>
+                                                <tr>
+                                                    <th>Usuarios</th>
+                                                    <th class="text-center">Fichas no Escaneadas</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                <tr v-for="(u, i) in users" :key="i" :class="{'users': !u.selected, 'users-select': u.selected}" @click="showEnrollments(i, !u.selected)">
+                                                    <td>{{ u.fullname }}</td>
+                                                    <td class="text-center">{{ u.total }}</td>
+                                                </tr>
+                                                <tr>
+                                                    <th class="text-end">TOTAL</th>
+                                                    <th class="text-center">{{ total }}</th>
+                                                </tr>
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </div>
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -68,7 +100,7 @@
 </template>
 
 <script>
-import { ref, onMounted } from "vue";
+import { ref, onMounted, computed } from "vue";
 import { useLoading } from "vue-loading-overlay";
 import { Modal } from "bootstrap";
 import Dropzone from 'dropzone';
@@ -79,6 +111,8 @@ export default {
         const dropzoneRef = ref(null);
         const imageData = ref(null);
         const uploadStatus = ref(null);
+
+        const users = ref([]);
 
         const tableContainer = ref(null);
         const $loading = useLoading();
@@ -127,6 +161,12 @@ export default {
             return capitalizeWords(text);
         }
 
+        const total = computed(() => {
+            let t = 0;
+            users.value.forEach(u => t += u.total);
+            return t;
+        })
+
         const capitalizeWords = (text) => {
             return text.toLowerCase().replace(/(^|\s)\S/g, firstChar => firstChar.toUpperCase());
         }
@@ -162,10 +202,33 @@ export default {
                 },
             });
         };
+
+        const showEnrollments = (i, bool) => {
+            users.value.forEach(u => u.selected = 0);
+
+            users.value[i].selected = bool;
+            if(users.value[i].selected) getDataUser(users.value[i].id);
+            else getData(0);
+        }
         
-        const getData = () => {
+        const getData = (bool = 1) => {
             const loader = loading(false, tableContainer.value);
             axios.get('/enrollments/forms/get-missing-file')
+                .then((response) => {
+                    enrollments.value = response.data.enrollments;
+                    total_enrollments.value = response.data.total;
+                    if(bool) users.value = response.data.users;
+                    loader.hide();
+                }).catch((error) => {
+                    console.log(error);
+                    notyfError();
+                    loader.hide();
+                });
+        };
+
+        const getDataUser = (user_id) => {
+            const loader = loading(false, tableContainer.value);
+            axios.get('/enrollments/forms/get-missing-file/' + user_id)
                 .then((response) => {
                     enrollments.value = response.data.enrollments;
                     total_enrollments.value = response.data.total;
@@ -175,7 +238,7 @@ export default {
                     notyfError();
                     loader.hide();
                 });
-        };
+        }
 
         return {
             enrollments,
@@ -184,8 +247,23 @@ export default {
             dropzoneRef,
             imageData,
             uploadStatus,
+            users,
+            total,
             truncateText,
+            showEnrollments
         };
     },
 };
 </script>
+<style scoped>
+    .users:hover{
+        background: #F2F3F4;
+        cursor: pointer;
+    }
+
+    .users-select{
+        background: #FADBD8;
+        border: 1px solid #FAE5D3;
+        cursor: pointer;
+    }
+</style>

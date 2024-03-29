@@ -59,8 +59,11 @@
                                             ></vue-feather>
                                             <!-- <i class="fas fa-user-check" style="font-size: 20px;"></i> -->
                                         </td>
-                                        <td class="text-center" title="(CTRL + CLICK) para eliminar ficha escaneada" v-else>
-                                            <a :href="e.file_url" target="_blank" @click="event => handleClick(event, e.id)">
+                                        <td class="text-center" title="Ficha de inscripción" v-else>
+                                            <a href="#" @click.prevent="showEnrollmentForm(e)" v-if="e.scanning">
+                                                <i class="fas fa-file-pdf fa-2x" style="color: #DE3C21;"></i>
+                                            </a>
+                                            <a :href="e.file_url" target="_blank" v-else>
                                                 <i class="fas fa-file-pdf fa-2x" style="color: #DE3C21;"></i>
                                             </a>
                                         </td>
@@ -192,6 +195,61 @@
                 </div>
             </div>
         </div>
+
+        <!-- Modal -->
+        <div class="modal fade" id="showEnrollmentIdModal" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1"  aria-labelledby="showEnrollmentEFModalLabel" aria-hidden="true" ref="showEnrollmentEFModal">
+            <div class="modal-dialog">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title" id="showEnrollmentEFModalLabel"><strong>DOCUMENTOS DEL POSTULANTE</strong></h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                    </div>
+                    <div class="modal-body">
+                        <table class="table table-borderless my-0">
+                            <tbody>
+                                <tr>
+                                    <td>
+                                        <a :href="fileEnrollmentGenerate" target="_blank">
+                                            <div class="d-flex">
+                                                <div class="flex-shrink-0">
+                                                    <div class="bg-light rounded-2">
+                                                        <i class="fas fa-file-pdf fa-2x" style="color: #E74C3C;"></i>
+                                                    </div>
+                                                </div>
+                                                <div class="flex-grow-1 ms-3">
+                                                    <strong></strong>
+                                                    <div class="text-muted">Ficha de inscripción del postulante</div>
+                                                </div>
+                                            </div>
+                                        </a>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td>
+                                        <a :href="fileEnrollmentScaning" target="_blank">
+                                            <div class="d-flex">
+                                                <div class="flex-shrink-0">
+                                                    <div class="bg-light rounded-2">
+                                                        <i class="fas fa-file-pdf fa-2x" style="color: #E74C3C;"></i>
+                                                    </div>
+                                                </div>
+                                                <div class="flex-grow-1 ms-3">
+                                                    <strong></strong>
+                                                    <div class="text-muted">Documentos escaneados del postulante</div>
+                                                </div>
+                                            </div>
+                                        </a>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Salir</button>
+                    </div>
+                </div>
+            </div>
+        </div>
     </div>
 </template>
 
@@ -214,6 +272,9 @@ export default {
         const exam_places = ref([]);
         const tableContainer = ref(null);
 
+        const fileEnrollmentGenerate = ref(null);
+        const fileEnrollmentScaning = ref(null);
+
         const enrollment = ref({});
 
         const searchData = ref(null);
@@ -230,7 +291,9 @@ export default {
         });
 
         let thisModal = null;
+        let thisModalEF = null;
         const verifyEnrollmentModal = ref(null);
+        const showEnrollmentEFModal = ref(null);
         const formContainer = ref(null);
 
         const errors = ref({});
@@ -240,10 +303,17 @@ export default {
             getDataExamPlaces();
             getData();
             thisModal = new Modal(verifyEnrollmentModal.value);
+            thisModalEF = new Modal(showEnrollmentEFModal.value);
         });
 
         const capitalizeWords = (text) => {
             return text.toLowerCase().replace(/(^|\s)\S/g, firstChar => firstChar.toUpperCase());
+        }
+
+        const showEnrollmentForm = (e) => {
+            fileEnrollmentGenerate.value = e.file_url;
+            fileEnrollmentScaning.value = e.file_url_scanning;
+            thisModalEF.show();
         }
 
         const handleClick = (event, id) => {
@@ -450,9 +520,13 @@ export default {
             searchData,
             tableContainer,
             verifyEnrollmentModal,
+            showEnrollmentEFModal,
             formContainer,
+            fileEnrollmentGenerate,
+            fileEnrollmentScaning,
             capitalizeWords,
             handleClick,
+            showEnrollmentForm,
             getData,
             search,
             confirmEnrollment,
