@@ -71,7 +71,7 @@
                                            <td colspan="2"></td>
                                         </template>
                                         <td class="table-action">
-                                            <a href="#">
+                                            <a :href="'/reports/statistics/' + m.id + '/enrollments-evaluation-for-courses'">
                                                 <i class="fa fa-file-excel" style="color: #17A589; font-size: 25px;"></i>
                                             </a>
                                         </td>

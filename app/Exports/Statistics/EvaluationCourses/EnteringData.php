@@ -7,22 +7,26 @@ use App\Models\Modality;
 use Illuminate\Contracts\View\View;
 use Maatwebsite\Excel\Concerns\FromCollection;
 use Maatwebsite\Excel\Concerns\FromView;
+use Maatwebsite\Excel\Concerns\ShouldAutoSize;
 use Maatwebsite\Excel\Concerns\WithTitle;
 
-class EnteringData implements FromView, WithTitle
+class EnteringData implements FromView, WithTitle, ShouldAutoSize
 {
 
+    protected $header;
     protected $data;
 
-    public function __construct($data)
+    public function __construct($header, $data)
     {
+        $this->header = $header;
         $this->data = $data;
     }
 
     public function view(): View
     {
         return view('exports.statistics.evaluation_courses', [
-            'data' => $this->data
+            'header' => $this->header,
+            'data' => $this->data,
         ]);
     }
 
