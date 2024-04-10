@@ -10,26 +10,26 @@
             <div class="subtitle">ÍNDICE DE DIFICULTAD DEL {{ dataExam.description }} ({{ dataExam.exam_date }})</div>
             <div class="subtitle">{{ dataExam.modalities_text }}</div>
             <div class="exam_place">{{ dataExam.exam_place }}</div>
-            <template v-for="(area, i) in dataAreas">
+            <template v-for="(area, i) in dataAreas" :key="i">
             <div class="area elementId">{{ area.name }}: {{ area.denomination }}</div>
-              <template v-for="(ah, j) in courses[area.area_id]">
+              <template v-for="(ah, j) in courses[area.area_id]" :key="j">
                   <div class="table">
                       <table class="text-center">
                           <thead>
                               <tr style="vertical-align: middle;">
                                   <th rowspan="2"></th>
-                                  <th class="table-blue" v-for="h in courses[area.area_id][j]" :colspan="h.total_questions">{{ h.curricular_area_nombre }}</th>
+                                  <th class="table-blue" v-for="h in courses[area.area_id][j]" :colspan="h.total_questions" :key="h">{{ h.curricular_area_nombre }}</th>
                               </tr>
                               <tr style="vertical-align: middle;">
                                   <template v-for="h in courses[area.area_id][j]">
-                                    <th v-for="c in h.courses" :colspan="c.total_questions">{{ c.course_name }}</th>
+                                    <th v-for="c in h.courses" :colspan="c.total_questions" :key="c">{{ c.course_name }}</th>
                                   </template>
                               </tr>
                               <tr style="vertical-align: middle;">
                                   <th class="table-gray">NÚMERO DE PREGUNTA</th>
                                   <template v-for="h in courses[area.area_id][j]">
                                     <template v-for="c in h.courses">
-                                      <th class="table-gray" v-for="q in c.questions">{{ q.question_number }}</th>
+                                      <th class="table-gray" v-for="q in c.questions" :key="q">{{ q.question_number }}</th>
                                     </template>
                                   </template>
                               </tr>
@@ -39,7 +39,7 @@
                                   <th>RESPONDIERON CORRECTAMENTE</th>
                                   <template v-for="h in courses[area.area_id][j]">
                                     <template v-for="c in h.courses">
-                                      <th v-for="q in c.questions">{{ questions[area.area_id].questions[q.question_number].correct_enrollments }}</th>
+                                      <th v-for="q in c.questions" :key="q">{{ questions[area.area_id].questions[q.question_number].correct_enrollments }}</th>
                                     </template>
                                   </template>
                               </tr>
@@ -47,7 +47,7 @@
                                   <th>RESPONDIERON INCORRECTAMENTE</th>
                                   <template v-for="h in courses[area.area_id][j]">
                                     <template v-for="c in h.courses">
-                                      <th v-for="q in c.questions">{{ questions[area.area_id].questions[q.question_number].incorrect_enrollments }}</th>
+                                      <th v-for="q in c.questions" :key="q">{{ questions[area.area_id].questions[q.question_number].incorrect_enrollments }}</th>
                                     </template>
                                   </template>
                               </tr>
@@ -55,7 +55,7 @@
                                   <th>ÍNDICE DE DIFICULTAD</th>
                                   <template v-for="h in courses[area.area_id][j]">
                                     <template v-for="c in h.courses">
-                                      <th v-for="q in c.questions">{{ questions[area.area_id].questions[q.question_number].difficulty_index_value }}</th>
+                                      <th v-for="q in c.questions" :key="q">{{ questions[area.area_id].questions[q.question_number].difficulty_index_value }}</th>
                                     </template>
                                   </template>
                               </tr>
@@ -195,7 +195,7 @@ export default {
       });
 
       const getData = () => {
-        axios.get("/indice_dificultad/" + props.code_exam + "/getData")
+        axios.get("/reports/difficulty_index/" + props.code_exam + "/getData")
                 .then((response) => {
                   let data = response.data;
                   courses.value = data.courses;

@@ -15,7 +15,7 @@ export default defineConfig({
                 'resources/js/app.js',
                 'resources/js/inscriptions/main.js',
                 'resources/js/queries/main_query.js',
-                'resources/js/indices/main_index.js',
+                'resources/js/reports/main_index.js',
                 'resources/js/assists/main_assist.js',
             ],
             refresh: true,

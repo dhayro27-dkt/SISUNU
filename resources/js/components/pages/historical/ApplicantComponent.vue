@@ -120,7 +120,7 @@
 
         <!-- Modal -->
         <div class="modal fade" id="areaIdModal" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1" aria-labelledby="applicantModalLabel" aria-hidden="true" ref="applicantModal">
-            <div class="modal-dialog">
+            <div class="modal-dialog modal-xl">
                 <div class="modal-content">
                     <form @submit.prevent="store()" ref="formContainer">
                         <div class="modal-header">
@@ -129,20 +129,18 @@
                         </div>
                         <div class="modal-body">
                             <div class="row">
-                                <div class="mb-3">
-                                    <label for="">Seleccione los campos que desea descargar</label>
+                                <div class="col-md-12 mb-3 text-center">
+                                    <label for="" style="color: #CB4335;">Seleccione los campos que desea descargar</label>
                                 </div>
-                                <div class="table-responsive">
-                                    <table class="table table-sm">
-                                        <tbody>
-                                            <tr v-for="(d, i) in dataExport" style="cursor: pointer;" @click="changeSelected(i)">
-                                                <td>{{ d.description }}</td>
-                                                <td>
-                                                    <input type="checkbox" :checked="d.selected" readonly>
-                                                </td>
-                                            </tr>
-                                        </tbody>
-                                    </table>
+                                <div class="row mb-3">
+                                    <div class="col-md-12" style="cursor: pointer;" @click="selectAllData()">
+                                        <input type="checkbox" :checked="selectAll" readonly class="me-3"> <span style="color: #1B4F72;">SELECCIONAR TODOS LOS CAMPOS</span>
+                                    </div>
+                                </div>
+                                <div class="row">
+                                    <div class="col-xl-4 col-lg-6 mt-1" v-for="(d, i) in dataExport" :key="i" style="cursor: pointer;" @click="changeSelected(i)">
+                                        <input type="checkbox" :checked="d.selected" readonly class="me-3"> {{ d.description }}
+                                    </div>
                                 </div>
                             </div>
                         </div>
@@ -160,7 +158,7 @@
 </template>
 
 <script>
-import { ref, onMounted } from "vue";
+import { ref, onMounted, computed } from "vue";
 import { useLoading } from "vue-loading-overlay";
 import { Modal } from "bootstrap";
 
@@ -181,251 +179,251 @@ export default {
         const dataExport = ref({
             enrollment_id: {
                 description: "CODIGO_INSCRIPCION",
-                selected: true,
+                selected: false,
             },
             document_type: {
                 description: "TIPO_DOCUMENTO",
-                selected: true,
+                selected: false,
             },
             document_number: {
                 description: "NUMERO_DOCUMENTO",
-                selected: true,
+                selected: false,
             },
             only_one_lastname: {
                 description: "TIENE_SOLO_UN_APELLIDO",
-                selected: true
+                selected: false
             },
             first_surname: {
                 description: "PRIMER_APELLIDO",
-                selected: true,
+                selected: false,
             },
             second_surname: {
                 description: "SEGUNDO_APELLIDO",
-                selected: true,
+                selected: false,
             },
             name: {
                 description: "NOMBRES",
-                selected: true,
+                selected: false,
             },
             cellphone: {
                 description: "CELULAR",
-                selected: true,
+                selected: false,
             },
             phone: {
                 description: "TELEFONO",
-                selected: true,
+                selected: false,
             },
             email: {
                 description: "CORREO_ELECTRÓNICO",
-                selected: true,
+                selected: false,
             },
             civil_status: {
                 description: "ESTADO_CIVIL",
-                selected: true,
+                selected: false,
             },
             married_name: {
                 description: "APELLIDO_CASADA",
-                selected: true
+                selected: false
             },
             gender: {
                 description: "SEXO",
-                selected: true,
+                selected: false,
             },
             country_birth: {
                 description: "PAIS_NACIMIENTO",
-                selected: true,
+                selected: false,
             },
             nationality: {
                 description: "NACIONALIDAD",
-                selected: true,
+                selected: false,
             },
             ubigeo_birth: {
                 description: "UBIGEO_NACIMIENTO",
-                selected: true,
+                selected: false,
             },
             department_birth: {
                 description: "DEPARTAMENTO_NACIMIENTO",
-                selected: true,
+                selected: false,
             },
             province_birth: {
                 description: "PROVINCIA_NACIMIENTO",
-                selected: true,
+                selected: false,
             },
             district_birth: {
                 description: "DISTRITO_NACIMIENTO",
-                selected: true,
+                selected: false,
             },
             birthdate: {
                 description: "FECHA_NACIMIENTO",
-                selected: true,
+                selected: false,
             },
             disabling_condition: {
                 description: "CONDICIÓN_DISCAPACIDAD",
-                selected: true,
+                selected: false,
             },
             disability: {
                 description: "DISCAPACIDAD",
-                selected: true,
+                selected: false,
             },
             ubigeo_address: {
                 description: "UBIGEO_DOMICILIO",
-                selected: true,
+                selected: false,
             },
             department_address: {
                 description: "DEPARTAMENTO_DOMICILIO",
-                selected: true,
+                selected: false,
             },
             province_address: {
                 description: "PROVINCIA_DOMICILIO",
-                selected: true,
+                selected: false,
             },
             district_address: {
                 description: "DISTRITO_DOMICILIO",
-                selected: true,
+                selected: false,
             },
             address: {
                 description: "DIRECCIÓN",
-                selected: true,
+                selected: false,
             },
             graduation: {
                 description: "AÑO_GRADUACIÓN",
-                selected: true,
+                selected: false,
             },
             school_country: {
                 description: "PAIS_COLEGIO",
-                selected: true,
+                selected: false,
             },
             school_code: {
                 description: "CODIGO_MODULAR_COLEGIO",
-                selected: true,
+                selected: false,
             },
             school_name: {
                 description: "NOMBRE_COLEGIO",
-                selected: true,
+                selected: false,
             },
             school_type: {
                 description: "TIPO_COLEGIO",
-                selected: true,
+                selected: false,
             },
             school_ubigeo_code: {
                 description: "CODIGO_UBIGEO_COLEGIO",
-                selected: true,
+                selected: false,
             },
             school_department: {
                 description: "DEPARTAMENTO_COLEGIO",
-                selected: true,
+                selected: false,
             },
             school_province: {
                 description: "PROVINCIA_COLEGIO",
-                selected: true,
+                selected: false,
             },
             school_district: {
                 description: "DISTRITO_COLEGIO",
-                selected: true,
+                selected: false,
             },
             post_unu: {
                 description: "VECES_POSTULÓ_UNU",
-                selected: true,
+                selected: false,
             },
             post_others: {
                 description: "VECES_POSTULÓ_OTRAS_UNIVERSIDADES",
-                selected: true
+                selected: false
             },
             mother_tongue: {
                 description: "LENGUA_MATERNA",
-                selected: true
+                selected: false
             },
             ethnic_identity: {
                 description: "IDENTIDAD_ETNICA",
-                selected: true
+                selected: false
             },
             native_language: {
                 description: "LENGUA_NATIVA",
-                selected: true
+                selected: false
             },
             foreign_language: {
                 description: "LENGUA_EXTRANJERA",
-                selected: true
+                selected: false
             },
             process: {
                 description: "PROCESO_ADMISIÓN",
-                selected: true,
+                selected: false,
             },
             convocatory: {
                 description: "CONVOCATORIA",
-                selected: true,
+                selected: false,
             },
             modality: {
                 description: "MODALIDAD_ADMISIÓN",
-                selected: true,
+                selected: false,
             },
             exam_place: {
                 description: "LUGAR_EXAMEN",
-                selected: true,
+                selected: false,
             },
             headquarter: {
                 description: "SEDE_O_FILIAL",
-                selected: true,
+                selected: false,
             },
             career: {
                 description: "CARRERA_PROFESIONAL",
-                selected: true,
+                selected: false,
             },
             payment_type: {
                 description: "TIPO_PAGO",
-                selected: true,
+                selected: false,
             },
             studied_university: {
                 description: "ESTUDIÓ_CARRERAS_PROFESIONALES",
-                selected: true
+                selected: false
             },
             preparation: {
                 description: "PREPARACIÓN",
-                selected: true
+                selected: false
             },
             university: {
                 description: "UNIVERSIDAD",
-                selected: true
+                selected: false
             },
             university_type: {
                 description: "TIPO_UNIVERSIDAD",
-                selected: true
+                selected: false
             },
             cycle: {
                 description: "CICLO_ACADÉMICO",
-                selected: true
+                selected: false
             },
             admission_date: {
                 description: "FECHA_EXAMEN",
-                selected: true,
+                selected: false,
             },
             score: {
                 description: "PUNTAJE",
-                selected: true,
+                selected: false,
             },
             for_evaluation: {
                 description: "ESTADO_EVALUACIÓN",
-                selected: true,
+                selected: false,
             },
             for_regulation: {
                 description: "ESTADO_REGLAMENTO",
-                selected: true,
+                selected: false,
             },
             registration_date: {
                 description: "FECHA_INSCRIPCIÓN",
-                selected: true,
+                selected: false,
             },
             order_merit_general: {
                 description: "ORDEN_MERITO_GENERAL",
-                selected: true,
+                selected: false,
             },
             order_merit_career: {
                 description: "ORDEN_MERITO_CARRERA",
-                selected: true,
+                selected: false,
             },
             order_merit_area: {
                 description: "ORDEN_MERITO_AREA",
-                selected: true,
+                selected: false,
             },
         });
         const pagination = ref({
@@ -532,6 +530,24 @@ export default {
 
         const changeSelected = (i) => {
             dataExport.value[i].selected = !dataExport.value[i].selected;
+        }
+
+        const selectAll = computed(() => {
+            let bool = true;
+            for(let d in dataExport.value) {
+                if(!dataExport.value[d].selected){
+                    bool = false;
+                    break;
+                }
+            }
+
+            return bool;
+        });
+
+        const selectAllData = () => {
+            let state = !selectAll.value;
+            
+            for(let d in dataExport.value) dataExport.value[d].selected = state;
         }
 
         const getApplicants = ($page) => {
@@ -670,6 +686,8 @@ export default {
             condition,
             formContainer,
             tableContainer,
+            selectAll,
+            selectAllData,
             getConvocatories,
             getConvocatoryModalities,
             changeSelected,

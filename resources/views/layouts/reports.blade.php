@@ -16,6 +16,6 @@
     <div id="app">
         @yield('content')
     </div>
-    @vite(['resources/js/indices/main_index.js'])
+    @vite(['resources/js/reports/main_index.js'])
 </body>
 </html>

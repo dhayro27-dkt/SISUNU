@@ -13,7 +13,8 @@ function onMathJaxReady() {
 
 initMathJax({}, onMathJaxReady);
 
-import difficultyIndexExam from "../indices/views/difficultyIndexExam.vue";
+import difficultyIndexExam from "./views/difficultyIndexExam.vue";
+import StatisticModalitiesComponent from "./views/StatisticModalitiesComponent.vue";
 
 window.notyf = new Notyf();
 window.Swal = swal;
@@ -22,5 +23,6 @@ const app = createApp({});
 
 app.use(MathJax);
 app.component('difficulty-index-exam', difficultyIndexExam);
+app.component('statistics-modalities', StatisticModalitiesComponent);
 
 app.mount("#app");

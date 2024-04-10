@@ -299,6 +299,7 @@
             @endrole
 
             @role(['superadmin', 'admin', 'visualizacion'])
+
             <li class="sidebar-header">
                 HISTÓRICO
             </li>
@@ -313,6 +314,12 @@
                 <a class="sidebar-link" href="{{ route('historical.incoming_students.index') }}">
                     <i class="align-middle fas fa-users"></i> 
                     <span class="align-middle">Ingresantes</span>
+                </a>
+            </li>
+            <li class="sidebar-item{{ is_active_route(['historical.incoming_students.index']) }}">
+                <a class="sidebar-link" href="{{ route('historical.incoming_students.index') }}">
+                    <i class="align-middle fas fa-users"></i> 
+                    <span class="align-middle">Estadistica</span>
                 </a>
             </li>
 

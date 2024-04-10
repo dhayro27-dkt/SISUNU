@@ -11,7 +11,7 @@ use App\Models\SimulacrumEnrollment;
 use App\Models\SimulacrumPlace;
 use Illuminate\Support\Facades\DB;
 
-class EstatisticsController extends Controller
+class StatisticsController extends Controller
 {
     public function postulantsByModalities($convocatory_id)
     {

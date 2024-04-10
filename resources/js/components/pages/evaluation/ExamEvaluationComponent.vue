@@ -20,17 +20,6 @@
                     </div>
                 </div>
 
-                <div class="row" v-if="exam.evaluation_total">
-                    <div class="col-md-12">
-                        <div class="d-inline-block me-2 difficulty-index">
-                            <a :href="'/indice_dificultad/' + exam.exam_code" class="d-flex align-items-center" target="_blank">
-                                <i class="fa fa-file-pdf me-2" style="font-size: 33px;"></i>
-                                <div>Indice de Dificultad del Examen</div>
-                            </a>
-                        </div>
-                    </div>
-                </div>
-
                 <div class="row">
                     <div class="col-md-12">
                         <div class="table-responsive">

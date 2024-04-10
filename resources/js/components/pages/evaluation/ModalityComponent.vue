@@ -37,6 +37,7 @@
                                         <th>Lugares de Examen</th>
                                         <th>Fecha de Examen</th>
                                         <th colspan="2">Constancias</th>
+                                        <th style="width: 100px;">Evaluación ingresantes por cursos</th>
                                         <th>Fórmula de Evaluación</th>
                                         <th>Administrar</th>
                                     </tr>
@@ -44,7 +45,7 @@
                                 <tbody style="vertical-align: middle;">
                                     <tr v-for="(m, i) in modalities" :key="i">
                                         <td> {{ m.convocatory.process.name }} - {{ m.convocatory.name }} </td>
-                                        <td> {{ m.modality.name }} </td>
+                                        <td class="text-start"> {{ m.modality.name }} </td>
                                         <td>
                                             <span v-for="(p, j) in m.exam_places" :key="j" class="badge ms-1" :class="bgBadge[j]">{{ p.name }}</span>
                                         </td>
@@ -69,6 +70,11 @@
                                         <template v-else>
                                            <td colspan="2"></td>
                                         </template>
+                                        <td class="table-action">
+                                            <a href="#">
+                                                <i class="fa fa-file-excel" style="color: #17A589; font-size: 25px;"></i>
+                                            </a>
+                                        </td>
                                         <td class="table-action">
                                             <a href="#" @click.prevent="showEvaluationFormula(m.evaluation_formula.description)">
                                                 <vue-feather type="check-circle"></vue-feather>

@@ -13,7 +13,6 @@ use App\Http\Controllers\Enrollments\PostulantEnrollmentController;
 use App\Http\Controllers\Enrollments\SanctionedPersonController;
 use App\Http\Controllers\Enrollments\SimulacrumEnrollmentFormController;
 use App\Http\Controllers\Entering\IncomingStudentController;
-use App\Http\Controllers\Evaluation\AssistControlController;
 use App\Http\Controllers\Evaluation\AutomaticEnrollmentController;
 use App\Http\Controllers\Evaluation\CertificateModalityController;
 use App\Http\Controllers\Evaluation\ClassroomLocationController;
@@ -24,7 +23,6 @@ use App\Http\Controllers\Evaluation\EvaluationModalityController;
 use App\Http\Controllers\Evaluation\EvaluationModalityFactorController;
 use App\Http\Controllers\Evaluation\EvaluationModalityVacancyController;
 use App\Http\Controllers\Evaluation\EvaluationSimulacrumController;
-// use App\Http\Controllers\Evaluation\ExamSettingsController;
 use App\Http\Controllers\Evaluation\ExamController;
 use App\Http\Controllers\Evaluation\ExamExcludeApplicantController;
 use App\Http\Controllers\Evaluation\ExamWrongQuestionController;
@@ -83,7 +81,7 @@ use App\Http\Controllers\Registers\SchoolController;
 use App\Http\Controllers\Registers\SchoolTypeController;
 use App\Http\Controllers\Registers\UbigeoController;
 use App\Http\Controllers\Reports\ReportEntranceCertificateController;
-use App\Http\Controllers\Reports\EstatisticsController;
+use App\Http\Controllers\Reports\StatisticsController;
 use App\Http\Controllers\Reports\ReportCepreunuController;
 use App\Http\Controllers\Reports\ReportClassroomLocationController;
 use App\Http\Controllers\Reports\ReportSimulacrumResultsController;
@@ -95,7 +93,6 @@ use App\Http\Controllers\Settings\PermissionController;
 use App\Http\Controllers\Settings\RoleController;
 use App\Http\Controllers\Settings\UserController;
 use App\Http\Controllers\Settings\UserStatisticController;
-use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -534,14 +531,14 @@ Route::group(['middleware' => ['auth']], function () {
      * Reporte de estadistica de postulantes
      *   */
 
-    Route::get('/reports/estatistics/{convocatory_id}/total-postulants-by-modalities', [EstatisticsController::class, 'postulantsByModalities']);
-    Route::get('/reports/estatistics/{convocatory_id}/total-postulants-by-month', [EstatisticsController::class, 'postulantsByMonth']);
-    Route::get('/reports/estatistics/{convocatory_id}/total-postulants-by-exam-places', [EstatisticsController::class, 'postulantsByExamPlace']);
-    Route::get('/reports/estatistics/{convocatory_id}/{type}/total-postulants-by-payment-types', [EstatisticsController::class, 'postulantsByPaymentTypes']);
+    Route::get('/reports/statistics/{convocatory_id}/total-postulants-by-modalities', [StatisticsController::class, 'postulantsByModalities']);
+    Route::get('/reports/statistics/{convocatory_id}/total-postulants-by-month', [StatisticsController::class, 'postulantsByMonth']);
+    Route::get('/reports/statistics/{convocatory_id}/total-postulants-by-exam-places', [StatisticsController::class, 'postulantsByExamPlace']);
+    Route::get('/reports/statistics/{convocatory_id}/{type}/total-postulants-by-payment-types', [StatisticsController::class, 'postulantsByPaymentTypes']);
 
-    Route::get('/reports/estatistics/{convocatory_id}/total-participants-by-exam-places', [EstatisticsController::class, 'participantsByExamPlaces']);
-    Route::get('/reports/estatistics/{convocatory_id}/total-participants-by-month', [EstatisticsController::class, 'participantsByMonth']);
-    Route::get('/reports/estatistics/{convocatory_id}/{type}/total-participants-deposits-by-exam-places', [EstatisticsController::class, 'participantDepositsByExamPlaces']);
+    Route::get('/reports/statistics/{convocatory_id}/total-participants-by-exam-places', [StatisticsController::class, 'participantsByExamPlaces']);
+    Route::get('/reports/statistics/{convocatory_id}/total-participants-by-month', [StatisticsController::class, 'participantsByMonth']);
+    Route::get('/reports/statistics/{convocatory_id}/{type}/total-participants-deposits-by-exam-places', [StatisticsController::class, 'participantDepositsByExamPlaces']);
     
     Route::get('/reports/cepreunu/{convocatory_id}/eligible', [ReportCepreunuController::class, 'eligible']);
     
@@ -692,8 +689,8 @@ Route::group(['middleware' => ['auth']], function () {
     Route::post('/historical/incoming-students/reports', [EnteringController::class, 'exportExcel']);
     Route::post('/historical/incoming-students/search', [EnteringController::class, 'search'])->name('historical.incoming_students.search');
 
-    Route::get('/indice_dificultad/{exam_code}', [DifficultyIndexController::class, 'index']);
-    Route::get('/indice_dificultad/{exam_code}/getData', [DifficultyIndexController::class, 'getData']);
+    Route::get('/reports/difficulty_index/{exam_code}', [DifficultyIndexController::class, 'index']);
+    Route::get('/reports/difficulty_index/{exam_code}/getData', [DifficultyIndexController::class, 'getData']);
 });
 
 /* ================ INSCRIPCIÓN =============== */

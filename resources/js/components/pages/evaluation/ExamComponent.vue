@@ -41,6 +41,7 @@
                                         <!-- <th colspan="2">Horario de ingreso</th> -->
                                         <th colspan="3">Puntaje de preguntas</th>
                                         <th rowspan="2">Estado</th>
+                                        <th rowspan="2">Índice de Dificultad</th>
                                         <th rowspan="2">Control de Asistencia</th>
                                         <th rowspan="2">Gestionar</th>
                                         <th rowspan="2" colspan="3">Acciones</th>
@@ -82,6 +83,11 @@
                                         <td>
                                             <span class="badge badge-success-light" v-if="exam.state_attendance">ACTIVO</span>
                                             <span class="badge badge-danger-light" v-else>NO ACTIVO</span>
+                                        </td>
+                                        <td>
+                                            <a :href="'/reports/difficulty_index/' + exam.code" target="_blank">
+                                                <i class="fas fa-chart-line" style="font-size: 23px; color: #8E44AD;"></i>
+                                            </a>
                                         </td>
                                         <td class="table-action">
                                             <a :href="'/asistencia/examen/' + exam.code" target="_blank">

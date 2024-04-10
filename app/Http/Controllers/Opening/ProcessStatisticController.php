@@ -254,7 +254,7 @@ class ProcessStatisticController extends Controller
                         inner join convocatories c on cm.convocatory_id = c.id
                         inner join people p on e.person_id = p.id
                         inner join final_scores fs on e.id = fs.enrollment_id 
-                        where c.process_id = ? and cm.exam_date <= ? and e.state = ? and fs.state_evaluation = ?
+                        where c.process_id = ? and cm.exam_date <= ? and e.state = ? and fs.state_regulation = ?
                         group by m.id, cmv.headquarter_id, cmv.career_id, p.gender;
                     ", [$process_id, $now, Enrollment::INSCRITO, FinalScore::INGRESO]);
 

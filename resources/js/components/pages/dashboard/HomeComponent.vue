@@ -279,7 +279,7 @@
             const getPostulantsByModalities = () => {
                 loadingModalities.value = true;
                 axios
-                    .get("/reports/estatistics/"+props.convocatory.id+"/total-postulants-by-modalities")
+                    .get("/reports/statistics/"+props.convocatory.id+"/total-postulants-by-modalities")
                     .then((response) => {
                         let data = response.data;
                         postulantsByModalities.value = data;
@@ -296,7 +296,7 @@
             const getPostulantsByMonth = () => {
                 loadingMonth.value = true;
                 axios
-                    .get("/reports/estatistics/"+props.convocatory.id+"/total-postulants-by-month")
+                    .get("/reports/statistics/"+props.convocatory.id+"/total-postulants-by-month")
                     .then((response) => {
                         let data = response.data;
                         labelMonth.value = data.map(item => item.month);
@@ -313,7 +313,7 @@
                 loadingPaymentTypes.value = true;
                 const type = 1; //sólo inscripciones
                 axios
-                    .get("/reports/estatistics/" + props.convocatory.id + "/" + type +"/total-postulants-by-payment-types")
+                    .get("/reports/statistics/" + props.convocatory.id + "/" + type +"/total-postulants-by-payment-types")
                     .then((response) => {
                         let data = response.data;
                         labelPaymentTypes.value = data.map(item => item.payment_type);
@@ -329,7 +329,7 @@
             const getParticipantsOfSimulacrumByExamPlaces = () => {
                 loadingSimulacrum.value = true;
                 axios
-                    .get("/reports/estatistics/" + props.convocatory.id + "/total-participants-by-exam-places")
+                    .get("/reports/statistics/" + props.convocatory.id + "/total-participants-by-exam-places")
                     .then((response) => {
                         let data = response.data;
                         labelSimulacrum.value = data.map(item => item.place);
@@ -345,7 +345,7 @@
             const getParticipantsByMonth = () => {
                 loadingSimulacrumMonth.value = true;
                 axios
-                    .get("/reports/estatistics/" + props.convocatory.id + "/total-participants-by-month")
+                    .get("/reports/statistics/" + props.convocatory.id + "/total-participants-by-month")
                     .then((response) => {
                         let data = response.data;
                         labelSimulacrumMonth.value = data.map(item => item.month);
@@ -362,7 +362,7 @@
                 loadingSimulacrumDeposits.value = true;
                 const type = 2; //sólo inscripciones de simulacro
                 axios
-                    .get("/reports/estatistics/" + props.convocatory.id + "/" + type +"/total-participants-deposits-by-exam-places")
+                    .get("/reports/statistics/" + props.convocatory.id + "/" + type +"/total-participants-deposits-by-exam-places")
                     .then((response) => {
                         let data = response.data;
                         labelSimulacrumDeposits.value = data.map(item => item.place);

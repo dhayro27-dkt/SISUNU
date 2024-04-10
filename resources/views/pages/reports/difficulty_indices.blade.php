@@ -1,4 +1,4 @@
-@extends('layouts.difficultyIndex')
+@extends('layouts.reports')
 
 @section('title', 'Indice de dificultad del examen')
 
