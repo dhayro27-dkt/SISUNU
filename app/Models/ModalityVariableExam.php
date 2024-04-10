@@ -16,6 +16,11 @@ class ModalityVariableExam extends Model
         'evaluation_variable_id',
     ];
 
+    public function exam()
+    {
+        return $this->belongsTo(Exam::class);
+    }
+
     public function convocatory_modality_place()
     {
         return $this->belongsTo(ConvocatoryModalityPlace::class);

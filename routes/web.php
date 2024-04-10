@@ -93,6 +93,7 @@ use App\Http\Controllers\Settings\PermissionController;
 use App\Http\Controllers\Settings\RoleController;
 use App\Http\Controllers\Settings\UserController;
 use App\Http\Controllers\Settings\UserStatisticController;
+use App\Http\Controllers\Statistics\EvaluationCourseController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -527,6 +528,8 @@ Route::group(['middleware' => ['auth']], function () {
 
     Route::get('/settings/permissions/allDataEnable', [PermissionController::class, 'getDataEnable']);
 
+    Route::get('/reports/statistics/{convocatory_modality_id}/enrollments-evaluation-for-courses', [EvaluationCourseController::class, 'report']);
+
     /**
      * Reporte de estadistica de postulantes
      *   */
@@ -539,7 +542,7 @@ Route::group(['middleware' => ['auth']], function () {
     Route::get('/reports/statistics/{convocatory_id}/total-participants-by-exam-places', [StatisticsController::class, 'participantsByExamPlaces']);
     Route::get('/reports/statistics/{convocatory_id}/total-participants-by-month', [StatisticsController::class, 'participantsByMonth']);
     Route::get('/reports/statistics/{convocatory_id}/{type}/total-participants-deposits-by-exam-places', [StatisticsController::class, 'participantDepositsByExamPlaces']);
-    
+
     Route::get('/reports/cepreunu/{convocatory_id}/eligible', [ReportCepreunuController::class, 'eligible']);
     
     Route::get('/opening/message/{modality_id}/modalities/{type}', [EnrollmentQueryController::class, 'getData']);

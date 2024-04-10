@@ -25,5 +25,9 @@ class CourseScore extends Model
         'evaluation_variable_id', 
     ];
 
+    public function evaluation_variable(){
+        return $this->belongsTo(EvaluationVariable::class);
+    }
+
     protected $casts = ['range_scores' => 'array'];
 }
