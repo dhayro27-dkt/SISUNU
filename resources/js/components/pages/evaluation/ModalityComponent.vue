@@ -37,7 +37,6 @@
                                         <th>Lugares de Examen</th>
                                         <th>Fecha de Examen</th>
                                         <th colspan="2">Constancias</th>
-                                        <th style="width: 100px;">Evaluación ingresantes por cursos</th>
                                         <th>Fórmula de Evaluación</th>
                                         <th>Administrar</th>
                                     </tr>
@@ -70,11 +69,6 @@
                                         <template v-else>
                                            <td colspan="2"></td>
                                         </template>
-                                        <td class="table-action">
-                                            <a :href="'/reports/statistics/' + m.id + '/enrollments-evaluation-for-courses'">
-                                                <i class="fa fa-file-excel" style="color: #17A589; font-size: 25px;"></i>
-                                            </a>
-                                        </td>
                                         <td class="table-action">
                                             <a href="#" @click.prevent="showEvaluationFormula(m.evaluation_formula.description)">
                                                 <vue-feather type="check-circle"></vue-feather>

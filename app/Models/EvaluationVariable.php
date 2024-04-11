@@ -10,4 +10,8 @@ class EvaluationVariable extends Model
     use HasFactory;
 
     protected $fillable = ['variable', 'description', 'date', 'examen', 'convocatory_modality_id', 'simulacrum_id'];
+
+    public function convocatory_modality(){
+        return $this->belongsTo(ConvocatoryModality::class);
+    }
 }

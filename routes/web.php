@@ -528,7 +528,7 @@ Route::group(['middleware' => ['auth']], function () {
 
     Route::get('/settings/permissions/allDataEnable', [PermissionController::class, 'getDataEnable']);
 
-    Route::get('/reports/statistics/{convocatory_modality_id}/enrollments-evaluation-for-courses', [EvaluationCourseController::class, 'report']);
+    Route::get('/reports/statistics/{process_id}/enrollments-evaluation-for-courses', [EvaluationCourseController::class, 'report']);
 
     /**
      * Reporte de estadistica de postulantes

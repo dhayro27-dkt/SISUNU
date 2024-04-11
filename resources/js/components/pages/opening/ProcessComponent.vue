@@ -37,6 +37,7 @@
                                         <th rowspan="2">Fecha de Inicio</th>
                                         <th rowspan="2">Fecha de Finalización</th>
                                         <th colspan="2">Cuadro General de Vacantes</th>
+                                        <th rowspan="2" style="max-width: 130px;">Puntajes por cursos de ingresantes</th>
                                         <th rowspan="2">Post/Vac/Ing</th>
                                         <th rowspan="2">Vacantes</th>
                                         <th rowspan="2">Estado</th>
@@ -57,7 +58,16 @@
                                         <td> {{ dateFormat(process.start_date, 'DD/MM/YYYY H:mm:ss') }} </td>
                                         <td> {{ dateFormat(process.end_date, 'DD/MM/YYYY H:mm:ss') }} </td>
                                         <td> {{ process.name_resolution_vacants }} </td>
-                                        <td> <a :href="'javascript:window.open(\''+process.url_resolution_vacants+'\',\'Resolución de vacantes\',\'width=600,height=700\'); void 0'"><i class="fa fa-file-pdf fa-2x" style="color: red"></i></a> </td>
+                                        <td> 
+                                            <a :href="'javascript:window.open(\''+process.url_resolution_vacants+'\',\'Resolución de vacantes\',\'width=600,height=700\'); void 0'">
+                                                <i class="fa fa-file-pdf fa-2x" style="color: red"></i>
+                                            </a> 
+                                        </td>
+                                        <td class="table-action">
+                                            <a :href="'/reports/statistics/' + process.id + '/enrollments-evaluation-for-courses'">
+                                                <i class="fa fa-file-excel" style="color: #17A589; font-size: 25px;"></i>
+                                            </a>
+                                        </td>
                                         <td class="table-action">
                                             <a :href="'/opening/processes/'+process.id+'/statistics-vacancies'">
                                                 <vue-feather

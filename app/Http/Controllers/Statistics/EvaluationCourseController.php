@@ -11,58 +11,60 @@ use App\Models\Enrollment;
 use App\Models\Exam;
 use App\Models\FinalScore;
 use App\Models\ModalityVariableExam;
+use App\Models\Process;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Maatwebsite\Excel\Facades\Excel;
 
 class EvaluationCourseController extends Controller
 {
-    public function report($convocatory_modality_id)
+    public function report($process_id)
     {
         $courses = Course::select('id', 'name')->get();
+        $process = Process::find($process_id);
         
-        $mve = ModalityVariableExam::with('exam')
-                                        ->whereRelation('evaluation_variable', 'convocatory_modality_id', $convocatory_modality_id)
-                                        ->first();
-        $exam = $mve->exam;
+        $courseScoreAdmission = CourseScore::select(
+                            'course_scores.id',
+                            'course_scores.range_scores',
+                            'course_scores.course_id',
+                            'course_scores.area_id',
+                            'fs.enrollment_id',
+                            'e.correct_score',
+                            'e.incorrect_score',
+                            'e.blank_score'
+                        )
+                        ->whereRelation('evaluation_variable.convocatory_modality.convocatory', 'process_id', $process_id)
+                        ->join('final_scores as fs', 'course_scores.enrollment_id', '=', 'fs.enrollment_id')
+                        ->join('exams as e', 'course_scores.exam_id', '=', 'e.id')
+                        ->where('fs.state_regulation', FinalScore::INGRESO)
+                        ->get();
 
-        $courseScore = [];
-        if($exam->type === 'admission') {
-            $courseScore = CourseScore::select(
-                                                'course_scores.id', 
-                                                'course_scores.range_scores', 
-                                                'fs.enrollment_id',
-                                                'exam_id',
-                                                'course_id',
-                                                'area_id'
-                                    )
-                                    ->whereRelation('evaluation_variable', 'convocatory_modality_id', $convocatory_modality_id)
-                                    ->join('final_scores as fs', 'course_scores.enrollment_id', '=', 'fs.enrollment_id')
-                                    ->where('fs.state_regulation', FinalScore::INGRESO)
-                                    ->get();
-        }else{
-            $courseScore = CourseScore::select(
-                                                'course_scores.id', 
-                                                'course_scores.range_scores', 
-                                                'fs.enrollment_id',
-                                                'exam_id',
-                                                'course_id',
-                                                'area_id'
-                                    )
-                                    ->whereRelation('evaluation_variable', 'convocatory_modality_id', $convocatory_modality_id)
-                                    ->join('final_scores as fs', 'course_scores.cepreunu_enrollment_id', '=', 'fs.cepreunu_enrollment_id')
-                                    ->where('fs.state_regulation', FinalScore::INGRESO)
-                                    ->get();
-        }
+        $courseScoreCepreunu = CourseScore::select(
+                            'course_scores.id',
+                            'course_scores.range_scores',
+                            'course_scores.course_id',
+                            'course_scores.area_id',
+                            'fs.enrollment_id',
+                            'e.correct_score',
+                            'e.incorrect_score',
+                            'e.blank_score'
+                        )
+                        ->whereRelation('evaluation_variable.convocatory_modality.convocatory', 'process_id', $process_id)
+                        ->join('final_scores as fs', 'course_scores.cepreunu_enrollment_id', '=', 'fs.cepreunu_enrollment_id')
+                        ->join('exams as e', 'course_scores.exam_id', '=', 'e.id')
+                        ->where('fs.state_regulation', FinalScore::INGRESO)
+                        ->get();
 
-        $dataCourseScores = $this->getDataScoresCourse($courseScore, $exam);
+        $courseScore = collect($courseScoreAdmission)->concat($courseScoreCepreunu);
 
-        $data = $this->getEnrollments($dataCourseScores, $convocatory_modality_id);
+        $dataCourseScores = $this->getDataScoresCourse($courseScore);
 
-        return Excel::download(new FormatExport($courses, $data), 'ingresantes.xlsx');
+        $data = $this->getEnrollments($dataCourseScores, $process_id);
+
+        return Excel::download(new FormatExport($courses, $data), 'proceso-' . $process->name . '-ingresantes-puntajes-por-cursos.xlsx');
     }
 
-    public function getDataScoresCourse($courseScore, $exam)
+    public function getDataScoresCourse($courseScore)
     {
         $data = [];
         foreach($courseScore as $cs)
@@ -76,16 +78,16 @@ class EvaluationCourseController extends Controller
 
             foreach($cs->range_scores as $rs)
             {
-                if($rs['score'] == $exam->correct_score) $data[$cs->enrollment_id][$cs->course_id]['correct_score']++;
-                if($rs['score'] == $exam->incorrect_score) $data[$cs->enrollment_id][$cs->course_id]['incorrect_score']++;
-                if($rs['score'] == $exam->blank_score) $data[$cs->enrollment_id][$cs->course_id]['blank_score']++;
+                if($rs['score'] == $cs->correct_score) $data[$cs->enrollment_id][$cs->course_id]['correct_score']++;
+                if($rs['score'] == $cs->incorrect_score) $data[$cs->enrollment_id][$cs->course_id]['incorrect_score']++;
+                if($rs['score'] == $cs->blank_score) $data[$cs->enrollment_id][$cs->course_id]['blank_score']++;
             }
         }
 
         return $data;
     }
 
-    public function getEnrollments($dataCourseScores, $convocatory_modality_id)
+    public function getEnrollments($dataCourseScores, $process_id)
     {
         $enrollments = DB::select("
             SELECT 
@@ -101,15 +103,16 @@ class EvaluationCourseController extends Controller
             FROM final_scores AS fs
             INNER JOIN enrollments AS e ON fs.enrollment_id = e.id
             INNER JOIN convocatory_modality_vacancies AS cmv ON e.convocatory_modality_vacancy_id = cmv.id
-            INNER JOIN convocatory_modalities AS cm ON cmv.convocatory_modality_id = cm.id 
+            INNER JOIN convocatory_modalities AS cm ON cmv.convocatory_modality_id = cm.id
+            INNER JOIN convocatories AS co ON cm.convocatory_id = co.id
             INNER JOIN modalities AS m ON cm.modality_id = m.id
             INNER JOIN headquarters AS h ON cmv.headquarter_id = h.id
             INNER JOIN careers AS c ON cmv.career_id = c.id
             INNER JOIN people AS p ON e.person_id = p.id
             INNER JOIN document_types AS dt ON p.document_type_id = dt.id
-            WHERE cmv.convocatory_modality_id = ? and fs.state_regulation = ?
+            WHERE co.process_id = ? and fs.state_regulation = ?
             ORDER BY h.id, c.id;
-        ", [$convocatory_modality_id, FinalScore::INGRESO]);
+        ", [$process_id, FinalScore::INGRESO]);
 
 
         $data = [];
