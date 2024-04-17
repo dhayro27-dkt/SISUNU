@@ -14,7 +14,7 @@ class Process extends Model implements Auditable
     use HasFactory;
     use \OwenIt\Auditing\Auditable;
 
-    protected $fillable = ['name', 'year_study', 'start_date', 'end_date', 'redistributed_vacants', 'name_resolution_vacants', 'path_resolution_vacants'];
+    protected $fillable = ['name', 'year_study', 'start_date', 'end_date', 'redistributed_vacants', 'name_resolution_vacants', 'path_resolution_vacants', 'competence_model_id'];
 
     protected $appends = ['url_resolution_vacants', 'state'];
 
@@ -32,6 +32,10 @@ class Process extends Model implements Auditable
         return Attribute::make(
             set: fn ($value) => mb_strtoupper($value),
         );
+    }
+
+    public function competence_model(){
+        return $this->belongsTo(CompetenceModel::class);
     }
 
     public function vacancies(){

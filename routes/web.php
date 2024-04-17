@@ -17,6 +17,7 @@ use App\Http\Controllers\Evaluation\AutomaticEnrollmentController;
 use App\Http\Controllers\Evaluation\CertificateModalityController;
 use App\Http\Controllers\Evaluation\ClassroomLocationController;
 use App\Http\Controllers\Evaluation\DifficultyIndexController;
+use App\Http\Controllers\Evaluation\EvaluationCompetenceController;
 use App\Http\Controllers\Evaluation\EvaluationEnrollmentController;
 use App\Http\Controllers\Evaluation\EvaluationFileController;
 use App\Http\Controllers\Evaluation\EvaluationModalityController;
@@ -59,6 +60,8 @@ use App\Http\Controllers\Registers\AreaCourseController;
 use App\Http\Controllers\Registers\AuthorityController;
 use App\Http\Controllers\Registers\CareerController;
 use App\Http\Controllers\Registers\CareerHeadquarterController;
+use App\Http\Controllers\Registers\CompetenceController;
+use App\Http\Controllers\Registers\CompetenceModelController;
 use App\Http\Controllers\Registers\CurricularAreaController;
 use App\Http\Controllers\Registers\EntranceCertificateController;
 use App\Http\Controllers\Registers\CountryController;
@@ -93,7 +96,7 @@ use App\Http\Controllers\Settings\PermissionController;
 use App\Http\Controllers\Settings\RoleController;
 use App\Http\Controllers\Settings\UserController;
 use App\Http\Controllers\Settings\UserStatisticController;
-use App\Http\Controllers\Statistics\EvaluationCourseController;
+use App\Http\Controllers\Statistics\StatisticCompetenceController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -142,6 +145,20 @@ Route::group(['middleware' => ['auth']], function () {
     Route::get('/registers/countries/search', [CountryController::class, 'search']);
     Route::resource('/registers/countries', CountryController::class);
 
+    Route::get('/registers/competence-models/alldata', [CompetenceModelController::class, 'getAllData']);
+    Route::get('/registers/competence-models/allDataEnable', [CompetenceModelController::class, 'getDataEnable']);
+    Route::get('/registers/competence-models/search', [CompetenceModelController::class, 'search']);
+    Route::resource('/registers/competence-models', CompetenceModelController::class);
+
+    Route::get('/registers/competence-models/{competence_model}/competences', [CompetenceController::class, 'index'])->name('competence-models.competences.index');
+    Route::get('/registers/competence-models/{competence_model_id}/competences/alldata', [CompetenceController::class, 'getAllData']);
+    Route::post('/registers/competence-models/competences/search', [CompetenceController::class, 'search']);
+    Route::post('/registers/competence-models/competences/store', [CompetenceController::class, 'store']);
+    Route::put('/registers/competence-models/competences/{competence}/update', [CompetenceController::class, 'update']);
+    Route::delete('/registers/competence-models/competences/{competence}/delete', [CompetenceController::class, 'destroy']);
+
+    Route::get('/registers/curricular-areas/courses', [CourseController::class, 'getAllDataOnlyCourses']);
+    
     Route::get('/registers/curricular-areas/alldata', [CurricularAreaController::class, 'getAllData']);
     Route::get('/registers/curricular-areas/allDataEnable', [CurricularAreaController::class, 'getDataEnable']);
     Route::get('/registers/curricular-areas/search', [CurricularAreaController::class, 'search']);
@@ -528,7 +545,8 @@ Route::group(['middleware' => ['auth']], function () {
 
     Route::get('/settings/permissions/allDataEnable', [PermissionController::class, 'getDataEnable']);
 
-    Route::get('/reports/statistics/{process_id}/enrollments-evaluation-for-courses', [EvaluationCourseController::class, 'report']);
+    Route::get('/reports/statistics/{cm_id}/competences', [StatisticCompetenceController::class, 'reportForModality']);
+    Route::get('/reports/statistics/{process_id}/competences/entering', [StatisticCompetenceController::class, 'enteringForProcess']);
 
     /**
      * Reporte de estadistica de postulantes
@@ -592,6 +610,8 @@ Route::group(['middleware' => ['auth']], function () {
     Route::post('/evaluations/modalities/withfactor', [EvaluationModalityController::class, 'storeEvaluationWithFactor']);
     Route::delete('/evaluations/modalities/{cm_id}/delete', [EvaluationModalityController::class, 'destroy']);
     
+    Route::get('/evaluations/modalities/{cm_id}/competences', [EvaluationCompetenceController::class, 'viewReport']);
+    
     Route::get('/evaluations/modalities/{cm_id}/automatic-enrollment', [AutomaticEnrollmentController::class, 'index']);
     Route::post('/evaluations/modalities/automatic-enrollment', [AutomaticEnrollmentController::class, 'store']);
     // Route::post('/evaluations/modalities/get-data-for-enrollment', [AutomaticEnrollmentController::class, 'getDataModalities']);
@@ -619,6 +639,9 @@ Route::group(['middleware' => ['auth']], function () {
     Route::post('/evaluations/constancies', [CertificateModalityController::class, 'store']);
     Route::put('/evaluations/constancies/{certificate_modality}', [CertificateModalityController::class, 'update']);
     // Route::delete('/evaluations/constancies/{sId}/delete', [CertificateModalityController::class, 'destroy']);
+
+    //EVALUACIÓN POR COMPETENCIAS
+    Route::post('/evaluations/modalities/competences', [EvaluationCompetenceController::class, 'store']);
 
     //----- UBICACIÓN DE AULA -------
     Route::get('/classroom_locations/{exam_id}', [ClassroomLocationController::class, 'getDataForReports'])->name('classroom_location.reports');

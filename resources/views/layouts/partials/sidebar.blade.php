@@ -62,6 +62,9 @@
                     <i class="align-middle" data-feather="file-text"></i> <span class="align-middle">Registros</span>
                 </a>
                 <ul id="registers" class="sidebar-dropdown list-unstyled collapse{{ is_active_route(config('project.menus.registers'), ' show') }}" data-bs-parent="#sidebar"> {{--show--}}
+                    <li class="sidebar-item{{ is_active_route(['competence-models.index', 'competence-models.competences.index']) }}">
+                        <a class="sidebar-link" href="{{ route('competence-models.index') }}">Modelo Competencias</a>
+                    </li>
                     <li class="sidebar-item{{ is_active_route(['curricular-areas.index', 'curricular-areas.courses.index']) }}">
                         <a class="sidebar-link" href="{{ route('curricular-areas.index') }}">Areas Curriculares</a>
                     </li>

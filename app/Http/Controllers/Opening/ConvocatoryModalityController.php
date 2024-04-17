@@ -4,12 +4,9 @@ namespace App\Http\Controllers\Opening;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\ConvocatoryModalityRequest;
-use App\Http\Resources\ConvocatoryModalityResource;
 use App\Models\Convocatory;
 use App\Models\ConvocatoryModality;
-use Carbon\Carbon;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\DB;
 
 class ConvocatoryModalityController extends Controller
 {
@@ -149,6 +146,7 @@ class ConvocatoryModalityController extends Controller
                 );
             }
         }
+
         return response()->json($data, 200);
     }
 
@@ -179,16 +177,6 @@ class ConvocatoryModalityController extends Controller
         });
 
         return $data;
-        
-        // $filteredPlaces = $convocatory_modalities->flatMap(function ($convocatoryModality) {
-        //     return $convocatoryModality->convocatory_modality_places->filter(function ($place) use ($convocatoryModality) {
-        //         return $convocatoryModality->state[1]['value'] === true;
-        //     });
-        // });
-        
-        // $uniquePlaces = $filteredPlaces->pluck('exam_place')->unique('id')->values();
-        
-        // return $uniquePlaces;
     }
 
     public function store(ConvocatoryModalityRequest $request)

@@ -233,7 +233,7 @@ class ApplicantController extends Controller
         if(isset($dataExport['university'])) $data[] = !$cepreunu ? $e->university : '';
         if(isset($dataExport['university_type'])) $data[] = !$cepreunu ? $e->university_type : '';
         if(isset($dataExport['cycle'])) $data[] = !$cepreunu ? $e->cycle : '';
-        if(isset($dataExport['admission_date'])) $data[] = $e->final_score->created_at->format('d/m/Y');
+        if(isset($dataExport['admission_date'])) $data[] = Carbon::parse($e->convocatory_modality_vacancy->convocatory_modality->exam_date)->format('d/m/Y');
         if(isset($dataExport['score'])) $data[] = number_format($e->final_score->final_score_value, 4);
         if(isset($dataExport['for_evaluation'])) $data[] = $e->final_score->state_evaluation_value;
         if(isset($dataExport['for_regulation'])) $data[] = $e->final_score->state_regulation_value;

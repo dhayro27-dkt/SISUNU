@@ -28,7 +28,7 @@
                                 <tr>
                                     <th :rowspan="factor.career_total">{{ factor.headquarter_name }}</th>
                                 </tr>
-                                <template v-for="(career, j) in factor.careers">
+                                <template v-for="(career, j) in factor.careers" :key="j">
                                 <tr>
                                     <td>{{ career.career_name }}</td>
                                     <td>{{ career.total }}</td>

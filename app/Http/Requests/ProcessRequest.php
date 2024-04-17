@@ -26,6 +26,7 @@ class ProcessRequest extends FormRequest
         return [
             'name' => 'required',
             'year_study' => 'required',
+            'competence_model_id' => 'required',
             'start_date' => 'required|date|before_or_equal:end_date',
             'end_date' => 'required|date|after_or_equal:start_date',
             'name_resolution_vacants' => ($this->method() === 'PUT' ? ($this->change_file == 'true' ? 'required' : '') : 'required'),
@@ -43,6 +44,7 @@ class ProcessRequest extends FormRequest
         return [
             'name.required' => 'El :attribute es obligatorio',
             'year_study.required' => 'El :attribute es obligatorio',
+            'competence_model_id.required' => 'El :attribute es obligatorio',
             'start_date.required' => 'La :attribute es obligatorio',
             'start_date.date' => 'La :attribute debe estar en formato fecha',
             'start_date.before_or_equal' => 'La :attribute debe ser una fecha anterior o igual a la fecha de finalización',
@@ -68,6 +70,7 @@ class ProcessRequest extends FormRequest
             'year_study' => 'año lectivo',
             'start_date' => 'fecha de inicio',
             'end_date' => 'fecha de finalización',
+            'competence_model_id' => 'modelo de competencias',
             'name_resolution_vacants' => 'número de resolución',
             'file' => 'archivo'
         ];

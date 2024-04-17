@@ -95,6 +95,7 @@ class ProcessController extends Controller
             'year_study' => $request->year_study,
             'start_date' => $request->start_date,
             'end_date' => $request->end_date,
+            'competence_model_id' => $request->competence_model_id,
             'name_resolution_vacants' => $request->name_resolution_vacants,
             'path_resolution_vacants' => $file->store('procesos', 'archivos', ['recursive' => true])
         ]);
@@ -151,6 +152,7 @@ class ProcessController extends Controller
                 'year_study' => $request->year_study,
                 'start_date' => $request->start_date,
                 'end_date' => $request->end_date,
+                'competence_model_id' => $request->competence_model_id,
                 'name_resolution_vacants' => $request->name_resolution_vacants,
                 'path_resolution_vacants' => $file->store('procesos', 'archivos', ['recursive' => true])
             ];

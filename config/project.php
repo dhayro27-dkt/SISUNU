@@ -2,6 +2,8 @@
 	return [
         'menus' => [
             'registers' => [
+                'competence-models.index',
+                'competence-models.competences.index',
                 'curricular-areas.index',
                 'curricular-areas.courses.index',
                 'payment-entities.index',

@@ -18,6 +18,8 @@ import AuthorityComponent from "./components/pages/registers/AuthorityComponent.
 import PlaceComponent from "./components/pages/registers/PlaceComponent.vue";
 import DocumentTypeComponent from "./components/pages/registers/DocumentTypeComponent.vue";
 import CountryComponent from "./components/pages/registers/CountryComponent.vue";
+import CompetenceModelComponent from "./components/pages/registers/CompetenceModelComponent.vue";
+import CompetenceComponent from "./components/pages/registers/CompetenceComponent.vue";
 import CurricularAreaComponent from "./components/pages/registers/CurricularAreaComponent.vue";
 import CourseComponent from "./components/pages/registers/CourseComponent.vue";
 import NationalityComponent from "./components/pages/registers/NationalityComponent.vue";
@@ -161,6 +163,8 @@ app.component('registers-authorities', AuthorityComponent);
 app.component('registers-document-types', DocumentTypeComponent);
 app.component('registers-places', PlaceComponent);
 app.component('registers-countries', CountryComponent);
+app.component('registers-competence-models', CompetenceModelComponent);
+app.component('registers-competences', CompetenceComponent);
 app.component('registers-curricular-areas', CurricularAreaComponent);
 app.component('registers-courses', CourseComponent);
 app.component('registers-nationalities', NationalityComponent);

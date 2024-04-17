@@ -37,7 +37,7 @@
                                         <th rowspan="2">Fecha de Inicio</th>
                                         <th rowspan="2">Fecha de Finalización</th>
                                         <th colspan="2">Cuadro General de Vacantes</th>
-                                        <th rowspan="2" style="max-width: 130px;">Puntajes por cursos de ingresantes</th>
+                                        <th rowspan="2" style="max-width: 130px;">Ingresantes Competencias</th>
                                         <th rowspan="2">Post/Vac/Ing</th>
                                         <th rowspan="2">Vacantes</th>
                                         <th rowspan="2">Estado</th>
@@ -49,10 +49,7 @@
                                     </tr>
                                 </thead>
                                 <tbody class="text-center">
-                                    <tr
-                                        v-for="(process, i) in processes"
-                                        :key="i"
-                                    >
+                                    <tr v-for="(process, i) in processes" :key="i">
                                         <td> {{ process.name }} </td>
                                         <td> {{ process.year_study }} </td>
                                         <td> {{ dateFormat(process.start_date, 'DD/MM/YYYY H:mm:ss') }} </td>
@@ -64,7 +61,7 @@
                                             </a> 
                                         </td>
                                         <td class="table-action">
-                                            <a :href="'/reports/statistics/' + process.id + '/enrollments-evaluation-for-courses'">
+                                            <a :href="'/reports/statistics/' + process.id + '/competences/entering'">
                                                 <i class="fa fa-file-excel" style="color: #17A589; font-size: 25px;"></i>
                                             </a>
                                         </td>
@@ -133,14 +130,7 @@
         <div class="modal fade" id="processIdModal" tabindex="-1" aria-labelledby="processModalLabel" aria-hidden="true" ref="processModal">
             <div class="modal-dialog">
                 <div class="modal-content">
-                    <form
-                        @submit.prevent="
-                            condition
-                                ? update()
-                                : store()
-                        "
-                        ref="formContainer"
-                    >
+                    <form @submit.prevent="condition ? update() : store()" ref="formContainer">
                         <div class="modal-header">
                             <h5 class="modal-title" id="processModalLabel">{{ condition ? 'Modificar' : 'Nuevo' }} proceso de admisión</h5>
                             <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
@@ -173,6 +163,17 @@
                                     <input type="datetime-local" step="1" v-model="process.end_date" class="form-control" id="end_date" :class="{ 'is-invalid': errors.end_date }" :min="process.start_date"/>
                                     <div class="invalid-feedback" v-if="errors.end_date">
                                         {{ errors.end_date[0] }}
+                                    </div>
+                                </div>
+                                <div class="mb-3 col-md-12">
+                                    <label for="competence_model_id" class="form-label">Modelo de competencia:</label>
+                                    <select class="form-select" v-model="process.competence_model_id"  :class="{ 'is-invalid': errors.competence_model_id }">
+                                        <option v-for="(compModels, i) in competenceModels" :value="compModels.id" :key="i">
+                                            {{ compModels.name }}
+                                        </option>
+                                    </select>
+                                    <div class="invalid-feedback" v-if="errors.competence_model_id">
+                                        {{ errors.competence_model_id[0] }}
                                     </div>
                                 </div>
                                 <div class="mb-3 col-md-12" v-if="condition">
@@ -237,13 +238,15 @@ import moment from 'moment';
 export default {
     name: "ProcessComponent",
     setup() {
-        const processes = ref({});
+        const processes = ref([]);
+        const competenceModels = ref([]);
         const process = ref({
             id: null,
             name: null,
             year_study: null,
             start_date: null,
             end_date: null,
+            competence_model_id: null,
             name_resolution_vacants: null,
             path_resolution_vacants: null,
             url_resolution_vacants: null,
@@ -274,6 +277,7 @@ export default {
         let showFileModal = null;
 
         onMounted(() => {
+            getCompetenceModels();
             getData();
             thisModal = new Modal(processModal.value);
             showFileModal = new Modal(fileModal.value);
@@ -321,6 +325,7 @@ export default {
                 process.value.year_study = data.year_study;
                 process.value.start_date = data.start_date;
                 process.value.end_date = data.end_date;
+                process.value.competence_model_id = data.competence_model_id,
                 // process.value.name_resolution_vacants = data.name_resolution_vacants;
                 // process.value.path_resolution_vacants = data.path_resolution_vacants;
                 // process.value.url_resolution_vacants = data.url_resolution_vacants;
@@ -339,6 +344,7 @@ export default {
             process.value.year_study = null;
             process.value.start_date = null;
             process.value.end_date = null;
+            process.value.competence_model_id = null;
             process.value.name_resolution_vacants = null;
             process.value.path_resolution_vacants = null;
             process.value.url_resolution_vacants = null;
@@ -346,6 +352,16 @@ export default {
             process.value.state = 1;
             process.value.indice = null;
         };
+
+        const getCompetenceModels = () => {
+                axios.get("/registers/competence-models/allDataEnable")
+                    .then((response) => {
+                        competenceModels.value = response.data;
+                    }).catch((error) => {
+                        console.log(error);
+                        notyfError();
+                    });
+            }
 
         const getData = () => {
             const loader = loading(false, tableContainer.value);
@@ -481,6 +497,7 @@ export default {
         };
 
         return {
+            competenceModels,
             processes,
             process,
             searchData,

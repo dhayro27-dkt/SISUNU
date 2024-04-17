@@ -20,6 +20,23 @@ class CourseController extends Controller
         return view('pages.registers.courses.index', compact('curricularArea'));
     }
 
+    public function getAllDataOnlyCourses()
+    {
+        $courses = Course::where('state', 1)->get();
+
+        $data = [];
+        foreach($courses as $c){
+            $data[] = [
+                'id' => $c->id,
+                'name' => $c->name,
+                'abbreviation' => $c->abbreviation,
+                'selected' => 0
+            ];
+        }
+
+        return response()->json($data);
+    }
+
     public function getAllData(Request $request)
     {
         $courses = Course::where('curricular_area_id', $request->curricular_area_id)
