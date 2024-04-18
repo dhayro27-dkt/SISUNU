@@ -15,7 +15,7 @@ return new class extends Migration
             $table->id();
             $table->string('name');
             $table->string('denomination');
-            $table->integer('orden');
+            $table->integer('order');
             $table->boolean('state')->default(1);
             $table->foreignId('competence_model_id')->constrained();
             $table->timestamps();
