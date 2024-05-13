@@ -180,14 +180,12 @@
                         </div>
                         <div class="modal-body">
                             <div class="row">
-                                <div class="col-md-12">
-                                    <p>
-                                        <div style="background-color: #E8F6F3; color: #000; padding: 3px; border-radius: 3px; border-bottom: 3px solid #A2D9CE;">[NUM_DOC_IDENT]</div>
-                                        <div>Es la variable que será reemplazada por el <strong>Número de Documento de Identidad</strong> del ingresante.</div>
-                                    </p>
+                                <div class="col-md-12 mb-4">
+                                    <div style="background-color: #E8F6F3; color: #000; padding: 3px; border-radius: 3px; border-bottom: 3px solid #A2D9CE;">[NUM_DOC_IDENT]</div>
+                                    <div>Es la variable que será reemplazada por el <strong>Número de Documento de Identidad</strong> del ingresante.</div>
                                 </div>
-                                <div class="col-md-12 mb-3">
-                                    <label class="mb-3" for="formatNamePhoto" style="font-weight: bold;">Modifica el formato del nombre de la foto:</label>
+                                <div class="col-md-12">
+                                    <label class="mb-2" for="formatNamePhoto" style="font-weight: bold;">Modifica el formato del nombre de la foto:</label>
                                     <div class="input-group mb-3">
                                         <input type="text" v-model="formatPhotoName" class="form-control" id="formatNamePhoto" aria-describedby="format_name_photo">
                                         <span class="input-group-text" id="format_name_photo">.jpg</span>
