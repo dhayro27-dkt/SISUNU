@@ -278,7 +278,7 @@ class EnteringController extends Controller
                     ->get();
 
         // Crear un nombre temporal para el archivo ZIP
-        $zipFileName = tempnam(sys_get_temp_dir(), 'photos_40plus');
+        $zipFileName = tempnam(sys_get_temp_dir(), 'fotos_ingresantes');
         $zip = new ZipArchive;
 
         if ($zip->open($zipFileName, ZipArchive::CREATE) === true) {
@@ -292,7 +292,7 @@ class EnteringController extends Controller
 
             $zip->close();
 
-            return response()->download($zipFileName, 'photos_40plus.zip')->deleteFileAfterSend(true);
+            return response()->download($zipFileName, 'fotos_ingresantes.zip')->deleteFileAfterSend(true);
         }
 
         return response()->json(['message' => 'Error al crear el archivo ZIP'], 500);
