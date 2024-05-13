@@ -11,7 +11,7 @@ class DifficultyIndexController extends Controller
 {
     public function index($code)
     {
-        return view('pages.reports.difficulty_indices', compact('code'));
+        return view('pages.reports.difficulty_indices.index', compact('code'));
     }
 
     public function getData($code)

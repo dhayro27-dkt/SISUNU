@@ -48,12 +48,26 @@
 
             <div class="row">
                 <div class="col-5 col-md-6">
-                    <div class="d-flex align-items-center" style="cursor: pointer;" @click="showModal()" v-if="incomingStudent.process_id">
-                        <div class="me-2">
-                            <i class="fa fa-file-excel" style="color: #17A589; font-size: 33px;"></i>
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="d-flex align-items-center" style="cursor: pointer;" @click="showModal()" v-if="incomingStudent.process_id">
+                                <div class="me-2">
+                                    <i class="fa fa-file-excel" style="color: #17A589; font-size: 33px;"></i>
+                                </div>
+                                <div>
+                                    Descargar
+                                </div>
+                            </div>
                         </div>
-                        <div>
-                            Descargar
+                        <div class="col-md-6">
+                            <div class="d-flex align-items-center" style="cursor: pointer;" @click="showModalPhotos()" v-if="incomingStudent.process_id">
+                                <div class="me-2">
+                                    <i class="fa fa-image" style="color: #E74C3C; font-size: 33px;"></i>
+                                </div>
+                                <div>
+                                    Descargar
+                                </div>
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -83,7 +97,7 @@
                                         <th>Celular</th>
                                         <th>Telefono</th>
                                         <th>Correo</th>
-                                        <th>Acciones</th>
+                                        <!-- <th>Acciones</th> -->
                                     </tr>
                                 </thead>
                                 <tbody class="text-center">
@@ -96,11 +110,11 @@
                                         <td> {{ a.cellphone }} </td>
                                         <td> {{ a.phone }} </td>
                                         <td  style="text-align: justify"> {{ a.email }}</td>
-                                        <td class="table-action">
+                                        <!-- <td class="table-action">
                                             <a href="#" title="Ver mas..." @click.prevent="showModal(1, a, i)">
                                                 <vue-feather type="eye"></vue-feather>
                                             </a>
-                                        </td>
+                                        </td> -->
                                     </tr>
                                     <tr v-if="incomingStudents.length == 0">
                                         <td colspan="7" class="text-center">No se encontró ningún registro...</td>
@@ -119,7 +133,7 @@
         </div>
 
         <!-- Modal -->
-        <div class="modal fade" id="areaIdModal" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1" aria-labelledby="incomingStudentModalLabel" aria-hidden="true" ref="incomingStudentModal">
+        <div class="modal fade" id="enrollmentsIdModal" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1" aria-labelledby="incomingStudentModalLabel" aria-hidden="true" ref="incomingStudentModal">
             <div class="modal-dialog modal-xl">
                 <div class="modal-content">
                     <form @submit.prevent="store()" ref="formContainer">
@@ -141,6 +155,44 @@
                                     <div class="col-xl-4 col-lg-6 mt-1" v-for="(d, i) in dataExport" :key="i" style="cursor: pointer;" @click="changeSelected(i)">
                                         <input type="checkbox" :checked="d.selected" readonly class="me-3"> {{ d.description }}
                                     </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="modal-footer">
+                            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                            <button type="submit" class="btn btn-primary">
+                                Descargar
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- Modal -->
+        <div class="modal fade" id="photosIdModal" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1" aria-labelledby="photosModalLabel" aria-hidden="true" ref="photosModal">
+            <div class="modal-dialog">
+                <div class="modal-content">
+                    <form @submit.prevent="downloadPhotos()" ref="formContainerPhoto">
+                        <div class="modal-header">
+                            <h5 class="modal-title" id="photosModalLabel">Descargar fotos de los ingresantes</h5>
+                            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                        </div>
+                        <div class="modal-body">
+                            <div class="row">
+                                <div class="col-md-12">
+                                    <p>
+                                        <div style="background-color: #E8F6F3; color: #000; padding: 3px; border-radius: 3px; border-bottom: 3px solid #A2D9CE;">[NUM_DOC_IDENT]</div>
+                                        <div>Es la variable que será reemplazada por el <strong>Número de Documento de Identidad</strong> del ingresante.</div>
+                                    </p>
+                                </div>
+                                <div class="col-md-12 mb-3">
+                                    <label class="mb-3" for="formatNamePhoto" style="font-weight: bold;">Modifica el formato del nombre de la foto:</label>
+                                    <div class="input-group mb-3">
+                                        <input type="text" v-model="formatPhotoName" class="form-control" id="formatNamePhoto" aria-describedby="format_name_photo">
+                                        <span class="input-group-text" id="format_name_photo">.jpg</span>
+                                    </div>
+                                    <!-- <input type="text" v-model="formatPhotoName" class="form-control" id="formatNamePhoto"/> -->
                                 </div>
                             </div>
                         </div>
@@ -439,15 +491,21 @@ export default {
         const errors = ref({});
         const condition = ref(null); /* 1: edit; 2: save; 3: search */
         const formContainer = ref(null);
+        const formContainerPhoto = ref(null);
         const tableContainer = ref(null);
         const $loading = useLoading();
+        const formatPhotoName = ref('[NUM_DOC_IDENT]');
+        
         const incomingStudentModal = ref(null);
+        const photosModal = ref(null);
 
         let thisModal = null;
+        let thisPhotoModal = null;
 
         onMounted(() => {
             getProcesses();
             thisModal = new Modal(incomingStudentModal.value);
+            thisPhotoModal = new Modal(photosModal.value);
         });
 
         const notyfSuccess = (text) => {
@@ -485,6 +543,11 @@ export default {
         const showModal = () => {
             thisModal.show();
         };
+
+        const showModalPhotos = () => {
+            formatPhotoName.value = '[NUM_DOC_IDENT]';
+            thisPhotoModal.show();
+        }
 
         const getProcesses = () => {
             processes.value = [];
@@ -577,6 +640,42 @@ export default {
 
             pagination.value = data;
         };
+
+        const downloadPhotos = async () => {
+            try {
+                let data = {
+                    process_id: incomingStudent.value.process_id,
+                    convocatory_id: incomingStudent.value.convocatory_id,
+                    convocatory_modality_id: incomingStudent.value.convocatory_modality_id,
+                    document_type: incomingStudent.value.document_type,
+                    document_number: incomingStudent.value.document_number,
+                    dataExport: dataExport.value,
+                    format: formatPhotoName.value
+                };
+
+                const loader = loading(false, formContainerPhoto.value);
+
+                const response = await axios.post('/historical/incoming-students/download-photos', data, {
+                    responseType: 'blob',
+                });
+
+                const url = window.URL.createObjectURL(new Blob([response.data]));
+
+                const link = document.createElement('a');
+                link.href = url;
+                link.setAttribute('download', 'photos_40plus.zip');
+                document.body.appendChild(link);
+
+                link.click();
+
+                window.URL.revokeObjectURL(url);
+                document.body.removeChild(link);
+                loader.hide();
+            } catch (error) {
+                console.error('Error al descargar fotos:', error);
+                loader.hide();
+            }
+        }
 
         const store = () => {
             let data = {
@@ -682,18 +781,22 @@ export default {
             query,
             errors,
             incomingStudentModal,
-            thisModal,
+            photosModal,
             condition,
             formContainer,
+            formContainerPhoto,
             tableContainer,
             selectAll,
+            formatPhotoName,
             selectAllData,
+            downloadPhotos,
             getConvocatories,
             getConvocatoryModalities,
             changeSelected,
             getEntering,
             notyfError,
             showModal,
+            showModalPhotos,
             store,
             update,
             search,

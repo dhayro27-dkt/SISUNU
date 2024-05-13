@@ -6,6 +6,7 @@
             </div>
           </div>
           <div v-else>
+            <div class="title mb-0">UNIVERSIDAD NACIONAL DE UCAYALI</div>
             <div class="title">PROCESO DE ADMISIÓN {{ dataExam.process }} - {{ dataExam.convocatory }}</div>
             <div class="subtitle">ÍNDICE DE DIFICULTAD DEL {{ dataExam.description }} ({{ dataExam.exam_date }})</div>
             <div class="subtitle">{{ dataExam.modalities_text }}</div>
@@ -169,8 +170,8 @@
 
 <script>
 import { ref, onMounted } from "vue";
-import PieChartBasicComponent from "../../components/reports/statistics/PieChartBasicComponent.vue";
-import ColumnApexChartIndicesComponent from "../../components/reports/statistics/ColumnApexChartIndicesComponent.vue";
+import PieChartBasicComponent from "../components/graphics/PieChartBasicIndicesComponent.vue";
+import ColumnApexChartIndicesComponent from "../components/graphics/ColumnApexChartIndicesComponent.vue";
 
 export default {
     name: 'DifficultyIndexExam',
@@ -225,11 +226,6 @@ export default {
 </script>
 
 <style scoped>
-  @page {
-      size: 50cm 32cm;
-      margin: 2cm 1cm 1cm 2cm;
-  }
-
   .grid{
     display: grid;
     grid-template-columns: 22% 70%;

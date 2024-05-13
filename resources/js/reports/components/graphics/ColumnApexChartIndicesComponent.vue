@@ -7,7 +7,7 @@ import { ref, onMounted, onUnmounted } from 'vue';
 import ApexCharts from 'apexcharts'
 
 export default {
-    name: "ColumnApexChartComponent",
+    name: "ColumnApexChartIndicesComponent",
     props: {
         dataLabels: Object,
         columnName: String,

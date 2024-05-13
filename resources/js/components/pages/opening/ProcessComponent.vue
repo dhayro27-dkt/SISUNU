@@ -34,17 +34,18 @@
                                     <tr class="text-center" style="vertical-align: middle;">
                                         <th rowspan="2">Proceso</th>
                                         <th rowspan="2">Año lectivo</th>
-                                        <th rowspan="2">Fecha de Inicio</th>
-                                        <th rowspan="2">Fecha de Finalización</th>
+                                        <th colspan="2">Fecha y Hora</th>
                                         <th colspan="2">Cuadro General de Vacantes</th>
-                                        <th rowspan="2" style="max-width: 130px;">Ingresantes Competencias</th>
-                                        <th rowspan="2">Post/Vac/Ing</th>
+                                        <!-- <th rowspan="2" style="max-width: 130px;">Ingresantes Competencias</th>
+                                        <th rowspan="2">Post/Vac/Ing</th> -->
                                         <th rowspan="2">Vacantes</th>
                                         <th rowspan="2">Estado</th>
                                         <th rowspan="2">Acciones</th>
                                     </tr>
                                     <tr class="text-center" style="vertical-align: middle;">
-                                        <th>Número de resolución</th>
+                                        <th>Inicio</th>
+                                        <th>Finalización</th>
+                                        <th>Resolución</th>
                                         <th>Archivo</th>
                                     </tr>
                                 </thead>
@@ -52,15 +53,15 @@
                                     <tr v-for="(process, i) in processes" :key="i">
                                         <td> {{ process.name }} </td>
                                         <td> {{ process.year_study }} </td>
-                                        <td> {{ dateFormat(process.start_date, 'DD/MM/YYYY H:mm:ss') }} </td>
-                                        <td> {{ dateFormat(process.end_date, 'DD/MM/YYYY H:mm:ss') }} </td>
+                                        <td> {{ dateFormat(process.start_date, 'DD/MM/YYYY') }} <br/> {{ dateFormat(process.start_date, 'h:mm a') }} </td>
+                                        <td> {{ dateFormat(process.end_date, 'DD/MM/YYYY') }} <br/> {{ dateFormat(process.end_date, 'h:mm a') }} </td>
                                         <td> {{ process.name_resolution_vacants }} </td>
                                         <td> 
                                             <a :href="'javascript:window.open(\''+process.url_resolution_vacants+'\',\'Resolución de vacantes\',\'width=600,height=700\'); void 0'">
                                                 <i class="fa fa-file-pdf fa-2x" style="color: red"></i>
                                             </a> 
                                         </td>
-                                        <td class="table-action">
+                                        <!-- <td class="table-action">
                                             <a :href="'/reports/statistics/' + process.id + '/competences/entering'">
                                                 <i class="fa fa-file-excel" style="color: #17A589; font-size: 25px;"></i>
                                             </a>
@@ -71,7 +72,7 @@
                                                     type="list"
                                                 ></vue-feather>
                                             </a>
-                                        </td>
+                                        </td> -->
                                         <td class="table-action">
                                             <a :href="'/opening/processes/'+process.id+'/vacancies'">
                                                 <vue-feather
@@ -183,14 +184,14 @@
 									</div>
                                 </div>
                                 <div class="mb-3 col-md-12" v-if="process.change_file">
-                                    <label for="name_resolution_vacants" class="form-label">N° de resolución de vacantes</label>
+                                    <label for="name_resolution_vacants" class="form-label">Resolución de vacantes</label>
                                     <input type="text" v-model="process.name_resolution_vacants" class="form-control" id="name_resolution_vacants" :class="{ 'is-invalid': errors.name_resolution_vacants }"/>
                                     <div class="invalid-feedback" v-if="errors.name_resolution_vacants">
                                         {{ errors.name_resolution_vacants[0] }}
                                     </div>
                                 </div>
                                 <div class="mb-3 col-md-12" v-if="process.change_file">
-                                    <label for="file" class="form-label">Resolución de vacantes</label>
+                                    <label for="file" class="form-label">Archivo de la resolución de vacantes</label>
                                     <input type="file" @change="fileChanged" class="form-control" id="file" :class="{ 'is-invalid': errors.file }"/>
                                     <div class="invalid-feedback" v-if="errors.file">
                                         {{ errors.file[0] }}

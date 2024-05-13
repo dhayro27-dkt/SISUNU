@@ -84,19 +84,23 @@ use App\Http\Controllers\Registers\SchoolController;
 use App\Http\Controllers\Registers\SchoolTypeController;
 use App\Http\Controllers\Registers\UbigeoController;
 use App\Http\Controllers\Reports\ReportEntranceCertificateController;
-use App\Http\Controllers\Reports\StatisticsController;
 use App\Http\Controllers\Reports\ReportCepreunuController;
 use App\Http\Controllers\Reports\ReportClassroomLocationController;
 use App\Http\Controllers\Reports\ReportSimulacrumResultsController;
 use App\Http\Controllers\Reports\ResultsController;
 use App\Http\Controllers\Reports\ResultsEvaluationFileController;
 use App\Http\Controllers\Reports\ResultsMoreVariablesController;
+use App\Http\Controllers\Reports\StatisticsController;
 use App\Http\Controllers\Service\PersonController;
 use App\Http\Controllers\Settings\PermissionController;
 use App\Http\Controllers\Settings\RoleController;
 use App\Http\Controllers\Settings\UserController;
 use App\Http\Controllers\Settings\UserStatisticController;
+use App\Http\Controllers\Statistics\StatisticGeneralController;
 use App\Http\Controllers\Statistics\StatisticCompetenceController;
+use App\Http\Controllers\Statistics\StatisticModalitiesForAgeController;
+use App\Http\Controllers\Statistics\StatisticModalitiesForCountryController;
+use App\Http\Controllers\Statistics\StatisticModalitiesForSexController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -704,6 +708,17 @@ Route::group(['middleware' => ['auth']], function () {
     Route::get('/constancies/{convocatory_modality}/{order_by}/assistance-entrance', [ReportEntranceCertificateController::class, 'generateEntranceAssistance']);
     Route::get('/constancies/{convocatory_modality}/{order_by}/assistance-reservation', [ReportEntranceCertificateController::class, 'generateReservationAssistance']);
 
+    //STATISTICS
+    Route::get('/statistics/{type}', [StatisticGeneralController::class, 'applicants'])->name('statistics.applicants');
+    Route::get('/statistics/{type}/{cm_id}/convocatories/modalities/for-sex', [StatisticGeneralController::class, 'statisticForSex']);
+    Route::get('/statistics/{type}/{cm_id}/convocatories/modalities/for-sex/getdata', [StatisticModalitiesForSexController::class, 'index']);
+
+    Route::get('/statistics/{type}/{cm_id}/convocatories/modalities/for-age', [StatisticGeneralController::class, 'statisticForAge']);
+    Route::get('/statistics/{type}/{cm_id}/convocatories/modalities/for-age/getdata', [StatisticModalitiesForAgeController::class, 'index']);
+
+    Route::get('/statistics/{type}/{cm_id}/convocatories/modalities/for-country', [StatisticGeneralController::class, 'statisticForCountry']);
+    Route::get('/statistics/{type}/{cm_id}/convocatories/modalities/for-country/getdata', [StatisticModalitiesForCountryController::class, 'index']);
+
     //HISTORICAL
     Route::get('/historical/applicants', [ApplicantController::class, 'index'])->name('historical.applicants.index');
     Route::get('/historical/applicants/download', [ApplicantController::class, 'downloadExcel'])->name('historical.applicants.download');
@@ -713,6 +728,7 @@ Route::group(['middleware' => ['auth']], function () {
     Route::get('/historical/incoming-students', [EnteringController::class, 'index'])->name('historical.incoming_students.index');
     Route::get('/historical/incoming-students/download', [EnteringController::class, 'downloadExcel'])->name('historical.incoming_students.download');
     Route::post('/historical/incoming-students/reports', [EnteringController::class, 'exportExcel']);
+    Route::post('/historical/incoming-students/download-photos', [EnteringController::class, 'downloadPhotos']);
     Route::post('/historical/incoming-students/search', [EnteringController::class, 'search'])->name('historical.incoming_students.search');
 
     Route::get('/reports/difficulty_index/{exam_code}', [DifficultyIndexController::class, 'index']);

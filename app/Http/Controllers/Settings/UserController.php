@@ -18,6 +18,7 @@ class UserController extends Controller
 {
     public function index()
     {
+        if(!auth()->user()->hasRole('superadmin')) abort(404);
         return view('pages.settings.users.index');
     }
 

@@ -42,6 +42,8 @@ class LoginController extends Controller
             return route('bulk-uploads.index');
         } else if($roles->contains('personal-inscripcion')){
             return route('deposits.index');
+        } else if($roles->contains('downloader')){
+            return route('historical.incoming_students.index');
         }
     }
 

@@ -31,6 +31,8 @@ class RedirectIfAuthenticated
                     return redirect(route('bulk-uploads.index'));
                 } else if($roles->contains('personal-inscripcion')){
                     return redirect(route('deposits.index'));
+                } else if($roles->contains('downloader')){
+                    return redirect(route('historical.incoming_students.index'));
                 }
                 // return redirect(RouteServiceProvider::HOME);
             }

@@ -10,6 +10,9 @@ use App\Models\Person;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
+use ZipArchive;
 
 class EnteringController extends Controller
 {
@@ -233,6 +236,66 @@ class EnteringController extends Controller
     {
         $filePath = storage_path('app/public/temp/ingresantes.xlsx');
         return response()->download($filePath, 'Postulantes.xlsx')->deleteFileAfterSend(true);
+    }
+
+    public function downloadPhotos(Request $request)
+    {
+        $format = $request->format;
+
+        $with = [
+            'document_type'
+        ];
+
+        $process_id = $request->process_id;
+        $convocatory_id = $request->convocatory_id;
+        $convocatory_modality_id = $request->convocatory_modality_id;
+        $document_number = $request->document_number;
+        $fullname = $request->fullname;
+
+        $person = Person::with($with);
+
+        if (!empty($process_id)) {
+            $person->whereRelation('enrollments.convocatory_modality_place.convocatory_modality.convocatory', 'process_id', $process_id);
+        }
+
+        if (!empty($convocatory_id)) {
+            $person->whereRelation('enrollments.convocatory_modality_place.convocatory_modality', 'convocatory_id', $convocatory_id);
+        }
+        
+        if (!empty($convocatory_modality_id)) {
+            $person->whereRelation('enrollments.convocatory_modality_place', 'convocatory_modality_id', $convocatory_modality_id);
+        }
+        
+        $enrollments = $person->where(function ($query) use ($document_number, $fullname) {
+                            $query->where('document_number', 'LIKE', "%{$document_number}%")
+                                ->where(DB::raw("CONCAT(first_surname, ' ', second_surname, ' ', name)"), 'LIKE', "%{$fullname}%");
+                    })
+                    ->whereRelation('enrollments', 'state', Enrollment::INSCRITO)
+                    ->whereRelation('enrollments.final_score', 'state_regulation', FinalScore::INGRESO)
+                    ->orderBy('first_surname', 'asc')
+                    ->orderBy('second_surname', 'asc')
+                    ->orderBy('name', 'asc')
+                    ->get();
+
+        // Crear un nombre temporal para el archivo ZIP
+        $zipFileName = tempnam(sys_get_temp_dir(), 'photos_40plus');
+        $zip = new ZipArchive;
+
+        if ($zip->open($zipFileName, ZipArchive::CREATE) === true) {
+            foreach ($enrollments as $e) {
+                $photoPath = $e->photo_src;
+                $fileContent = Storage::disk('archivos')->get($photoPath);
+
+                $newNamePhoto = str_replace("[NUM_DOC_IDENT]", $e->document_number, $format);
+                $zip->addFromString($newNamePhoto . '.jpg', $fileContent);
+            }
+
+            $zip->close();
+
+            return response()->download($zipFileName, 'photos_40plus.zip')->deleteFileAfterSend(true);
+        }
+
+        return response()->json(['message' => 'Error al crear el archivo ZIP'], 500);
     }
 }
 

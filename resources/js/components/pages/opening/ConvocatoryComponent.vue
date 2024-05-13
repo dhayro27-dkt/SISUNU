@@ -34,48 +34,48 @@
                                     <tr class="text-center" style="vertical-align: middle;">
                                         <th rowspan="2">Proceso</th>
                                         <th rowspan="2">Convocatoria</th>
-                                        <th rowspan="2">N° Artículo Factor dificultad examen</th>
-                                        <th colspan="2">Fecha</th>
-                                        <th colspan="2">Cuadro General de Vacantes</th>
+                                        <th rowspan="2" title="Factor de Dificultad del Examen">F.D.E.</th>
+                                        <th colspan="2">Fecha y Hora</th>
+                                        <!-- <th colspan="2">Cuadro General de Vacantes</th>
                                         <th colspan="2">Cronograma de admisión</th>
-                                        <th colspan="2">Prospecto de admisión</th>
-                                        <th rowspan="2">Resumen vacantes</th>
+                                        <th colspan="2">Prospecto de admisión</th> -->
+                                        <!-- <th rowspan="2">Resumen vacantes</th> -->
                                         <th rowspan="2">Estado</th>
-                                        <th rowspan="2">Simulacro</th>
+                                        <th rowspan="2">Simulacro de admisión</th>
                                         <th rowspan="2">Modalidades de admisión</th>
                                         <th rowspan="2">Acciones</th>
                                     </tr>
                                     <tr class="text-center" style="vertical-align: middle;">
                                         <th>Inicio</th>
                                         <th>Finalización</th>
-                                        <th>Número de resolución</th>
+                                        <!-- <th>Número de resolución</th>
                                         <th>Archivo</th>
                                         <th>Número de resolución</th>
                                         <th>Archivo</th>
                                         <th>Número de resolución</th>
-                                        <th>Archivo</th>
+                                        <th>Archivo</th> -->
                                     </tr>
                                 </thead>
                                 <tbody class="text-center">
                                     <tr v-for="(convocatory, i) in convocatories" :key="i">
                                         <td> {{ convocatory.process.name }} </td>
                                         <td> {{ convocatory.name }} </td>
-                                        <td> {{ convocatory.factor_item }} </td>
-                                        <td> {{ dateFormat(convocatory.start_date, 'DD/MM/YYYY HH:mm:ss') }} </td>
-                                        <td> {{ dateFormat(convocatory.end_date, 'DD/MM/YYYY HH:mm:ss') }} </td>
-                                        <td> {{ convocatory.name_resolution_vacants }} </td>
+                                        <td> Art. N° {{ convocatory.factor_item }} </td>
+                                        <td> {{ dateFormat(convocatory.start_date, 'DD/MM/YYYY') }} <br/> {{ dateFormat(convocatory.start_date, 'h:mm a') }} </td>
+                                        <td> {{ dateFormat(convocatory.end_date, 'DD/MM/YYYY') }} <br/> {{ dateFormat(convocatory.end_date, 'h:mm a') }} </td>
+                                        <!-- <td> {{ convocatory.name_resolution_vacants }} </td>
                                         <td> <a :href="'javascript:window.open(\''+convocatory.url_resolution_vacants+'\',\'Resolución de vacantes\',\'width=600,height=700\'); void 0'"><i class="fa fa-file-pdf fa-2x" style="color: red"></i></a> </td>
                                         <td> {{ convocatory.name_resolution_cronogram }} </td>
                                         <td> <a :href="'javascript:window.open(\''+convocatory.url_resolution_cronogram+'\',\'Resolución de vacantes\',\'width=600,height=700\'); void 0'"><i class="fa fa-file-pdf fa-2x" style="color: red"></i></a> </td>
                                         <td> {{ convocatory.name_resolution_prospect }} </td>
-                                        <td> <a :href="'javascript:window.open(\''+convocatory.url_resolution_prospect+'\',\'Resolución de vacantes\',\'width=600,height=700\'); void 0'"><i class="fa fa-file-pdf fa-2x" style="color: red"></i></a> </td>
-                                        <td class="table-action">
+                                        <td> <a :href="'javascript:window.open(\''+convocatory.url_resolution_prospect+'\',\'Resolución de vacantes\',\'width=600,height=700\'); void 0'"><i class="fa fa-file-pdf fa-2x" style="color: red"></i></a> </td> -->
+                                        <!-- <td class="table-action">
                                             <a :href="'/opening/convocatories/' + convocatory.id + '/statistics-vacancies'" target="_blank">
                                                 <vue-feather
                                                     type="settings"
                                                 ></vue-feather>
                                             </a>
-                                        </td>
+                                        </td> -->
                                         <td>
                                             <span class="badge badge-success-light" v-if="convocatory.state == 1">ACTIVO</span>
                                             <span class="badge badge-warning-light" v-else-if="convocatory.state == 2">PENDIENTE</span>
@@ -96,28 +96,16 @@
                                             </a>
                                         </td>
                                         <td class="table-action">
-                                            <a
-                                                href="#"
-                                                title="Editar"
-                                                @click.prevent="
-                                                    showModal(1, convocatory, i)
-                                                "
-                                            >
-                                                <vue-feather
-                                                    type="edit-2"
-                                                ></vue-feather>
+                                            <a href="#" title="Ver" @click.prevent="showModal(1, convocatory, i)">
+                                                <vue-feather type="eye"></vue-feather>
                                             </a>
-                                            <span aria-hidden="true">&nbsp;</span>
-                                            <a
-                                                href="#"
-                                                title="Eliminar"
-                                                @click.prevent="
-                                                    destroy(convocatory.id)
-                                                "
-                                            >
-                                                <vue-feather
-                                                    type="trash"
-                                                ></vue-feather>
+                                            <span aria-hidden="true" class="me-3"></span>
+                                            <a href="#" title="Editar" @click.prevent="showModal(1, convocatory, i)">
+                                                <vue-feather type="edit-2"></vue-feather>
+                                            </a>
+                                            <span aria-hidden="true" class="me-3"></span>
+                                            <a href="#" title="Eliminar" @click.prevent="destroy(convocatory.id)">
+                                                <vue-feather type="trash"></vue-feather>
                                             </a>
                                         </td>
                                     </tr>

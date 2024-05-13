@@ -71,14 +71,15 @@ import { Modal } from "bootstrap";
 
 export default {
     name: "HistoricalStatisticsComponent",
+    props: {
+        type: String
+    },
     setup() {
         const reports = ref([
-            {name: 'Total de postulantes', url: '/reports/statistics/applicants', type: 1},
-            {name: 'Total de postulantes por sexo', url: '/reports/statistics/applicants', type: 2},
-            {name: 'Total de postulantes por edad', url: '/reports/statistics/applicants', type: 3},
-            {name: 'Total de postulantes por colegio', url: '/reports/statistics/applicants', type: 4},
-            {name: 'Total de postulantes por departamento de colegio', url: '/reports/statistics/applicants', type: 5},
-            {name: 'Total de postulantes por pais', url: '/reports/statistics/applicants', type: 6}
+            {name: 'Total de postulantes por sexo según modalidad y carrera profesional', url: '/reports/statistics/applicants', type: 1},
+            {name: 'Total de postulantes por edad según carrera profesional', url: '/reports/statistics/applicants', type: 3},
+            {name: 'Total de postulantes por país según departamento de colegio y carrera profesional', url: '/reports/statistics/applicants', type: 4},
+            {name: 'Total de postulantes según tipo de pagos', url: '/reports/statistics/applicants', type: 6}
             // {name: 'Total de postulantes', type: 7},
             // {name: 'Total de postulantes', type: 8},
             // {name: 'Total de postulantes', type: 9},

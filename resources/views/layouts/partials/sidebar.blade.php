@@ -149,7 +149,7 @@
             </li>
             @endrole
 
-            @if(!auth()->user()->hasRole('visualizacion'))
+            @if(!auth()->user()->hasRole('visualizacion') && !auth()->user()->hasRole('downloader'))
             <li class="sidebar-header">
                 INSCRIPCIÓN
             </li>
@@ -301,10 +301,8 @@
 
             @endrole
 
-            @role(['superadmin', 'admin', 'visualizacion'])
-
-            <li class="sidebar-header">
-                HISTÓRICO
+            {{-- <li class="sidebar-header">
+                ESTADÍSTICA
             </li>
 
             <li class="sidebar-item{{ is_active_route(['historical.applicants.index']) }}">
@@ -318,15 +316,31 @@
                     <i class="align-middle fas fa-users"></i> 
                     <span class="align-middle">Ingresantes</span>
                 </a>
+            </li> --}}
+
+            @role(['superadmin', 'admin', 'visualizacion', 'downloader'])
+            <li class="sidebar-header">
+                HISTÓRICO
             </li>
+            @endrole
+
+            @role(['superadmin', 'admin', 'visualizacion'])
+            <li class="sidebar-item{{ is_active_route(['historical.applicants.index']) }}">
+                <a class="sidebar-link" href="{{ route('historical.applicants.index') }}">
+                    <i class="align-middle fas fa-users"></i>
+                    <span class="align-middle">Postulantes</span>
+                </a>
+            </li>
+            @endrole
+            @role(['superadmin', 'admin', 'visualizacion', 'downloader'])
             <li class="sidebar-item{{ is_active_route(['historical.incoming_students.index']) }}">
                 <a class="sidebar-link" href="{{ route('historical.incoming_students.index') }}">
                     <i class="align-middle fas fa-users"></i> 
-                    <span class="align-middle">Estadistica</span>
+                    <span class="align-middle">Ingresantes</span>
                 </a>
             </li>
-
             @endrole
+            
             @role(['superadmin'])
 
             <li class="sidebar-header">
