@@ -27,7 +27,6 @@ class ProcessStatisticController extends Controller
         $now = Carbon::now()->format('Y-m-d');
 
         $headerModalities = $this->getHeaderModalities($process_id);
-        //$vacancies = $this->getTotalVacanciesForModality($process_id, $now);
         $enrollmentsForSex = $this->getTotalEnrollmentForSex($process_id, $now);
         $enteringForSex = $this->getTotalEnteringForSex($process_id, $now);
 
@@ -68,8 +67,8 @@ class ProcessStatisticController extends Controller
                 'postulant_female' => $female,
                 'postulant_male' => $male,
                 'entering_total' => $eMale + $eFemale,
-                'entering_female' => $eMale,
-                'entering_male' => $eFemale,
+                'entering_female' => $eFemale,
+                'entering_male' => $eMale,
             ];
 
             if(!isset($header[$hm->modality_id])){
