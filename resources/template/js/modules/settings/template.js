@@ -8,7 +8,7 @@ export default `<div class="settings js-settings">
       <div class="settings-title d-flex align-items-center">
         <button type="button" class="btn-close float-right js-settings-toggle" aria-label="Close"></button>
 
-        <h4 class="mb-0 ms-2 d-inline-block">Explore AdminKit <sup><small class="badge bg-primary text-uppercase">Pro</small></sup></h4>
+        <h4 class="mb-0 ms-2 d-inline-block">Explore Admision <sup><small class="badge bg-primary text-uppercase">Pro</small></sup></h4>
       </div>
 
       <div class="settings-body">
@@ -130,7 +130,7 @@ export default `<div class="settings js-settings">
 
       <div class="settings-footer">
         <div class="d-grid">
-          <a class="btn btn-primary btn-lg btn-block" href="https://adminkit.io/pricing/" target="_blank">Get AdminKit PRO</a>
+          <a class="btn btn-primary btn-lg btn-block" href="#" target="_blank"></a>
         </div>
       </div>
 

@@ -3,7 +3,7 @@
         <div class="row text-muted">
             <div class="col-6 text-start">
                 <p class="mb-0">
-                    <a href="https://adminkit.io/" target="_blank" class="text-muted"><strong>UNU</strong></a>
+                    <a href="https://www.unu.edu.pe/" target="_blank" class="text-muted"><strong>UNU</strong></a>
                     &copy;
                 </p>
             </div>

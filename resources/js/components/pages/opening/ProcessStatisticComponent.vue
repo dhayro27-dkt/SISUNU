@@ -60,12 +60,12 @@
                                                 <td :rowspan="b.careers.length" v-if="j === 0" class="text-center">{{ b.headquarter_name }}</td>
                                                 <td class="text-start">{{ c.career_name }}</td>
                                                 <td class="blue-light-table">{{ totalCareers[b.headquarter_id][c.career_id]['postulant_total'] }}</td>
-                                                <td>{{ totalCareers[b.headquarter_id][c.career_id]['postulant_female'] }}</td>
                                                 <td>{{ totalCareers[b.headquarter_id][c.career_id]['postulant_male'] }}</td>
+                                                <td>{{ totalCareers[b.headquarter_id][c.career_id]['postulant_female'] }}</td>
                                                 <td class="green-light-table">{{ totalCareers[b.headquarter_id][c.career_id]['vacancy_total'] }}</td>
                                                 <td class="orange-light-table">{{ totalCareers[b.headquarter_id][c.career_id]['entering_total'] }}</td>
-                                                <td>{{ totalCareers[b.headquarter_id][c.career_id]['entering_female'] }}</td>
                                                 <td>{{ totalCareers[b.headquarter_id][c.career_id]['entering_male'] }}</td>
+                                                <td>{{ totalCareers[b.headquarter_id][c.career_id]['entering_female'] }}</td>
                                                 <template v-for="(h, w) in header" :key="w">
                                                     <td :class="{'table-light': !getDataNumber(c, h, 4), 'blue-light-table': getDataNumber(c, h, 1)}">{{ getDataNumber(c, h, 1) }}</td>
                                                     <td :class="{'table-light': !getDataNumber(c, h, 4)}">{{ getDataNumber(c, h, 2) }}</td>
@@ -90,12 +90,12 @@
                                                 <th>{{ totalGeneral['eF'] }}</th>
                                             <template v-for="(h, i) in header" :key="i">
                                                 <th class="blue-table">{{ total[h.modality_id].postulant_total }}</th>
-                                                <th>{{ total[h.modality_id].postulant_female }}</th>
                                                 <th>{{ total[h.modality_id].postulant_male }}</th>
+                                                <th>{{ total[h.modality_id].postulant_female }}</th>
                                                 <th class="green-table">{{ total[h.modality_id].vacancy_total }}</th>
                                                 <th class="orange-table">{{ total[h.modality_id].entering_total }}</th>
-                                                <th>{{ total[h.modality_id].entering_female }}</th>
                                                 <th>{{ total[h.modality_id].entering_male }}</th>
+                                                <th>{{ total[h.modality_id].entering_female }}</th>
                                             </template>
                                         </tr>
                                         
@@ -243,12 +243,12 @@ export default {
 
         const getDataNumber = (c, h, tipo) => {
             if(tipo === 1) return c.modalities[h.modality_id] ? c.modalities[h.modality_id].postulant_total : '';
-            if(tipo === 2) return c.modalities[h.modality_id] ? c.modalities[h.modality_id].postulant_female : '';
-            if(tipo === 3) return c.modalities[h.modality_id] ? c.modalities[h.modality_id].postulant_male : '';
+            if(tipo === 2) return c.modalities[h.modality_id] ? c.modalities[h.modality_id].postulant_male : '';
+            if(tipo === 3) return c.modalities[h.modality_id] ? c.modalities[h.modality_id].postulant_female : '';
             if(tipo === 4) return c.modalities[h.modality_id] ? c.modalities[h.modality_id].vacancy_total : '';
             if(tipo === 5) return c.modalities[h.modality_id] ? c.modalities[h.modality_id].entering_total : '';
-            if(tipo === 6) return c.modalities[h.modality_id] ? c.modalities[h.modality_id].entering_female : '';
-            if(tipo === 7) return c.modalities[h.modality_id] ? c.modalities[h.modality_id].entering_male : '';
+            if(tipo === 6) return c.modalities[h.modality_id] ? c.modalities[h.modality_id].entering_male : '';
+            if(tipo === 7) return c.modalities[h.modality_id] ? c.modalities[h.modality_id].entering_female : '';
         }
 
         const getDataStatistics = () => {

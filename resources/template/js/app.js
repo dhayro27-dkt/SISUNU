@@ -1,4 +1,4 @@
-// AdminKit (required)
+// Admision (required)
 import "./modules/bootstrap";
 import "./modules/sidebar";
 import "./modules/theme";

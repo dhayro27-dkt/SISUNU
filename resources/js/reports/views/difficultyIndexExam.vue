@@ -69,7 +69,10 @@
                   <div class="formula_index_by_questions mb-2">
                     <div class="title-formula-header">FÓRMULA</div>
 
-                    <math-jax latex="ID=\frac{Rc}{Rc + Ri}" style="font-size: 13px;" :block="true"></math-jax>
+                    <div class="text-center my-2">
+                      <img src="/img/indice_dificultad.png" width="100" alt="">
+                    </div>
+                    <!-- <math-jax :latex="'ID=\frac{Rc}{Rc + Ri}'" style="font-size: 13px;" :block="true"></math-jax> -->
                     
                     <div><strong>DONDE:</strong></div>
 

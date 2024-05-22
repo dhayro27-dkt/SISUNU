@@ -87,7 +87,8 @@ class ProcessVacancyController extends Controller
                         
                         if($dataVacancy){
 
-                            $vacancy = ProcessVacancy::find($dataVacancy->id);
+                            $vacancy = $dataVacancy;
+                            dd($vacancy);
                             
                             if($total){
 

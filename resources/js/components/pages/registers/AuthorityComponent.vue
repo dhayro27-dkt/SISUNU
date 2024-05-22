@@ -151,7 +151,7 @@
                                 <div class="mb-3 col-md-6" v-if="!condition">
                                     <label for="charge" class="form-label">Cargo:</label>
                                     <select class="form-select" v-model="authority.charge"  :class="{ 'is-invalid': errors.charge }">
-                                        <option v-for="c in filterCharges" :value="c.code">{{ c.value }}</option>
+                                        <option v-for="c in filterCharges" :value="c.code" :key="c">{{ c.value }}</option>
                                     </select>
                                     <div class="invalid-feedback" v-if="errors.charge">
                                         {{ errors.charge[0] }}

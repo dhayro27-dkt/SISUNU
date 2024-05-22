@@ -11,7 +11,7 @@ class ProcessVacancy extends Model implements Auditable
     use HasFactory;
     use \OwenIt\Auditing\Auditable;
 
-    protected $fillable = ['total', 'available', 'cover', 'tie', 'process_id', 'headquarter_id', 'career_id', 'modality_id'];
+    protected $fillable = ['total', 'redistributed_total', 'process_id', 'headquarter_id', 'career_id', 'modality_id'];
 
     public function headquarter(){
         return $this->belongsTo(Headquarter::class);

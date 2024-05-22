@@ -35,69 +35,73 @@
                 <span class="visually-hidden">Cargando...</span>
             </div>
         </div>
-        <div class="mt-3 table-responsive" ref="tableContainer" v-else>
-	          	<table class="table table-bordered table-responsive text-center w-100 d-print-block d-print-table">
-				  	<thead>
-					    <tr>
-					      	<th scope="col" rowspan="2">
-					      		UNU
-					      	</th>
-					      	<th scope="col" rowspan="2" height="150px">
-					      		<p class="verticalText" style="padding: 0; margin: 0;">CARRERAS PROFESIONALES</p>
-					      	</th>
-					      	<th scope="col" rowspan="2" class="table-warning">
-					      		<span class="verticalText">TOTAL</span>
-					      	</th>
-					      	<th scope="col" :colspan="count_modalities">
-					      		MODALIDADES DE ADMISIÓN
-					      	</th>
-					    </tr>
-					    <tr>
-					      	<th scope="col" v-for="(modality, index) in modalities" @click="notModality(modality.id)" class="handMouse" :class="{'table-danger': !modality.active}" :key="index" data-bs-toggle="popover" :data-bs-content="modality.name" data-bs-placement="top">
-								<label class="handMouse">{{ modality.code }}</label>
-					      	</th>
-					    </tr>
-				  	</thead>
-				  	<tbody>
-                        <template v-for="(headquarter, ih) in headquarters.headquarters">
-                            <tr v-for="(vacant, index) in headquarter" :key="index">
-                                <th scope="row" :rowspan="vacant.careers_count" v-if="vacant.careers_count != 0">
-                                    {{ vacant.headquarter_name }}
+        <div class="card" v-else>
+            <div class="card-body">
+                <div class="table-responsive" ref="tableContainer">
+                    <table class="table table-bordered table-responsive text-center w-100 d-print-block d-print-table">
+                        <thead>
+                            <tr>
+                                <th scope="col" rowspan="2">
+                                    UNU
                                 </th>
-                                <th class="handMouse" @click="notCareer(ih, vacant.career_id)" :class="{'table-danger': !vacant.active}"  data-bs-toggle="popover" :data-bs-content="vacant.career_name" data-bs-placement="left">
-                                    <label class="handMouse">{{ vacant.career_code }}</label>
+                                <th scope="col" rowspan="2" height="150px">
+                                    <p class="verticalText" style="padding: 0; margin: 0;">CARRERAS PROFESIONALES</p>
                                 </th>
-                                <td class="table-warning" :class="{'table-danger': !vacant.active}">
-                                    <input type="text" v-model="vacant.career_total" class="form-control form-control-green" disabled="">
-                                </td>
-                                <template v-for="(modality, ind) in vacant.modalities" :key="ind">
-                                    <td :class="{'table-danger': (!modalities[ind].active || !vacant.active)}">
-                                        <input type="text" v-model="modality.total" class="form-control input" :title="vacant.career_name"
-                                            :class="{'form-control-green': (!modalities[ind].active || modality.total || !vacant.active), 'form-control-red': (modalities[ind].active && !modality.total && vacant.active)}"
-                                            :disabled="!modalities[ind].active || !vacant.active" @keyup="controlField(ih, index, ind)"
-                                            @click="controlField(ih, index, ind)" @blur="controlField(ih, index, ind, 1)" @keydown="eventKeyDown"
-                                            @keypress.enter="store()" data-bs-trigger="click" data-bs-toggle="popover" :data-bs-title="vacant.careers_name"
-                                            :data-bs-content="modality.name" data-bs-placement="top">
+                                <th scope="col" rowspan="2" class="table-warning">
+                                    <span class="verticalText">TOTAL</span>
+                                </th>
+                                <th scope="col" :colspan="count_modalities">
+                                    MODALIDADES DE ADMISIÓN
+                                </th>
+                            </tr>
+                            <tr>
+                                <th scope="col" v-for="(modality, index) in modalities" @click="notModality(modality.id)" class="handMouse" :class="{'table-danger': !modality.active}" :key="index" data-bs-toggle="popover" :data-bs-content="modality.name" data-bs-placement="top">
+                                    <label class="handMouse">{{ modality.code }}</label>
+                                </th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <template v-for="(headquarter, ih) in headquarters.headquarters">
+                                <tr v-for="(vacant, index) in headquarter" :key="index">
+                                    <th scope="row" :rowspan="vacant.careers_count" v-if="vacant.careers_count != 0">
+                                        {{ vacant.headquarter_name }}
+                                    </th>
+                                    <th class="handMouse" @click="notCareer(ih, vacant.career_id)" :class="{'table-danger': !vacant.active}"  data-bs-toggle="popover" :data-bs-content="vacant.career_name" data-bs-placement="left">
+                                        <label class="handMouse">{{ vacant.career_code }}</label>
+                                    </th>
+                                    <td class="table-warning" :class="{'table-danger': !vacant.active}">
+                                        <input type="text" v-model="vacant.career_total" class="form-control form-control-green" disabled="">
+                                    </td>
+                                    <template v-for="(modality, ind) in vacant.modalities" :key="ind">
+                                        <td :class="{'table-danger': (!modalities[ind].active || !vacant.active)}">
+                                            <input type="text" v-model="modality.total" class="form-control input" :title="vacant.career_name"
+                                                :class="{'form-control-green': (!modalities[ind].active || modality.total || !vacant.active), 'form-control-red': (modalities[ind].active && !modality.total && vacant.active)}"
+                                                :disabled="!modalities[ind].active || !vacant.active" @keyup="controlField(ih, index, ind)"
+                                                @click="controlField(ih, index, ind)" @blur="controlField(ih, index, ind, 1)" @keydown="eventKeyDown"
+                                                @keypress.enter="store()" data-bs-trigger="click" data-bs-toggle="popover" :data-bs-title="vacant.careers_name"
+                                                :data-bs-content="modality.name" data-bs-placement="top">
+                                        </td>
+                                    </template>
+                                </tr>
+                            </template>
+                            <tr>
+                                <th class="table-warning" colspan="2">
+                                    TOTAL
+                                </th>
+                                <th class="table-warning">
+                                    <input type="text" v-model="headquarters.total" class="form-control form-control-green" disabled="" style="font-weight: bold">
+                                </th>
+                                <template v-for="(modality, m) in headquarters.modalities" :key="m">
+                                    <td class="table-warning" :class="{'table-danger': !modality.active}">
+                                        <input type="text" v-model="modality.total" class="form-control form-control-green" disabled="">
                                     </td>
                                 </template>
                             </tr>
-                        </template>
-                        <tr>
-                            <th class="table-warning" colspan="2">
-                                TOTAL
-                            </th>
-                            <th class="table-warning">
-                                <input type="text" v-model="headquarters.total" class="form-control form-control-green" disabled="" style="font-weight: bold">
-                            </th>
-                            <template v-for="(modality, m) in headquarters.modalities" :key="m">
-                                <td class="table-warning" :class="{'table-danger': !modality.active}">
-                                    <input type="text" v-model="modality.total" class="form-control form-control-green" disabled="">
-                                </td>
-                            </template>
-                        </tr>
-				  	</tbody>
-				</table>
-	    </div>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
     </div>
 </template>
 

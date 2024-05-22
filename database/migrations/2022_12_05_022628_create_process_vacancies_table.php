@@ -16,9 +16,7 @@ return new class extends Migration
         Schema::create('process_vacancies', function (Blueprint $table) {
             $table->id();
             $table->integer('total');
-            $table->integer('available')->default(0); //disponible
-            $table->integer('cover')->default(0); //cubierta
-            $table->integer('tie')->default(0); //empate
+            $table->integer('redistributed_total')->default(0);
             $table->foreignId('process_id')->constrained();
             $table->foreignId('headquarter_id')->references('headquarter_id')->on('career_headquarter');
             $table->foreignId('career_id')->references('career_id')->on('career_headquarter');

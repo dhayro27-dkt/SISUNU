@@ -496,6 +496,7 @@ class StatisticModalitiesForCountryController extends Controller
             }
 
             $data[$g->headquarter_id]['careers'][$g->career_id]['countries'][$g->country_id]['total'] += $g->total;
+            $data[$g->headquarter_id]['careers'][$g->career_id]['total'] += $g->total;
 
             if($g->department_code){
                 $code = intval($g->department_code);
@@ -519,9 +520,7 @@ class StatisticModalitiesForCountryController extends Controller
         $total = 0;
         
         foreach($totalCountries as $t){
-            // $categories[] = $t->age;
-            // $dataSeries[] = $t->total;
-            // $total += $t->total;
+            $total += $t['total'];
         }
 
         return [

@@ -3,7 +3,7 @@ import settingsTemplate from "./template";
 
 const url = new DomURL();
 
-const settingsPrefix = "adminkit_config_";
+const settingsPrefix = "admision_config_";
 const settingsClassName = ".js-settings";
 const settingsToggleClassName = ".js-settings-toggle";
 const stylesheetClassName = ".js-stylesheet";

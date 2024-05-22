@@ -32,6 +32,9 @@ export default defineConfig({
             theme: require.resolve('@ckeditor/ckeditor5-theme-lark')
         })
     ],
+    define: {
+        __VUE_PROD_HYDRATION_MISMATCH_DETAILS__: false,
+    },
     build: {
         sourcemap: false,
     },

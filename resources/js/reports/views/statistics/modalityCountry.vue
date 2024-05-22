@@ -29,11 +29,15 @@
               <th rowspan="3" style="width: 90px;">UNU</th>
               <th rowspan="3" style="width: 50px;">CÓDIGO</th>
               <th rowspan="3" style="width: 350px;">CARRERA PROFESIONAL</th>
-              <th :colspan="paisesColspan">PAISES</th>
-              <th rowspan="3">TOTAL</th>
+              <th :colspan="paisesColspan[0]">PAISES</th>
+              <th rowspan="3" v-if="paisesColspan[1] > 1">TOTAL</th>
             </tr>
             <tr>
-              <th v-for="(t, i) in totales" :key="i" style="min-width: 30px;" :colspan="t.departments_total" :rowspan="(t.departments_total > 1) ? 1 : 2">
+              <th v-for="(t, i) in totales"
+                :key="i" style="min-width: 30px;"
+                :colspan="t.departments_total > 1 ? t.departments_total + 1 : 1"
+                :rowspan="(t.departments_total > 1) ? 1 : 2"
+              >
                 {{ t.country_name }}
               </th>
             </tr>
@@ -42,6 +46,7 @@
                 <th style="width: 30px;" v-for="(d, j) in t.departments" :key="j">
                   {{ d.department_code }}
                 </th>
+                <th v-if="t.departments_total > 1">TOTAL</th>
               </template>
             </tr>
           </thead>
@@ -60,6 +65,7 @@
                       <th style="width: 30px;" v-for="(d, z) in t.departments" :key="z">
                         {{ c.countries[w].departments[z].total }}
                       </th>
+                      <th style="width: 30px;" v-if="paisesColspan[1] > 1">{{ c.countries[t.country_id].total }}</th>
                     </template>
                     <template v-else>
                       <th style="width: 30px;">
@@ -68,7 +74,7 @@
                     </template>
                   </template>
                   
-                  <td style="width: 40px;">{{ c.total }}</td>
+                  <th style="width: 40px;">{{ c.total }}</th>
                 </tr>
               </template>
             </template>
@@ -79,6 +85,7 @@
                   <th style="width: 30px;" v-for="(d, j) in t.departments" :key="j">
                     {{ d.total }}
                   </th>
+                  <th style="width: 30px;">{{ t.total }}</th>
                 </template>
                 <template v-else>
                   <th style="width: 30px;">
@@ -87,7 +94,7 @@
                 </template>
               </template>
               <!-- <th v-for="(t, w) in totales" :key="w">{{ t.total }}</th> -->
-              <th>{{ totalCountry }}</th>
+              <th v-if="paisesColspan[1] > 1">{{ totalCountry }}</th>
             </tr>
           </tbody>
         </table>
@@ -147,12 +154,17 @@ export default {
 
       const paisesColspan = computed(() => {
         let t = 0;
+        let bool = false;
+        let total_countries = 0;
         for(let k in totales.value){
-          console.log(totales.value[k]);
+          total_countries++;
           t += totales.value[k]['departments_total'];
+          if(totales.value[k]['departments_total'] > 1) bool = true;
         }
 
-        return t;
+        if(bool) t++;
+
+        return [t, total_countries];
       });
 
       const notyfError = () => {
