@@ -19,7 +19,6 @@ return new class extends Migration
             $table->integer('year_study');
             $table->datetime('start_date');
             $table->datetime('end_date');
-            $table->boolean('redistributed_vacants')->default(0);
             $table->string('name_resolution_vacants', 50)->nullable();
             $table->string('path_resolution_vacants')->nullable();
             $table->foreignId('competence_model_id')->constrained();

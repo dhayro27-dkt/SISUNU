@@ -2,7 +2,7 @@
     <div>
         <div class="row mb-2 mb-xl-3">
             <div class="col-md-auto">
-                <h3><strong>Proceso de admisión {{process.name}}</strong></h3>
+                <h3><strong>Proceso de admisión {{process.name}} / {{ redistributed ? 'Redistribución de vacantes' : 'Vacantes Generales' }}</strong></h3>
             </div>
         </div>
 
@@ -37,6 +37,13 @@
         </div>
         <div class="card" v-else>
             <div class="card-body">
+                <div class="row mb-3">
+                    <div class="col-md-12 text-end">
+                        <a :href="'/opening/processes/' + process.id + '/vacancies/' + (redistributed ? 0 : 1)">
+                            {{ redistributed ? 'Vacantes Generales' : 'Redistribución de vacantes' }}
+                        </a>
+                    </div>
+                </div>
                 <div class="table-responsive" ref="tableContainer">
                     <table class="table table-bordered table-responsive text-center w-100 d-print-block d-print-table">
                         <thead>
@@ -61,7 +68,7 @@
                             </tr>
                         </thead>
                         <tbody>
-                            <template v-for="(headquarter, ih) in headquarters.headquarters">
+                            <template v-for="(headquarter, ih) in vacants">
                                 <tr v-for="(vacant, index) in headquarter" :key="index">
                                     <th scope="row" :rowspan="vacant.careers_count" v-if="vacant.careers_count != 0">
                                         {{ vacant.headquarter_name }}
@@ -70,7 +77,7 @@
                                         <label class="handMouse">{{ vacant.career_code }}</label>
                                     </th>
                                     <td class="table-warning" :class="{'table-danger': !vacant.active}">
-                                        <input type="text" v-model="vacant.career_total" class="form-control form-control-green" disabled="">
+                                        <input type="text" :value="vacant.career_total" class="form-control form-control-green" disabled="">
                                     </td>
                                     <template v-for="(modality, ind) in vacant.modalities" :key="ind">
                                         <td :class="{'table-danger': (!modalities[ind].active || !vacant.active)}">
@@ -89,11 +96,11 @@
                                     TOTAL
                                 </th>
                                 <th class="table-warning">
-                                    <input type="text" v-model="headquarters.total" class="form-control form-control-green" disabled="" style="font-weight: bold">
+                                    <input type="text" :value="totalVacants" class="form-control form-control-green" disabled="" style="font-weight: bold">
                                 </th>
-                                <template v-for="(modality, m) in headquarters.modalities" :key="m">
+                                <template v-for="(modality, m) in modalities" :key="m">
                                     <td class="table-warning" :class="{'table-danger': !modality.active}">
-                                        <input type="text" v-model="modality.total" class="form-control form-control-green" disabled="">
+                                        <input type="text" :value="modality.total" class="form-control form-control-green" disabled="">
                                     </td>
                                 </template>
                             </tr>
@@ -112,7 +119,8 @@ import { Popover } from "bootstrap";
 export default {
     name: "ProcessVacancyComponent",
     props: {
-        process: Object
+        process: Object,
+        redistributed: Number
     },
     setup(props) {
         const vacants = ref([]);
@@ -125,16 +133,15 @@ export default {
         const tableContainer = ref(null);
         const loading = ref(1);
 
-        onMounted(() => {
-            getData();
+        onMounted(async () => {
+            await getData();
             new Popover(document.body, {
                 selector: "[data-bs-toggle='popover']",
                 trigger: 'focus hover',
             });
         });
 
-        const headquarters = computed(() => {
-
+        const totalVacants = computed(() => {
     		let headquarters = vacants.value;
     		let careers;
     		let mods;
@@ -151,7 +158,6 @@ export default {
     			careers = headquarters[h];
 
 	    		for(let c in careers){
-
 	    			mods = careers[c].modalities;
 	    			total = parseInt(0) || 0;
 
@@ -160,17 +166,16 @@ export default {
 						dataModalities[m].total += parseInt(mods[m].total) || 0;
 					}
 
-					careers[c].career_total = total;
+					headquarters[h][c].career_total = total;
 					allTotal += parseInt(total) || 0;
 				}
 
 	    	}
 
-			return {
-				total: allTotal,
-				headquarters: headquarters,
-				modalities: dataModalities
-			};
+            modalities.value = dataModalities;
+            vacants.value = headquarters;
+
+			return allTotal;
     	});
 
         const notyfSuccess = (text) => {
@@ -194,13 +199,13 @@ export default {
             });
         };
 
-        const getData = () => {
+        const getData = async () => {
             loading.value = 1;
-	  		axios.get('/opening/processes/'+props.process.id+'/vacancies/alldata')
+	  		await axios.get('/opening/processes/'+props.process.id+'/vacancies/' + props.redistributed + '/alldata/')
 				 .then(response => {
-				 	vacants.value = response.data.vacants
-				 	modalities.value = response.data.modalities
-				 	count_modalities.value = response.data.count_modalities
+				 	vacants.value = response.data.vacants;
+				 	modalities.value = response.data.modalities;
+				 	count_modalities.value = response.data.count_modalities;
                     loading.value = 0;
 				 })
 				 .catch(e => {
@@ -232,13 +237,13 @@ export default {
 		};
 
         const controlField = (ih, index, ind, i = 0) => {
-            let number = headquarters.value.headquarters[ih][index]['modalities'][ind].total;
-            if(isNaN(number)) headquarters.value.headquarters[ih][index]['modalities'][ind].total = null;
+            let number = vacants.value[ih][index]['modalities'][ind].total;
+            if(isNaN(number)) vacants.value[ih][index]['modalities'][ind].total = null;
 
             if(i){
-                if(number == 0 || number == null) headquarters.value.headquarters[ih][index]['modalities'][ind].total = 0;
+                if(number == 0 || number == null) vacants.value[ih][index]['modalities'][ind].total = 0;
             }else{
-                if(number == 0 || number == null) headquarters.value.headquarters[ih][index]['modalities'][ind].total = null;
+                if(number == 0 || number == null) vacants.value[ih][index]['modalities'][ind].total = null;
             }
         }
 
@@ -260,12 +265,14 @@ export default {
             let file = e.target.files[0];
             if(file){
                 loading.value = 1;
-                axios
-                    .post("/opening/processes/"+ props.process.id +"/vacancies/upload", {'file': file}, {headers : {'content-type': 'multipart/form-data'}})
+                axios.post("/opening/processes/"+ props.process.id +"/vacancies/upload", 
+                            {'file': file, 'redistributed': props.redistributed}, 
+                            {headers : {'content-type': 'multipart/form-data'}
+                    })
                     .then((response) => {
-                        vacants.value = response.data.vacants
-                        modalities.value = response.data.modalities
-                        count_modalities.value = response.data.count_modalities
+                        vacants.value = response.data.vacants;
+                        modalities.value = response.data.modalities;
+                        count_modalities.value = response.data.count_modalities;
                         loading.value = 0;
                     })
                     .catch((error) => {
@@ -291,8 +298,9 @@ export default {
 					loading.value = 1;
 					axios.post('/opening/processes/'+props.process.id+'/vacancies', {
 					    vacants: vacants.value,
-                        modalities: headquarters.value.modalities,
-                        headquarters: headquarters.value.headquarters,
+                        modalities: modalities.value,
+                        headquarters: vacants.value,
+                        redistributed: props.redistributed,
 					})
 					.then((response) => {
                         getData();
@@ -351,7 +359,7 @@ export default {
         };
 
         return {
-            headquarters,
+            totalVacants,
             vacants,
             modalities,
             count_modalities,

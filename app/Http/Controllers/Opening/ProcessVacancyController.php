@@ -20,18 +20,18 @@ class ProcessVacancyController extends Controller
      *
      * @return \Illuminate\Http\Response
      */
-    public function index(Process $process)
+    public function index(Process $process, $redistributed)
     {
-        if($process->state) return view('pages.opening.process_vacancies.index', compact('process'));
+        if($process->state) return view('pages.opening.process_vacancies.index', compact('process', 'redistributed'));
         return redirect()->route('processes.index');
     }
 
-    public function vacancies(Process $process){
+    public function vacancies(Process $process, $redistributed){
     	if($process->state){
             $vacancies = $process->vacancies;
             $id = $process->id;
 
-            $data = $this->getVacanciesProcess($vacancies, $id);
+            $data = $this->getVacanciesProcess($vacancies, $id, $redistributed);
 
 	    	return response()->json($data, 200);
 
@@ -63,6 +63,7 @@ class ProcessVacancyController extends Controller
         $vacants = $request->vacants;
         $modalities = $request->modalities;
         $headquarters = $request->headquarters;
+        $redistributed = $request->redistributed;
         $vacancies = $process->vacancies;
     	
         DB::beginTransaction();
@@ -77,40 +78,40 @@ class ProcessVacancyController extends Controller
                         $career_id = $c['career_id'];
                         $modality_id = $m['id'];
                         $total = $m['total'];
-                        
+
                         $dataVacancy = collect($vacancies)->first(function ($item) use ($headquarter_id, $career_id, $modality_id) {
                             return $item->modality_id == $modality_id &&
                                    $item->career_id == $career_id &&
                                    $item->headquarter_id == $headquarter_id;
                         });
 
-                        
                         if($dataVacancy){
 
                             $vacancy = $dataVacancy;
-                            dd($vacancy);
                             
                             if($total){
 
-                                $totalCovered = $vacancy->total - $vacancy->available;
-                                $newAvailable = intval($total) - $totalCovered;
+                                // $totalCovered = $vacancy->total - $vacancy->available;
+                                // $newAvailable = intval($total) - $totalCovered;
 
-                                if($newAvailable < 0) {
-                                    DB::rollBack();
-                                    $message = 'Ingresó incorrectamente la vacante de la carrera profesional de ' . $headquarters[$v][$ic]['career_name'] . ' modalidad ' . $modalities[$k]['abbreviature'];
-                                    return response()->json(['message' => $message], 500);
-                                }
+                                // if($newAvailable < 0) {
+                                //     DB::rollBack();
+                                //     $message = 'Ingresó incorrectamente la vacante de la carrera profesional de ' . $headquarters[$v][$ic]['career_name'] . ' modalidad ' . $modalities[$k]['abbreviature'];
+                                //     return response()->json(['message' => $message], 500);
+                                // }
 
-                                $vacancy->total = $total;
-                                $vacancy->available = $newAvailable;
+                                if($redistributed) $vacancy->redistributed_total = $total;
+                                else $vacancy->total = $total;
+                                // $vacancy->available = $newAvailable;
                                 $vacancy->save();
-                            }else{
+                            }
+                            else if(!$redistributed)
+                            {
                                 $vacancy->delete();
                             }
-                        }else if($total){
+                        }else if(!$redistributed && $total){
                             $process->vacancies()->create([
                                 'total' => $total,
-                                'available' => $total,
                                 'process_id' => $process->id,
                                 'headquarter_id' => $headquarter_id,
                                 'career_id' => $career_id,
@@ -133,7 +134,8 @@ class ProcessVacancyController extends Controller
 
     public function upload(Request $request, $id){
         $file = $request->file('file');
-        $data = $this->getVacanciesProcess([], $id, true, $file);
+        $redistributed = $request->redistributed;
+        $data = $this->getVacanciesProcess([], $id, $redistributed, true, $file);
         return $data;
     }
 
@@ -146,7 +148,7 @@ class ProcessVacancyController extends Controller
 		return Excel::download(new FormatExport, 'format-process.xlsx');
     }
 
-    public function getVacanciesProcess($vacancies, $id, $upload = false, $fileUpload = null){
+    public function getVacanciesProcess($vacancies, $id, $redistributed = null, $upload = false, $fileUpload = null){
         $modalities = Modality::select('id', 'code', 'name', 'abbreviature')->where('state', 1)->get();
         $headquarters = Headquarter::with(['careers' => function($query){
             $query->where('state', 1);
@@ -199,10 +201,12 @@ class ProcessVacancyController extends Controller
                 $i++;
             }
         }
-
+        
         if(count($vacancies)){
             foreach ($vacancies as $v) {
-                $vacants[$v->headquarter_id][$v->career_id]['modalities'][$v->modality_id]['total'] = $v->total;
+                $totalVacancy = $redistributed ? $v->redistributed_total : $v->total;
+
+                $vacants[$v->headquarter_id][$v->career_id]['modalities'][$v->modality_id]['total'] = $totalVacancy;
                 $codeModalitiesVacancy[$v->modality_id] = $v->modality_id;
                 $codeCareersVacancy[$v->headquarter_id.$v->career_id] = $v->headquarter_id.','.$v->career_id;
             }
@@ -212,7 +216,6 @@ class ProcessVacancyController extends Controller
 
         }elseif($upload){
             $filePath = $fileUpload->getRealPath();
-            // dd($filePath);
 
             $file = fopen($filePath, 'r');
             $header = fgetcsv($file);

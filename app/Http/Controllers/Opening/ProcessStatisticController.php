@@ -3,15 +3,11 @@
 namespace App\Http\Controllers\Opening;
 
 use App\Http\Controllers\Controller;
-use App\Models\CepreunuEnrollment;
 use App\Models\Enrollment;
-use App\Models\Convocatory;
-use App\Models\ConvocatoryModality;
-use App\Models\ConvocatoryModalityVacancy;
 use App\Models\FinalScore;
 use App\Models\Process;
+use App\Models\ProcessVacancy;
 use Carbon\Carbon;
-use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
 class ProcessStatisticController extends Controller
@@ -149,16 +145,22 @@ class ProcessStatisticController extends Controller
 
     public function getHeaderModalities($process_id)
     {
-        $vacancyGeneral = DB::select("
-                            select m.id as modality_id, m.name as modality_name, h.id as headquarter_id, h.name as headquarter_name,
-                                c.id as career_id, c.name as career_name, pv.total as vacancy_total
-                            from process_vacancies pv
-                            inner join modalities m on pv.modality_id = m.id
-                            inner join headquarters h on pv.headquarter_id = h.id
-                            inner join careers c on pv.career_id = c.id
-                            where pv.process_id = ?
-                            order by h.id, c.id, m.id;
-                        ", [$process_id]);
+        $sql = "
+            select m.id as modality_id, m.name as modality_name, h.id as headquarter_id, h.name as headquarter_name,
+                c.id as career_id, c.name as career_name, pv.total as vacancy_total
+            from process_vacancies pv
+            inner join modalities m on pv.modality_id = m.id
+            inner join headquarters h on pv.headquarter_id = h.id
+            inner join careers c on pv.career_id = c.id
+            where pv.process_id = ?
+            order by h.id, c.id, m.id;
+        ";
+
+        $redistributed_total = ProcessVacancy::where('process_id', $process_id)->sum('redistributed_total');
+
+        if($redistributed_total > 0) $sql = str_replace('pv.total', 'pv.redistributed_total', $sql);
+
+        $vacancyGeneral = DB::select($sql, [$process_id]);
 
         return $vacancyGeneral;
     }

@@ -74,7 +74,7 @@
                                             </a>
                                         </td> -->
                                         <td class="table-action">
-                                            <a :href="'/opening/processes/'+process.id+'/vacancies'">
+                                            <a :href="'/opening/processes/'+process.id+'/vacancies/0'">
                                                 <vue-feather
                                                     type="list"
                                                 ></vue-feather>

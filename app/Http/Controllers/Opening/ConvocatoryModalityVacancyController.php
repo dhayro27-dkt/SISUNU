@@ -15,7 +15,7 @@ class ConvocatoryModalityVacancyController extends Controller
     public function vacanciesByModality(Request $request){
         $process_id = $request->process_id;
         $modality_id = $request->modality_id;
-        $convocatory_modality = ConvocatoryModality::with('vacancies')->find($request->cm_id);
+        $convocatory_modality = ConvocatoryModality::with('vacancies', 'convocatory')->find($request->cm_id);
         $cmv = $convocatory_modality->vacancies;
 
         $vacancies = ProcessVacancy::with('headquarter', 'career')
@@ -29,12 +29,14 @@ class ConvocatoryModalityVacancyController extends Controller
         $headquarter_id = 0;
         $count = 0;
 
+        $convocatoryState = $convocatory_modality->convocatory->state;
+
         foreach($vacancies as $v){
-            if($v->available) {
+            if($v->total) {
                 if($headquarter_id === $v->headquarter_id){
                     $data[$headquarter_id]['careers'][$v->career_id] = array(
                         'id' => null,
-                        'max' => $v->available,
+                        'max' => $convocatoryState ? $v->total : $v->total,
                         'total' => 0,
                         'edit' => false,
                         'process_id' => $v->process_id,

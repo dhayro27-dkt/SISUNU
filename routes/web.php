@@ -361,10 +361,10 @@ Route::group(['middleware' => ['auth']], function () {
 
     Route::get('/opening/processes/{id}/modalities', [ProcessVacancyController::class, 'getModalities']);
     Route::get('/opening/processes/vacancies/export-format', [ProcessVacancyController::class, 'downloadExcel']);
-    Route::post('/opening/processes/{process}/vacancies/upload', [ProcessVacancyController::class, 'upload']);
-    Route::get('/opening/processes/{process}/vacancies', [ProcessVacancyController::class, 'index'])->name('processes.vacancies.index');
-    Route::get('/opening/processes/{process}/vacancies/alldata', [ProcessVacancyController::class, 'vacancies']);
+    Route::get('/opening/processes/{process}/vacancies/{redistributed}', [ProcessVacancyController::class, 'index'])->name('processes.vacancies.index');
+    Route::get('/opening/processes/{process}/vacancies/{redistributed}/alldata', [ProcessVacancyController::class, 'vacancies']);
     Route::post('/opening/processes/{process}/vacancies', [ProcessVacancyController::class, 'store']);
+    Route::post('/opening/processes/{process}/vacancies/upload', [ProcessVacancyController::class, 'upload']);
     Route::delete('/opening/processes/{process}/vacancies', [ProcessVacancyController::class, 'destroy']);
 
     Route::get('/opening/convocatories/{convocatory_id}/statistics-vacancies', [ConvocatoryStatisticController::class, 'index'])->name('convocatories.statistics-vacancies.index');
