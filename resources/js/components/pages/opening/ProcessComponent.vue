@@ -36,8 +36,8 @@
                                         <th rowspan="2">Año lectivo</th>
                                         <th colspan="2">Fecha y Hora</th>
                                         <th colspan="2">Cuadro General de Vacantes</th>
-                                        <!-- <th rowspan="2" style="max-width: 130px;">Ingresantes Competencias</th>
-                                        <th rowspan="2">Post/Vac/Ing</th> -->
+                                        <th rowspan="2" style="max-width: 130px;">Ingresantes por competencias</th>
+                                        <th rowspan="2">Post/Vac/Ing</th>
                                         <th rowspan="2">Vacantes</th>
                                         <th rowspan="2">Estado</th>
                                         <th rowspan="2">Acciones</th>
@@ -61,7 +61,7 @@
                                                 <i class="fa fa-file-pdf fa-2x" style="color: red"></i>
                                             </a> 
                                         </td>
-                                        <!-- <td class="table-action">
+                                        <td class="table-action">
                                             <a :href="'/reports/statistics/' + process.id + '/competences/entering'">
                                                 <i class="fa fa-file-excel" style="color: #17A589; font-size: 25px;"></i>
                                             </a>
@@ -72,7 +72,7 @@
                                                     type="list"
                                                 ></vue-feather>
                                             </a>
-                                        </td> -->
+                                        </td>
                                         <td class="table-action">
                                             <a :href="'/opening/processes/'+process.id+'/vacancies/0'">
                                                 <vue-feather

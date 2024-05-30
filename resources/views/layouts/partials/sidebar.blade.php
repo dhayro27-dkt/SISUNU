@@ -272,7 +272,7 @@
                 RESULTADOS
             </li>
 
-            <li class="sidebar-item">
+            {{-- <li class="sidebar-item">
                 <a class="sidebar-link" href="{{ route('incoming_students.index') }}">
                     <i class="align-middle" data-feather="users"></i> 
                     <span class="align-middle">Regularizar Documentos</span>
@@ -284,7 +284,7 @@
                     <i class="align-middle" data-feather="users"></i> 
                     <span class="align-middle">Entrega de constancias</span>
                 </a>
-            </li>
+            </li> --}}
 
             <li class="sidebar-item{{ is_active_route(['incoming_students.index']) }}">
                 <a class="sidebar-link" href="{{ route('incoming_students.index') }}">
@@ -301,22 +301,22 @@
 
             @endrole
 
-            {{-- <li class="sidebar-header">
+            <li class="sidebar-header">
                 ESTADÍSTICA
             </li>
 
-            <li class="sidebar-item{{ is_active_route(['historical.applicants.index']) }}">
-                <a class="sidebar-link" href="{{ route('historical.applicants.index') }}">
+            <li class="sidebar-item{{ is_active_route(['statistics.applicants.index']) }}">
+                <a class="sidebar-link" href="{{ route('statistics.applicants.index') }}">
                     <i class="align-middle fas fa-users"></i> 
                     <span class="align-middle">Postulantes</span>
                 </a>
             </li>
-            <li class="sidebar-item{{ is_active_route(['historical.incoming_students.index']) }}">
-                <a class="sidebar-link" href="{{ route('historical.incoming_students.index') }}">
+            <li class="sidebar-item{{ is_active_route(['statistics.enterings.index']) }}">
+                <a class="sidebar-link" href="{{ route('statistics.enterings.index') }}">
                     <i class="align-middle fas fa-users"></i> 
                     <span class="align-middle">Ingresantes</span>
                 </a>
-            </li> --}}
+            </li>
 
             @role(['superadmin', 'admin', 'visualizacion', 'downloader'])
             <li class="sidebar-header">

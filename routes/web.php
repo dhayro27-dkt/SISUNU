@@ -718,7 +718,8 @@ Route::group(['middleware' => ['auth']], function () {
     Route::get('/constancies/{convocatory_modality}/{order_by}/assistance-reservation', [ReportEntranceCertificateController::class, 'generateReservationAssistance']);
 
     //STATISTICS
-    Route::get('/statistics/{type}', [StatisticGeneralController::class, 'applicants'])->name('statistics.applicants');
+    Route::get('/statistics/applicants', [StatisticGeneralController::class, 'applicants'])->name('statistics.applicants.index');
+    Route::get('/statistics/enterings', [StatisticGeneralController::class, 'enterings'])->name('statistics.enterings.index');
 
     //-for sex
     Route::get('/statistics/{type}/{p_id}/processes/for-sex', [StatisticGeneralController::class, 'statisticProcessForSex']);

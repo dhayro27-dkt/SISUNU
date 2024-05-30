@@ -161,9 +161,9 @@ class StatisticProcessesForSexController extends Controller
                     inner join convocatory_modality_vacancies as cmv on e.convocatory_modality_vacancy_id = cmv.id
                     inner join convocatory_modalities as cm on cmv.convocatory_modality_id = cm.id
                     inner join convocatories as con on cm.convocatory_id = con.id
+                    inner join modalities as m on cm.modality_id = m.id
                     inner join headquarters as h on cmv.headquarter_id = h.id
                     inner join careers as c on cmv.career_id = c.id
-                    inner join modalities as m on cm.modality_id = m.id
                     where con.process_id = ? and m.type = 'admission'
                     group by h.id, h.name, c.id, c.name, p.gender
                     union all
@@ -180,9 +180,9 @@ class StatisticProcessesForSexController extends Controller
                     inner join convocatory_modality_vacancies as cmv on e.convocatory_modality_vacancy_id = cmv.id
                     inner join convocatory_modalities as cm on cmv.convocatory_modality_id = cm.id
                     inner join convocatories as con on cm.convocatory_id = con.id
+                    inner join modalities as m on cm.modality_id = m.id
                     inner join headquarters as h on cmv.headquarter_id = h.id
                     inner join careers as c on cmv.career_id = c.id
-                    inner join modalities as m on cm.modality_id = m.id
                     where con.process_id = ? and m.type = 'cepreunu'
                     group by h.id, h.name, c.id, c.name, p.gender
                 ) as combinated_results
@@ -190,57 +190,55 @@ class StatisticProcessesForSexController extends Controller
                 order by headquarter_id, career_id;
             ", [$p_id, $p_id]);
         }else if($type === 'enterings'){
-                $dataGenders = DB::select("
-                        select 
-                            h.id as headquarter_id, 
-                            h.name as headquarter_name, 
-                            c.id as career_id,
-                            c.name as career_name, 
-                            p.gender,
-                            count(*) as total
-                        from (select 
-                                h.id as headquarter_id, 
-                                h.name as headquarter_name, 
-                                c.id as career_id,
-                                c.name as career_name, 
-                                p.gender,
-                                count(*) as total
-                            from final_scores as fs
-                            inner join enrollments as e on fs.enrollment_id = e.id
-                            inner join people as p on e.person_id = p.id
-                            inner join convocatory_modality_vacancies as cmv on e.convocatory_modality_vacancy_id = cmv.id
-                            inner join convocatory_modalities as cm on cmv.convocatory_modality_id = cm.id
-                            inner join convocatories as con on cm.convocatory_id = con.id
-                            inner join headquarters as h on cmv.headquarter_id = h.id
-                            inner join careers as c on cmv.career_id = c.id
-                            inner join modalities as m on cm.modality_id = m.id
-                            where con.process_id = ? and fs.state_regulation = ? and m.type = 'admission'
-                            group by h.id, h.name, c.id, c.name, p.gender
-                            order by h.id, c.id
-                            union all
-                            select 
-                                h.id as headquarter_id, 
-                                h.name as headquarter_name, 
-                                c.id as career_id,
-                                c.name as career_name, 
-                                p.gender,
-                                count(*) as total
-                            from final_scores as fs
-                            inner join cepreunu_enrollments as e on fs.cepreunu_enrollment_id = e.id
-                            inner join people as p on e.person_id = p.id
-                            inner join convocatory_modality_vacancies as cmv on e.convocatory_modality_vacancy_id = cmv.id
-                            inner join convocatory_modalities as cm on cmv.convocatory_modality_id = cm.id
-                            inner join convocatories as con on cm.convocatory_id = con.id
-                            inner join headquarters as h on cmv.headquarter_id = h.id
-                            inner join careers as c on cmv.career_id = c.id
-                            inner join modalities as m on cm.modality_id = m.id
-                            where con.process_id = ? and fs.state_regulation = ? and m.type = 'cepreunu'
-                            group by h.id, h.name, c.id, c.name, p.gender
-                            order by h.id, c.id
-                        ) as combineted_results
-                        group by headquarter_id, headquarter_name, career_id, career_name, gender
-                        order by headquarter_id, career_id;
-                ", [$p_id, FinalScore::INGRESO, $p_id, FinalScore::INGRESO]);
+            $dataGenders = DB::select("
+                select 
+                    headquarter_id, 
+                    headquarter_name, 
+                    career_id,
+                    career_name, 
+                    gender,
+                    sum(total) as total
+                from (select 
+                        h.id as headquarter_id, 
+                        h.name as headquarter_name, 
+                        c.id as career_id,
+                        c.name as career_name, 
+                        p.gender,
+                        count(*) as total
+                    from final_scores as fs
+                    inner join enrollments as e on fs.enrollment_id = e.id
+                    inner join people as p on e.person_id = p.id
+                    inner join convocatory_modality_vacancies as cmv on e.convocatory_modality_vacancy_id = cmv.id
+                    inner join convocatory_modalities as cm on cmv.convocatory_modality_id = cm.id
+                    inner join convocatories as con on cm.convocatory_id = con.id
+                    inner join modalities as m on cm.modality_id = m.id
+                    inner join headquarters as h on cmv.headquarter_id = h.id
+                    inner join careers as c on cmv.career_id = c.id
+                    where con.process_id = ? and fs.state_regulation = ? and m.type = 'admission'
+                    group by h.id, h.name, c.id, c.name, p.gender
+                    union all
+                    select 
+                        h.id as headquarter_id, 
+                        h.name as headquarter_name, 
+                        c.id as career_id,
+                        c.name as career_name, 
+                        p.gender,
+                        count(*) as total
+                    from final_scores as fs
+                    inner join cepreunu_enrollments as e on fs.cepreunu_enrollment_id = e.id
+                    inner join people as p on e.person_id = p.id
+                    inner join convocatory_modality_vacancies as cmv on e.convocatory_modality_vacancy_id = cmv.id
+                    inner join convocatory_modalities as cm on cmv.convocatory_modality_id = cm.id
+                    inner join convocatories as con on cm.convocatory_id = con.id
+                    inner join modalities as m on cm.modality_id = m.id
+                    inner join headquarters as h on cmv.headquarter_id = h.id
+                    inner join careers as c on cmv.career_id = c.id
+                    where con.process_id = ? and fs.state_regulation = ? and m.type = 'cepreunu'
+                    group by h.id, h.name, c.id, c.name, p.gender
+                ) as combineted_results
+                group by headquarter_id, headquarter_name, career_id, career_name, gender
+                order by headquarter_id, career_id;
+            ", [$p_id, FinalScore::INGRESO, $p_id, FinalScore::INGRESO]);
         }
 
         $dataHeadquarterCareers = CareerHeadquarter::where('state', 1)->get();

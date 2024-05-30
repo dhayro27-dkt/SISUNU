@@ -157,10 +157,10 @@ class StatisticConvocatoriesForSexController extends Controller
                     inner join enrollments as e on fs.enrollment_id = e.id
                     inner join people as p on e.person_id = p.id
                     inner join convocatory_modality_vacancies as cmv on e.convocatory_modality_vacancy_id = cmv.id
-                    inner join headquarters as h on cmv.headquarter_id = h.id
-                    inner join careers as c on cmv.career_id = c.id
                     inner join convocatory_modalities as cm on cmv.convocatory_modality_id = cm.id
                     inner join modalities as m on cm.modality_id = m.id
+                    inner join headquarters as h on cmv.headquarter_id = h.id
+                    inner join careers as c on cmv.career_id = c.id
                     where cm.convocatory_id = ? and m.type = 'admission'
                     group by h.id, h.name, c.id, c.name, p.gender
                     union all
@@ -175,10 +175,10 @@ class StatisticConvocatoriesForSexController extends Controller
                     inner join cepreunu_enrollments as e on fs.cepreunu_enrollment_id = e.id
                     inner join people as p on e.person_id = p.id
                     inner join convocatory_modality_vacancies as cmv on e.convocatory_modality_vacancy_id = cmv.id
-                    inner join headquarters as h on cmv.headquarter_id = h.id
-                    inner join careers as c on cmv.career_id = c.id
                     inner join convocatory_modalities as cm on cmv.convocatory_modality_id = cm.id
                     inner join modalities as m on cm.modality_id = m.id
+                    inner join headquarters as h on cmv.headquarter_id = h.id
+                    inner join careers as c on cmv.career_id = c.id
                     where cm.convocatory_id = ? and m.type = 'cepreunu'
                     group by h.id, h.name, c.id, c.name, p.gender
                 ) as combinated_results
@@ -188,12 +188,12 @@ class StatisticConvocatoriesForSexController extends Controller
         }else if($type === 'enterings'){
                 $dataGenders = DB::select("
                         select 
-                            h.id as headquarter_id, 
-                            h.name as headquarter_name, 
-                            c.id as career_id,
-                            c.name as career_name, 
-                            p.gender,
-                            count(*) as total
+                            headquarter_id, 
+                            headquarter_name, 
+                            career_id,
+                            career_name, 
+                            gender,
+                            sum(total) as total
                         from (select 
                                 h.id as headquarter_id, 
                                 h.name as headquarter_name, 
@@ -205,13 +205,12 @@ class StatisticConvocatoriesForSexController extends Controller
                             inner join enrollments as e on fs.enrollment_id = e.id
                             inner join people as p on e.person_id = p.id
                             inner join convocatory_modality_vacancies as cmv on e.convocatory_modality_vacancy_id = cmv.id
-                            inner join headquarters as h on cmv.headquarter_id = h.id
-                            inner join careers as c on cmv.career_id = c.id
                             inner join convocatory_modalities as cm on cmv.convocatory_modality_id = cm.id
                             inner join modalities as m on cm.modality_id = m.id
+                            inner join headquarters as h on cmv.headquarter_id = h.id
+                            inner join careers as c on cmv.career_id = c.id
                             where cm.convocatory_id = ? and fs.state_regulation = ? and m.type = 'admission'
                             group by h.id, h.name, c.id, c.name, p.gender
-                            order by h.id, c.id
                             union all
                             select 
                                 h.id as headquarter_id, 
@@ -224,13 +223,12 @@ class StatisticConvocatoriesForSexController extends Controller
                             inner join cepreunu_enrollments as e on fs.cepreunu_enrollment_id = e.id
                             inner join people as p on e.person_id = p.id
                             inner join convocatory_modality_vacancies as cmv on e.convocatory_modality_vacancy_id = cmv.id
-                            inner join headquarters as h on cmv.headquarter_id = h.id
-                            inner join careers as c on cmv.career_id = c.id
                             inner join convocatory_modalities as cm on cmv.convocatory_modality_id = cm.id
                             inner join modalities as m on cm.modality_id = m.id
+                            inner join headquarters as h on cmv.headquarter_id = h.id
+                            inner join careers as c on cmv.career_id = c.id
                             where cm.convocatory_id = ? and fs.state_regulation = ? and m.type = 'cepreunu'
                             group by h.id, h.name, c.id, c.name, p.gender
-                            order by h.id, c.id
                         ) as combineted_results
                         group by headquarter_id, headquarter_name, career_id, career_name, gender
                         order by headquarter_id, career_id;

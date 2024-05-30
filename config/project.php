@@ -36,7 +36,8 @@
             ],
             'processes' => [
                 'processes.index',
-                'processes.vacancies.index'
+                'processes.vacancies.index',
+                'processes.statistics-vacancies.index'
             ],
             'convocatories' => [
                 'convocatories.index',

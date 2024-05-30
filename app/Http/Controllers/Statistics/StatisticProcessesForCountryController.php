@@ -298,7 +298,7 @@ class StatisticProcessesForCountryController extends Controller
                     inner join convocatories as con on cm.convocatory_id = con.id
                     inner join headquarters as h on cmv.headquarter_id = h.id
                     inner join careers as c on cmv.career_id = c.id
-                    where con.process_id = ? and m.type = 'admission'
+                    where con.process_id = ? and p.country_school_id = 1 and m.type = 'admission'
                     group by h.id, h.name, c.id, c.name, p.country_school_id, c2.name, department_code, u.department 
                     union all
                     select
@@ -346,7 +346,7 @@ class StatisticProcessesForCountryController extends Controller
                     inner join convocatories as con on cm.convocatory_id = con.id
                     inner join headquarters as h on cmv.headquarter_id = h.id
                     inner join careers as c on cmv.career_id = c.id
-                    where con.process_id = ? and m.type = 'cepreunu'
+                    where con.process_id = ? and p.country_school_id = 1 and m.type = 'cepreunu'
                     group by h.id, h.name, c.id, c.name, p.country_school_id, c2.name, department_code, u.department 
                     union all
                     select
@@ -372,7 +372,7 @@ class StatisticProcessesForCountryController extends Controller
                     where con.process_id = ? and m.type = 'cepreunu' and p.country_school_id != 1
                     group by h.id, h.name, c.id, c.name, p.country_school_id, c2.name
                 ) as combinated_results
-                group by headquarter_id, headquarter_name, career_id, career_name, country_id, country_name
+                group by headquarter_id, headquarter_name, career_id, career_name, country_id, country_name, department_code, department_name
                 order by headquarter_id, career_id;
             ", [$cm_id, $cm_id, $cm_id, $cm_id]);
         }else if($type === 'enterings'){
@@ -409,7 +409,7 @@ class StatisticProcessesForCountryController extends Controller
                     inner join convocatories as con on cm.convocatory_id = con.id
                     inner join headquarters as h on cmv.headquarter_id = h.id
                     inner join careers as c on cmv.career_id = c.id
-                    where con.process_id = ? and m.type = 'admission' and fs.state_regulation = ?
+                    where con.process_id = ? and p.country_school_id = 1 and m.type = 'admission' and fs.state_regulation = ?
                     group by h.id, h.name, c.id, c.name, p.country_school_id, c2.name, department_code, u.department 
                     union all
                     select
@@ -432,7 +432,7 @@ class StatisticProcessesForCountryController extends Controller
                     inner join convocatories as con on cm.convocatory_id = con.id
                     inner join headquarters as h on cmv.headquarter_id = h.id
                     inner join careers as c on cmv.career_id = c.id
-                    where con.process_id = ? and m.type = 'admission' and fs.state_regulation = ? and p.country_school_id != 1
+                    where con.process_id = ? and p.country_school_id != 1 and m.type = 'admission' and fs.state_regulation = ?
                     group by h.id, h.name, c.id, c.name, p.country_school_id, c2.name
                     union all
                     select
@@ -457,7 +457,7 @@ class StatisticProcessesForCountryController extends Controller
                     inner join convocatories as con on cm.convocatory_id = con.id
                     inner join headquarters as h on cmv.headquarter_id = h.id
                     inner join careers as c on cmv.career_id = c.id
-                    where con.process_id = ? and m.type = 'cepreunu' and fs.state_regulation = ?
+                    where con.process_id = ? and p.country_school_id = 1 and m.type = 'cepreunu' and fs.state_regulation = ?
                     group by h.id, h.name, c.id, c.name, p.country_school_id, c2.name, department_code, u.department 
                     union all
                     select
@@ -483,9 +483,9 @@ class StatisticProcessesForCountryController extends Controller
                     where con.process_id = ? and m.type = 'cepreunu' and fs.state_regulation = ? and p.country_school_id != 1
                     group by h.id, h.name, c.id, c.name, p.country_school_id, c2.name
                 ) as combinated_results
-                group by headquarter_id, headquarter_name, career_id, career_name, country_id, country_name
+                group by headquarter_id, headquarter_name, career_id, career_name, country_id, country_name, department_code, department_name
                 order by headquarter_id, career_id;
-            ", [$cm_id, FinalScore::INGRESO]);
+            ", [$cm_id, FinalScore::INGRESO, $cm_id, FinalScore::INGRESO, $cm_id, FinalScore::INGRESO, $cm_id, FinalScore::INGRESO]);
         }
 
         $dataHeadquarterCareers = CareerHeadquarter::where('state', 1)->get();

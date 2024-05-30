@@ -362,7 +362,7 @@ class StatisticConvocatoriesForCountryController extends Controller
                     where cm.convocatory_id = ? and p.country_school_id != 1 and m.type = 'cepreunu'
                     group by h.id, h.name, c.id, c.name, p.country_school_id, c2.name
                 ) as combinated_results
-                group by headquarter_id, headquarter_name, career_id, career_name, country_id, country_name
+                group by headquarter_id, headquarter_name, career_id, career_name, country_id, country_name, department_code, department_name
                 order by headquarter_id, career_id;
             ", [$cm_id, $cm_id, $cm_id, $cm_id]);
         }else if($type === 'enterings'){
@@ -469,7 +469,7 @@ class StatisticConvocatoriesForCountryController extends Controller
                     where cm.convocatory_id = ? and fs.state_regulation = ? and p.country_school_id != 1 and m.type = 'cepreunu'
                     group by h.id, h.name, c.id, c.name, p.country_school_id, c2.name
                 ) as combinated_results
-                group by headquarter_id, headquarter_name, career_id, career_name, country_id, country_name
+                group by headquarter_id, headquarter_name, career_id, career_name, country_id, country_name, department_code, department_name
                 order by headquarter_id, career_id;
             ", [$cm_id, FinalScore::INGRESO, $cm_id, FinalScore::INGRESO, $cm_id, FinalScore::INGRESO, $cm_id, FinalScore::INGRESO]);
         }

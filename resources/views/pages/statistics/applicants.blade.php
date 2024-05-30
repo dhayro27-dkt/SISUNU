@@ -1,6 +1,6 @@
 @extends('layouts.admin')
 
 @section('content')
-    <statistics-applicants :type="{{ $type }}"></statistics-applicants>
+    <statistics-applicants-enterings :type="'applicants'"></statistics-applicants-enterings>
 @endsection
 

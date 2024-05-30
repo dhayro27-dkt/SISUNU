@@ -204,10 +204,10 @@ class StatisticProcessesForAgeController extends Controller
                     inner join document_types as dt on p.document_type_id = dt.id 
                     inner join convocatory_modality_vacancies as cmv on e.convocatory_modality_vacancy_id = cmv.id
                     inner join convocatory_modalities as cm on cmv.convocatory_modality_id = cm.id
-                    inner join headquarters as h on cmv.headquarter_id = h.id
-                    inner join careers as c on cmv.career_id = c.id
                     inner join convocatories as con on cm.convocatory_id = con.id
                     inner join modalities as m on cm.modality_id = m.id
+                    inner join headquarters as h on cmv.headquarter_id = h.id
+                    inner join careers as c on cmv.career_id = c.id
                     where con.process_id = ? and m.type = 'cepreunu'
                     group by h.id, h.name, c.id, c.name, age
                 ) as combinated_results

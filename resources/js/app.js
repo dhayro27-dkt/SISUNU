@@ -104,7 +104,7 @@ import IncomingStudentComponent from "./components/pages/entering/IncomingStuden
 
 import HistoricalApplicantComponent from "./components/pages/historical/ApplicantComponent.vue";
 import HistoricalIncomingStudentComponent from "./components/pages/historical/IncomingStudentComponent.vue";
-import StatisticApplicantComponent from "./components/pages/statistics/ApplicantsComponent.vue";
+import StatisticApplicantEnteringComponent from "./components/pages/statistics/ApplicantsEnteringsComponent.vue";
 
 const app = createApp({});
   window.Swal = swal;
@@ -248,6 +248,6 @@ app.component('incoming-students', IncomingStudentComponent);
 
 app.component('historical-applicants', HistoricalApplicantComponent);
 app.component('historical-incoming-students', HistoricalIncomingStudentComponent);
-app.component('statistics-applicants', StatisticApplicantComponent);
+app.component('statistics-applicants-enterings', StatisticApplicantEnteringComponent);
 
 app.mount('#app');

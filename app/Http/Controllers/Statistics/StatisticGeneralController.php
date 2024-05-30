@@ -8,9 +8,14 @@ use Illuminate\Http\Request;
 
 class StatisticGeneralController extends Controller
 {
-    public function applicants($type)
+    public function applicants()
     {
-        return view('pages.statistics.applicants', compact('type'));
+        return view('pages.statistics.applicants');
+    }
+
+    public function enterings()
+    {
+        return view('pages.statistics.enterings');
     }
     
     /**
