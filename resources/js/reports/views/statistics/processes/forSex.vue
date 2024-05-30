@@ -1,0 +1,201 @@
+<template>
+  <div class="contenido">
+    <div class="d-flex justify-content-center align-items-center vh-100" v-if="!boolGraphic">
+      <div class="spinner-border text-primary me-2" role="status">
+        <span class="visually-hidden">Loading...</span>
+      </div>
+    </div>
+    <div v-else>
+      <div class="title">
+        {{ process.p_name }}
+      </div>
+
+      <div class="title-square">
+        TOTAL DE {{ type === 'applicants' ? 'POSTULANTES' : 'INGRESANTES' }} POR SEXO
+      </div>
+      <div>
+        <table>
+          <thead>
+            <tr>
+              <th rowspan="2" style="width: 100px;">UNU</th>
+              <th rowspan="2">CÓDIGO</th>
+              <th rowspan="2">CARRERA PROFESIONAL</th>
+              <th colspan="3">N° {{ type === 'applicants' ? 'POSTULANTES' : 'INGRESANTES' }}</th>
+              <th colspan="2">% {{ type === 'applicants' ? 'POSTULANTES' : 'INGRESANTES' }}</th>
+            </tr>
+            <tr>
+              <th>TOTAL</th>
+              <th>MASCULINO</th>
+              <th>FEMENINO</th>
+              <th>MASCULINO</th>
+              <th>FEMENINO</th>
+            </tr>
+          </thead>
+          <tbody>
+            <template v-for="(h, i) in genders" :key="i">
+              <template v-for="(c, j) in h.careers" :key="j">
+                <tr v-if="j === 0">
+                  <td :rowspan="h.careers_total + 1">{{ h.headquarter_name }}</td>
+                </tr>
+                <tr>
+                  <td>{{ c.career_code }}</td>
+                  <td style="text-align: left;">{{ c.career_name }}</td>
+                  <td>{{ c.total }}</td>
+                  <td>{{ c.male }}</td>
+                  <td>{{ c.female }}</td>
+                  <td>{{ c.male_percentage }}%</td>
+                  <td>{{ c.female_percentage }}%</td>
+                </tr>
+              </template>
+            </template>
+            <tr>
+              <th colspan="3">TOTAL</th>
+              <th>{{ totales.total }}</th>
+              <th>{{ totales.male_total }}</th>
+              <th>{{ totales.female_total }}</th>
+              <th>100.00%</th>
+              <th>100.00%</th>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="title-square">
+        <!-- TOTAL DE {{ type === 'applicants' ? 'POSTULANTES' : 'INGRESANTES' }} POR SEXO -->
+      </div>
+      <div>
+        <ColumnApexChartIndicesComponent 
+          :yTitle="dataGraphics['yTitle']"
+          :categories="dataGraphics['categories']" 
+          :series="dataGraphics['series']"  
+          :showData="false"
+        ></ColumnApexChartIndicesComponent>
+      </div>
+    </div>
+  </div>
+</template>
+
+<script>
+import { ref, onMounted } from "vue";
+import ColumnApexChartIndicesComponent from "../../../components/graphics/ColumnApexChartComponent.vue";
+
+export default {
+    name: 'processSex',
+    components: {
+      ColumnApexChartIndicesComponent
+    },
+    props: {
+      type: String,
+      p_id: Number
+    },
+    setup(props){
+      const process = ref({});
+      const totales = ref({});
+      const genders = ref([]);
+      const dataGraphics = ref([]);
+      const boolGraphic = ref(false);
+
+      onMounted(() => {        
+        getData();
+      });
+
+      const notyfError = () => {
+            notyf.error({
+                message: "Sucedió un error...",
+                position: {
+                    x: "right",
+                    y: "top",
+                },
+            });
+        };
+
+      const getData = () => {
+        axios.get("/statistics/" + props.type + "/" + props.p_id + "/processes/for-sex/getdata")
+                .then((response) => {
+                  let data = response.data;
+                  process.value = data.process;
+                  genders.value = data.genders;
+                  dataGraphics.value = data.dataGraphics;
+                  totales.value = data.totales;
+                  boolGraphic.value = true;
+                }).catch((error) => {
+                    console.log(error);
+                    notyfError();
+                });
+      }
+
+      return {
+        process,
+        genders,
+        totales,
+        dataGraphics,
+        boolGraphic,
+      }
+    }
+}
+</script>
+
+<style scoped>
+  .grid{
+    display: grid;
+    grid-template-columns: 22% 70%;
+  }
+
+  .title{
+    font-size: 16px;
+    text-align: center;
+    margin-bottom: 5px;
+    font-weight: bold;
+  }
+  .subtitle{
+    text-align: center;
+    font-weight: bold;
+    font-size: 12px;
+  }
+
+  .exam_place{
+    text-align: center;
+    font-weight: bold;
+    font-size: 12px;
+    margin-bottom: 0.2cm;
+  }
+
+  table {
+    border-collapse: collapse;
+    font-size: 10.3px !important;
+  }
+
+  table, th, td {
+    border: 1px solid black;
+  }
+
+  th, td {
+    padding: 2px !important;
+    text-align: center;
+  }
+
+  .table{
+    margin-bottom: 0.3cm !important;
+  }
+
+  .table-gray{
+    background-color: #D0D3D4 !important;
+    color: #000;
+  }
+
+  .table-blue{
+    background-color: #2980B9 !important;
+    color: #fff;
+  }
+
+  .nueva-pagina {
+    page-break-before: always;
+  }
+
+  .title-square{
+    margin: 15px 0px;
+    font-weight: bold;
+    font-size: 14px;
+    text-align: center;
+  }
+</style>

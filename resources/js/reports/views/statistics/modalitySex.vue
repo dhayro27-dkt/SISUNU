@@ -147,10 +147,6 @@ export default {
     grid-template-columns: 22% 70%;
   }
 
-  .contenido{
-    width: 21cm !important;
-  }
-
   .title{
     font-size: 16px;
     text-align: center;

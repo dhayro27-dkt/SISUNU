@@ -222,10 +222,6 @@ export default {
     padding: 0;
   }
 
-  .contenido{
-    width: 34.7cm !important;
-  }
-
   .title{
     font-size: 16px;
     text-align: center;

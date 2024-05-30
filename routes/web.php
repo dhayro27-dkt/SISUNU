@@ -98,9 +98,18 @@ use App\Http\Controllers\Settings\UserController;
 use App\Http\Controllers\Settings\UserStatisticController;
 use App\Http\Controllers\Statistics\StatisticGeneralController;
 use App\Http\Controllers\Statistics\StatisticCompetenceController;
+use App\Http\Controllers\Statistics\StatisticConvocatoriesForAgeController;
+use App\Http\Controllers\Statistics\StatisticConvocatoriesForCountryController;
+use App\Http\Controllers\Statistics\StatisticConvocatoriesForSexController;
+use App\Http\Controllers\Statistics\StatisticConvocatoriesForSTController;
 use App\Http\Controllers\Statistics\StatisticModalitiesForAgeController;
 use App\Http\Controllers\Statistics\StatisticModalitiesForCountryController;
 use App\Http\Controllers\Statistics\StatisticModalitiesForSexController;
+use App\Http\Controllers\Statistics\StatisticModalitiesForSTController;
+use App\Http\Controllers\Statistics\StatisticProcessesForAgeController;
+use App\Http\Controllers\Statistics\StatisticProcessesForCountryController;
+use App\Http\Controllers\Statistics\StatisticProcessesForSexController;
+use App\Http\Controllers\Statistics\StatisticProcessesForSTController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -710,14 +719,38 @@ Route::group(['middleware' => ['auth']], function () {
 
     //STATISTICS
     Route::get('/statistics/{type}', [StatisticGeneralController::class, 'applicants'])->name('statistics.applicants');
+
+    //-for sex
+    Route::get('/statistics/{type}/{p_id}/processes/for-sex', [StatisticGeneralController::class, 'statisticProcessForSex']);
+    Route::get('/statistics/{type}/{p_id}/processes/for-sex/getdata', [StatisticProcessesForSexController::class, 'index']);
+    Route::get('/statistics/{type}/{c_id}/convocatories/for-sex', [StatisticGeneralController::class, 'statisticConvocatoryForSex']);
+    Route::get('/statistics/{type}/{c_id}/convocatories/for-sex/getdata', [StatisticConvocatoriesForSexController::class, 'index']);
     Route::get('/statistics/{type}/{cm_id}/convocatories/modalities/for-sex', [StatisticGeneralController::class, 'statisticForSex']);
     Route::get('/statistics/{type}/{cm_id}/convocatories/modalities/for-sex/getdata', [StatisticModalitiesForSexController::class, 'index']);
 
+    //-for age
+    Route::get('/statistics/{type}/{p_id}/processes/for-age', [StatisticGeneralController::class, 'statisticProcessForAge']);
+    Route::get('/statistics/{type}/{p_id}/processes/for-age/getdata', [StatisticProcessesForAgeController::class, 'index']);
+    Route::get('/statistics/{type}/{c_id}/convocatories/for-age', [StatisticGeneralController::class, 'statisticConvocatoryForAge']);
+    Route::get('/statistics/{type}/{c_id}/convocatories/for-age/getdata', [StatisticConvocatoriesForAgeController::class, 'index']);
     Route::get('/statistics/{type}/{cm_id}/convocatories/modalities/for-age', [StatisticGeneralController::class, 'statisticForAge']);
     Route::get('/statistics/{type}/{cm_id}/convocatories/modalities/for-age/getdata', [StatisticModalitiesForAgeController::class, 'index']);
 
+    //-for country
+    Route::get('/statistics/{type}/{p_id}/processes/for-country', [StatisticGeneralController::class, 'statisticProcessForCountry']);
+    Route::get('/statistics/{type}/{p_id}/processes/for-country/getdata', [StatisticProcessesForCountryController::class, 'index']);
+    Route::get('/statistics/{type}/{c_id}/convocatories/for-country', [StatisticGeneralController::class, 'statisticConvocatoryForCountry']);
+    Route::get('/statistics/{type}/{c_id}/convocatories/for-country/getdata', [StatisticConvocatoriesForCountryController::class, 'index']);
     Route::get('/statistics/{type}/{cm_id}/convocatories/modalities/for-country', [StatisticGeneralController::class, 'statisticForCountry']);
     Route::get('/statistics/{type}/{cm_id}/convocatories/modalities/for-country/getdata', [StatisticModalitiesForCountryController::class, 'index']);
+
+    //-for school types
+    Route::get('/statistics/{type}/{cm_id}/processes/for-school-types', [StatisticGeneralController::class, 'statisticProcessForSchoolType']);
+    Route::get('/statistics/{type}/{cm_id}/processes/for-school-types/getdata', [StatisticProcessesForSTController::class, 'index']);
+    Route::get('/statistics/{type}/{cm_id}/convocatories/for-school-types', [StatisticGeneralController::class, 'statisticConvocatoryForSchoolType']);
+    Route::get('/statistics/{type}/{cm_id}/convocatories/for-school-types/getdata', [StatisticConvocatoriesForSTController::class, 'index']);
+    Route::get('/statistics/{type}/{cm_id}/convocatories/modalities/for-school-types', [StatisticGeneralController::class, 'statisticForSchoolType']);
+    Route::get('/statistics/{type}/{cm_id}/convocatories/modalities/for-school-types/getdata', [StatisticModalitiesForSTController::class, 'index']);
 
     //HISTORICAL
     Route::get('/historical/applicants', [ApplicantController::class, 'index'])->name('historical.applicants.index');
