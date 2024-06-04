@@ -359,6 +359,7 @@ Route::group(['middleware' => ['auth']], function () {
     Route::delete('/payments/deposits/{deposit_id}', [DepositController::class, 'destroy'])->middleware('permission:delete_deposits');
 
     Route::get('/opening/processes/alldata', [ProcessController::class, 'getAllData']);
+    Route::get('/opening/processes/getAllDataForSelect', [ProcessController::class, 'getAllDataForSelect']);
     Route::get('/opening/processes/getDataEnable', [ProcessController::class, 'getDataEnable']);
     Route::post('/opening/processes/search', [ProcessController::class, 'search']);
     Route::get('/opening/processes/vacants/{process}/pdf', [ProcessController::class, 'getVacantsPdf'])->name('process.pdf_vacants');

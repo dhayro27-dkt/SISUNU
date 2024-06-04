@@ -18,6 +18,7 @@ return new class extends Migration
             $table->string('value');
             $table->integer('order');
             $table->integer('type_file');
+            $table->enum('type', ['admission', 'cepreunu']);
             $table->boolean('state')->default(1);
             $table->foreignId('payment_entity_id')->constrained();
             $table->timestamps();

@@ -493,7 +493,7 @@ export default {
             applicant.value.process_id = "";
             applicant.value.convocatory_id = "";
             applicant.value.convocatory_modality_id = "";
-            axios.get("/opening/processes/getDataEnable")
+            axios.get("/opening/processes/getAllDataForSelect")
                 .then((response) => {
                     processes.value = response.data;
                 }).catch((error) => {

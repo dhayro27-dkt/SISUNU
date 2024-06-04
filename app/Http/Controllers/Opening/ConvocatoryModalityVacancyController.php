@@ -62,7 +62,7 @@ class ConvocatoryModalityVacancyController extends Controller
 
                     $data[$headquarter_id]['careers'][$v->career_id] = array(
                         'id' => null,
-                        'max' => $v->available,
+                        'max' => $v->total,
                         'total' => 0,
                         'edit' => false,
                         'process_id' => $v->process_id,

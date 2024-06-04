@@ -554,7 +554,7 @@ export default {
             incomingStudent.value.process_id = "";
             incomingStudent.value.convocatory_id = "";
             incomingStudent.value.convocatory_modality_id = "";
-            axios.get("/opening/processes/getDataEnable")
+            axios.get("/opening/processes/getAllDataForSelect")
                 .then((response) => {
                     processes.value = response.data;
                 }).catch((error) => {

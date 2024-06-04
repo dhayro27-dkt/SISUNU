@@ -30,6 +30,12 @@ class ProcessController extends Controller
         return response()->json($processes, 200);
     }
 
+    public function getAllDataForSelect()
+    {
+        $processes = Process::get();
+        return response()->json($processes, 200);
+    }
+
     public function getCareerForSimulacrum(Process $process)
     {
         $process_id = $process->id;
