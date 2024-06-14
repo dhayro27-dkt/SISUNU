@@ -7,9 +7,7 @@ use App\Http\Controllers\Reports\Layouts\OneVariable;
 use App\Models\CepreunuEnrollment;
 use App\Models\ConvocatoryModality;
 use App\Models\Enrollment;
-use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
-use PhpParser\Node\Stmt\Foreach_;
 
 class ResultsController extends Controller
 {
@@ -17,14 +15,16 @@ class ResultsController extends Controller
     {
         $convocatory_modality = ConvocatoryModality::with('convocatory.process', 'modality', 'convocatory_modality_places.exam_place')->find($cm_id);
         
+        $cepre = 1;
         if($convocatory_modality->modality->type === 'admission'){
-            $enrollments = Enrollment::with('final_score', 'person', 'convocatory_modality_vacancy.headquarter', 'convocatory_modality_vacancy.career')
+            $enrollments = Enrollment::with('final_score', 'postulant.person', 'convocatory_modality_vacancy.headquarter', 'convocatory_modality_vacancy.career')
                                     ->where('convocatory_modality_id', $cm_id)
                                     ->where('state', Enrollment::INSCRITO)
                                     ->where('state_evaluation', '!=',Enrollment::NOELIGIBLE)
                                     ->get();
+            $cepre = 0;
         }else if($convocatory_modality->modality->type === 'cepreunu'){
-            $enrollments = CepreunuEnrollment::with('final_score', 'person', 'convocatory_modality_vacancy.headquarter', 'convocatory_modality_vacancy.career')
+            $enrollments = CepreunuEnrollment::with('final_score', 'student.person', 'convocatory_modality_vacancy.headquarter', 'convocatory_modality_vacancy.career')
                                     ->whereRelation('convocatory_modality_vacancy', 'convocatory_modality_id', $cm_id)
                                     ->where('state', CepreunuEnrollment::INSCRITO)
                                     ->get();
@@ -43,7 +43,7 @@ class ResultsController extends Controller
         $modality_name = $convocatory_modality->modality->name;
         $modality_name_abreviation = $this->convertText($convocatory_modality->modality->name);
 
-        $postulants = $this->getPostulants($enrollments);
+        $postulants = $this->getPostulants($enrollments, $cepre);
         $factor_item = $convocatory_modality->convocatory->factor_item;
 
         usort($postulants, function($a, $b) {
@@ -130,14 +130,16 @@ class ResultsController extends Controller
     {
         $convocatory_modality = ConvocatoryModality::with('convocatory.process', 'modality', 'convocatory_modality_places.exam_place')->find($cm_id);
         
+        $cepre = 1;
         if($convocatory_modality->modality->type === 'admission'){
-            $enrollments = Enrollment::with('final_score', 'person', 'convocatory_modality_vacancy.headquarter', 'convocatory_modality_vacancy.career')
+            $enrollments = Enrollment::with('final_score', 'postulant.person', 'convocatory_modality_vacancy.headquarter', 'convocatory_modality_vacancy.career')
                                     ->where('convocatory_modality_id', $cm_id)
                                     ->where('state', Enrollment::INSCRITO)
                                     ->where('state_evaluation', '!=',Enrollment::NOELIGIBLE)
                                     ->get();
+            $cepre = 0;
         }else if($convocatory_modality->modality->type === 'cepreunu'){
-            $enrollments = CepreunuEnrollment::with('final_score', 'person', 'convocatory_modality_vacancy.headquarter', 'convocatory_modality_vacancy.career')
+            $enrollments = CepreunuEnrollment::with('final_score', 'student.person', 'convocatory_modality_vacancy.headquarter', 'convocatory_modality_vacancy.career')
                                     ->whereRelation('convocatory_modality_vacancy', 'convocatory_modality_id', $cm_id)
                                     ->where('state', CepreunuEnrollment::INSCRITO)
                                     ->get();
@@ -157,7 +159,7 @@ class ResultsController extends Controller
         $modality_name = $convocatory_modality->modality->name;
         $modality_name_abreviation = $this->convertText($convocatory_modality->modality->name);
 
-        $postulants = $this->getPostulants($enrollments);
+        $postulants = $this->getPostulants($enrollments, $cepre);
         $factor_item = $convocatory_modality->convocatory->factor_item;
 
         $headquarters = [];
@@ -237,14 +239,16 @@ class ResultsController extends Controller
     public function byOrderAlphabetical($cm_id)
     {
         $convocatory_modality = ConvocatoryModality::with('convocatory.process', 'modality', 'convocatory_modality_places.exam_place')->find($cm_id);
+        $cepre = 1;
         if($convocatory_modality->modality->type === 'admission'){
-            $enrollments = Enrollment::with('final_score', 'person', 'convocatory_modality_vacancy.headquarter', 'convocatory_modality_vacancy.career')
+            $enrollments = Enrollment::with('final_score', 'postulant.person', 'convocatory_modality_vacancy.headquarter', 'convocatory_modality_vacancy.career')
                                         ->where('convocatory_modality_id', $cm_id)
                                         ->where('state', Enrollment::INSCRITO)
                                         ->where('state_evaluation', '!=',Enrollment::NOELIGIBLE)
                                         ->get();
+            $cepre = 0;
         }else if($convocatory_modality->modality->type === 'cepreunu'){
-            $enrollments = CepreunuEnrollment::with('final_score', 'person', 'convocatory_modality_vacancy.headquarter', 'convocatory_modality_vacancy.career')
+            $enrollments = CepreunuEnrollment::with('final_score', 'student.person', 'convocatory_modality_vacancy.headquarter', 'convocatory_modality_vacancy.career')
                                         ->whereRelation('convocatory_modality_vacancy', 'convocatory_modality_id', $cm_id)
                                         ->where('state', CepreunuEnrollment::INSCRITO)
                                         ->get();
@@ -264,7 +268,7 @@ class ResultsController extends Controller
         $modality_name = $convocatory_modality->modality->name;
         $modality_name_abreviation = $this->convertText($convocatory_modality->modality->name);
 
-        $postulants = $this->getPostulants($enrollments);
+        $postulants = $this->getPostulants($enrollments, $cepre);
         $factor_item = $convocatory_modality->convocatory->factor_item;
 
         $headquarters = [];
@@ -343,15 +347,18 @@ class ResultsController extends Controller
         return $pdf->Output($modality_name_abreviation . '-por-orden-alfabetico.pdf', 'I');
     }
 
-    public function getPostulants($enrollments)
+    public function getPostulants($enrollments, $cepre)
     {
         $postulants = [];
         foreach($enrollments as $e)
         {
+            if($cepre) $person = $e->student->person;
+            else $person = $e->postulant->person;
+
             $order_merit_general = $e->final_score->order_merit_general;
             $order_merit_career = $e->final_score->order_merit_career;
             $exam_code = $e->exam_code;
-            $fullname = $e->person->first_surname . " " . $e->person->second_surname . ", " . $e->person->name;
+            $fullname = $person->first_surname . " " . $person->second_surname . ", " . $person->name;
             $headquarter_id = $e->convocatory_modality_vacancy->headquarter_id;
             $headquarter_name = $e->convocatory_modality_vacancy->headquarter->name;
             $career = $this->getInitialsFromText($headquarter_name) . " - " . $e->convocatory_modality_vacancy->career->abbreviature;

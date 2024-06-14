@@ -16,13 +16,18 @@ class AssistanceEnrollmentResource extends JsonResource
     {
         if(isset($this->simulacrum_enrollment)) {
             $enrollment = $this->simulacrum_enrollment;
-
+            $person = $enrollment->participant->person;
             $modality_name = "";
-            
             $career_name = $enrollment->career->name;
         }else{
-            if(isset($this->enrollment)) $enrollment = $this->enrollment;
-            if(isset($this->cepreunu_enrollment)) $enrollment = $this->cepreunu_enrollment;
+            if(isset($this->enrollment)){
+                $enrollment = $this->enrollment;
+                $person = $enrollment->postulant->person;
+            }
+            if(isset($this->cepreunu_enrollment)){
+                $enrollment = $this->cepreunu_enrollment;
+                $person = $enrollment->student->person;
+            }
 
             $convocatory_modality = $enrollment->convocatory_modality_vacancy->convocatory_modality;
             $convocatory_modality_vacancy = $enrollment->convocatory_modality_vacancy;
@@ -30,8 +35,6 @@ class AssistanceEnrollmentResource extends JsonResource
             $modality_name = $convocatory_modality->modality->name;
             $career_name = $convocatory_modality_vacancy->headquarter->name . " - " . $convocatory_modality_vacancy->career->abbreviature;
         }
-
-        $person = $enrollment->person;
         
 
         return [

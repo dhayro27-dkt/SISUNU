@@ -93,9 +93,9 @@
                                         </td>
                                         <td> {{ a.document_type.abbreviation }} N° {{ a.document_number }}</td>
                                         <td style="text-align: justify"> {{ a.first_surname }} {{ a.second_surname }}, {{ a.name }}</td>
-                                        <td> {{ a.cellphone }} </td>
-                                        <td> {{ a.phone }} </td>
-                                        <td  style="text-align: justify"> {{ a.email }}</td>
+                                        <td> {{ a.postulant ? a.postulant.cellphone : a.student.cellphone }} </td>
+                                        <td> {{ a.postulant ? a.postulant.phone : a.student.phone }} </td>
+                                        <td  style="text-align: justify"> {{ a.postulant ? a.postulant.email : a.student.email }}</td>
                                         <td class="table-action">
                                             <a href="#" title="Ver mas..." @click.prevent="showModal(1, a, i)">
                                                 <vue-feather type="eye"></vue-feather>

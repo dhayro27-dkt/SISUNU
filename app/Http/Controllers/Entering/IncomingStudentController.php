@@ -29,11 +29,11 @@ class IncomingStudentController extends Controller
     public function getAllData($process_id)
     {
         $incomingStudents = FinalScore::with(
-                                        'enrollment.person.document_type',
+                                        'enrollment.postulant.person.document_type',
                                         'enrollment.convocatory_modality_vacancy.convocatory_modality.convocatory',
                                         'enrollment.convocatory_modality_vacancy.headquarter',
                                         'enrollment.convocatory_modality_vacancy.career',
-                                        'cepreunu_enrollment.person.document_type',
+                                        'cepreunu_enrollment.student.person.document_type',
                                         'cepreunu_enrollment.convocatory_modality_vacancy.convocatory_modality.convocatory',
                                         'cepreunu_enrollment.convocatory_modality_vacancy.headquarter',
                                         'cepreunu_enrollment.convocatory_modality_vacancy.career'
@@ -55,11 +55,11 @@ class IncomingStudentController extends Controller
         $search = $request->data;
         
         $incomingStudents = FinalScore::with(
-            'enrollment.person.document_type',
+            'enrollment.postulant.person.document_type',
             'enrollment.convocatory_modality_vacancy.convocatory_modality.convocatory',
             'enrollment.convocatory_modality_vacancy.headquarter',
             'enrollment.convocatory_modality_vacancy.career',
-            'cepreunu_enrollment.person.document_type',
+            'cepreunu_enrollment.student.person.document_type',
             'cepreunu_enrollment.convocatory_modality_vacancy.convocatory_modality.convocatory',
             'cepreunu_enrollment.convocatory_modality_vacancy.headquarter',
             'cepreunu_enrollment.convocatory_modality_vacancy.career'
@@ -71,11 +71,11 @@ class IncomingStudentController extends Controller
         ->where('state_evaluation', FinalScore::INGRESO)
         ->where(function ($query) use ($search) {
             $query->where('enrollment_id', 'LIKE', "%{$search}%")
-                    ->orWhereHas('enrollment.person', function ($q) use ($search) {
+                    ->orWhereHas('enrollment.postulant.person', function ($q) use ($search) {
                         $q->where('document_number', 'LIKE', "%{$search}%")
                             ->orWhere(DB::raw("CONCAT(first_surname, ' ', second_surname, ' ', name)"), 'LIKE', "%{$search}%");
                     })
-                    ->orWhereHas('cepreunu_enrollment.person', function ($q) use ($search) {
+                    ->orWhereHas('cepreunu_enrollment.student.person', function ($q) use ($search) {
                         $q->where('document_number', 'LIKE', "%{$search}%")
                             ->orWhere(DB::raw("CONCAT(first_surname, ' ', second_surname, ' ', name)"), 'LIKE', "%{$search}%");
                     });

@@ -27,20 +27,6 @@ class Person extends Model implements Auditable
         'nationality_id',
         'ubigeo_birth_id',
         'birthdate',
-        'disabling_condition',
-        'disability_id',
-        'cellphone',
-        'phone',
-        'email',
-        'ubigeo_address_id',
-        'address',
-        'graduation_year',
-        'country_school_id',
-        'school_type_id',
-        'school_id',
-        'school_name',
-        'post_unu',
-        'post_others',
         'mother_tongue',
         'ethnic_identity',
         'native_language_id',
@@ -89,28 +75,20 @@ class Person extends Model implements Auditable
         return $this->belongsToMany(Alternative::class)->withPivot('question_id', 'answer_description');
     }
 
-    public function enrollments(){
-        return $this->hasMany(Enrollment::class);
+    public function postulant(){
+        return $this->hasOne(Postulant::class);
     }
 
-    public function cepreunu_enrollments(){
-        return $this->hasMany(CepreunuEnrollment::class);
+    public function student(){
+        return $this->hasOne(Student::class);
     }
 
-    public function simulacrum_enrollments(){  
-        return $this->hasMany(SimulacrumEnrollment::class);
-    }
-
-    public function disability(){
-        return $this->belongsTo(Disability::class);
+    public function participant(){  
+        return $this->hasOne(Participant::class);
     }
 
     public function document_type(){
         return $this->belongsTo(DocumentType::class);
-    }
-
-    public function ubigeo_address(){
-        return $this->belongsTo(Ubigeo::class, 'ubigeo_address_id', 'id');
     }
 
     public function country_birth(){
@@ -123,18 +101,6 @@ class Person extends Model implements Auditable
 
     public function ubigeo_birth(){
         return $this->belongsTo(Ubigeo::class, 'ubigeo_birth_id', 'id');
-    }
-
-    public function country_school(){
-        return $this->belongsTo(Country::class, 'country_school_id', 'id');
-    }
-
-    public function school(){
-        return $this->belongsTo(School::class);
-    }
-
-    public function school_type(){
-        return $this->belongsTo(SchoolType::class);
     }
 
     public function foreign_language(){

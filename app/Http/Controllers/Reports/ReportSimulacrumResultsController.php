@@ -12,7 +12,7 @@ class ReportSimulacrumResultsController extends Controller
     public function byOrderMerito($sId)
     {
         $simulacrum = Simulacrum::with('convocatory.process', 'simulacrum_places')->find($sId);
-        $enrollments = SimulacrumEnrollment::with('simulacrum_final_score', 'person', 'career', 'scores')
+        $enrollments = SimulacrumEnrollment::with('simulacrum_final_score', 'participant.person', 'career', 'scores')
                                 ->whereRelation('simulacrum_place.simulacrum', 'id', $sId)
                                 ->get();
         
@@ -101,7 +101,7 @@ class ReportSimulacrumResultsController extends Controller
         {
             $order_merit_general = $e->simulacrum_final_score->order_merit_general;
             $exam_code = $e->exam_code;
-            $fullname = $e->person->first_surname . " " . $e->person->second_surname . ", " . $e->person->name;
+            $fullname = $e->participant->person->first_surname . " " . $e->participant->person->second_surname . ", " . $e->participant->person->name;
             $career = $e->career->abbreviature;
             $score = number_format($e->simulacrum_final_score->final_score_value, 4);
             $state_evaluation = $e->simulacrum_final_score->state_evaluation_value;

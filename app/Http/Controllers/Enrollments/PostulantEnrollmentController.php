@@ -4,10 +4,9 @@ namespace App\Http\Controllers\Enrollments;
 
 use App\Http\Controllers\Controller;
 use App\Http\Resources\EnrollmentResourceCollection;
-use App\Http\Resources\PersonEnrollmentResource;
+use App\Http\Resources\PostulantPersonEnrollmentResource;
 use App\Http\Resources\PostulantEnrollmentResource;
 use App\Models\CollectionDetail;
-use App\Models\ConvocatoryModality;
 use App\Models\ConvocatoryModalityPlace;
 use App\Models\ConvocatoryModalityVacancy;
 use App\Models\Deposit;
@@ -16,9 +15,9 @@ use App\Models\Enrollment;
 use App\Models\ModalityPaymentType;
 use App\Models\Person;
 use App\Models\Petitioner;
+use App\Models\Postulant;
 use App\Models\Process;
 use App\Models\Question;
-use App\Models\School;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Arr;
@@ -27,7 +26,6 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\Validator;
 use Intervention\Image\Facades\Image;
-use Ramsey\Uuid\Uuid;
 use setasign\Fpdi\Fpdi;
 
 class PostulantEnrollmentController extends Controller
@@ -47,7 +45,8 @@ class PostulantEnrollmentController extends Controller
 
         $user = Auth::user();
         if($user->hasAnyRole(['superadmin'])){
-            $inscriptions = Enrollment::with('person',
+            $inscriptions = Enrollment::with(
+                                            'postulant.person',
                                             'payment_type',
                                             'other_modality',
                                             'convocatory_modality.convocatory.process',
@@ -62,13 +61,13 @@ class PostulantEnrollmentController extends Controller
                                             'deposits',
                                             'requirements'
                                         )
-                                        ->whereRelation('convocatory_modality.convocatory.process', 'id', $process_id)
+                                        // ->whereRelation('convocatory_modality.convocatory.process', 'id', $process_id)
                                         ->whereHas('convocatory_modality_place', function ($query) use ($exam_place_id) {
                                             $query->where('exam_place_id', 'LIKE', "%{$exam_place_id}%");
                                         })
                                         ->where(function ($query) use ($search, $exam_place_id) {
                                             $query->where('id', 'LIKE', "%{$search}%")
-                                            ->orWhereHas('person', function ($query) use ($search) {
+                                            ->orWhereHas('postulant.person', function ($query) use ($search) {
                                                 $query->where('document_number', 'LIKE', "%{$search}%")
                                                     ->orWhere(DB::raw("CONCAT(first_surname, ' ', second_surname, ' ', name)"), 'LIKE', "%{$search}%");
                                             });
@@ -77,7 +76,7 @@ class PostulantEnrollmentController extends Controller
                                         ->orderBy('id', 'desc')
                                         ->paginate();
         }else if($user->hasAnyRole(['admin'])){
-            $inscriptions = Enrollment::with('person',
+            $inscriptions = Enrollment::with('postulant.person',
                                             'payment_type',
                                             'other_modality',
                                             'convocatory_modality.convocatory.process',
@@ -92,10 +91,10 @@ class PostulantEnrollmentController extends Controller
                                             'deposits',
                                             'requirements'
                                         )
-                                        ->whereRelation('convocatory_modality.convocatory.process', 'id', $process_id)
+                                        // ->whereRelation('convocatory_modality.convocatory.process', 'id', $process_id)
                                         ->where(function ($query) use ($search) {
                                             $query->where('id', 'LIKE', "%{$search}%")
-                                            ->orWhereHas('person', function ($query) use ($search) {
+                                            ->orWhereHas('postulant.person', function ($query) use ($search) {
                                                 $query->where('document_number', 'LIKE', "%{$search}%")
                                                     ->orWhere(DB::raw("CONCAT(first_surname, ' ', second_surname, ' ', name)"), 'LIKE', "%{$search}%");
                                             });
@@ -106,7 +105,7 @@ class PostulantEnrollmentController extends Controller
         }else{
             $places = $user->places;
 
-            $inscriptions = Enrollment::with('person',
+            $inscriptions = Enrollment::with('postulant.person',
                                             'payment_type',
                                             'other_modality',
                                             'convocatory_modality.convocatory.process',
@@ -121,10 +120,10 @@ class PostulantEnrollmentController extends Controller
                                             'deposits',
                                             'requirements'
                                         )
-                                        ->whereRelation('convocatory_modality.convocatory.process', 'id', $process_id)
+                                        // ->whereRelation('convocatory_modality.convocatory.process', 'id', $process_id)
                                         ->where(function ($query) use ($search) {
                                             $query->where('id', 'LIKE', "%{$search}%")
-                                            ->orWhereHas('person', function ($query) use ($search) {
+                                            ->orWhereHas('postulant.person', function ($query) use ($search) {
                                                 $query->where('document_number', 'LIKE', "%{$search}%")
                                                     ->orWhere(DB::raw("CONCAT(first_surname, ' ', second_surname, ' ', name)"), 'LIKE', "%{$search}%");
                                             });
@@ -186,54 +185,56 @@ class PostulantEnrollmentController extends Controller
         $user = Auth::user();
 
         if($user->hasAnyRole(['admin', 'superadmin'])){
-            
-            $inscriptions = Enrollment::with('person',
-                                            'payment_type',
-                                            'other_modality',
-                                            'convocatory_modality.convocatory.process',
-                                            'convocatory_modality.modality',
-                                            'convocatory_modality_vacancy',
-                                            'convocatory_modality_vacancy.headquarter',
-                                            'convocatory_modality_vacancy.career',
-                                            'convocatory_modality_vacancy',
-                                            'convocatory_modality_place',
-                                            'convocatory_modality_place.place',
-                                            'convocatory_modality_place.exam_place',
-                                            'deposits',
-                                            'requirements',
-                                            'user'
+            $inscriptions = Enrollment::with(
+                                                'postulant.person',
+                                                'payment_type',
+                                                'other_modality',
+                                                'convocatory_modality.convocatory.process',
+                                                'convocatory_modality.modality',
+                                                'convocatory_modality_vacancy',
+                                                'convocatory_modality_vacancy.headquarter',
+                                                'convocatory_modality_vacancy.career',
+                                                'convocatory_modality_vacancy',
+                                                'convocatory_modality_place',
+                                                'convocatory_modality_place.place',
+                                                'convocatory_modality_place.exam_place',
+                                                'deposits',
+                                                'requirements',
+                                                'user'
                                             )
+                                            // ->whereRelation('convocatory_modality.convocatory.process', 'id', $process)
                                             ->where('inscription_type', Enrollment::INPERSON)
-                                            ->whereRelation('convocatory_modality.convocatory.process', 'id', $process)
                                             ->orderBy('id', 'desc')
                                             ->paginate();
         }else{
              $places = $user->places;
-             $inscriptions = Enrollment::with('person',
-                                            'payment_type',
-                                            'other_modality',
-                                            'convocatory_modality.convocatory.process',
-                                            'convocatory_modality.modality',
-                                            'convocatory_modality_vacancy',
-                                            'convocatory_modality_vacancy.headquarter',
-                                            'convocatory_modality_vacancy.career',
-                                            'convocatory_modality_vacancy',
-                                            'convocatory_modality_place',
-                                            'convocatory_modality_place.place',
-                                            'convocatory_modality_place.exam_place',
-                                            'deposits',
-                                            'requirements',
-                                            'user'
+             $inscriptions = Enrollment::with(
+                                                'postulant.person',
+                                                'payment_type',
+                                                'other_modality',
+                                                'convocatory_modality.convocatory.process',
+                                                'convocatory_modality.modality',
+                                                'convocatory_modality_vacancy',
+                                                'convocatory_modality_vacancy.headquarter',
+                                                'convocatory_modality_vacancy.career',
+                                                'convocatory_modality_vacancy',
+                                                'convocatory_modality_place',
+                                                'convocatory_modality_place.place',
+                                                'convocatory_modality_place.exam_place',
+                                                'deposits',
+                                                'requirements',
+                                                'user'
                                             )
+                                            // ->whereRelation('convocatory_modality.convocatory.process', 'id', $process)
                                             ->where('inscription_type', Enrollment::INPERSON)
-                                            ->whereRelation('convocatory_modality.convocatory.process', 'id', $process)
                                             ->whereHas('convocatory_modality_place', function ($query) use ($places) {
                                                 $query->whereIn('place_id', $places->pluck('id'));
                                             })
                                             ->orderBy('id', 'desc')
                                             ->paginate();
         }
-            return new EnrollmentResourceCollection($inscriptions);
+        
+        return new EnrollmentResourceCollection($inscriptions);
     }
 
     public function confirm(Request $request)
@@ -321,12 +322,12 @@ class PostulantEnrollmentController extends Controller
     public function show($enrollment_id)
     {
         $enrollment = Enrollment::with(
-                        'person',
-                        'person.ubigeo_birth',
-                        'person.country_birth',
-                        'person.nationality',
-                        'person.ubigeo_address',
-                        'person.school',
+                        'postulant.person',
+                        'postulant.person.ubigeo_birth',
+                        'postulant.person.country_birth',
+                        'postulant.person.nationality',
+                        'postulant.ubigeo_address',
+                        'postulant.school',
                         'payment_type',
                         'other_modality',
                         'convocatory_modality.convocatory',
@@ -502,7 +503,7 @@ class PostulantEnrollmentController extends Controller
 
     public function updateEnrollment(Request $request){
         $enrollment = Enrollment::with(
-                                        'person',
+                                        'postulant.person',
                                         'convocatory_modality_vacancy',
                                         'deposits',
                                         'deposits.payment_concept'
@@ -530,8 +531,8 @@ class PostulantEnrollmentController extends Controller
 
             // Verificando al postulante en base de datos peticionarios
             if($payment_type->check_out){
-                $petitioner = Petitioner::where('document_type_id', $enrollment->person->document_type_id)
-                                        ->where('document_number', $enrollment->person->document_number)
+                $petitioner = Petitioner::where('document_type_id', $enrollment->postulant->person->document_type_id)
+                                        ->where('document_number', $enrollment->postulant->person->document_number)
                                         ->where('convocatory_modality_id', $request->convocatory_modality_id)
                                         ->where('payment_type_id', $request->payment_type_id)
                                         ->first();
@@ -579,15 +580,15 @@ class PostulantEnrollmentController extends Controller
     public function getDataPerson($enrollment_id)
     {
         $enrollment = Enrollment::with(
-                        'person',
-                        'person.ubigeo_birth',
-                        'person.school',
+                        'postulant.person',
+                        'postulant.person.ubigeo_birth',
+                        'postulant.school',
                         'requirements'
                     )
                     ->where('id', $enrollment_id)
                     ->first();
                 
-        $data = new PersonEnrollmentResource($enrollment);
+        $data = new PostulantPersonEnrollmentResource($enrollment);
         
         return response()->json($data, 200);
     }
@@ -610,6 +611,13 @@ class PostulantEnrollmentController extends Controller
                 'nationality_id' => $request->nationality_id,
                 'ubigeo_birth_id' => $request->ubigeo_birth_id,
                 'birthdate' => $request->birthdate,
+                'mother_tongue' => $request->mother_tongue,
+                'ethnic_identity' => $request->ethnic_identity ? $request->ethnic_identity :null,
+                'native_language_id' => $request->native_language_id ? $request->native_language_id :null,
+                'foreign_language_id' => $request->foreign_language_id ? $request->foreign_language_id :null,
+            ];
+
+            $dataPostulant = [
                 'disabling_condition' => $request->disabling_condition,
                 'disability_id' => $request->disability_id,
                 'cellphone' => $request->cellphone,
@@ -624,13 +632,10 @@ class PostulantEnrollmentController extends Controller
                 'school_name' => $request->school_name,
                 'post_unu' => $request->post_unu,
                 'post_others' => $request->post_others,
-                'mother_tongue' => $request->mother_tongue,
-                'ethnic_identity' => $request->ethnic_identity ? $request->ethnic_identity :null,
-                'native_language_id' => $request->native_language_id ? $request->native_language_id :null,
-                'foreign_language_id' => $request->foreign_language_id ? $request->foreign_language_id :null,
             ];
 
             $person = Person::find($request->person_id);
+            $postulant = Postulant::find($request->postulant_id);
 
             if($person->validated == 1){
                 $keysToDelete = [
@@ -640,13 +645,15 @@ class PostulantEnrollmentController extends Controller
                                 'gender',
                                 'country_birth_id',
                                 'ubigeo_birth_id',
-                                'birthdate'
+                                'birthdate',
+                                'mother_tongue'
                             ];
 
                 $data = Arr::except($data, $keysToDelete);
             }
 
             $person->update($data);
+            $postulant->update($dataPostulant);
 
             $enrollment_id = $request->enrollment_id;
             $enrollment = Enrollment::with(['convocatory_modality', 'convocatory_modality.convocatory'])->find($enrollment_id);
@@ -726,9 +733,10 @@ class PostulantEnrollmentController extends Controller
 
     public function storeDeposit(Request $request, $enrollment_id){
 
-        $enrollment = Enrollment::with('person')->find($enrollment_id);
+        $enrollment = Enrollment::with('postulant.person')->find($enrollment_id);
         
-        $person = $enrollment->person;
+        $postulant = $enrollment->postulant;
+        $person = $postulant->person;
 
         $deposit = Deposit::where('document_type_id', $person->document_type_id)
                             ->where('document_number', $person->document_number)

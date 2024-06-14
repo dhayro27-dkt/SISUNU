@@ -115,14 +115,14 @@ class SimulacrumEnrollmentFormController extends Controller
     public function enrollment($code)
     {
       $enrollment = SimulacrumEnrollment::with([
-          'person',
-          'person.ubigeo_birth',
-          'person.country_birth',
-          'person.nationality',
-          'person.ubigeo_address',
-          'person.school',
-          'person.school.schoolType',
-          'person.disability',
+          'participant.person',
+          'participant.person.ubigeo_birth',
+          'participant.person.country_birth',
+          'participant.person.nationality',
+          'participant.ubigeo_address',
+          'participant.school',
+          'participant.school.schoolType',
+          'participant.disability',
           'simulacrum_place',
           'career',
           'deposits',
@@ -143,12 +143,14 @@ class SimulacrumEnrollmentFormController extends Controller
         return $this->showFilePDF($enrollment->file);
       }else{
 
-        $person = $enrollment->person;
+        $participant = $enrollment->participant;
+        $person = $participant->person;
+
         $process_name = $enrollment->simulacrum_place->simulacrum->convocatory->process->name;
         $convocatory_name = $enrollment->simulacrum_place->simulacrum->convocatory->name;
-        $imagePath = $enrollment->person->photo_src;
+        $imagePath = $person->photo_src;
         
-        $imageFullPath = $enrollment->person->gender == 'M' ? public_path('img/').'man.png' : public_path('img/').'women.png';
+        $imageFullPath = $person->gender == 'M' ? public_path('img/').'man.png' : public_path('img/').'women.png';
         if ($imagePath) $imageFullPath = Storage::disk('archivos')->path($imagePath);
 
         $month = array('Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Setiembre','Octubre','Noviembre','Diciembre');
@@ -250,21 +252,21 @@ class SimulacrumEnrollmentFormController extends Controller
         $pdf::Cell(80,6,$person->first_surname."/".$person->second_surname."/".$person->name, $line, 1, 'L');
 
         $pdf::Cell(45,6,'Telefono/Celular: ', $line, 0, 'R');
-        $pdf::Cell(20,6,$person->phone." / ".$person->cellphone, $line, 1, 'L');
+        $pdf::Cell(20,6,$participant->phone." / ".$participant->cellphone, $line, 1, 'L');
 
         $pdf::Cell(45,6,'Correo Electrónico: ', $line, 0, 'R');
-        $pdf::Cell(45,6,$person->email, $line, 1, 'L');
+        $pdf::Cell(45,6,$participant->email, $line, 1, 'L');
 
         $pdf::Cell(45,6,'Dirección: ', $line, 0, 'R');
-        $pdf::Cell(45,6,$person->address, $line, 1, 'L');
+        $pdf::Cell(45,6,$participant->address, $line, 1, 'L');
 
         $pdf::Cell(45,6,'Discapacidad: ', $line, 0, 'R');
         $pdf::SetFont('helvetica', 'B', 9);
-        $pdf::Cell(100,6,$person->disability == '' ? 'NINGUNO' : $person->disability, $line, 1, 'L');
+        $pdf::Cell(100,6,$participant->disability == '' ? 'NINGUNO' : $participant->disability->description, $line, 1, 'L');
         $pdf::SetFont('helvetica', '', 9);
 
         $pdf::Cell(45,6,'Nombre Colegio: ', $line, 0, 'R');
-        $pdf::Cell(10,6,$person->country_school_id === 1 ? $person->school->name : $person->school_name, $line, 1, 'L');
+        $pdf::Cell(10,6,$participant->country_school_id === 1 ? $participant->school->name : $participant->school_name, $line, 1, 'L');
 
         $pdf::Cell(45,6,'Carrera Profesional: ', $line, 0, 'R');
         $pdf::Cell(55,6,$enrollment->career->name, $line, 1, 'L');
@@ -294,7 +296,7 @@ class SimulacrumEnrollmentFormController extends Controller
         $pdf::Text(171,272,'Indice Derecho');
 
         $pdf::Output('example_002.pdf', 'I');
-        // return $pdf::Output($enrollment->person->document_number . ' - Ficha de Inscripción.pdf', 'I');
+        // return $pdf::Output($person->document_number . ' - Ficha de Inscripción.pdf', 'I');
       }
     }
 
@@ -423,6 +425,9 @@ class SimulacrumEnrollmentFormController extends Controller
         5 => 'QUINTA CARRERA UNIVERSITARIA'
       ];
       /* CUADRADO VISTA */
+
+      $participant = $enrollment->participant;
+      $person = $participant->person;
       $line = 0;
 
       if($enrollment->convocatory_modality->modality->university_origin == 1) $my = 6.7;
@@ -435,49 +440,49 @@ class SimulacrumEnrollmentFormController extends Controller
       $pdf::Cell(20,$my,$enrollment->exam_code, $line, 1, 'L');
 
       $pdf::Cell(45,$my,'Tipo Documento: ', $line, 0, 'R');
-      $pdf::Cell(45,$my,$enrollment->person->document_type->abbreviation.' N° '.$enrollment->person->document_number, $line, 1, 'L');
+      $pdf::Cell(45,$my,$person->document_type->abbreviation.' N° '.$person->document_number, $line, 1, 'L');
 
       $pdf::Cell(45,$my,'Nombre completo: ', $line, 0, 'R');
-      $pdf::Cell(70,$my,$enrollment->person->first_surname." / ".$enrollment->person->second_surname." / ".$enrollment->person->name, $line, 1, 'L');
+      $pdf::Cell(70,$my,$person->first_surname." / ".$person->second_surname." / ".$person->name, $line, 1, 'L');
 
       $pdf::Cell(45,$my,'Genero: ', $line, 0, 'R');
-      $pdf::Cell(45,$my,$enrollment->person->gender == 'M' ? 'MASCULINO' : 'FEMENINO', $line, 1, 'L');
+      $pdf::Cell(45,$my,$person->gender == 'M' ? 'MASCULINO' : 'FEMENINO', $line, 1, 'L');
 
       $pdf::Cell(45,$my,'Telefono/Celular: ', $line, 0, 'R');
-      $pdf::Cell(20,$my,$enrollment->person->phone." / ".$enrollment->person->cellphone, $line, 1, 'L');
+      $pdf::Cell(20,$my,$participant->phone." / ".$participant->cellphone, $line, 1, 'L');
 
       $pdf::Cell(45,$my,'Correo Electrónico: ', $line, 0, 'R');
-      $pdf::Cell(45,$my,$enrollment->person->email, $line, 1, 'L');
+      $pdf::Cell(45,$my,$participant->email, $line, 1, 'L');
 
       $pdf::Cell(45,$my,'Dirección: ', $line, 0, 'R');
-      $pdf::Cell(45,$my,$enrollment->person->address, $line, 1, 'L');
+      $pdf::Cell(45,$my,$participant->address, $line, 1, 'L');
 
-      if($enrollment->person->country_birth_id == 1) $text_birth = 'Lugar de Nacimiento: ';
+      if($person->country_birth_id == 1) $text_birth = 'Lugar de Nacimiento: ';
       else $text_birth = 'País de Nacimiento: ';
 
-      $ubigeo_birth = $enrollment->person->ubigeo_birth;
+      $ubigeo_birth = $person->ubigeo_birth;
       $pdf::Cell(45,$my,$text_birth, $line, 0, 'R');
-      $pdf::Cell(100,$my,$enrollment->person->country_birth_id == 1 ? $ubigeo_birth->department . " / " . $ubigeo_birth->province . " / " . $ubigeo_birth->district : $enrollment->person->country_birth->name, $line, 1, 'L');
+      $pdf::Cell(100,$my,$person->country_birth_id == 1 ? $ubigeo_birth->department . " / " . $ubigeo_birth->province . " / " . $ubigeo_birth->district : $person->country_birth->name, $line, 1, 'L');
 
       $pdf::Cell(45,$my,'Fecha Nacimiento: ', $line, 0, 'R');
-      $pdf::Cell(20,$my,date("d / m / Y", strtotime($enrollment->person->birthdate)), $line, 1, 'L');
+      $pdf::Cell(20,$my,date("d / m / Y", strtotime($person->birthdate)), $line, 1, 'L');
 
       $pdf::Cell(45,$my,'Discapacidad: ', $line, 0, 'R');
       $pdf::SetFont('helvetica', 'B', 9);
-      $pdf::Cell(100,$my,$enrollment->person->disabling_condition ? $enrollment->person->disability->description : "", $line, 1, 'L');
+      $pdf::Cell(100,$my,$participant->disabling_condition ? $participant->disability->description : "", $line, 1, 'L');
       $pdf::SetFont('helvetica', '', 9);
 
       $pdf::Cell(45,$my,'País del Colegio: ', $line, 0, 'R');
-      $pdf::Cell(25,$my,$enrollment->person->country_school->name, $line, 1, 'L');
+      $pdf::Cell(25,$my,$participant->country_school->name, $line, 1, 'L');
       
       $pdf::Cell(45,$my,'Tipo Colegio: ', $line, 0, 'R');
-      $pdf::Cell(25,$my,$enrollment->person->school_type->name, $line, 1, 'L');
+      $pdf::Cell(25,$my,$participant->school_type->name, $line, 1, 'L');
 
       $pdf::Cell(45,$my,'Nombre Colegio: ', $line, 0, 'R');
-      $pdf::Cell(10,$my,$enrollment->person->country_school_id == 1 ? $enrollment->person->school->code.' - '.$enrollment->person->school->name : $enrollment->person->school_name, $line, 1, 'L');
+      $pdf::Cell(10,$my,$participant->country_school_id == 1 ? $participant->school->code.' - '.$participant->school->name : $participant->school_name, $line, 1, 'L');
 
       $pdf::Cell(45,$my,'Año de Egreso: ', $line, 0, 'R');
-      $pdf::Cell(10,$my,$enrollment->person->graduation_year, $line, 1, 'L');
+      $pdf::Cell(10,$my,$participant->graduation_year, $line, 1, 'L');
 
       $pdf::Cell(45,$my,'Postula por su: ', $line, 0, 'R');
       $pdf::SetFont('helvetica', 'B', 9);
@@ -527,6 +532,9 @@ class SimulacrumEnrollmentFormController extends Controller
      */
     function swornDeclaration($pdf, $enrollment, $imageFullPath)
     {
+      $participant = $enrollment->participant;
+      $person = $participant->person;
+
       $pdf::AddPage();
       $altiY = 8;
       $alti = 22;
@@ -549,7 +557,7 @@ class SimulacrumEnrollmentFormController extends Controller
 
       $pdf::SetFont('helvetica', '', 9);
       $pdf::ln(2);
-      $html = "Yo <b>".$enrollment->person->first_surname." ".$enrollment->person->second_surname.", ".$enrollment->person->name."</b> Identificado(a) con ".$enrollment->person->document_type->abbreviation." N° <b>".$enrollment->person->document_number."</b>, con domicilio en <b>".$enrollment->person->address."</b>, postulante de la carrera profesional de <b>".$enrollment->convocatory_modality_vacancy->career->name." (".$enrollment->convocatory_modality_vacancy->headquarter->name.")</b> bajo la modalidad de <b>".$enrollment->convocatory_modality->modality->name.".</b> <br>En cumplimiento con lo dispuesto al Decreto Supremo N° 005-2019-MINEDU.";
+      $html = "Yo <b>".$person->first_surname." ".$person->second_surname.", ".$person->name."</b> Identificado(a) con ".$person->document_type->abbreviation." N° <b>".$person->document_number."</b>, con domicilio en <b>".$person->address."</b>, postulante de la carrera profesional de <b>".$enrollment->convocatory_modality_vacancy->career->name." (".$enrollment->convocatory_modality_vacancy->headquarter->name.")</b> bajo la modalidad de <b>".$enrollment->convocatory_modality->modality->name.".</b> <br>En cumplimiento con lo dispuesto al Decreto Supremo N° 005-2019-MINEDU.";
       $pdf::writeHTML($html, true, false, true, false, 'J');
       $pdf::ln(2);
       $pdf::SetFont('helvetica', 'BU', 10);
@@ -566,8 +574,8 @@ class SimulacrumEnrollmentFormController extends Controller
 
       $pdf::ln(20);
       $pdf::Cell(0,5,'........................................................................................', 0, 1, 'C');
-      $pdf::Cell(0,5,$enrollment->person->first_surname.' '.$enrollment->person->second_surname.', '.$enrollment->person->name, 0, 1, 'C');
-      $pdf::Cell(0,5,$enrollment->person->document_type->abbreviation.' '.$enrollment->person->document_number, 0, 1, 'C');
+      $pdf::Cell(0,5,$person->first_surname.' '.$person->second_surname.', '.$person->name, 0, 1, 'C');
+      $pdf::Cell(0,5,$person->document_type->abbreviation.' '.$person->document_number, 0, 1, 'C');
 
       $pdf::setDrawColor(0,0,0);
       $pdf::Rect(33, $altiY+82, 25, 27);
@@ -584,6 +592,9 @@ class SimulacrumEnrollmentFormController extends Controller
      */
     function depositsFormat($pdf, $enrollment)
     {
+      $participant = $enrollment->participant;
+      $person = $participant->person;
+      
       $i = 1;
       foreach($enrollment->deposits as $d){
         if($d->account_id == 1 || $d->account_id == 2){ //cuentas de admisión
@@ -628,19 +639,19 @@ class SimulacrumEnrollmentFormController extends Controller
             $pdf::Cell(4, 2, $fecha[2], 0, 1, 'L');
             // NOMBRES
             $pdf::setXY(57, 150.5);
-            $pdf::Cell(4, 2, $enrollment->person->name, 0, 1, 'L');
+            $pdf::Cell(4, 2, $person->name, 0, 1, 'L');
             // APELLIDOS
             $pdf::setXY(57, 155);
-            $pdf::Cell(4, 2, $enrollment->person->first_surname . " " . $enrollment->person->second_surname, 0, 1, 'L');
+            $pdf::Cell(4, 2, $person->first_surname . " " . $person->second_surname, 0, 1, 'L');
             
-            if($enrollment->person->document_type_id == 1){
+            if($person->document_type_id == 1){
               // DNI
               $pdf::setXY(57, 159.7);
-              $pdf::Cell(4, 2, $enrollment->person->document_number, 0, 1, 'L');
+              $pdf::Cell(4, 2, $person->document_number, 0, 1, 'L');
             }else{
               // OTRO
               $pdf::setXY(57, 164.5);
-              $pdf::Cell(4, 2, $enrollment->person->document_type->abbreviation . " N° " . $enrollment->person->document_number, 0, 1, 'L');
+              $pdf::Cell(4, 2, $person->document_type->abbreviation . " N° " . $person->document_number, 0, 1, 'L');
             }
             
             $i++;
@@ -679,18 +690,18 @@ class SimulacrumEnrollmentFormController extends Controller
             $pdf::Cell(4, 2, $fecha[2], 0, 1, 'L');
             // NOMBRES
             $pdf::setXY(205.5, 150.5);
-            $pdf::Cell(4, 2, $enrollment->person->name, 0, 1, 'L');
+            $pdf::Cell(4, 2, $person->name, 0, 1, 'L');
             // APELLIDOS
             $pdf::setXY(205.5, 155);
-            $pdf::Cell(4, 2, $enrollment->person->first_surname . " " . $enrollment->person->second_surname, 0, 1, 'L');
-            if($enrollment->person->document_type_id == 1){
+            $pdf::Cell(4, 2, $person->first_surname . " " . $person->second_surname, 0, 1, 'L');
+            if($person->document_type_id == 1){
               // DNI
               $pdf::setXY(205.5, 159.7);
-              $pdf::Cell(4, 2, $enrollment->person->document_number, 0, 1, 'L');
+              $pdf::Cell(4, 2, $person->document_number, 0, 1, 'L');
             }else{
               // OTRO
               $pdf::setXY(205.5, 164.5);
-              $pdf::Cell(4, 2, $enrollment->person->document_type->abbreviation . " N° " . $enrollment->person->document_number, 0, 1, 'L');
+              $pdf::Cell(4, 2, $person->document_type->abbreviation . " N° " . $person->document_number, 0, 1, 'L');
             }
 
             $i = 1;

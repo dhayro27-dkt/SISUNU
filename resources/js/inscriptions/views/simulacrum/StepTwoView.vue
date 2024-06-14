@@ -273,7 +273,6 @@ export default {
             type: 'simulacrum'
         });
 
-        const cm_id = computed(() => store.state.convocatory_modality_id);
         const convocatory = computed(() => store.state.convocatory);
         const countries = computed(() => store.state.countries);
         const nationalities = computed(() => store.state.nationalities);
@@ -298,6 +297,8 @@ export default {
 
         const data = ref({
             person_id: null,
+            postulant_id: null,
+            participant_id: null,
             only_one_surname: undefined,
             first_surname: '',
             second_surname: '',

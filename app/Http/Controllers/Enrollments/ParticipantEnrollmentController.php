@@ -3,8 +3,7 @@
 namespace App\Http\Controllers\Enrollments;
 
 use App\Http\Controllers\Controller;
-use App\Http\Resources\EnrollmentResourceCollection;
-use App\Http\Resources\PersonEnrollmentResource;
+use App\Http\Resources\ParticipantEnrollmentResource;
 use App\Http\Resources\PostulantEnrollmentResource;
 use App\Http\Resources\SimulacrumEnrollmentResourceCollection;
 use App\Models\CollectionDetail;
@@ -12,14 +11,12 @@ use App\Models\ConvocatoryModality;
 use App\Models\ConvocatoryModalityPlace;
 use App\Models\ConvocatoryModalityVacancy;
 use App\Models\Deposit;
-use App\Models\DepositEnrollment;
 use App\Models\DepositSimulacrumEnrollment;
-use App\Models\Enrollment;
 use App\Models\ModalityPaymentType;
+use App\Models\Participant;
 use App\Models\Person;
 use App\Models\Petitioner;
 use App\Models\Process;
-use App\Models\School;
 use App\Models\SimulacrumEnrollment;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
@@ -49,7 +46,7 @@ class ParticipantEnrollmentController extends Controller
 
         if($user->hasAnyRole(['admin', 'superadmin'])){
             $inscriptions = SimulacrumEnrollment::with(
-                                            'person',
+                                            'participant.person',
                                             'career',
                                             'simulacrum_place',
                                             'simulacrum_place.exam_place',
@@ -59,10 +56,10 @@ class ParticipantEnrollmentController extends Controller
                                             'deposits',
                                             'requirements'
                                         )
-                                        ->whereRelation('simulacrum_place.simulacrum.convocatory', 'process_id', $process_id)
+                                        // ->whereRelation('simulacrum_place.simulacrum.convocatory', 'process_id', $process_id)
                                         ->where(function ($query) use ($search) {
                                             $query->where('id', 'LIKE', "%{$search}%")
-                                            ->orWhereHas('person', function ($query) use ($search) {
+                                            ->orWhereHas('participant.person', function ($query) use ($search) {
                                                 $query->where('document_number', 'LIKE', "%{$search}%")
                                                     ->orWhere(DB::raw("CONCAT(first_surname, ' ', second_surname, ' ', name)"), 'LIKE', "%{$search}%");
                                             });
@@ -73,7 +70,7 @@ class ParticipantEnrollmentController extends Controller
             $places = $user->places;
 
             $inscriptions = SimulacrumEnrollment::with(
-                                                    'person',
+                                                    'participant.person',
                                                     'career',
                                                     'simulacrum_place',
                                                     'simulacrum_place.exam_place',
@@ -83,10 +80,10 @@ class ParticipantEnrollmentController extends Controller
                                                     'deposits',
                                                     'requirements'
                                         )
-                                        ->whereRelation('simulacrum_place.simulacrum.convocatory', 'process_id', $process_id)
+                                        // ->whereRelation('simulacrum_place.simulacrum.convocatory', 'process_id', $process_id)
                                         ->where(function ($query) use ($search) {
                                             $query->where('id', 'LIKE', "%{$search}%")
-                                            ->orWhereHas('person', function ($query) use ($search) {
+                                            ->orWhereHas('participant.person', function ($query) use ($search) {
                                                 $query->where('document_number', 'LIKE', "%{$search}%")
                                                     ->orWhere(DB::raw("CONCAT(first_surname, ' ', second_surname, ' ', name)"), 'LIKE', "%{$search}%");
                                             });
@@ -107,7 +104,7 @@ class ParticipantEnrollmentController extends Controller
 
         if($user->hasAnyRole(['admin', 'superadmin'])){
             
-            $inscriptions = SimulacrumEnrollment::with('person',
+            $inscriptions = SimulacrumEnrollment::with('participant.person',
                                             'career',
                                             'simulacrum_place',
                                             'simulacrum_place.exam_place',
@@ -117,12 +114,12 @@ class ParticipantEnrollmentController extends Controller
                                             'deposits',
                                             'requirements'
                                             )
-                                            ->whereRelation('simulacrum_place.simulacrum.convocatory', 'process_id', $process)
+                                            // ->whereRelation('simulacrum_place.simulacrum.convocatory', 'process_id', $process)
                                             ->orderBy('id', 'desc')
                                             ->paginate();
         }else{
              $places = $user->places;
-             $inscriptions = SimulacrumEnrollment::with('person',
+             $inscriptions = SimulacrumEnrollment::with('participant.person',
                                             'career',
                                             'simulacrum_place',
                                             'simulacrum_place.exam_place',
@@ -132,7 +129,7 @@ class ParticipantEnrollmentController extends Controller
                                             'deposits',
                                             'requirements'
                                             )
-                                            ->whereRelation('simulacrum_place.simulacrum.convocatory', 'process_id', $process)
+                                            // ->whereRelation('simulacrum_place.simulacrum.convocatory', 'process_id', $process)
                                             ->whereHas('simulacrum_place', function ($query) use ($places) {
                                                 $query->whereIn('exam_place_id', $places->pluck('id'));
                                             })
@@ -171,12 +168,12 @@ class ParticipantEnrollmentController extends Controller
     public function show($enrollment_id)
     {
         $enrollment = SimulacrumEnrollment::with(
-                        'person',
-                        'person.ubigeo_birth',
-                        'person.country_birth',
-                        'person.nationality',
-                        'person.ubigeo_address',
-                        'person.school',
+                        'participant.person',
+                        'participant.person.ubigeo_birth',
+                        'participant.person.country_birth',
+                        'participant.person.nationality',
+                        'participant.person.ubigeo_address',
+                        'participant.person.school',
                         'payment_type',
                         'other_modality',
                         'convocatory_modality.convocatory',
@@ -223,9 +220,9 @@ class ParticipantEnrollmentController extends Controller
     public function updateCareer(Request $request)
     {
 
-        $enrollment = SimulacrumEnrollment::with('person')->find($request->enrollment_id);
+        $enrollment = SimulacrumEnrollment::with('participant.person')->find($request->enrollment_id);
 
-        $person = $enrollment->person;
+        $person = $enrollment->participant->person;
 
         $deposit = Deposit::where('document_type_id', $person->document_type_id)
                             ->where('document_number', $person->document_number)
@@ -337,7 +334,7 @@ class ParticipantEnrollmentController extends Controller
     public function updateEnrollment(Request $request)
     {
         $enrollment = SimulacrumEnrollment::with(
-                                        'person',
+                                        'participant.person',
                                         'convocatory_modality_vacancy',
                                         'deposits',
                                         'deposits.payment_concept'
@@ -369,8 +366,8 @@ class ParticipantEnrollmentController extends Controller
 
             // Verificando al postulante en base de datos peticionarios
             if($payment_type->check_out){
-                $petitioner = Petitioner::where('document_type_id', $enrollment->person->document_type_id)
-                                        ->where('document_number', $enrollment->person->document_number)
+                $petitioner = Petitioner::where('document_type_id', $enrollment->participant->person->document_type_id)
+                                        ->where('document_number', $enrollment->participant->person->document_number)
                                         ->where('convocatory_modality_id', $request->convocatory_modality_id)
                                         ->where('payment_type_id', $request->payment_type_id)
                                         ->first();
@@ -417,15 +414,15 @@ class ParticipantEnrollmentController extends Controller
     public function getDataPerson($simulacrum_enrollment_id)
     {
         $enrollment = SimulacrumEnrollment::with(
-                        'person',
-                        'person.ubigeo_birth',
-                        'person.school',
+                        'participant.person',
+                        'participant.person.ubigeo_birth',
+                        'participant.person.school',
                         'requirements'
                     )
                     ->where('id', $simulacrum_enrollment_id)
                     ->first();
                 
-        $data = new PersonEnrollmentResource($enrollment);
+        $data = new ParticipantEnrollmentResource($enrollment);
         
         return response()->json($data, 200);
     }
@@ -451,6 +448,13 @@ class ParticipantEnrollmentController extends Controller
                 'nationality_id' => $request->nationality_id,
                 'ubigeo_birth_id' => $request->ubigeo_birth_id,
                 'birthdate' => $request->birthdate,
+                'mother_tongue' => $request->mother_tongue,
+                'ethnic_identity' => $request->ethnic_identity ? $request->ethnic_identity :null,
+                'native_language_id' => $request->native_language_id ? $request->native_language_id :null,
+                'foreign_language_id' => $request->foreign_language_id ? $request->foreign_language_id :null,
+            ];
+
+            $dataParticipant = [
                 'disabling_condition' => $request->disabling_condition,
                 'disability_id' => $request->disability_id,
                 'cellphone' => $request->cellphone,
@@ -465,13 +469,10 @@ class ParticipantEnrollmentController extends Controller
                 'school_name' => $request->school_name,
                 'post_unu' => $request->post_unu,
                 'post_others' => $request->post_others,
-                'mother_tongue' => $request->mother_tongue,
-                'ethnic_identity' => $request->ethnic_identity ? $request->ethnic_identity :null,
-                'native_language_id' => $request->native_language_id ? $request->native_language_id :null,
-                'foreign_language_id' => $request->foreign_language_id ? $request->foreign_language_id :null,
             ];
 
             $person = Person::find($request->person_id);
+            $participant = Participant::find($request->participant_id);
 
             if($person->validated == 1){
                 $keysToDelete = [
@@ -483,13 +484,15 @@ class ParticipantEnrollmentController extends Controller
                                 'gender',
                                 'country_birth_id',
                                 'ubigeo_birth_id',
-                                'birthdate'
+                                'birthdate',
+                                'mother_tongue'
                             ];
 
                 $data = Arr::except($data, $keysToDelete);
             }
 
             $person->update($data);
+            $participant->update($dataParticipant);
 
             $enrollment = SimulacrumEnrollment::with(['convocatory_modality.convocatory.process'])->find($request->enrollment_id);
 
@@ -544,9 +547,9 @@ class ParticipantEnrollmentController extends Controller
     public function storeDeposit(Request $request, $enrollment_id)
     {
 
-        $enrollment = SimulacrumEnrollment::with('person')->find($enrollment_id);
+        $enrollment = SimulacrumEnrollment::with('participant.person')->find($enrollment_id);
         
-        $person = $enrollment->person;
+        $person = $enrollment->participant->person;
 
         $deposit = Deposit::where('document_type_id', $person->document_type_id)
                             ->where('document_number', $person->document_number)

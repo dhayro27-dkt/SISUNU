@@ -18,7 +18,7 @@ return new class extends Migration
             $table->id();
             $table->string('code')->unique();
             $table->char('exam_code', 8);
-            $table->foreignId('person_id')->constrained();
+            $table->foreignId('participant_id')->constrained();
             $table->foreignId('career_id')->constrained();
             $table->foreignId('simulacrum_place_id')->constrained();
             $table->integer('inscription_type'); // 1: presencial, 2: virtual

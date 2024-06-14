@@ -27,7 +27,7 @@ class ExamExcludeApplicantController extends Controller
                                 ->pluck('convocatory_modality_place_id')
                                 ->toArray();
 
-            $enrollments = Enrollment::with('person.document_type', 'convocatory_modality_vacancy.convocatory_modality.convocatory', 'convocatory_modality_vacancy.headquarter', 'convocatory_modality_vacancy.career')
+            $enrollments = Enrollment::with('postulant.person.document_type', 'convocatory_modality_vacancy.convocatory_modality.convocatory', 'convocatory_modality_vacancy.headquarter', 'convocatory_modality_vacancy.career')
                                     ->where('state', Enrollment::INSCRITO)
                                     ->where('state_evaluation', Enrollment::WITHDRAWN)
                                     ->whereIn('convocatory_modality_place_id', $convocatoryModalityPlaceIds)
@@ -41,7 +41,7 @@ class ExamExcludeApplicantController extends Controller
                             ->pluck('convocatory_modality_place_id')
                             ->toArray();
 
-            $enrollments = CepreunuEnrollment::with('person.document_type', 'convocatory_modality_vacancy.convocatory_modality.convocatory', 'convocatory_modality_vacancy.headquarter', 'convocatory_modality_vacancy.career')
+            $enrollments = CepreunuEnrollment::with('student.person.document_type', 'convocatory_modality_vacancy.convocatory_modality.convocatory', 'convocatory_modality_vacancy.headquarter', 'convocatory_modality_vacancy.career')
                                     ->where('state', CepreunuEnrollment::INSCRITO)
                                     ->where('state_evaluation', CepreunuEnrollment::WITHDRAWN)
                                     ->whereIn('convocatory_modality_place_id', $convocatoryModalityPlaceIds)
@@ -55,7 +55,7 @@ class ExamExcludeApplicantController extends Controller
                             ->pluck('simulacrum_place_id')
                             ->toArray();
 
-            $enrollments = SimulacrumEnrollment::with('person.document_type')
+            $enrollments = SimulacrumEnrollment::with('participant.person.document_type')
                                     ->where('state', SimulacrumEnrollment::INSCRITO)
                                     ->where('state_evaluation', SimulacrumEnrollment::WITHDRAWN)
                                     ->whereIn('simulacrum_place_id', $simulacrumPlaceIds)

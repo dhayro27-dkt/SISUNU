@@ -14,10 +14,17 @@ class IncomingStudentResource extends JsonResource
      */
     public function toArray(Request $request): array
     {
-        if($this->enrollment) $enrollment = $this->enrollment;
-        if($this->cepreunu_enrollment) $enrollment = $this->cepreunu_enrollment;
+        if($this->enrollment) {
+            $enrollment = $this->enrollment;
+            $person = $enrollment->postulant->person;
+        }
+        
+        if($this->cepreunu_enrollment){
+            $enrollment = $this->cepreunu_enrollment;
+            $person = $enrollment->student->person;
+        }
 
-        $person = $enrollment->person;
+        
         $convocatory_modality = $enrollment->convocatory_modality_vacancy->convocatory_modality;
         $convocatory_modality_vacancy = $enrollment->convocatory_modality_vacancy;
 

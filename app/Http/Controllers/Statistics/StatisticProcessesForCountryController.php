@@ -72,7 +72,7 @@ class StatisticProcessesForCountryController extends Controller
                         count(*) as total
                     from final_scores as fs
                     inner join enrollments as e on fs.enrollment_id = e.id
-                    inner join people as p on e.person_id = p.id
+                    inner join postulants as p on e.postulant_id = p.id
                     inner join countries as c on p.country_school_id = c.id
                     inner join schools as s on p.school_id = s.id
                     inner join ubigeos as u on s.ubigeo_id = u.id 
@@ -91,7 +91,7 @@ class StatisticProcessesForCountryController extends Controller
                         count(*) as total
                     from final_scores as fs
                     inner join enrollments as e on fs.enrollment_id = e.id
-                    inner join people as p on e.person_id = p.id
+                    inner join postulants as p on e.postulant_id = p.id
                     inner join countries as c on p.country_school_id = c.id
                     inner join convocatory_modality_vacancies as cmv on e.convocatory_modality_vacancy_id = cmv.id
                     inner join convocatory_modalities as cm on cmv.convocatory_modality_id = cm.id
@@ -108,7 +108,7 @@ class StatisticProcessesForCountryController extends Controller
                         count(*) as total
                     from final_scores as fs
                     inner join cepreunu_enrollments as e on fs.cepreunu_enrollment_id = e.id
-                    inner join people as p on e.person_id = p.id
+                    inner join students as p on e.student_id = p.id
                     inner join countries as c on p.country_school_id = c.id
                     inner join schools as s on p.school_id = s.id
                     inner join ubigeos as u on s.ubigeo_id = u.id 
@@ -127,7 +127,7 @@ class StatisticProcessesForCountryController extends Controller
                         count(*) as total
                     from final_scores as fs
                     inner join cepreunu_enrollments as e on fs.cepreunu_enrollment_id = e.id
-                    inner join people as p on e.person_id = p.id
+                    inner join students as p on e.student_id = p.id
                     inner join countries as c on p.country_school_id = c.id
                     inner join convocatory_modality_vacancies as cmv on e.convocatory_modality_vacancy_id = cmv.id
                     inner join convocatory_modalities as cm on cmv.convocatory_modality_id = cm.id
@@ -155,7 +155,7 @@ class StatisticProcessesForCountryController extends Controller
                         count(*) as total
                     from final_scores as fs
                     inner join enrollments as e on fs.enrollment_id = e.id
-                    inner join people as p on e.person_id = p.id
+                    inner join postulants as p on e.postulant_id = p.id
                     inner join countries as c on p.country_school_id = c.id
                     inner join schools as s on p.school_id = s.id
                     inner join ubigeos as u on s.ubigeo_id = u.id 
@@ -174,7 +174,7 @@ class StatisticProcessesForCountryController extends Controller
                         count(*) as total
                     from final_scores as fs
                     inner join enrollments as e on fs.enrollment_id = e.id
-                    inner join people as p on e.person_id = p.id
+                    inner join postulants as p on e.postulant_id = p.id
                     inner join countries as c on p.country_school_id = c.id
                     inner join convocatory_modality_vacancies as cmv on e.convocatory_modality_vacancy_id = cmv.id
                     inner join convocatory_modalities as cm on cmv.convocatory_modality_id = cm.id
@@ -191,7 +191,7 @@ class StatisticProcessesForCountryController extends Controller
                         count(*) as total
                     from final_scores as fs
                     inner join cepreunu_enrollments as e on fs.cepreunu_enrollment_id = e.id
-                    inner join people as p on e.person_id = p.id
+                    inner join students as p on e.student_id = p.id
                     inner join countries as c on p.country_school_id = c.id
                     inner join schools as s on p.school_id = s.id
                     inner join ubigeos as u on s.ubigeo_id = u.id 
@@ -210,7 +210,7 @@ class StatisticProcessesForCountryController extends Controller
                         count(*) as total
                     from final_scores as fs
                     inner join cepreunu_enrollments as e on fs.cepreunu_enrollment_id = e.id
-                    inner join people as p on e.person_id = p.id
+                    inner join students as p on e.student_id = p.id
                     inner join countries as c on p.country_school_id = c.id
                     inner join convocatory_modality_vacancies as cmv on e.convocatory_modality_vacancy_id = cmv.id
                     inner join convocatory_modalities as cm on cmv.convocatory_modality_id = cm.id
@@ -288,7 +288,7 @@ class StatisticProcessesForCountryController extends Controller
                         count(*) as total
                     from final_scores as fs
                     inner join enrollments as e on fs.enrollment_id = e.id
-                    inner join people as p on e.person_id = p.id
+                    inner join postulants as p on e.postulant_id = p.id
                     inner join countries as c2 on p.country_school_id = c2.id
                     inner join schools as s on p.school_id = s.id
                     inner join ubigeos as u on s.ubigeo_id = u.id 
@@ -313,7 +313,7 @@ class StatisticProcessesForCountryController extends Controller
                         count(*) as total
                     from final_scores as fs
                     inner join enrollments as e on fs.enrollment_id = e.id
-                    inner join people as p on e.person_id = p.id
+                    inner join postulants as p on e.postulant_id = p.id
                     inner join countries as c2 on p.country_school_id = c2.id
                     inner join convocatory_modality_vacancies as cmv on e.convocatory_modality_vacancy_id = cmv.id
                     inner join convocatory_modalities as cm on cmv.convocatory_modality_id = cm.id
@@ -336,7 +336,7 @@ class StatisticProcessesForCountryController extends Controller
                         count(*) as total
                     from final_scores as fs
                     inner join cepreunu_enrollments as e on fs.cepreunu_enrollment_id = e.id
-                    inner join people as p on e.person_id = p.id
+                    inner join students as p on e.student_id = p.id
                     inner join countries as c2 on p.country_school_id = c2.id
                     inner join schools as s on p.school_id = s.id
                     inner join ubigeos as u on s.ubigeo_id = u.id 
@@ -361,7 +361,7 @@ class StatisticProcessesForCountryController extends Controller
                         count(*) as total
                     from final_scores as fs
                     inner join cepreunu_enrollments as e on fs.cepreunu_enrollment_id = e.id
-                    inner join people as p on e.person_id = p.id
+                    inner join students as p on e.student_id = p.id
                     inner join countries as c2 on p.country_school_id = c2.id
                     inner join convocatory_modality_vacancies as cmv on e.convocatory_modality_vacancy_id = cmv.id
                     inner join convocatory_modalities as cm on cmv.convocatory_modality_id = cm.id
@@ -399,7 +399,7 @@ class StatisticProcessesForCountryController extends Controller
                         count(*) as total
                     from final_scores as fs
                     inner join enrollments as e on fs.enrollment_id = e.id
-                    inner join people as p on e.person_id = p.id
+                    inner join postulants as p on e.postulant_id = p.id
                     inner join countries as c2 on p.country_school_id = c2.id
                     inner join schools as s on p.school_id = s.id
                     inner join ubigeos as u on s.ubigeo_id = u.id 
@@ -424,7 +424,7 @@ class StatisticProcessesForCountryController extends Controller
                         count(*) as total
                     from final_scores as fs
                     inner join enrollments as e on fs.enrollment_id = e.id
-                    inner join people as p on e.person_id = p.id
+                    inner join postulants as p on e.postulant_id = p.id
                     inner join countries as c2 on p.country_school_id = c2.id
                     inner join convocatory_modality_vacancies as cmv on e.convocatory_modality_vacancy_id = cmv.id
                     inner join convocatory_modalities as cm on cmv.convocatory_modality_id = cm.id
@@ -447,7 +447,7 @@ class StatisticProcessesForCountryController extends Controller
                         count(*) as total
                     from final_scores as fs
                     inner join cepreunu_enrollments as e on fs.cepreunu_enrollment_id = e.id
-                    inner join people as p on e.person_id = p.id
+                    inner join students as p on e.student_id = p.id
                     inner join countries as c2 on p.country_school_id = c2.id
                     inner join schools as s on p.school_id = s.id
                     inner join ubigeos as u on s.ubigeo_id = u.id 
@@ -472,7 +472,7 @@ class StatisticProcessesForCountryController extends Controller
                         count(*) as total
                     from final_scores as fs
                     inner join cepreunu_enrollments as e on fs.cepreunu_enrollment_id = e.id
-                    inner join people as p on e.person_id = p.id
+                    inner join students as p on e.student_id = p.id
                     inner join countries as c2 on p.country_school_id = c2.id
                     inner join convocatory_modality_vacancies as cmv on e.convocatory_modality_vacancy_id = cmv.id
                     inner join convocatory_modalities as cm on cmv.convocatory_modality_id = cm.id

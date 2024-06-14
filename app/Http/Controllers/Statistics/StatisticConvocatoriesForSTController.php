@@ -5,9 +5,7 @@ namespace App\Http\Controllers\Statistics;
 use App\Http\Controllers\Controller;
 use App\Models\CareerHeadquarter;
 use App\Models\Convocatory;
-use App\Models\ConvocatoryModality;
 use App\Models\FinalScore;
-use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
 class StatisticConvocatoriesForSTController extends Controller
@@ -70,7 +68,7 @@ class StatisticConvocatoriesForSTController extends Controller
                         count(*) as total
                     from final_scores as fs
                     inner join enrollments as e on fs.enrollment_id = e.id
-                    inner join people as p on e.person_id = p.id
+                    inner join postulants as p on e.postulant_id = p.id
                     inner join convocatory_modality_vacancies as cmv on e.convocatory_modality_vacancy_id = cmv.id
                     inner join convocatory_modalities as cm on cmv.convocatory_modality_id = cm.id
                     inner join modalities as m on cm.modality_id = m.id
@@ -87,7 +85,7 @@ class StatisticConvocatoriesForSTController extends Controller
                         count(*) as total
                     from final_scores as fs
                     inner join enrollments as e on fs.enrollment_id = e.id
-                    inner join people as p on e.person_id = p.id
+                    inner join postulants as p on e.postulant_id = p.id
                     inner join convocatory_modality_vacancies as cmv on e.convocatory_modality_vacancy_id = cmv.id
                     inner join convocatory_modalities as cm on cmv.convocatory_modality_id = cm.id
                     inner join modalities as m on cm.modality_id = m.id
@@ -103,7 +101,7 @@ class StatisticConvocatoriesForSTController extends Controller
                         count(*) as total
                     from final_scores as fs
                     inner join cepreunu_enrollments as e on fs.cepreunu_enrollment_id = e.id
-                    inner join people as p on e.person_id = p.id
+                    inner join students as p on e.student_id = p.id
                     inner join convocatory_modality_vacancies as cmv on e.convocatory_modality_vacancy_id = cmv.id
                     inner join convocatory_modalities as cm on cmv.convocatory_modality_id = cm.id
                     inner join modalities as m on cm.modality_id = m.id
@@ -120,7 +118,7 @@ class StatisticConvocatoriesForSTController extends Controller
                         count(*) as total
                     from final_scores as fs
                     inner join cepreunu_enrollments as e on fs.cepreunu_enrollment_id = e.id
-                    inner join people as p on e.person_id = p.id
+                    inner join students as p on e.student_id = p.id
                     inner join convocatory_modality_vacancies as cmv on e.convocatory_modality_vacancy_id = cmv.id
                     inner join convocatory_modalities as cm on cmv.convocatory_modality_id = cm.id
                     inner join modalities as m on cm.modality_id = m.id
@@ -145,7 +143,7 @@ class StatisticConvocatoriesForSTController extends Controller
                         count(*) as total
                     from final_scores as fs
                     inner join enrollments as e on fs.enrollment_id = e.id
-                    inner join people as p on e.person_id = p.id
+                    inner join postulants as p on e.postulant_id = p.id
                     inner join convocatory_modality_vacancies as cmv on e.convocatory_modality_vacancy_id = cmv.id
                     inner join convocatory_modalities as cm on cmv.convocatory_modality_id = cm.id
                     inner join modalities as m on cm.modality_id = m.id
@@ -162,7 +160,7 @@ class StatisticConvocatoriesForSTController extends Controller
                         count(*) as total
                     from final_scores as fs
                     inner join enrollments as e on fs.enrollment_id = e.id
-                    inner join people as p on e.person_id = p.id
+                    inner join postulants as p on e.postulant_id = p.id
                     inner join convocatory_modality_vacancies as cmv on e.convocatory_modality_vacancy_id = cmv.id
                     inner join convocatory_modalities as cm on cmv.convocatory_modality_id = cm.id
                     inner join modalities as m on cm.modality_id = m.id
@@ -178,7 +176,7 @@ class StatisticConvocatoriesForSTController extends Controller
                         count(*) as total
                     from final_scores as fs
                     inner join cepreunu_enrollments as e on fs.cepreunu_enrollment_id = e.id
-                    inner join people as p on e.person_id = p.id
+                    inner join students as p on e.student_id = p.id
                     inner join convocatory_modality_vacancies as cmv on e.convocatory_modality_vacancy_id = cmv.id
                     inner join convocatory_modalities as cm on cmv.convocatory_modality_id = cm.id
                     inner join modalities as m on cm.modality_id = m.id
@@ -195,7 +193,7 @@ class StatisticConvocatoriesForSTController extends Controller
                         count(*) as total
                     from final_scores as fs
                     inner join cepreunu_enrollments as e on fs.cepreunu_enrollment_id = e.id
-                    inner join people as p on e.person_id = p.id
+                    inner join students as p on e.student_id = p.id
                     inner join convocatory_modality_vacancies as cmv on e.convocatory_modality_vacancy_id = cmv.id
                     inner join convocatory_modalities as cm on cmv.convocatory_modality_id = cm.id
                     inner join modalities as m on cm.modality_id = m.id
@@ -257,7 +255,7 @@ class StatisticConvocatoriesForSTController extends Controller
                         count(*) as total
                     from final_scores as fs
                     inner join enrollments as e on fs.enrollment_id = e.id
-                    inner join people as p on e.person_id = p.id
+                    inner join postulants as p on e.postulant_id = p.id
                     inner join convocatory_modality_vacancies as cmv on e.convocatory_modality_vacancy_id = cmv.id
                     inner join convocatory_modalities as cm on cmv.convocatory_modality_id = cm.id
                     inner join modalities as m on cm.modality_id = m.id
@@ -283,7 +281,7 @@ class StatisticConvocatoriesForSTController extends Controller
                         count(*) as total
                     from final_scores as fs
                     inner join cepreunu_enrollments as e on fs.cepreunu_enrollment_id = e.id
-                    inner join people as p on e.person_id = p.id
+                    inner join students as p on e.student_id = p.id
                     inner join convocatory_modality_vacancies as cmv on e.convocatory_modality_vacancy_id = cmv.id
                     inner join convocatory_modalities as cm on cmv.convocatory_modality_id = cm.id
                     inner join modalities as m on cm.modality_id = m.id
@@ -321,7 +319,7 @@ class StatisticConvocatoriesForSTController extends Controller
                         count(*) as total
                     from final_scores as fs
                     inner join enrollments as e on fs.enrollment_id = e.id
-                    inner join people as p on e.person_id = p.id
+                    inner join postulants as p on e.postulant_id = p.id
                     inner join convocatory_modality_vacancies as cmv on e.convocatory_modality_vacancy_id = cmv.id
                     inner join convocatory_modalities as cm on cmv.convocatory_modality_id = cm.id
                     inner join modalities as m on cm.modality_id = m.id
@@ -347,7 +345,7 @@ class StatisticConvocatoriesForSTController extends Controller
                         count(*) as total
                     from final_scores as fs
                     inner join cepreunu_enrollments as e on fs.cepreunu_enrollment_id = e.id
-                    inner join people as p on e.person_id = p.id
+                    inner join students as p on e.student_id = p.id
                     inner join convocatory_modality_vacancies as cmv on e.convocatory_modality_vacancy_id = cmv.id
                     inner join convocatory_modalities as cm on cmv.convocatory_modality_id = cm.id
                     inner join modalities as m on cm.modality_id = m.id

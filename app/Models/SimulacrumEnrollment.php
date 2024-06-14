@@ -22,7 +22,7 @@ class SimulacrumEnrollment extends Model implements Auditable
     const ABANDONO = 0;
     const INSCRITO = 1;
 
-    protected $fillable = ['code', 'exam_code', 'person_id', 'career_id', 'simulacrum_place_id', 'state', 'description', 'state_evaluation', 'withdrawal_reason', 'withdrawal_datetime'];
+    protected $fillable = ['code', 'exam_code', 'participant_id', 'career_id', 'simulacrum_place_id', 'state', 'description', 'state_evaluation', 'withdrawal_reason', 'withdrawal_datetime'];
 
     protected static function boot()
     {
@@ -38,8 +38,8 @@ class SimulacrumEnrollment extends Model implements Auditable
         return Uuid::uuid4()->toString();
     }
 
-    public function person(){
-        return $this->belongsTo(Person::class);
+    public function participant(){
+        return $this->belongsTo(Participant::class);
     }
 
     public function simulacrum_place(){

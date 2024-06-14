@@ -25,7 +25,7 @@ class EnteringController extends Controller
     {
         $with = [
             'document_type',
-            'enrollments.final_score',
+            'postulant.enrollments.final_score',
         ];
 
         $process_id = $request->process_id;
@@ -37,23 +37,23 @@ class EnteringController extends Controller
         $person = Person::with($with);
 
         if (!empty($process_id)) {
-            $person->whereRelation('enrollments.convocatory_modality_place.convocatory_modality.convocatory', 'process_id', $process_id);
+            $person->whereRelation('postulant.enrollments.convocatory_modality_place.convocatory_modality.convocatory', 'process_id', $process_id);
         }
 
         if (!empty($convocatory_id)) {
-            $person->whereRelation('enrollments.convocatory_modality_place.convocatory_modality', 'convocatory_id', $convocatory_id);
+            $person->whereRelation('postulant.enrollments.convocatory_modality_place.convocatory_modality', 'convocatory_id', $convocatory_id);
         }
         
         if (!empty($convocatory_modality_id)) {
-            $person->whereRelation('enrollments.convocatory_modality_place', 'convocatory_modality_id', $convocatory_modality_id);
+            $person->whereRelation('postulant.enrollments.convocatory_modality_place', 'convocatory_modality_id', $convocatory_modality_id);
         }
         
         $enrollments = $person->where(function ($query) use ($document_number, $fullname) {
                             $query->where('document_number', 'LIKE', "%{$document_number}%")
                                 ->where(DB::raw("CONCAT(first_surname, ' ', second_surname, ' ', name)"), 'LIKE', "%{$fullname}%");
                     })
-                    ->whereRelation('enrollments', 'state', Enrollment::INSCRITO)
-                    ->whereRelation('enrollments.final_score', 'state_regulation', FinalScore::INGRESO)
+                    ->whereRelation('postulant.enrollments', 'state', Enrollment::INSCRITO)
+                    ->whereRelation('postulant.enrollments.final_score', 'state_regulation', FinalScore::INGRESO)
                     ->orderBy('first_surname', 'asc')
                     ->orderBy('second_surname', 'asc')
                     ->orderBy('name', 'asc')
@@ -79,16 +79,16 @@ class EnteringController extends Controller
     public function getAllDataEntering($request)
     {
         $with = [
-            'person.document_type',
-            'person.country_birth',
-            'person.disability',
-            'person.school.schoolType',
-            'person.school.ubigeo',
-            'person.country_school',
-            'person.ubigeo_birth',
-            'person.ubigeo_address',
-            'person.foreign_language',
-            'person.native_language',
+            'postulant.person.document_type',
+            'postulant.person.country_birth',
+            'postulant.person.ubigeo_birth',
+            'postulant.person.foreign_language',
+            'postulant.person.native_language',
+            'postulant.disability',
+            'postulant.school.schoolType',
+            'postulant.school.ubigeo',
+            'postulant.country_school',
+            'postulant.ubigeo_address',
             'convocatory_modality_place',
             'convocatory_modality_place.place',
             'convocatory_modality_place.exam_place',
@@ -125,7 +125,7 @@ class EnteringController extends Controller
         }
         
         $enrollments = $enrollment->where(function ($query) use ($document_number, $fullname) {
-                            $query->whereHas('person', function ($query) use ($document_number, $fullname) {
+                            $query->whereHas('postulant.person', function ($query) use ($document_number, $fullname) {
                                 $query->where('document_number', 'LIKE', "%{$document_number}%")
                                     ->orWhere(DB::raw("CONCAT(first_surname, ' ', second_surname, ' ', name)"), 'LIKE', "%{$fullname}%");
                             });
@@ -163,7 +163,8 @@ class EnteringController extends Controller
 
     public function mergeData($e, $dataExport)
     {
-        $p = $e->person;
+        $postulant = $e->postulant;
+        $p = $postulant->person;
         $data = array();
 
         if(isset($dataExport['enrollment_id'])) $data[] = $e->id;
@@ -173,9 +174,9 @@ class EnteringController extends Controller
         if(isset($dataExport['first_surname'])) $data[] = $p->first_surname;
         if(isset($dataExport['second_surname'])) $data[] = $p->second_surname;
         if(isset($dataExport['name'])) $data[] = $p->name;
-        if(isset($dataExport['cellphone'])) $data[] = $p->cellphone;
-        if(isset($dataExport['phone'])) $data[] = $p->phone;
-        if(isset($dataExport['email'])) $data[] = $p->email;
+        if(isset($dataExport['cellphone'])) $data[] = $postulant->cellphone;
+        if(isset($dataExport['phone'])) $data[] = $postulant->phone;
+        if(isset($dataExport['email'])) $data[] = $postulant->email;
         if(isset($dataExport['civil_status'])) $data[] = $p->civil_status;
         if(isset($dataExport['married_name'])) $data[] = $p->married_name;
         if(isset($dataExport['gender'])) $data[] = $p->gender;
@@ -186,24 +187,24 @@ class EnteringController extends Controller
         if(isset($dataExport['province_birth'])) $data[] = $p->country_birth->id === 1 ? $p->ubigeo_birth->province : '';
         if(isset($dataExport['district_birth'])) $data[] = $p->country_birth->id === 1 ? $p->ubigeo_birth->district : '';
         if(isset($dataExport['birthdate'])) $data[] = Carbon::parse($p->birthdate)->format('d/m/Y');
-        if(isset($dataExport['disabling_condition'])) $data[] = $p->disabling_condition ? 'SI' : 'NO';
-        if(isset($dataExport['disability'])) $data[] = $p->disabling_condition ? $p->disability->description : '';
-        if(isset($dataExport['ubigeo_address'])) $data[] = $p->ubigeo_address->code;
-        if(isset($dataExport['department_address'])) $data[] = $p->ubigeo_address->department;
-        if(isset($dataExport['province_address'])) $data[] = $p->ubigeo_address->province;
-        if(isset($dataExport['district_address'])) $data[] = $p->ubigeo_address->district;
-        if(isset($dataExport['address'])) $data[] = $p->address;
-        if(isset($dataExport['graduation'])) $data[] = $p->graduation_year;
-        if(isset($dataExport['school_country'])) $data[] = $p->country_school->name;
-        if(isset($dataExport['school_code'])) $data[] = $p->country_school->id === 1 ? $p->school->code : '';
-        if(isset($dataExport['school_name'])) $data[] = $p->country_school->id === 1 ? $p->school->name : $p->school_name;
-        if(isset($dataExport['school_type'])) $data[] = $p->country_school->id === 1 ? $p->school->schoolType->name : $p->school_type->name;
-        if(isset($dataExport['school_ubigeo_code'])) $data[] = $p->country_school->id === 1 ? $p->school->ubigeo->code: '';
-        if(isset($dataExport['school_department'])) $data[] = $p->country_school->id === 1 ? $p->school->ubigeo->department: '';
-        if(isset($dataExport['school_province'])) $data[] = $p->country_school->id === 1 ? $p->school->ubigeo->province: '';
-        if(isset($dataExport['school_district'])) $data[] = $p->country_school->id === 1 ? $p->school->ubigeo->district : '';
-        if(isset($dataExport['post_unu'])) $data[] = $p->post_unu;
-        if(isset($dataExport['post_others'])) $data[] = $p->post_others;
+        if(isset($dataExport['disabling_condition'])) $data[] = $postulant->disabling_condition ? 'SI' : 'NO';
+        if(isset($dataExport['disability'])) $data[] = $postulant->disabling_condition ? $postulant->disability->description : '';
+        if(isset($dataExport['ubigeo_address'])) $data[] = $postulant->ubigeo_address->code;
+        if(isset($dataExport['department_address'])) $data[] = $postulant->ubigeo_address->department;
+        if(isset($dataExport['province_address'])) $data[] = $postulant->ubigeo_address->province;
+        if(isset($dataExport['district_address'])) $data[] = $postulant->ubigeo_address->district;
+        if(isset($dataExport['address'])) $data[] = $postulant->address;
+        if(isset($dataExport['graduation'])) $data[] = $postulant->graduation_year;
+        if(isset($dataExport['school_country'])) $data[] = $postulant->country_school->name;
+        if(isset($dataExport['school_code'])) $data[] = $postulant->country_school->id === 1 ? $postulant->school->code : '';
+        if(isset($dataExport['school_name'])) $data[] = $postulant->country_school->id === 1 ? $postulant->school->name : $postulant->school_name;
+        if(isset($dataExport['school_type'])) $data[] = $postulant->country_school->id === 1 ? $postulant->school->schoolType->name : $postulant->school_type->name;
+        if(isset($dataExport['school_ubigeo_code'])) $data[] = $postulant->country_school->id === 1 ? $postulant->school->ubigeo->code: '';
+        if(isset($dataExport['school_department'])) $data[] = $postulant->country_school->id === 1 ? $postulant->school->ubigeo->department: '';
+        if(isset($dataExport['school_province'])) $data[] = $postulant->country_school->id === 1 ? $postulant->school->ubigeo->province: '';
+        if(isset($dataExport['school_district'])) $data[] = $postulant->country_school->id === 1 ? $postulant->school->ubigeo->district : '';
+        if(isset($dataExport['post_unu'])) $data[] = $postulant->post_unu;
+        if(isset($dataExport['post_others'])) $data[] = $postulant->post_others;
         if(isset($dataExport['mother_tongue'])) $data[] = $p->mother_tongue;
         if(isset($dataExport['ethnic_identity'])) $data[] = $p->ethnic_identity;
         if(isset($dataExport['native_language'])) $data[] = $p->native_language ? $p->native_language->description : '';
@@ -255,23 +256,23 @@ class EnteringController extends Controller
         $person = Person::with($with);
 
         if (!empty($process_id)) {
-            $person->whereRelation('enrollments.convocatory_modality_place.convocatory_modality.convocatory', 'process_id', $process_id);
+            $person->whereRelation('postulant.enrollments.convocatory_modality_place.convocatory_modality.convocatory', 'process_id', $process_id);
         }
 
         if (!empty($convocatory_id)) {
-            $person->whereRelation('enrollments.convocatory_modality_place.convocatory_modality', 'convocatory_id', $convocatory_id);
+            $person->whereRelation('postulant.enrollments.convocatory_modality_place.convocatory_modality', 'convocatory_id', $convocatory_id);
         }
         
         if (!empty($convocatory_modality_id)) {
-            $person->whereRelation('enrollments.convocatory_modality_place', 'convocatory_modality_id', $convocatory_modality_id);
+            $person->whereRelation('postulant.enrollments.convocatory_modality_place', 'convocatory_modality_id', $convocatory_modality_id);
         }
         
         $enrollments = $person->where(function ($query) use ($document_number, $fullname) {
                             $query->where('document_number', 'LIKE', "%{$document_number}%")
                                 ->where(DB::raw("CONCAT(first_surname, ' ', second_surname, ' ', name)"), 'LIKE', "%{$fullname}%");
                     })
-                    ->whereRelation('enrollments', 'state', Enrollment::INSCRITO)
-                    ->whereRelation('enrollments.final_score', 'state_regulation', FinalScore::INGRESO)
+                    ->whereRelation('postulant.enrollments', 'state', Enrollment::INSCRITO)
+                    ->whereRelation('postulant.enrollments.final_score', 'state_regulation', FinalScore::INGRESO)
                     ->orderBy('first_surname', 'asc')
                     ->orderBy('second_surname', 'asc')
                     ->orderBy('name', 'asc')

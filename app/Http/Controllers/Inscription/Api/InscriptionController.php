@@ -11,19 +11,17 @@ use App\Models\Deposit;
 use App\Models\DepositEnrollment;
 use App\Models\Enrollment;
 use App\Models\EnrollmentRequirement;
-use App\Models\Modality;
 use App\Models\ModalityPaymentType;
-use App\Models\PaymentType;
 use App\Models\Person;
 use App\Models\AlternativePerson;
 use App\Models\CepreunuEnrollment;
 use App\Models\FinalScore;
 use App\Models\Petitioner;
+use App\Models\Postulant;
 use App\Models\SanctionedPerson;
 use App\Models\Simulacrum;
 use App\Services\DniService;
 use Carbon\Carbon;
-use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
@@ -516,7 +514,7 @@ class InscriptionController extends Controller
                                                     $q->where('state_evaluation', FinalScore::INGRESO)
                                                     ->where('state_regulation', FinalScore::POSIBLEABANDONO);
                                                 })
-                                                ->whereHas('person', function($q) use ($document_type_id, $document_number){
+                                                ->whereHas('student.person', function($q) use ($document_type_id, $document_number){
                                                     $q->where('document_type_id', $document_type_id)
                                                     ->where('document_number', $document_number);
                                                 })
@@ -592,7 +590,7 @@ class InscriptionController extends Controller
 
         if($cmp->state_extemporaneous && $requireExtemporaneo) $amountRequired += $cmp->amount_extemporaneous;
 
-        $person = Person::with('enrollments', 'enrollments.convocatory_modality')
+        $person = Person::with('postulant.enrollments', 'postulant.enrollments.convocatory_modality')
                         ->where('document_type_id', $document_type_id)
                         ->where('document_number', $document_number)
                         ->first();
@@ -600,8 +598,8 @@ class InscriptionController extends Controller
         $dataPerson = $this->getDataPerson($person);
 
         // ================================ VERIFICANDO SI YA TIENE UNA INSCRIPCIÓN EN LA CONVOCATORIA =======================
-        if($person){
-            $enrollments = $person->enrollments;
+        if($person && $person->postulant){
+            $enrollments = $person->postulant->enrollments;
             foreach($enrollments as $enrollment){
                 if($enrollment->convocatory_modality->convocatory_id == $cmp->convocatory_modality->convocatory_id && ($enrollment->state == Enrollment::INSCRITO || $enrollment->state == Enrollment::PREINSCRITO))
                 {
@@ -659,11 +657,23 @@ class InscriptionController extends Controller
         try {
 
             $person_id = $request->person_id;
+            $postulant_id = $request->postulant_id;
+            $dataPostulant = $request->postulant;
+
             if($person_id){
                 $person = Person::find($person_id);
                 $person->update($request->person);
-            }else {
+
+                if($postulant_id){
+                    $postulant = Postulant::find($postulant_id);
+                    $postulant->update($dataPostulant);
+                }else{
+                    $postulant = Postulant::create($dataPostulant);
+                }
+            }else{
                 $person = Person::create($request->person);
+                $dataPostulant['person_id'] = $person->id;
+                $postulant = Postulant::create($dataPostulant);
             }
             
             $questions = $request->person_alternatives;
@@ -717,7 +727,7 @@ class InscriptionController extends Controller
 
             //Save Enrollment
             $dataEnrollment = $request->enrollment;
-            $dataEnrollment['person_id'] = $person->id;
+            $dataEnrollment['postulant_id'] = $postulant->id;
             $dataEnrollment['exam_code'] = str_pad(substr($person->document_number, -8), 8, "0", STR_PAD_LEFT);
             $enrollment = Enrollment::create($dataEnrollment);
 
@@ -794,20 +804,27 @@ class InscriptionController extends Controller
         $ubigeo_birthplace = '';
         $ubigeo_birth_code = '';
         $birthplace = '';
+        $postulant = null;
+
         if($person) {
             $ubigeo_birth_code = $person->ubigeo_birth_id ? $person->ubigeo_birth->code : null;
             $ubigeo_birthplace = $person->country_birth_id == 1 ? " | " . $person->ubigeo_birth->department . " | " . $person->ubigeo_birth->province . " | " . $person->ubigeo_birth->district : "";
             $birthplace = $person->country_birth->name . " | " . $person->nationality->name . $ubigeo_birthplace;
+            $postulant = $person->postulant;
         }
 
         return [
             'person_id' => $person ? $person->id : '',
+            'postulant_id' => $postulant ? $postulant->id : '',
+            'participant_id' => null,
             'document_type_id' => $person ? $person->document_type_id : '',
-            'document_number' => $person ? $person->document_type_id : '',
+            'document_number' => $person ? $person->document_number : '',
             'only_one_lastname' => $person ? $person->only_one_lastname : '',
             'first_surname' => $person ? $person->first_surname : '',
             'second_surname' => $person ? $person->second_surname : '',
             'name' => $person ? $person->name : '',
+            'civil_status' => $person ? $person->civil_status : '',
+            'married_name' => $person ? $person->married_name : '',
             'gender' => $person ? $person->gender : '',
             'country_birth_id' => $person ? $person->country_birth_id : '',
             'country_birth_name' => $person ? $person->country_birth->name : '',
@@ -818,12 +835,12 @@ class InscriptionController extends Controller
             'birthplace' => $birthplace,
             'birthdate' => $person ? $person->birthdate : '',
             'disabled' => $person ? $person->disabled : '',
-            'graduation_year' => $person ? $person->graduation_year : '',
-            'country_school_id' => $person ? $person->country_school_id : '',
-            'school_id' => $person ? $person->school_id : '',
-            'school_name' => $person ? $person->school_name : '',
-            'post_unu' => $person ? $person->post_unu : '',
-            'post_others' => $person ? $person->post_others : '',
+            'graduation_year' => $postulant ? $postulant->graduation_year : '',
+            'country_school_id' => $postulant ? $postulant->country_school_id : '',
+            'school_id' => $postulant ? $postulant->school_id : '',
+            'school_name' => $postulant ? $postulant->school_name : '',
+            'post_unu' => $postulant ? $postulant->post_unu : '',
+            'post_others' => $postulant ? $postulant->post_others : '',
             'mother_tongue' => $person ? $person->mother_tongue : '',
             'native_language_id' => $person ? $person->native_language_id : '',
             'foreign_language_id' => $person ? $person->foreign_language_id : '',

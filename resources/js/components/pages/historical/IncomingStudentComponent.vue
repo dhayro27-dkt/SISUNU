@@ -107,9 +107,9 @@
                                         </td>
                                         <td> {{ a.document_type.abbreviation }} N° {{ a.document_number }}</td>
                                         <td style="text-align: justify"> {{ a.first_surname }} {{ a.second_surname }}, {{ a.name }}</td>
-                                        <td> {{ a.cellphone }} </td>
-                                        <td> {{ a.phone }} </td>
-                                        <td  style="text-align: justify"> {{ a.email }}</td>
+                                        <td> {{ a.postulant.cellphone }} </td>
+                                        <td> {{ a.postulant.phone }} </td>
+                                        <td  style="text-align: justify"> {{ a.postulant.email }}</td>
                                         <!-- <td class="table-action">
                                             <a href="#" title="Ver mas..." @click.prevent="showModal(1, a, i)">
                                                 <vue-feather type="eye"></vue-feather>

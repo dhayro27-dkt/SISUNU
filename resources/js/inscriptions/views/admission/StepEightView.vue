@@ -139,6 +139,13 @@ export default {
                     nationality_id: step_two.value.nationality_id,
                     ubigeo_birth_id: step_two.value.ubigeo_birth_id,
                     birthdate: step_two.value.birthdate,
+                    mother_tongue: step_two.value.mother_tongue,
+                    ethnic_identity: step_two.value.ethnic_identity,
+                    native_language_id: step_two.value.native_language_id,
+                    foreign_language_id: step_two.value.foreign_language_id,
+                };
+
+                let postulant = {
                     disabling_condition: step_two.value.disabling_condition,
                     disability_id: step_two.value.disability_id,
                     cellphone: step_two.value.cellphone,
@@ -148,15 +155,12 @@ export default {
                     address: step_two.value.address,
                     graduation_year: step_three.value.graduation_year,
                     country_school_id: step_three.value.country_school_id,
-                    school_type_id: step_three.value.school_type_id,
                     school_id: step_three.value.school_id,
+                    school_type_id: step_three.value.school_type_id,
                     school_name: step_three.value.school_name,
                     post_unu: step_four.value.post_unu,
                     post_others: step_four.value.post_others,
-                    mother_tongue: step_two.value.mother_tongue,
-                    ethnic_identity: step_two.value.ethnic_identity,
-                    native_language_id: step_two.value.native_language_id,
-                    foreign_language_id: step_two.value.foreign_language_id,
+                    person_id: step_two.value.person_id,
                 };
 
                 let person_alternatives = step_five.value;
@@ -172,15 +176,17 @@ export default {
                     cycle: step_four.value.cycle,
                     studied_university: step_four.value.studied_university,
                     inscription_type: inscription_type[modeParam.value.mode],
-                    person_id: null,
+                    postulant_id: step_two.value.postulant_id,
                 };
 
                 let dataDeposits = deposits.value;
                 let requirements = step_six.value;
 
                 let data = {
-                    person_id: step_one.value.person_id,
+                    person_id: step_two.value.person_id,
+                    postulant_id: step_two.value.postulant_id,
                     person: person,
+                    postulant: postulant,
                     person_alternatives: person_alternatives,
                     enrollment: enrollment,
                     deposits: dataDeposits,

@@ -7,8 +7,8 @@ use App\Http\Controllers\Service\PersonController;
 use App\Models\AlternativePerson;
 use App\Models\Deposit;
 use App\Models\DepositSimulacrumEnrollment;
+use App\Models\Participant;
 use App\Models\Person;
-use App\Models\PersonAlternative;
 use App\Models\SanctionedPerson;
 use App\Models\Simulacrum;
 use App\Models\SimulacrumEnrollment;
@@ -45,7 +45,6 @@ class InscriptionSimulacrumController extends Controller
         $data = [];
 
         foreach($places as $p){
-
             $requirements = [];
             foreach($p->simulacrum->requirements as $r){
                 $requirements[] = [
@@ -128,16 +127,18 @@ class InscriptionSimulacrumController extends Controller
                                 'country_birth',
                                 'nationality',
                                 'ubigeo_birth',
-                                'simulacrum_enrollments',
-                                'simulacrum_enrollments.simulacrum_place',
-                                'simulacrum_enrollments.simulacrum_place.simulacrum'
+                                'participant.simulacrum_enrollments',
+                                'participant.simulacrum_enrollments.simulacrum_place',
+                                'participant.simulacrum_enrollments.simulacrum_place.simulacrum'
                             )
                             ->where('document_type_id', $document_type_id)
                             ->where('document_number', $document_number)
                             ->first();
 
             $dataPerson = array(
-                    'person_id' => '',
+                    'person_id' => null,
+                    'postulant_id' => null,
+                    'participant_id' => null,
                     'document_type_id' => '',
                     'document_number' => '',
                     'only_one_lastname' => false,
@@ -167,7 +168,10 @@ class InscriptionSimulacrumController extends Controller
                 );
 
             if($person){
-                $enrollments = $person->simulacrum_enrollments;
+
+                $participant = $person->participant;
+                $enrollments = $person->participant ? $person->participant->simulacrum_enrollments : [];
+                
                 foreach($enrollments as $enrollment){
                     if($enrollment->simulacrum_place->simulacrum->convocatory_id == $sp->simulacrum->convocatory_id) return response()->json([
                         'state' => false,
@@ -180,6 +184,8 @@ class InscriptionSimulacrumController extends Controller
 
                 $dataPerson = array(
                     'person_id' => $person->id,
+                    'postulant_id' => null,
+                    'participant_id' => $participant ? $participant->id : null,
                     'document_type_id' => $person->document_type_id,
                     'document_number' => $person->document_type_id,
                     'only_one_lastname' => $person->only_one_lastname,
@@ -187,6 +193,8 @@ class InscriptionSimulacrumController extends Controller
                     'second_surname' => $person->second_surname,
                     'name' => $person->name,
                     'gender' => $person->gender,
+                    'civil_status' => $person ? $person->civil_status : '',
+                    'married_name' => $person ? $person->married_name : '',
                     'country_birth_id' => $person->country_birth_id,
                     'country_birth_name' => $person->country_birth->name,
                     'nationality_id' => $person->nationality_id,
@@ -196,10 +204,10 @@ class InscriptionSimulacrumController extends Controller
                     'birthplace' => $person->country_birth->name . " | " . $person->nationality->name . $ubigeo_birthplace,
                     'birthdate' => $person->birthdate,
                     'disabled' => $person->disabled,
-                    'graduation_year' => $person->graduation_year,
-                    'country_school_id' => $person->country_school_id,
-                    'school_id' => $person->school_id,
-                    'school_name' => $person->school_name,
+                    'graduation_year' => $participant ? $participant->graduation_year : null,
+                    'country_school_id' => $participant ? $participant->country_school_id : null,
+                    'school_id' => $participant ? $participant->school_id : null,
+                    'school_name' => $participant ? $participant->school_name : null,
                     'post_unu' => $person->post_unu,
                     'post_others' => $person->post_others,
                     'mother_tongue' => $person->mother_tongue,
@@ -252,6 +260,9 @@ class InscriptionSimulacrumController extends Controller
         
         try {
             $person_id = $request->person_id;
+            $participant_id = $request->participant_id;
+            $dataParticipant = $request->participant;
+
             if($person_id){
                 $person = Person::find($person_id);
                 $person->document_type_id = $request->person['document_type_id'];
@@ -267,27 +278,34 @@ class InscriptionSimulacrumController extends Controller
                 $person->nationality_id = $request->person['nationality_id'];
                 $person->ubigeo_birth_id = $request->person['ubigeo_birth_id'];
                 $person->birthdate = $request->person['birthdate'];
-                $person->disabling_condition = $request->person['disabling_condition'];
-                $person->disability_id = $request->person['disability_id'];
-                $person->cellphone = $request->person['cellphone'];
-                $person->phone = $request->person['phone'];
-                $person->email = $request->person['email'];
-                $person->ubigeo_address_id = $request->person['ubigeo_address_id'];
-                $person->address = $request->person['address'];
-                $person->graduation_year = $request->person['graduation_year'];
-                $person->country_school_id = $request->person['country_school_id'];
-                $person->school_type_id = $request->person['school_type_id'];
-                $person->school_id = $request->person['school_id'];
-                $person->school_name = $request->person['school_name'];
-                $person->post_unu = $request->person['post_unu'];
-                $person->post_others = $request->person['post_others'];
                 $person->mother_tongue = $request->person['mother_tongue'];
                 $person->ethnic_identity = $request->person['ethnic_identity'];
                 $person->native_language_id = $request->person['native_language_id'];
                 $person->foreign_language_id = $request->person['foreign_language_id'];
                 $person->save();
-            }else {
+
+                if($participant_id){
+                    $participant = Participant::find($participant_id);
+                    $participant->disabling_condition = $dataParticipant['disabling_condition'];
+                    $participant->disability_id = $dataParticipant['disability_id'];
+                    $participant->cellphone = $dataParticipant['cellphone'];
+                    $participant->phone = $dataParticipant['phone'];
+                    $participant->email = $dataParticipant['email'];
+                    $participant->ubigeo_address_id = $dataParticipant['ubigeo_address_id'];
+                    $participant->address = $dataParticipant['address'];
+                    $participant->graduation_year = $dataParticipant['graduation_year'];
+                    $participant->country_school_id = $dataParticipant['country_school_id'];
+                    $participant->school_type_id = $dataParticipant['school_type_id'];
+                    $participant->school_id = $dataParticipant['school_id'];
+                    $participant->school_name = $dataParticipant['school_name'];
+                    $participant->save();
+                }else{
+                    $participant = Participant::create($dataParticipant);
+                }                
+            }else{
                 $person = Person::create($request->person);
+                $dataParticipant['person_id'] = $person->id;
+                $participant = Participant::create($dataParticipant);
             }
 
             $questions = $request->person_alternatives;
@@ -341,7 +359,7 @@ class InscriptionSimulacrumController extends Controller
             
             //Save Enrollment
             $dataEnrollment = $request->enrollment;
-            $dataEnrollment['person_id'] = $person->id;
+            $dataEnrollment['participant_id'] = $participant->id;
             $dataEnrollment['exam_code'] = str_pad(substr($person->document_number, -8), 8, "0", STR_PAD_LEFT);
             $enrollment = SimulacrumEnrollment::create($dataEnrollment);
 

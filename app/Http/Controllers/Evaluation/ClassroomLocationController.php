@@ -70,7 +70,7 @@ class ClassroomLocationController extends Controller
                             ->pluck('convocatory_modality_place_id')
                             ->toArray();
 
-                $enrollments = Enrollment::whereHas('person', function ($query) {
+                $enrollments = Enrollment::whereHas('postulant', function ($query) {
                     $query->where('disabling_condition', 1);
                 })
                 ->where('state', Enrollment::INSCRITO)
@@ -82,7 +82,7 @@ class ClassroomLocationController extends Controller
                     return $enrollment->convocatory_modality_vacancy->career->area_id;
                 });
                 
-                $enrollmentsWithoutDisability = Enrollment::whereHas('person', function ($query) {
+                $enrollmentsWithoutDisability = Enrollment::whereHas('postulant', function ($query) {
                     $query->where('disabling_condition', 0);
                 })
                 ->where('state', Enrollment::INSCRITO)
@@ -101,7 +101,7 @@ class ClassroomLocationController extends Controller
                             ->pluck('convocatory_modality_place_id')
                             ->toArray();
 
-                $enrollments = CepreunuEnrollment::whereHas('person', function ($query) {
+                $enrollments = CepreunuEnrollment::whereHas('student', function ($query) {
                     $query->where('disabling_condition', 1);
                 })
                 ->where('state', CepreunuEnrollment::INSCRITO)
@@ -113,7 +113,7 @@ class ClassroomLocationController extends Controller
                     return $enrollment->convocatory_modality_vacancy->career->area_id;
                 });
                 
-                $enrollmentsWithoutDisability = CepreunuEnrollment::whereHas('person', function ($query) {
+                $enrollmentsWithoutDisability = CepreunuEnrollment::whereHas('student', function ($query) {
                     $query->where('disabling_condition', 0);
                 })
                 ->where('state', CepreunuEnrollment::INSCRITO)
@@ -131,7 +131,7 @@ class ClassroomLocationController extends Controller
                             ->pluck('simulacrum_place_id')
                             ->toArray();
 
-                $enrollments = SimulacrumEnrollment::whereHas('person', function ($query) {
+                $enrollments = SimulacrumEnrollment::whereHas('participant', function ($query) {
                     $query->where('disabling_condition', 1);
                 })
                 ->where('state', SimulacrumEnrollment::INSCRITO)
@@ -143,7 +143,7 @@ class ClassroomLocationController extends Controller
                     return $enrollment->career->area_id;
                 });
                 
-                $enrollmentsWithoutDisability = SimulacrumEnrollment::whereHas('person', function ($query) {
+                $enrollmentsWithoutDisability = SimulacrumEnrollment::whereHas('participant', function ($query) {
                     $query->where('disabling_condition', 0);
                 })
                 ->where('state', SimulacrumEnrollment::INSCRITO)

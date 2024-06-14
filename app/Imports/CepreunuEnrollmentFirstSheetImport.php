@@ -4,12 +4,10 @@ namespace App\Imports;
 
 use App\Models\CepreunuEnrollment;
 use App\Models\Person;
-use App\Models\Ubigeo;
+use App\Models\Postulant;
 use Carbon\Carbon;
 use Exception;
 use Illuminate\Support\Collection;
-use Illuminate\Support\Facades\Log;
-use Illuminate\Validation\Rule;
 use Maatwebsite\Excel\Concerns\Importable;
 use Maatwebsite\Excel\Concerns\ToCollection;
 use Maatwebsite\Excel\Concerns\WithBatchInserts;
@@ -58,13 +56,18 @@ class CepreunuEnrollmentFirstSheetImport implements ToCollection, WithHeadingRow
     public function collection(Collection $rows)
     {
         foreach($rows as $row){
-            $person = Person::where('document_type_id', $row['codigo_tipo_documento'])
-                                    ->where('document_number', $row['numero_documento'])
-                                    ->first();
+            $person = Person::with('student')
+                                ->where('document_type_id', $row['codigo_tipo_documento'])
+                                ->where('document_number', $row['numero_documento'])
+                                ->first();
                                     
             $exist = false;
-            if($person) $exist = true;
-            else $person = new Person;
+            if($person){
+                $exist = true;
+            }else{
+                $person = new Person;
+                $postulant = new Postulant;
+            }
 
             if(!$exist){
                 $person->document_type_id = $row['codigo_tipo_documento'];
@@ -84,38 +87,40 @@ class CepreunuEnrollmentFirstSheetImport implements ToCollection, WithHeadingRow
 
                 $birthdate = $row['fecha_nacimiento'];
 
-                if (is_numeric($birthdate)) {
+                if(is_numeric($birthdate)) {
                     $person->birthdate = Carbon::createFromTimestampUTC(($birthdate - 25569) * 86400)->format('Y-m-d');
-                } else {
+                }else{
                     $person->birthdate = Carbon::createFromFormat('Y-m-d', $birthdate);
                 }
-            // }
 
                 $person->civil_status = $row['estado_civil'];
                 $person->married_name = $row['apellido_casada'];
-                $person->disabling_condition = $row['condicion_discapacidad'];
-                if($row['condicion_discapacidad']) $person->disability_id = $row['tipo_discapacidad'];
-                $person->cellphone = $row['celular'];
-                $person->phone = $row['telefono'];
-                $person->email = $row['correo_electronico'];
-                $person->ubigeo_address_id = $this->ubigeos[$row['codigo_ubigeo_direccion']];
-                $person->address = $row['direccion'];
-                $person->graduation_year = $row['graduacion'];
-                $person->country_school_id = $row['codigo_pais_colegio'];
-
-                if($row['codigo_pais_colegio'] == 1) $person->school_id = $this->schools[$row['codigo_colegio']];
-                else {
-                    $person->school_name = $row['nombre_colegio'];
-                    $person->school_type_id = $row['tipo_colegio'];
-                }
-
-                $person->post_unu = $row['veces_post_unu'];
-                $person->post_others = $row['veces_post_otros'];
                 $person->mother_tongue = $row['lengua_materna'];
                 $person->ethnic_identity = $row['identidad_etnica'];
                 $person->native_language_id = $row['lengua_nativa'];
                 $person->foreign_language_id = $row['lengua_extranjera'];
                 $person->save();
+
+                
+                $postulant->disabling_condition = $row['condicion_discapacidad'];
+                if($row['condicion_discapacidad']) $postulant->disability_id = $row['tipo_discapacidad'];
+                $postulant->cellphone = $row['celular'];
+                $postulant->phone = $row['telefono'];
+                $postulant->email = $row['correo_electronico'];
+                $postulant->ubigeo_address_id = $this->ubigeos[$row['codigo_ubigeo_direccion']];
+                $postulant->address = $row['direccion'];
+                $postulant->graduation_year = $row['graduacion'];
+                $postulant->country_school_id = $row['codigo_pais_colegio'];
+
+                if($row['codigo_pais_colegio'] == 1) $postulant->school_id = $this->schools[$row['codigo_colegio']];
+                else {
+                    $postulant->school_name = $row['nombre_colegio'];
+                    $postulant->school_type_id = $row['tipo_colegio'];
+                }
+
+                $postulant->post_unu = $row['veces_post_unu'];
+                $postulant->post_others = $row['veces_post_otros'];
+                $postulant->save();
             }
 
             $enrollment = new CepreunuEnrollment();
@@ -123,7 +128,7 @@ class CepreunuEnrollmentFirstSheetImport implements ToCollection, WithHeadingRow
             $enrollment->convocatory_modality_place_id = $row['codigo_lugar_inscripcion'];
             $enrollment->convocatory_modality_vacancy_id = $row['codigo_carrera'];
             $enrollment->description = $row['observacion'];
-            $enrollment->person_id = $person->id;
+            $enrollment->postulant_id = $postulant->id;
             $enrollment->save();
         }
 

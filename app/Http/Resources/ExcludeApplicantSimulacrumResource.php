@@ -14,7 +14,7 @@ class ExcludeApplicantSimulacrumResource extends JsonResource
      */
     public function toArray(Request $request): array
     {
-        $person = $this->person;
+        $person = $this->participant->person;
 
         return [
             'id' => $this->id,
@@ -22,7 +22,7 @@ class ExcludeApplicantSimulacrumResource extends JsonResource
             'photo_src' => $person->photo_src ? '/opening/photos/' . $person->id . '/show' : ($person->gender == 'M' ? '/img/man.png' : '/img/women.png'),
             'identification_document' => $person->document_type->abbreviation . " N° " . $person->document_number,
             'fullname' => $person->first_surname . " " . $person->second_surname . " " . $person->name,
-            'contact' => $person->cellphone . " / " . $person->phone,
+            'contact' => $this->participant->cellphone . " / " . $this->participant->phone,
             'convocatory' => $this->simulacrum_place->simulacrum->convocatory->name,
             'career' => $this->career->abbreviature,
             'withdrawal_reason' => $this->withdrawal_reason,

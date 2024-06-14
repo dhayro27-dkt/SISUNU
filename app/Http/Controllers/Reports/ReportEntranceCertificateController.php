@@ -120,7 +120,7 @@ class ReportEntranceCertificateController extends Controller
     {
         $enrollments = Enrollment::with(
                                         'final_score',
-                                        'person.document_type',
+                                        'postulant.person.document_type',
                                         'convocatory_modality.certificate_modality',
                                         'convocatory_modality.convocatory.process',
                                         'convocatory_modality.modality',
@@ -165,7 +165,7 @@ class ReportEntranceCertificateController extends Controller
 
         foreach($enrollments as $e)
         {
-            $person = $e->person;
+            $person = $e->postulant->person;
             $cmv = $e->convocatory_modality_vacancy;
             $cmp = $e->convocatory_modality_place;
             $cm = $e->convocatory_modality;
@@ -176,7 +176,7 @@ class ReportEntranceCertificateController extends Controller
             $ep = $cmp->exam_place;
             $p = $cmp->place;
             $fs = $e->final_Score;
-            $graduation_year = $person->graduation_year;
+            $graduation_year = $e->postulant->graduation_year;
             $exam_date = $this->getDateFormatText($cm->exam_date);
 
             $document_type = $person->document_type->abbreviation;

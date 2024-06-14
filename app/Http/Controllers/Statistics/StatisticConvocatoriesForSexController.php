@@ -54,7 +54,8 @@ class StatisticConvocatoriesForSexController extends Controller
                             count(*) as total
                         from final_scores as fs
                         inner join enrollments as e on fs.enrollment_id = e.id
-                        inner join people as p on e.person_id = p.id
+                        inner join postulants as post on e.postulant_id = post.id
+                        inner join people as p on post.person_id = p.id
                         inner join convocatory_modality_vacancies as cmv on e.convocatory_modality_vacancy_id = cmv.id
                         inner join convocatory_modalities as cm on cmv.convocatory_modality_id = cm.id
                         inner join modalities as m on cm.modality_id = m.id
@@ -66,7 +67,8 @@ class StatisticConvocatoriesForSexController extends Controller
                             count(*) as total
                         from final_scores as fs
                         inner join cepreunu_enrollments as e on fs.cepreunu_enrollment_id = e.id
-                        inner join people as p on e.person_id = p.id
+                        inner join students as post on e.student_id = post.id
+                        inner join people as p on post.person_id = p.id
                         inner join convocatory_modality_vacancies as cmv on e.convocatory_modality_vacancy_id = cmv.id
                         inner join convocatory_modalities as cm on cmv.convocatory_modality_id = cm.id
                         inner join modalities as m on cm.modality_id = m.id
@@ -87,7 +89,8 @@ class StatisticConvocatoriesForSexController extends Controller
                         count(*) as total
                     from final_scores as fs
                     inner join enrollments as e on fs.enrollment_id = e.id
-                    inner join people as p on e.person_id = p.id
+                    inner join postulants as post on e.postulant_id = post.id
+                    inner join people as p on post.person_id = p.id
                     inner join convocatory_modality_vacancies as cmv on e.convocatory_modality_vacancy_id = cmv.id
                     inner join convocatory_modalities as cm on cmv.convocatory_modality_id = cm.id
                     inner join modalities as m on cm.modality_id = m.id
@@ -99,7 +102,8 @@ class StatisticConvocatoriesForSexController extends Controller
                         count(*) as total
                     from final_scores as fs
                     inner join cepreunu_enrollments as e on fs.cepreunu_enrollment_id = e.id
-                    inner join people as p on e.person_id = p.id
+                    inner join students as post on e.student_id = post.id
+                    inner join people as p on post.person_id = p.id
                     inner join convocatory_modality_vacancies as cmv on e.convocatory_modality_vacancy_id = cmv.id
                     inner join convocatory_modalities as cm on cmv.convocatory_modality_id = cm.id
                     inner join modalities as m on cm.modality_id = m.id
@@ -155,7 +159,8 @@ class StatisticConvocatoriesForSexController extends Controller
                         count(*) as total
                     from final_scores as fs
                     inner join enrollments as e on fs.enrollment_id = e.id
-                    inner join people as p on e.person_id = p.id
+                    inner join postulants as post on e.postulant_id = post.id
+                    inner join people as p on post.person_id = p.id
                     inner join convocatory_modality_vacancies as cmv on e.convocatory_modality_vacancy_id = cmv.id
                     inner join convocatory_modalities as cm on cmv.convocatory_modality_id = cm.id
                     inner join modalities as m on cm.modality_id = m.id
@@ -173,7 +178,8 @@ class StatisticConvocatoriesForSexController extends Controller
                         count(*) as total
                     from final_scores as fs
                     inner join cepreunu_enrollments as e on fs.cepreunu_enrollment_id = e.id
-                    inner join people as p on e.person_id = p.id
+                    inner join students as post on e.student_id = post.id
+                    inner join people as p on post.person_id = p.id
                     inner join convocatory_modality_vacancies as cmv on e.convocatory_modality_vacancy_id = cmv.id
                     inner join convocatory_modalities as cm on cmv.convocatory_modality_id = cm.id
                     inner join modalities as m on cm.modality_id = m.id
@@ -203,7 +209,8 @@ class StatisticConvocatoriesForSexController extends Controller
                                 count(*) as total
                             from final_scores as fs
                             inner join enrollments as e on fs.enrollment_id = e.id
-                            inner join people as p on e.person_id = p.id
+                            inner join postulants as post on e.postulant_id = post.id
+                            inner join people as p on post.person_id = p.id
                             inner join convocatory_modality_vacancies as cmv on e.convocatory_modality_vacancy_id = cmv.id
                             inner join convocatory_modalities as cm on cmv.convocatory_modality_id = cm.id
                             inner join modalities as m on cm.modality_id = m.id
@@ -221,7 +228,8 @@ class StatisticConvocatoriesForSexController extends Controller
                                 count(*) as total
                             from final_scores as fs
                             inner join cepreunu_enrollments as e on fs.cepreunu_enrollment_id = e.id
-                            inner join people as p on e.person_id = p.id
+                            inner join students as post on e.student_id = post.id
+                            inner join people as p on post.person_id = p.id
                             inner join convocatory_modality_vacancies as cmv on e.convocatory_modality_vacancy_id = cmv.id
                             inner join convocatory_modalities as cm on cmv.convocatory_modality_id = cm.id
                             inner join modalities as m on cm.modality_id = m.id

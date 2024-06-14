@@ -14,7 +14,7 @@ class EvaluationEnrollmentController extends Controller
     public function enrollments(Exam $exam)
     {
         if($exam->type === 'admission'){
-            $results = Score::with('enrollment.person.document_type',
+            $results = Score::with('enrollment.postulant.person.document_type',
                                     'enrollment.convocatory_modality_vacancy.convocatory_modality.modality',
                                     'enrollment.convocatory_modality_vacancy.convocatory_modality.convocatory',
                                     'enrollment.convocatory_modality_vacancy.career',
@@ -24,7 +24,7 @@ class EvaluationEnrollmentController extends Controller
                             ->paginate();
 
         }else if($exam->type === 'cepreunu'){
-            $results = Score::with('cepreunu_enrollment.person.document_type',
+            $results = Score::with('cepreunu_enrollment.student.person.document_type',
                                     'cepreunu_enrollment.convocatory_modality_vacancy.convocatory_modality.modality',
                                     'cepreunu_enrollment.convocatory_modality_vacancy.convocatory_modality.convocatory',
                                     'cepreunu_enrollment.convocatory_modality_vacancy.career',
@@ -34,7 +34,7 @@ class EvaluationEnrollmentController extends Controller
 
         }else if($exam->type === 'simulacrum'){
 
-            $results = Score::with('simulacrum_enrollment.person.document_type',
+            $results = Score::with('simulacrum_enrollment.participant.person.document_type',
                                     'simulacrum_enrollment.career',
                             )->where('exam_id', $exam->id)
                             ->paginate();
@@ -49,7 +49,7 @@ class EvaluationEnrollmentController extends Controller
         $search = $request->search;
 
         if($exam->type === 'admission'){
-            $results = Score::with('enrollment.person.document_type',
+            $results = Score::with('enrollment.postulant.person.document_type',
                                     'enrollment.convocatory_modality_vacancy.convocatory_modality.modality',
                                     'enrollment.convocatory_modality_vacancy.convocatory_modality.convocatory',
                                     'enrollment.convocatory_modality_vacancy.career',
@@ -57,7 +57,7 @@ class EvaluationEnrollmentController extends Controller
                             )
                             ->where('exam_id', $exam->id)
                             ->where(function ($query) use ($search) {
-                                $query->whereHas('enrollment.person', function ($query) use ($search) {
+                                $query->whereHas('enrollment.postulant.person', function ($query) use ($search) {
                                     $query->where('document_number', 'LIKE', "%{$search}%")
                                         ->orWhere(DB::raw("CONCAT(first_surname, ' ', second_surname, ' ', name)"), 'LIKE', "%{$search}%");
                                 });
@@ -65,7 +65,7 @@ class EvaluationEnrollmentController extends Controller
                             ->paginate();
 
         }else if($exam->type === 'cepreunu'){
-            $results = Score::with('cepreunu_enrollment.person.document_type',
+            $results = Score::with('cepreunu_enrollment.student.person.document_type',
                                     'cepreunu_enrollment.convocatory_modality_vacancy.convocatory_modality.modality',
                                     'cepreunu_enrollment.convocatory_modality_vacancy.convocatory_modality.convocatory',
                                     'cepreunu_enrollment.convocatory_modality_vacancy.career',
@@ -73,7 +73,7 @@ class EvaluationEnrollmentController extends Controller
                             )
                             ->where('exam_id', $exam->id)
                             ->where(function ($query) use ($search) {
-                                $query->whereHas('cepreunu_enrollment.person', function ($query) use ($search) {
+                                $query->whereHas('cepreunu_enrollment.student.person', function ($query) use ($search) {
                                     $query->where('document_number', 'LIKE', "%{$search}%")
                                         ->orWhere(DB::raw("CONCAT(first_surname, ' ', second_surname, ' ', name)"), 'LIKE', "%{$search}%");
                                 });
@@ -81,13 +81,13 @@ class EvaluationEnrollmentController extends Controller
                             ->paginate();
 
         }else if($exam->type === 'simulacrum'){
-            $results = Score::with('simulacrum_enrollment.person.document_type',
+            $results = Score::with('simulacrum_enrollment.participant.person.document_type',
                                     'simulacrum_enrollment.career',
                                     'simulacrum_enrollment.simulacrum_place.simulacrum.convocatory'
                             )
                             ->where('exam_id', $exam->id)
                             ->where(function ($query) use ($search) {
-                                $query->whereHas('simulacrum_enrollment.person', function ($query) use ($search) {
+                                $query->whereHas('simulacrum_enrollment.participant.person', function ($query) use ($search) {
                                     $query->where('document_number', 'LIKE', "%{$search}%")
                                         ->orWhere(DB::raw("CONCAT(first_surname, ' ', second_surname, ' ', name)"), 'LIKE', "%{$search}%");
                                 });

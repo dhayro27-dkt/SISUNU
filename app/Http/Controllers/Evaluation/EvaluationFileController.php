@@ -174,7 +174,7 @@ class EvaluationFileController extends Controller
         $variables = $this->getDataVariables($convocatory_modality_id, $boolExam);
 
         $enrollments = Enrollment::with(
-            'person.document_type',
+            'postulant.person.document_type',
             'convocatory_modality_vacancy.career',
             'convocatory_modality_vacancy.headquarter',
             'final_score',
@@ -218,7 +218,7 @@ class EvaluationFileController extends Controller
             $data[] = (Object)[
                 'id' => $e->id,
                 'exam_code' => $e->exam_code,
-                'fullname' => $e->person->first_surname . ' ' . $e->person->second_surname . ', ' . $e->person->name,
+                'fullname' => $e->postulant->person->first_surname . ' ' . $e->postulant->person->second_surname . ', ' . $e->postulant->person->name,
                 'headquarter_initials' => $headquarter_initials,
                 'headquarter_name' => $headquarter->name,
                 'career_name' => $career_name,

@@ -15,7 +15,7 @@ class CepreunuApplicantResource extends JsonResource
      */
     public function toArray(Request $request): array
     {
-        $person = $this->person;
+        $person = $this->student->person;
         $convocatory_modality_vacancy = $this->convocatory_modality_vacancy;
         $convocatory_modality = $convocatory_modality_vacancy->convocatory_modality;
         $convocatory = $convocatory_modality->convocatory;
@@ -30,11 +30,11 @@ class CepreunuApplicantResource extends JsonResource
 
         return [
             'id' => $this->id,
-            'photo_src' => $bool ? '/opening/photos/' . $this->exam_code . '/show-cepreunu' : ($this->person->gender == 'M' ? '/img/man.png' : '/img/women.png'),
+            'photo_src' => $bool ? '/opening/photos/' . $this->exam_code . '/show-cepreunu' : ($person->gender == 'M' ? '/img/man.png' : '/img/women.png'),
             'identification_document' => $person->document_type->abbreviation . " N° " . $person->document_number,
             'fullname' => $person->first_surname . " " . $person->second_surname . " " . $person->name,
-            'graduation_year' => $this->person->graduation_year,
-            'contact' => $person->cellphone . " / " . $person->phone,
+            'graduation_year' => $this->student->graduation_year,
+            'contact' => $this->student->cellphone . " / " . $this->student->phone,
             'convocatory' => $convocatory_modality->convocatory->name,
             'modality' => $convocatory_modality->modality->abbreviature,
             'career' => $convocatory_modality_vacancy->headquarter->name . " - " . $convocatory_modality_vacancy->career->abbreviature,

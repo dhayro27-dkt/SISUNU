@@ -45,7 +45,7 @@ class CepreunuEnrollmentImport implements WithMultipleSheets
                         ->orderBy('id', 'DESC')
                         ->first();
 
-        $cepreunu_enrollments = CepreunuEnrollment::with('person')
+        $cepreunu_enrollments = CepreunuEnrollment::with('student.person')
                                                     ->whereRelation('convocatory_modality_vacancy.convocatory_modality', 'convocatory_id', $convocatory->id)
                                                     ->get();
 
@@ -53,8 +53,8 @@ class CepreunuEnrollmentImport implements WithMultipleSheets
 
         foreach($cepreunu_enrollments as $ce)
         {
-            $dtId = $ce->person->document_type_id;
-            $dn = $ce->person->document_number;
+            $dtId = $ce->student->person->document_type_id;
+            $dn = $ce->student->person->document_number;
 
             $dataCepreEnrollments[$dtId.$dn] = (Object)[
                 'document_type_id' => $dtId,

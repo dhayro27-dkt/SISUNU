@@ -68,7 +68,7 @@ class AutomaticEnrollmentController extends Controller
                     'cycle' => $e->cycle,
                     'studied_university' => $e->studied_university,
                     'inscription_type' => $e->inscription_type,
-                    'person_id' => $e->person_id,
+                    'postulant_id' => $e->postulant_id,
                     'enrollment_id' => $e->id,
                     'user_id' => $user_id,
                     'state' => Enrollment::INSCRITO,

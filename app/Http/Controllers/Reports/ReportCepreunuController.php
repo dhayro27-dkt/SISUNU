@@ -13,12 +13,12 @@ class ReportCepreunuController extends Controller
     public function eligible($convocatory_id)
     {
         $enrollments = CepreunuEnrollment::with(
-                                                'person.document_type', 
-                                                'person.ubigeo_birth', 
-                                                'person.country_birth', 
-                                                'person.country_school', 
-                                                'person.school',
-                                                'person.disability',
+                                                'student.person.document_type', 
+                                                'student.person.ubigeo_birth', 
+                                                'student.person.country_birth', 
+                                                'student.country_school', 
+                                                'student.school',
+                                                'student.disability',
                                                 'convocatory_modality_vacancy.convocatory_modality.modality',
                                                 'convocatory_modality_place.place',
                                                 'convocatory_modality_vacancy.career',
@@ -195,21 +195,23 @@ class ReportCepreunuController extends Controller
 
         foreach($enrollments as $e)
         {
-            $person = $e->person;
+            $student = $e->student;
+            $person = $student->person;
+
             $document_indentity = $person->document_type->abbreviation . " N° " . $person->document_number;
             $fullname = ($person->only_one_lastname ? $person->first_surname : $person->first_surname . " " . $person->second_surname) . ', ' . $person->name;
             $birthplace = $person->country_birth->name . ( $person->ubigeo_birth_id ? ' / ' . $person->ubigeo_birth->department . ' / ' . $person->ubigeo_birth->province . ' / ' . $person->ubigeo_birth->district : '');
             $birthdate = Carbon::parse($person->birthdate)->format('d/m/Y');
-            $disability = $person->disability_id ? $person->disability->description : '';
-            $address = $person->address;
-            $country_school = $person->country_school->name;
-            $school_name = $person->school_id ? $person->school->name : $person->school_name;
+            $disability = $student->disability_id ? $student->disability->description : '';
+            $address = $student->address;
+            $country_school = $student->country_school->name;
+            $school_name = $student->school_id ? $student->school->name : $student->school_name;
             $mother_tongue = $person->mother_tongue;
             $headquarter_abbreviature = $this->getInitialsFromText($e->convocatory_modality_vacancy->headquarter->name);
             $career_name = $e->convocatory_modality_vacancy->career->abbreviature;
             $hc_name = $headquarter_abbreviature . ' - ' . $career_name;
             $gender = $person->gender;
-            $graduation_year = $person->graduation_year;
+            $graduation_year = $student->graduation_year;
             $convocatory_modality_id = $e->convocatory_modality_vacancy->convocatory_modality_id;
             $modality = $e->convocatory_modality_vacancy->convocatory_modality->modality->name;
             $convocatory_modality_place_id = $e->convocatory_modality_place_id;

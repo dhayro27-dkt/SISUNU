@@ -64,13 +64,13 @@ class EnrollmentQueryController extends Controller
 
     public function verifyEnrollmentAdmission($request, $convocatory){
         $enrollment = Enrollment::with([
-                                                'person.document_type', 
+                                                'postulant.person.document_type', 
                                                 'convocatory_modality.modality', 
                                                 'convocatory_modality_place.exam_place',
                                                 'convocatory_modality_vacancy.career',
                                                 'convocatory_modality_vacancy.headquarter',
                                             ])
-                                            ->whereHas('person', function ($query) use ($request) {
+                                            ->whereHas('postulant.person', function ($query) use ($request) {
                                                 $query->where('document_type_id', $request->document_type_id)
                                                     ->where('document_number', $request->document_number);
                                             })
@@ -96,7 +96,7 @@ class EnrollmentQueryController extends Controller
 
     public function replaceData($enrollment, $text)
     {
-        $person = $enrollment->person;
+        $person = $enrollment->postulant->person;
         $cmv = $enrollment->convocatory_modality_vacancy;
         $cmp = $enrollment->convocatory_modality_place;
         $cm = $enrollment->convocatory_modality;
@@ -123,7 +123,7 @@ class EnrollmentQueryController extends Controller
     }
 
     public function verifyEnrollmentSimulacrum($request, $convocatory){
-        $enrollmentSimulacrum = SimulacrumEnrollment::whereHas('person', function ($query) use ($request) {
+        $enrollmentSimulacrum = SimulacrumEnrollment::whereHas('participant.person', function ($query) use ($request) {
                                                         $query->where('document_type_id', $request->document_type_id)
                                                             ->where('document_number', $request->document_number);
                                                     })
@@ -136,7 +136,7 @@ class EnrollmentQueryController extends Controller
     }
 
     public function verifyEnrollmentCepreunu($request, $convocatory){
-        $enrollmentCepreunu = CepreunuEnrollment::whereHas('person', function ($query) use ($request) {
+        $enrollmentCepreunu = CepreunuEnrollment::whereHas('student.person', function ($query) use ($request) {
                                                     $query->where('document_type_id', $request->document_type_id)
                                                         ->where('document_number', $request->document_number);
                                                 })

@@ -27,7 +27,7 @@ class ApplicantController extends Controller
     public function getEnrollments($convocatory_id)
     {
         $enrollments = CepreunuEnrollment::with(
-                                        'person',
+                                        'student.person',
                                         'convocatory_modality_vacancy.convocatory_modality.convocatory',
                                         'convocatory_modality_vacancy.convocatory_modality.modality',
                                         'convocatory_modality_vacancy.headquarter',
@@ -47,14 +47,14 @@ class ApplicantController extends Controller
         $search = $request->search;
         
         $enrollments = CepreunuEnrollment::with(
-                                        'person',
+                                        'student.person',
                                         'convocatory_modality_vacancy.convocatory_modality.convocatory',
                                         'convocatory_modality_vacancy.convocatory_modality.modality',
                                         'convocatory_modality_vacancy.headquarter',
                                         'convocatory_modality_vacancy.career',
                                         'convocatory_modality_place.exam_place',
                                     )
-                                    ->orWhereHas('person', function ($query) use ($search) {
+                                    ->orWhereHas('student.person', function ($query) use ($search) {
                                         $query->where('document_number', 'LIKE', "%{$search}%")
                                             ->orWhere(DB::raw("CONCAT(first_surname, ' ', second_surname, ' ', name)"), 'LIKE', "%{$search}%");
                                     })

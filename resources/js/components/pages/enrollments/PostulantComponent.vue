@@ -2,7 +2,7 @@
     <div>
         <div class="row mb-2 mb-xl-3">
             <div class="col-md-auto">
-                <h3><strong>Proceso {{ process.name }} / Inscripciones</strong></h3>
+                <h3><strong>Inscripciones</strong></h3>
             </div>
         </div>
 

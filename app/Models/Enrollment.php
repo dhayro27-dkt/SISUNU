@@ -28,7 +28,7 @@ class Enrollment extends Model implements Auditable
 
     protected $fillable = ['code', 'exam_code', 'convocatory_modality_id', 'convocatory_modality_place_id', 'convocatory_modality_vacancy_id', 'payment_type_id',
         'other_modality_id', 'preparation', 'university', 'university_type', 'cycle', 'inscription_type', 'file', 'studied_university', 'updated_photo', 'state', 
-        'description', 'state_evaluation', 'withdrawal_reason', 'withdrawal_datetime', 'person_id', 'user_id', 'enrollment_id'//'percentage'
+        'description', 'state_evaluation', 'withdrawal_reason', 'withdrawal_datetime', 'postulant_id', 'user_id', 'enrollment_id'//'percentage'
     ];
 
     protected $append = ['studied_university_value', 'state_evaluation_value'];
@@ -76,8 +76,8 @@ class Enrollment extends Model implements Auditable
         return $this->hasMany(Desk::class);
     }
 
-    public function person(){
-        return $this->belongsTo(Person::class);
+    public function postulant(){
+        return $this->belongsTo(Postulant::class);
     }
 
     public function user(){

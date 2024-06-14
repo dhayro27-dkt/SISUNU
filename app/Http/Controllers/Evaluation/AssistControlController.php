@@ -20,7 +20,7 @@ class AssistControlController extends Controller
         if($exam->state_attendance === 0) return response()->json(['state' => 0], 422);
         if($exam->state_attendance === 2) return response()->json(['state' => 1], 422);
         
-        $attendaces = Attendance::with('desk.enrollment.person', 'desk.cepreunu_enrollment.person', 'desk.simulacrum_enrollment.person')
+        $attendaces = Attendance::with('desk.enrollment.postulant.person', 'desk.cepreunu_enrollment.student.person', 'desk.simulacrum_enrollment.participant.person')
                                 ->where('exam_id', $exam->id)
                                 ->orderBy('id', 'desc')
                                 ->limit(2)
@@ -31,15 +31,18 @@ class AssistControlController extends Controller
         foreach($attendaces as $a){
             if(isset($a->desk->simulacrum_enrollment)){
                 $enrollment = $a->desk->simulacrum_enrollment;
+                $person = $enrollment->participant->person;
             }else{
                 if(isset($a->desk->cepreunu_enrollment)){
                     $enrollment = $a->desk->cepreunu_enrollment;
+                    $person = $enrollment->student->person;
                 }else{
                     $enrollment = $a->desk->enrollment;
+                    $person = $enrollment->postulant->person;
                 }
             }
 
-            $person = $enrollment->person;
+            
             
             $data[] = [
                 'id' => $enrollment->id,
@@ -89,7 +92,7 @@ class AssistControlController extends Controller
         }else{
             if($exam->type === 'admission'){
                 $desk = Desk::with(
-                            'enrollment.person', 
+                            'enrollment.postulant.person', 
                             'classroom.floor.pavilion', 
                             'enrollment.convocatory_modality_vacancy.headquarter', 
                             'enrollment.convocatory_modality_vacancy.career'
@@ -99,7 +102,7 @@ class AssistControlController extends Controller
                         ->first();
             }else if($exam->type === 'cepreunu'){
                 $desk = Desk::with(
-                            'cepreunu_enrollment.person',
+                            'cepreunu_enrollment.student.person',
                             'classroom.floor.pavilion',
                             'cepreunu_enrollment.convocatory_modality_vacancy.headquarter',
                             'cepreunu_enrollment.convocatory_modality_vacancy.career'
@@ -109,7 +112,7 @@ class AssistControlController extends Controller
                         ->first();
             }else if($exam->type === 'simulacrum'){
                 $desk = Desk::with(
-                            'simulacrum_enrollment.person',
+                            'simulacrum_enrollment.participant.person',
                             'classroom.floor.pavilion',
                             'simulacrum_enrollment.career'
                         )

@@ -90,14 +90,17 @@
                                         </tr>
                                         <tr v-if="deposit.show_details">
                                             <td colspan="7" style="background: #F8F9F9; border-top: 1px solid #ABB2B9; border-bottom: 1px solid #ABB2B9; border-right: 1px solid #F8F9F9; ">
-                                                <table class="table mb-0" style="color: #000;">
-                                                    <tr>
-                                                        <th></th>
-                                                        <th>Código</th>
-                                                        <th>Concepto de pago</th>
-                                                        <th>Monto </th>
-                                                        <th>Estado </th>
-                                                    </tr>
+                                                <table class="table mb-0 table-sm" style="color: #000;">
+                                                    <thead>
+                                                        <tr>
+                                                            <th></th>
+                                                            <th>Código</th>
+                                                            <th>Concepto de pago</th>
+                                                            <th>Monto </th>
+                                                            <th>Estado </th>
+                                                        </tr>
+                                                    </thead>
+                                                    <tbody>
                                                     <template v-for="(d, i) in deposit.deposit_details" :key="i" >
                                                         <tr>
                                                             <td width="40"></td>
@@ -110,6 +113,7 @@
                                                             </td>
                                                         </tr>
                                                     </template>
+                                                    </tbody>
                                                 </table>
                                             </td>
                                             <td style="background: #F8F9F9; border-top: 1px solid #ABB2B9; border-bottom: 1px solid #ABB2B9" ></td>

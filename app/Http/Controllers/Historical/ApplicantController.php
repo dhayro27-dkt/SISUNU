@@ -22,8 +22,8 @@ class ApplicantController extends Controller
     {
         $with = [
             'document_type',
-            'enrollments.final_score',
-            'cepreunu_enrollments.final_score',
+            'postulant.enrollments.final_score',
+            'student.cepreunu_enrollments.final_score',
         ];
 
         $process_id = $request->process_id;
@@ -36,22 +36,22 @@ class ApplicantController extends Controller
 
         if (!empty($process_id)) {
             $person->where(function ($query) use ($process_id) {
-                $query->whereRelation('enrollments.convocatory_modality_place.convocatory_modality.convocatory', 'process_id', $process_id);
-                $query->orWhereRelation('cepreunu_enrollments.convocatory_modality_place.convocatory_modality.convocatory', 'process_id', $process_id);
+                $query->whereRelation('postulant.enrollments.convocatory_modality_place.convocatory_modality.convocatory', 'process_id', $process_id);
+                $query->orWhereRelation('student.cepreunu_enrollments.convocatory_modality_place.convocatory_modality.convocatory', 'process_id', $process_id);
             });
         }
 
         if (!empty($convocatory_id)) {
             $person->where(function ($query) use ($convocatory_id) {
-                $query->whereRelation('enrollments.convocatory_modality_place.convocatory_modality', 'convocatory_id', $convocatory_id);
-                $query->orWhereRelation('cepreunu_enrollments.convocatory_modality_place.convocatory_modality', 'convocatory_id', $convocatory_id);
+                $query->whereRelation('postulant.enrollments.convocatory_modality_place.convocatory_modality', 'convocatory_id', $convocatory_id);
+                $query->orWhereRelation('student.cepreunu_enrollments.convocatory_modality_place.convocatory_modality', 'convocatory_id', $convocatory_id);
             });
         }
         
         if (!empty($convocatory_modality_id)) {
             $person->where(function ($query) use ($convocatory_modality_id) {
-                $query->whereRelation('enrollments.convocatory_modality_place', 'convocatory_modality_id', $convocatory_modality_id);
-                $query->orWhereRelation('cepreunu_enrollments.convocatory_modality_place', 'convocatory_modality_id', $convocatory_modality_id);
+                $query->whereRelation('postulant.enrollments.convocatory_modality_place', 'convocatory_modality_id', $convocatory_modality_id);
+                $query->orWhereRelation('student.cepreunu_enrollments.convocatory_modality_place', 'convocatory_modality_id', $convocatory_modality_id);
             });
         }
         
@@ -60,8 +60,8 @@ class ApplicantController extends Controller
                                 ->where(DB::raw("CONCAT(first_surname, ' ', second_surname, ' ', name)"), 'LIKE', "%{$fullname}%");
                     })
                     ->where(function ($query) {
-                        $query->whereRelation('enrollments', 'state', Enrollment::INSCRITO);
-                        $query->orWhereRelation('cepreunu_enrollments', 'state', CepreunuEnrollment::INSCRITO);
+                        $query->whereRelation('postulant.enrollments', 'state', Enrollment::INSCRITO);
+                        $query->orWhereRelation('student.cepreunu_enrollments', 'state', CepreunuEnrollment::INSCRITO);
                     })
                     ->orderBy('first_surname', 'asc')
                     ->orderBy('second_surname', 'asc')
@@ -76,9 +76,8 @@ class ApplicantController extends Controller
         $enrollment = $this->getAllDataApplicants($request);
         $cepreunuEnrollment = $this->getAllDataApplicants($request, 1);
         $dataExport = $this->getAllDataSelectedExport($request->dataExport);
-        
+        // dd($dataExport);
         $data = $this->getDataForDownloadExcel($enrollment, $cepreunuEnrollment, $dataExport);
-
         $resp = (new FormatExport($data, $dataExport))->store('postulantes.xlsx', 'temp');
         
         if(!$resp) return response()->json(['message' => 'Error al descargar el archivo'], 500); 
@@ -88,17 +87,7 @@ class ApplicantController extends Controller
 
     public function getAllDataApplicants($request, $cepreunu = 0)
     {
-        $with = [
-            'person.document_type',
-            'person.country_birth',
-            'person.disability',
-            'person.school.schoolType',
-            'person.school.ubigeo',
-            'person.country_school',
-            'person.ubigeo_birth',
-            'person.ubigeo_address',
-            'person.foreign_language',
-            'person.native_language',
+        $data = [
             'convocatory_modality_place',
             'convocatory_modality_place.place',
             'convocatory_modality_place.exam_place',
@@ -111,14 +100,47 @@ class ApplicantController extends Controller
             'final_score',
         ];
 
+        $dataPostulant = [
+            'postulant.person.document_type',
+            'postulant.person.country_birth',
+            'postulant.person.ubigeo_birth',
+            'postulant.person.foreign_language',
+            'postulant.person.native_language',
+            'postulant.disability',
+            'postulant.school.schoolType',
+            'postulant.school.ubigeo',
+            'postulant.country_school',
+            'postulant.ubigeo_address',
+        ];
+
+        $dataStudent = [
+            'student.person.document_type',
+            'student.person.country_birth',
+            'student.person.ubigeo_birth',
+            'student.person.foreign_language',
+            'student.person.native_language',
+            'student.disability',
+            'student.school.schoolType',
+            'student.school.ubigeo',
+            'student.country_school',
+            'student.ubigeo_address',
+        ];
+
         $process_id = $request->process_id;
         $convocatory_id = $request->convocatory_id;
         $convocatory_modality_id = $request->convocatory_modality_id;
         $document_number = $request->document_number;
         $fullname = $request->fullname;
 
-        if($cepreunu) $enrollment = CepreunuEnrollment::with($with)->whereRelation('convocatory_modality_vacancy.convocatory_modality.modality', 'type', 'cepreunu');
-        else $enrollment = Enrollment::with($with + ['payment_type', 'other_modality', 'deposits', 'requirements'])->whereRelation('convocatory_modality_vacancy.convocatory_modality.modality', 'type', 'admission');
+        $whereHas = 'postulant.person';
+        if($cepreunu) {
+            $whereHas = 'student.person';
+            $dataWith = array_merge($dataStudent, $data);
+            $enrollment = CepreunuEnrollment::with($dataWith)->whereRelation('convocatory_modality_vacancy.convocatory_modality.modality', 'type', 'cepreunu');
+        }else{
+            $dataWith = array_merge($dataPostulant, $data);
+            $enrollment = Enrollment::with($dataWith + ['payment_type', 'other_modality', 'deposits', 'requirements'])->whereRelation('convocatory_modality_vacancy.convocatory_modality.modality', 'type', 'admission');
+        }
 
         $enrollment->whereRelation('convocatory_modality_vacancy.convocatory_modality.convocatory', 'process_id', $process_id);
 
@@ -130,8 +152,8 @@ class ApplicantController extends Controller
             $enrollment->whereRelation('convocatory_modality_vacancy', 'convocatory_modality_id', $convocatory_modality_id);
         }
         
-        $applicants = $enrollment->where(function ($query) use ($document_number, $fullname) {
-                            $query->whereHas('person', function ($query) use ($document_number, $fullname) {
+        $applicants = $enrollment->where(function ($query) use ($document_number, $fullname, $whereHas) {
+                            $query->whereHas($whereHas, function ($query) use ($document_number, $fullname) {
                                 $query->where('document_number', 'LIKE', "%{$document_number}%")
                                     ->orWhere(DB::raw("CONCAT(first_surname, ' ', second_surname, ' ', name)"), 'LIKE', "%{$fullname}%");
                             });
@@ -176,7 +198,14 @@ class ApplicantController extends Controller
 
     public function mergeData($e, $dataExport, $cepreunu = 0)
     {
-        $p = $e->person;
+        if($cepreunu){
+            $postEst = $e->student;
+            $p = $postEst->person;
+        }else{
+            $postEst = $e->postulant;
+            $p = $postEst->person;
+        }
+
         $data = array();
 
         if(isset($dataExport['enrollment_id'])) $data[] = $cepreunu ? '' : $e->id;
@@ -186,9 +215,9 @@ class ApplicantController extends Controller
         if(isset($dataExport['first_surname'])) $data[] = $p->first_surname;
         if(isset($dataExport['second_surname'])) $data[] = $p->second_surname;
         if(isset($dataExport['name'])) $data[] = $p->name;
-        if(isset($dataExport['cellphone'])) $data[] = $p->cellphone;
-        if(isset($dataExport['phone'])) $data[] = $p->phone;
-        if(isset($dataExport['email'])) $data[] = $p->email;
+        if(isset($dataExport['cellphone'])) $data[] = $postEst->cellphone;
+        if(isset($dataExport['phone'])) $data[] = $postEst->phone;
+        if(isset($dataExport['email'])) $data[] = $postEst->email;
         if(isset($dataExport['civil_status'])) $data[] = $p->civil_status;
         if(isset($dataExport['married_name'])) $data[] = $p->married_name;
         if(isset($dataExport['gender'])) $data[] = $p->gender;
@@ -199,24 +228,24 @@ class ApplicantController extends Controller
         if(isset($dataExport['province_birth'])) $data[] = $p->country_birth->id === 1 ? $p->ubigeo_birth->province : '';
         if(isset($dataExport['district_birth'])) $data[] = $p->country_birth->id === 1 ? $p->ubigeo_birth->district : '';
         if(isset($dataExport['birthdate'])) $data[] = Carbon::parse($p->birthdate)->format('d/m/Y');
-        if(isset($dataExport['disabling_condition'])) $data[] = $p->disabling_condition ? 'SI' : 'NO';
-        if(isset($dataExport['disability'])) $data[] = $p->disabling_condition ? $p->disability->description : '';
-        if(isset($dataExport['ubigeo_address'])) $data[] = $p->ubigeo_address->code;
-        if(isset($dataExport['department_address'])) $data[] = $p->ubigeo_address->department;
-        if(isset($dataExport['province_address'])) $data[] = $p->ubigeo_address->province;
-        if(isset($dataExport['district_address'])) $data[] = $p->ubigeo_address->district;
-        if(isset($dataExport['address'])) $data[] = $p->address;
-        if(isset($dataExport['graduation'])) $data[] = $p->graduation_year;
-        if(isset($dataExport['school_country'])) $data[] = $p->country_school->name;
-        if(isset($dataExport['school_code'])) $data[] = $p->country_school->id === 1 ? $p->school->code : '';
-        if(isset($dataExport['school_name'])) $data[] = $p->country_school->id === 1 ? $p->school->name : $p->school_name;
-        if(isset($dataExport['school_type'])) $data[] = $p->country_school->id === 1 ? $p->school->schoolType->name : $p->school_type->name;
-        if(isset($dataExport['school_ubigeo_code'])) $data[] = $p->country_school->id === 1 ? $p->school->ubigeo->code: '';
-        if(isset($dataExport['school_department'])) $data[] = $p->country_school->id === 1 ? $p->school->ubigeo->department: '';
-        if(isset($dataExport['school_province'])) $data[] = $p->country_school->id === 1 ? $p->school->ubigeo->province: '';
-        if(isset($dataExport['school_district'])) $data[] = $p->country_school->id === 1 ? $p->school->ubigeo->district : '';
-        if(isset($dataExport['post_unu'])) $data[] = $p->post_unu;
-        if(isset($dataExport['post_others'])) $data[] = $p->post_others;
+        if(isset($dataExport['disabling_condition'])) $data[] = $postEst->disabling_condition ? 'SI' : 'NO';
+        if(isset($dataExport['disability'])) $data[] = $postEst->disabling_condition ? $postEst->disability->description : '';
+        if(isset($dataExport['ubigeo_address'])) $data[] = $postEst->ubigeo_address->code;
+        if(isset($dataExport['department_address'])) $data[] = $postEst->ubigeo_address->department;
+        if(isset($dataExport['province_address'])) $data[] = $postEst->ubigeo_address->province;
+        if(isset($dataExport['district_address'])) $data[] = $postEst->ubigeo_address->district;
+        if(isset($dataExport['address'])) $data[] = $postEst->address;
+        if(isset($dataExport['graduation'])) $data[] = $postEst->graduation_year;
+        if(isset($dataExport['school_country'])) $data[] = $postEst->country_school->name;
+        if(isset($dataExport['school_code'])) $data[] = $postEst->country_school->id === 1 ? $postEst->school->code : '';
+        if(isset($dataExport['school_name'])) $data[] = $postEst->country_school->id === 1 ? $postEst->school->name : $postEst->school_name;
+        if(isset($dataExport['school_type'])) $data[] = $postEst->country_school->id === 1 ? $postEst->school->schoolType->name : $postEst->school_type->name;
+        if(isset($dataExport['school_ubigeo_code'])) $data[] = $postEst->country_school->id === 1 ? $postEst->school->ubigeo->code: '';
+        if(isset($dataExport['school_department'])) $data[] = $postEst->country_school->id === 1 ? $postEst->school->ubigeo->department: '';
+        if(isset($dataExport['school_province'])) $data[] = $postEst->country_school->id === 1 ? $postEst->school->ubigeo->province: '';
+        if(isset($dataExport['school_district'])) $data[] = $postEst->country_school->id === 1 ? $postEst->school->ubigeo->district : '';
+        if(isset($dataExport['post_unu'])) $data[] = $postEst->post_unu;
+        if(isset($dataExport['post_others'])) $data[] = $postEst->post_others;
         if(isset($dataExport['mother_tongue'])) $data[] = $p->mother_tongue;
         if(isset($dataExport['ethnic_identity'])) $data[] = $p->ethnic_identity;
         if(isset($dataExport['native_language'])) $data[] = $p->native_language ? $p->native_language->description : '';

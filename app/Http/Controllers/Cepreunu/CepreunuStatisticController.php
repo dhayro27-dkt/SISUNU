@@ -70,12 +70,14 @@ class CepreunuStatisticController extends Controller
             $cmpId = $dt->convocatory_modality_place_id;
             $total = $dt->applicant_count;
 
-            $reformattedData[$cmId] = [
-                'vacancy' => $dataVacancy[$cmId],
-                'place' => [
-                    $cmpId => $total
-                ]
-            ];
+            if(!isset($reformattedData[$cmId])){
+                $reformattedData[$cmId] = [
+                    'vacancy' => $dataVacancy[$cmId],
+                    'place' => []
+                ];
+            }
+
+            $reformattedData[$cmId]['place'][$cmpId] = $total;
         }
     
         $convocatoryModalities = ConvocatoryModality::with(

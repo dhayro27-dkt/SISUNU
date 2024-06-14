@@ -14,7 +14,14 @@ class ExcludeApplicantResource extends JsonResource
      */
     public function toArray(Request $request): array
     {
-        $person = $this->person;
+        if(isset($this->postulant)) {
+            $post = $this->postulant;
+            $person = $post->person;
+        }else if(isset($this->student)) {
+            $post = $this->student;
+            $person = $post->person;
+        }
+        
         $convocatory_modality = $this->convocatory_modality_vacancy->convocatory_modality;
         $convocatory_modality_vacancy = $this->convocatory_modality_vacancy;
 
@@ -24,7 +31,7 @@ class ExcludeApplicantResource extends JsonResource
             'photo_src' => $person->photo_src ? '/opening/photos/' . $person->id . '/show' : ($person->gender == 'M' ? '/img/man.png' : '/img/women.png'),
             'identification_document' => $person->document_type->abbreviation . " N° " . $person->document_number,
             'fullname' => $person->first_surname . " " . $person->second_surname . " " . $person->name,
-            'contact' => $person->cellphone . " / " . $person->phone,
+            'contact' => $post->cellphone . " / " . $post->phone,
             'convocatory' => $convocatory_modality->convocatory->name,
             'modality' => $convocatory_modality->modality->abbreviature,
             'career' => $convocatory_modality_vacancy->headquarter->name . " - " . $convocatory_modality_vacancy->career->abbreviature,

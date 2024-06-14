@@ -208,7 +208,8 @@ class ProcessStatisticController extends Controller
                 inner join convocatory_modalities cm on cmv.convocatory_modality_id = cm.id
                 inner join modalities as m on cm.modality_id = m.id
                 inner join convocatories c on cm.convocatory_id = c.id
-                inner join people p on e.person_id = p.id
+                inner join postulants as post on e.postulant_id = post.id
+                inner join people p on post.person_id = p.id
                 inner join final_scores fs on e.id = fs.enrollment_id
                 where c.process_id = ? and cm.exam_date <= ? and m.type = 'admission' and e.state = 1
                 group by m.id, cmv.headquarter_id, cmv.career_id, p.gender;
@@ -221,7 +222,8 @@ class ProcessStatisticController extends Controller
                 inner join convocatory_modalities cm on cmv.convocatory_modality_id = cm.id
                 inner join modalities as m on cm.modality_id = m.id
                 inner join convocatories c on cm.convocatory_id = c.id
-                inner join people p on e.person_id = p.id
+                inner join students as post on e.student_id = post.id
+                inner join people p on post.person_id = p.id
                 inner join final_scores fs on e.id = fs.cepreunu_enrollment_id
                 where c.process_id = ? and cm.exam_date <= ? and m.type = 'cepreunu' and e.state = 1
                 group by m.id, cmv.headquarter_id, cmv.career_id, p.gender;
@@ -253,7 +255,8 @@ class ProcessStatisticController extends Controller
                         inner join convocatory_modalities cm on cmv.convocatory_modality_id = cm.id
                         inner join modalities as m on cm.modality_id = m.id
                         inner join convocatories c on cm.convocatory_id = c.id
-                        inner join people p on e.person_id = p.id
+                        inner join postulants as post on e.postulant_id = post.id
+                        inner join people p on post.person_id = p.id
                         inner join final_scores fs on e.id = fs.enrollment_id 
                         where c.process_id = ? and cm.exam_date <= ? and e.state = ? and fs.state_regulation = ?
                         group by m.id, cmv.headquarter_id, cmv.career_id, p.gender;

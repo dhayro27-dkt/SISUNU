@@ -47,6 +47,8 @@ const defaultState = () => {
         },
         data_steptwo: {
             person_id: null,
+            postulant_id: null,
+            participant_id: null,
             only_one_lastname: undefined,
             first_surname: '',
             second_surname: '',
@@ -154,12 +156,16 @@ export default createStore({
             if(payload.simulacrum) state.requirements = payload.data.sp_requirements;
             
             if(payload.person){
-                state.data_stepone.person_id = payload.person.person_id;
+                state.data_steptwo.person_id = payload.person.person_id;
+                state.data_steptwo.postulant_id = payload.person.postulant_id;
+                state.data_steptwo.participant_id = payload.person.participant_id;
                 state.data_steptwo.only_one_lastname = payload.person.only_one_lastname;
                 state.data_steptwo.first_surname = payload.person.first_surname;
                 state.data_steptwo.second_surname = payload.person.second_surname;
                 state.data_steptwo.name = payload.person.name;
                 state.data_steptwo.gender = payload.person.gender;
+                state.data_steptwo.civil_status = payload.person.civil_status;
+                state.data_steptwo.married_name = payload.person.married_name;
                 state.data_steptwo.country_birth_id = payload.person.country_birth_id;
                 state.data_steptwo.country_birth_name = payload.person.country_birth_name;
                 state.data_steptwo.nationality_id = payload.person.nationality_id;

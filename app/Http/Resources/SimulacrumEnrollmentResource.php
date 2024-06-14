@@ -17,7 +17,9 @@ class SimulacrumEnrollmentResource extends JsonResource
      */
     public function toArray(Request $request): array
     {
-        $name = md5($this->person->document_number);
+        $person = $this->participant->person;
+        
+        $name = md5($person->document_number);
         $tempFilePath = Storage::disk('local')->path('temp/fotos/' . $name . '.jpg');
         
         if (File::exists($tempFilePath)) {
@@ -27,12 +29,12 @@ class SimulacrumEnrollmentResource extends JsonResource
     
             $photoFilePath = Storage::disk('archivos')->path($file_photo);
 
-            if($this->person->photo_src) {
-                Storage::disk('archivos')->delete($this->person->photo_src);
+            if($person->photo_src) {
+                Storage::disk('archivos')->delete($person->photo_src);
             }
 
-            $this->person->photo_src = $file_photo;
-            $this->person->save();
+            $person->photo_src = $file_photo;
+            $person->save();
 
             File::move($tempFilePath, $photoFilePath);
         }
@@ -43,13 +45,13 @@ class SimulacrumEnrollmentResource extends JsonResource
         return [
             'id' => $this->id,
             'updated_photo' => $this->updated_photo,
-            'photo_src' => $this->person->photo_src ? '/opening/photos/' . $this->person->id . '/show' : ($this->person->gender == 'M' ? '/img/man.png' : '/img/women.png'),
+            'photo_src' => $person->photo_src ? '/opening/photos/' . $person->id . '/show' : ($person->gender == 'M' ? '/img/man.png' : '/img/women.png'),
             'file_url' => '/enrollments/simulacrums/forms/' . $this->code,
-            'identification_document' => $this->person->document_type->abbreviation . " N° " . $this->person->document_number,
-            'fullname' => $this->person->first_surname . " " . $this->person->second_surname . " " . $this->person->name,
-            'contact' => $this->person->cellphone . " / " . $this->person->phone,
+            'identification_document' => $person->document_type->abbreviation . " N° " . $person->document_number,
+            'fullname' => $person->first_surname . " " . $person->second_surname . " " . $person->name,
+            'contact' => $this->participant->cellphone . " / " . $this->participant->phone,
             'process_name' => $process->name,
-            'convocatory_name' => $convocatory->name,
+            'convocatory_name' => $process->name . ' - ' . $convocatory->name,
             'career' => $this->career->abbreviature,
             'exam_place' => $this->simulacrum_place->exam_place->name,
             'state' => $this->state

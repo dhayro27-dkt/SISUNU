@@ -19,12 +19,12 @@ class CepreunuEnrollment extends Model implements Auditable
     const INSCRITO = 1;
 
     protected $fillable = ['exam_code', 'convocatory_modality_place_id', 'convocatory_modality_vacancy_id', 'state', 
-        'description', 'state_evaluation', 'withdrawal_reason', 'withdrawal_datetime', 'person_id',
+        'description', 'state_evaluation', 'withdrawal_reason', 'withdrawal_datetime', 'student_id',
         // 'user_id', 'percentage'
     ];
 
-    public function person(){
-        return $this->belongsTo(Person::class);
+    public function student(){
+        return $this->belongsTo(Student::class);
     }
 
     public function convocatory_modality_place(){

@@ -22,8 +22,9 @@ class ProcessVacancyController extends Controller
      */
     public function index(Process $process, $redistributed)
     {
-        if($process->state) return view('pages.opening.process_vacancies.index', compact('process', 'redistributed'));
-        return redirect()->route('processes.index');
+        return view('pages.opening.process_vacancies.index', compact('process', 'redistributed'));
+        // if($process->state) return view('pages.opening.process_vacancies.index', compact('process', 'redistributed'));
+        // return redirect()->route('processes.index');
     }
 
     public function vacancies(Process $process, $redistributed){

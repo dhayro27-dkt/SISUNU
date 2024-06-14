@@ -255,14 +255,14 @@ class ConvocatoryStatisticController extends Controller
         $dataDropoutsQuitters = [];
 
         if($convocatory_modality->modality->type == 'admission'){
-            $data = Enrollment::with('person.document_type', 'final_score')
+            $data = Enrollment::with('postulant.person.document_type', 'final_score')
                             ->whereHas('final_score', function($q){
                                 $q->where('state_regulation', 0)->orWhere('state_regulation', 3)->orWhere('state_regulation', 4);
                             })
                             ->where('convocatory_modality_vacancy_id', $cmv_id)
                             ->get();
         }else if($convocatory_modality->modality->type == 'cepreunu'){
-            $data = CepreunuEnrollment::with('person.document_type', 'final_score')
+            $data = CepreunuEnrollment::with('student.person.document_type', 'final_score')
                         ->whereHas('final_score', function($q){
                             $q->where('state_regulation', 0)->orWhere('state_regulation', 3)->orWhere('state_regulation', 4);
                         })
@@ -272,12 +272,18 @@ class ConvocatoryStatisticController extends Controller
 
         foreach($data as $d)
         {
+            if($convocatory_modality->modality->type == 'admission'){
+                $person = $d->postulant->person;
+            }else if($convocatory_modality->modality->type == 'cepreunu'){
+                $person = $d->student->person;
+            }
+
             $dataDropoutsQuitters[] = [
                 'fsId' => $d->final_score->id,
                 'file_url' => route('incoming_students.showPdf', $d->final_score->id),
-                'document_type' => $d->person->document_type->abbreviation,
-                'document_number' => $d->person->document_number,
-                'fullname' => $d->person->first_surname . ' ' . $d->person->second_surname . ', ' . $d->person->name,
+                'document_type' => $person->document_type->abbreviation,
+                'document_number' => $person->document_number,
+                'fullname' => $person->first_surname . ' ' . $person->second_surname . ', ' . $person->name,
                 'state_regulation' => $d->final_score->state_regulation,
                 'state_regulation_value' => $d->final_score->state_regulation_value
             ];

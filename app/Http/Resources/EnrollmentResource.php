@@ -17,8 +17,11 @@ class EnrollmentResource extends JsonResource
      */
     public function toArray(Request $request): array
     {
+        $postulant = $this->postulant;
+        $person = $postulant->person;
+
         if($this->updated_photo == 0){
-            $name = md5($this->person->document_number);
+            $name = md5($person->document_number);
             $tempFilePath = Storage::disk('local')->path('temp/fotos/' . $name . '.jpg');
 
             $route = $this->convocatory_modality->convocatory->process->year_study . '/fotos';
@@ -29,12 +32,12 @@ class EnrollmentResource extends JsonResource
             
             if (File::exists($tempFilePath)) {
 
-                if($this->person->photo_src) {
-                    Storage::disk('archivos')->delete($this->person->photo_src);
+                if($person->photo_src) {
+                    Storage::disk('archivos')->delete($person->photo_src);
                 }
 
-                $this->person->photo_src = $file_photo;
-                $this->person->save();
+                $person->photo_src = $file_photo;
+                $person->save();
                 
                 $enrollment = Enrollment::find($this->id);
                 $enrollment->updated_photo = 1;
@@ -54,15 +57,15 @@ class EnrollmentResource extends JsonResource
         return [
             'id' => $this->id,
             'updated_photo' => $this->updated_photo,
-            'photo_src' => $this->person->photo_src ? '/opening/photos/' . $this->person->id . '/show' : ($this->person->gender == 'M' ? '/img/man.png' : '/img/women.png'),
+            'photo_src' => $person->photo_src ? '/opening/photos/' . $person->id . '/show' : ($person->gender == 'M' ? '/img/man.png' : '/img/women.png'),
             'file_url' => route('enrollment.form.generate', $this->code),
             'file_url_scanning' => route('enrollment.form.scanning', $this->code),
-            'identification_document' => $this->person->document_type->abbreviation . " N° " . $this->person->document_number,
-            'fullname' => $this->person->first_surname . " " . $this->person->second_surname . " " . $this->person->name,
-            'contact' => $this->person->cellphone . " / " . $this->person->phone,
-            'graduation_year' => $this->person->graduation_year,
+            'identification_document' => $person->document_type->abbreviation . " N° " . $person->document_number,
+            'fullname' => $person->first_surname . " " . $person->second_surname . " " . $person->name,
+            'contact' => $postulant->cellphone . " / " . $postulant->phone,
+            'graduation_year' => $postulant->graduation_year,
             'studied_university_value' => $this->studied_university_value,
-            'convocatory' => $this->convocatory_modality->convocatory->name,
+            'convocatory' => $this->convocatory_modality->convocatory->process->name . ' - ' . $this->convocatory_modality->convocatory->name,
             'modality' => $this->convocatory_modality->modality->abbreviature,
             'career' => $this->convocatory_modality_vacancy->headquarter->name . " - " . $this->convocatory_modality_vacancy->career->abbreviature,
             'exam_place' => $this->convocatory_modality_place->exam_place->name,
