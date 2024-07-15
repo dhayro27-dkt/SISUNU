@@ -62,10 +62,8 @@ class CepreunuEnrollmentFirstSheetImport implements ToCollection, WithHeadingRow
                                 ->where('document_type_id', $row['codigo_tipo_documento'])
                                 ->where('document_number', $row['numero_documento'])
                                 ->first();
-                                    
-            $exist = false;
+                             
             if($person){
-                $exist = true;
                 if($person->student) $student = Student::find($person->student->id);
                 else $student = new Student;
             }else{
@@ -73,7 +71,7 @@ class CepreunuEnrollmentFirstSheetImport implements ToCollection, WithHeadingRow
                 $student = new Student;
             }
 
-            if(!$exist){
+            if(!$person){
                 $person->document_type_id = $row['codigo_tipo_documento'];
                 $person->document_number = $row['numero_documento'];
             
@@ -102,8 +100,6 @@ class CepreunuEnrollmentFirstSheetImport implements ToCollection, WithHeadingRow
                 $person->native_language_id = $row['lengua_nativa'];
                 $person->foreign_language_id = $row['lengua_extranjera'];
                 $person->save();
-
-                $student->person_id = $person->id;
             }
                 
             $student->disabling_condition = $row['condicion_discapacidad'];
@@ -124,6 +120,7 @@ class CepreunuEnrollmentFirstSheetImport implements ToCollection, WithHeadingRow
 
             $student->post_unu = $row['veces_post_unu'];
             $student->post_others = $row['veces_post_otros'];
+            $student->person_id = $person->id;
             $student->save();
 
             $enrollment = new CepreunuEnrollment();
@@ -134,10 +131,7 @@ class CepreunuEnrollmentFirstSheetImport implements ToCollection, WithHeadingRow
             $enrollment->student_id = $student->id;
             $enrollment->save();
         }
-
     }
-
-
 
     public function rules(): array
     {
