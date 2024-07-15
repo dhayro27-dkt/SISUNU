@@ -9,6 +9,7 @@ use App\Models\Student;
 use Carbon\Carbon;
 use Exception;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\DB;
 use Maatwebsite\Excel\Concerns\Importable;
 use Maatwebsite\Excel\Concerns\ToCollection;
 use Maatwebsite\Excel\Concerns\WithBatchInserts;
@@ -58,78 +59,102 @@ class CepreunuEnrollmentFirstSheetImport implements ToCollection, WithHeadingRow
     {
         foreach($rows as $row)
         {
-            $person = Person::with('student')
-                                ->where('document_type_id', $row['codigo_tipo_documento'])
-                                ->where('document_number', $row['numero_documento'])
-                                ->first();
-                             
-            if($person){
-                if($person->student) $student = Student::find($person->student->id);
-                else $student = new Student;
-            }else{
-                $person = new Person;
-                $student = new Student;
-            }
+            DB::transaction(function () use ($row) {
+                // Procesar persona
+                $person = $this->processPerson($row);
 
-            if(!$person){
-                $person->document_type_id = $row['codigo_tipo_documento'];
-                $person->document_number = $row['numero_documento'];
-            
-                $person->only_one_lastname = $row['codigo_solo_un_apellido'];
-                $person->first_surname = $row['primer_apellido'];
-                if($row['codigo_solo_un_apellido'] == 0) $person->second_surname = $row['segundo_apellido'];
-                $person->name = $row['nombres'];
-                $person->gender = $row['sexo'];
-                $person->country_birth_id = $row['codigo_nacimiento_pais'];
-                $person->nationality_id = $row['codigo_nacionalidad'];
+                // Procesar estudiante
+                $student = $this->processStudent($row, $person);
 
-                if($row['codigo_nacimiento_pais'] == 1) $person->ubigeo_birth_id = $this->ubigeos[$row['codigo_nacimiento_ubigeo']];
+                // Procesar inscripción
+                $this->processEnrollment($row, $student);
+            });
+        }
+    }
 
-                $birthdate = $row['fecha_nacimiento'];
+    protected function processPerson($row)
+    {
+        $person = Person::with('student')
+                        ->where('document_type_id', $row['codigo_tipo_documento'])
+                        ->where('document_number', $row['numero_documento'])
+                        ->first();
 
-                if(is_numeric($birthdate)) {
-                    $person->birthdate = Carbon::createFromTimestampUTC(($birthdate - 25569) * 86400)->format('Y-m-d');
-                }else{
-                    $person->birthdate = Carbon::createFromFormat('Y-m-d', $birthdate);
-                }
+        if(!$person) {
+            $person = new Person;
+            $this->updatePersonData($person, $row);
+            $person->save();
+        }
 
-                $person->civil_status = $row['estado_civil'];
-                $person->married_name = $row['apellido_casada'];
-                $person->mother_tongue = $row['lengua_materna'];
-                $person->ethnic_identity = $row['identidad_etnica'];
-                $person->native_language_id = $row['lengua_nativa'];
-                $person->foreign_language_id = $row['lengua_extranjera'];
-                $person->save();
-            }
-                
-            $student->disabling_condition = $row['condicion_discapacidad'];
-            if($row['condicion_discapacidad']) $student->disability_id = $row['tipo_discapacidad'];
-            $student->cellphone = $row['celular'];
-            $student->phone = $row['telefono'];
-            $student->email = $row['correo_electronico'];
-            $student->ubigeo_address_id = $this->ubigeos[$row['codigo_ubigeo_direccion']];
-            $student->address = $row['direccion'];
-            $student->graduation_year = $row['graduacion'];
-            $student->country_school_id = $row['codigo_pais_colegio'];
+        return $person;
+    }
 
-            if($row['codigo_pais_colegio'] == 1) $student->school_id = $this->schools[$row['codigo_colegio']];
-            else {
-                $student->school_name = $row['nombre_colegio'];
-                $student->school_type_id = $row['tipo_colegio'];
-            }
+    // Método para actualizar datos de la persona
+    protected function updatePersonData($person, $row)
+    {
+        $person->document_type_id = $row['codigo_tipo_documento'];
+        $person->document_number = $row['numero_documento'];
+        $person->only_one_lastname = $row['codigo_solo_un_apellido'];
+        $person->first_surname = $row['primer_apellido'];
+        if($row['codigo_solo_un_apellido'] == 0) $person->second_surname = $row['segundo_apellido'];
+        $person->name = $row['nombres'];
+        $person->gender = $row['sexo'];
+        $person->country_birth_id = $row['codigo_nacimiento_pais'];
+        $person->nationality_id = $row['codigo_nacionalidad'];
+        if($row['codigo_nacimiento_pais'] == 1) $person->ubigeo_birth_id = $this->ubigeos[$row['codigo_nacimiento_ubigeo']];
+        $person->birthdate = $this->parseDate($row['fecha_nacimiento']);
+        $person->civil_status = $row['estado_civil'];
+        $person->married_name = $row['apellido_casada'];
+        $person->mother_tongue = $row['lengua_materna'];
+        $person->ethnic_identity = $row['identidad_etnica'];
+        $person->native_language_id = $row['lengua_nativa'];
+        $person->foreign_language_id = $row['lengua_extranjera'];
+    }
 
-            $student->post_unu = $row['veces_post_unu'];
-            $student->post_others = $row['veces_post_otros'];
-            $student->person_id = $person->id;
-            $student->save();
+    // Método para procesar el estudiante
+    protected function processStudent($row, $person)
+    {
+        $student = $person->student ? Student::find($person->student->id) : new Student;
+        $student->disabling_condition = $row['condicion_discapacidad'];
+        if($row['condicion_discapacidad']) $student->disability_id = $row['tipo_discapacidad'];
+        $student->cellphone = $row['celular'];
+        $student->phone = $row['telefono'];
+        $student->email = $row['correo_electronico'];
+        $student->ubigeo_address_id = $this->ubigeos[$row['codigo_ubigeo_direccion']];
+        $student->address = $row['direccion'];
+        $student->graduation_year = $row['graduacion'];
+        $student->country_school_id = $row['codigo_pais_colegio'];
+        if($row['codigo_pais_colegio'] == 1) $student->school_id = $this->schools[$row['codigo_colegio']];
+        else {
+            $student->school_name = $row['nombre_colegio'];
+            $student->school_type_id = $row['tipo_colegio'];
+        }
+        $student->post_unu = $row['veces_post_unu'];
+        $student->post_others = $row['veces_post_otros'];
+        $student->person_id = $person->id;
+        $student->save();
 
-            $enrollment = new CepreunuEnrollment();
-            $enrollment->exam_code = str_pad(substr($row['numero_documento'], -8), 8, "0", STR_PAD_LEFT);
-            $enrollment->convocatory_modality_place_id = $row['codigo_lugar_inscripcion'];
-            $enrollment->convocatory_modality_vacancy_id = $row['codigo_carrera'];
-            $enrollment->description = $row['observacion'];
-            $enrollment->student_id = $student->id;
-            $enrollment->save();
+        return $student;
+    }
+
+    // Método para procesar la inscripción
+    protected function processEnrollment($row, $student)
+    {
+        $enrollment = new CepreunuEnrollment();
+        $enrollment->exam_code = str_pad(substr($row['numero_documento'], -8), 8, "0", STR_PAD_LEFT);
+        $enrollment->convocatory_modality_place_id = $row['codigo_lugar_inscripcion'];
+        $enrollment->convocatory_modality_vacancy_id = $row['codigo_carrera'];
+        $enrollment->description = $row['observacion'];
+        $enrollment->student_id = $student->id;
+        $enrollment->save();
+    }
+
+    // Método para parsear fechas
+    protected function parseDate($value)
+    {
+        try {
+            return Carbon::instance(\PhpOffice\PhpSpreadsheet\Shared\Date::excelToDateTimeObject($value))->format('Y-m-d');
+        } catch (Exception $e) {
+            return Carbon::createFromFormat('d/m/Y', $value)->format('Y-m-d');
         }
     }
 
