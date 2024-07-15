@@ -1,6 +1,5 @@
 import { createStore } from 'vuex'
 
-// make a default state
 const defaultState = () => {
     return {
         loading: false,

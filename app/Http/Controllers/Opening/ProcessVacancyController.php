@@ -28,7 +28,7 @@ class ProcessVacancyController extends Controller
     }
 
     public function vacancies(Process $process, $redistributed){
-    	if($process->state){
+    	// if($process->state){
             $vacancies = $process->vacancies;
             $id = $process->id;
 
@@ -36,9 +36,9 @@ class ProcessVacancyController extends Controller
 
 	    	return response()->json($data, 200);
 
-	    }else{
-	    	return redirect()->route('processes.index');
-	    }
+	    // }else{
+	    // 	return redirect()->route('processes.index');
+	    // }
     }
 
     public function getModalities($id){

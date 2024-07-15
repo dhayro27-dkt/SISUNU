@@ -29,6 +29,7 @@ return new class extends Migration
             $table->char('data_totals', 56)->nullable();
             $table->string('file_url')->nullable();
             $table->integer('total_validated')->nullable(); //total validados
+            $table->unsignedBigInteger('office_id');
             $table->timestamps();
         });
     }

@@ -6,7 +6,7 @@
             </div>
         </div>
 
-        <div class="row d-flex align-items-center">
+        <div class="row d-flex align-items-center" v-if="process.state">
             <div class="col d-flex align-items-center justify-content-between">
                 <div data-bs-toggle="popover" data-bs-content="Descargar formato Excel" data-bs-placement="top" class="d-inline-block me-2">
                     <a href="/opening/processes/vacancies/export-format">
@@ -23,7 +23,7 @@
                     &nbsp;ELIMINAR
                 </button> -->
                 &nbsp;&nbsp;
-                <button class="btn btn-primary" :disabled="loading" @click="store()">
+                <button class="btn btn-primary" :disabled="loading" @click="store()" v-if="process.state">
                     <i class="fas fa-save"></i>
                     &nbsp;GUARDAR
                 </button>
@@ -83,7 +83,7 @@
                                         <td :class="{'table-danger': (!modalities[ind].active || !vacant.active)}">
                                             <input type="text" v-model="modality.total" class="form-control input" :title="vacant.career_name"
                                                 :class="{'form-control-green': (!modalities[ind].active || modality.total || !vacant.active), 'form-control-red': (modalities[ind].active && !modality.total && vacant.active)}"
-                                                :disabled="!modalities[ind].active || !vacant.active" @keyup="controlField(ih, index, ind)"
+                                                :disabled="!process.state || !modalities[ind].active || !vacant.active" @keyup="controlField(ih, index, ind)"
                                                 @click="controlField(ih, index, ind)" @blur="controlField(ih, index, ind, 1)" @keydown="eventKeyDown"
                                                 @keypress.enter="store()" data-bs-trigger="click" data-bs-toggle="popover" :data-bs-title="vacant.careers_name"
                                                 :data-bs-content="modality.name" data-bs-placement="top">
@@ -215,6 +215,8 @@ export default {
         };
 
         const notModality = (m) => {
+            if(!props.process.state) return;
+
 			let headquarters = vacants.value;
 			let careers;
 			modalities.value[m].active = !modalities.value[m].active;
@@ -227,6 +229,8 @@ export default {
 		};
 
 		const notCareer = (h, c) => {
+            if(!props.process.state) return;
+            
 			let careers = vacants.value[h][c];
 
 			careers.active = !careers.active;

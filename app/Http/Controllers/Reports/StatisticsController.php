@@ -100,7 +100,6 @@ class StatisticsController extends Controller
                                             ->withCount(['convocatory_modality_places as total_enrollments' => function ($query) {
                                                 $query->withCount('enrollments');
                                             }])->get();
-        
 
         return response()->json($placesWithTotalEnrollments, 200);
     }

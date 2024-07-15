@@ -27,6 +27,7 @@ return new class extends Migration
             $table->string('input_channel', 40); //canal de entrada
             $table->string('data_details', 155)->index(); //datos del recaudo
             $table->string('observation')->nullable();
+            $table->unsignedBigInteger('office_id');//Oficina
             $table->integer('state'); //|| 1: Disponible || 2: Utilizado || 3: Inhabilitado || 4: Duplicado
             $table->foreignId('account_id')->constrained();
             $table->foreignId('collection_id')->constrained(); //->onDelete('cascade');

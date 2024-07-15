@@ -329,6 +329,7 @@ Route::group(['middleware' => ['auth']], function () {
     Route::get('/payments/payment-concepts/{payment_concept_id}/amounts/alldata', [AmountPaymentConceptController::class, 'getAllData']);
 
     Route::get('/payments/payment-entities/get-accounts-actived', [PaymentEntityController::class, 'getPaymentEntitiesWithAccounts']);
+    Route::get('/payments/payment-entities/get-accounts-for-collections', [PaymentEntityController::class, 'getPaymentEntitiesForCollections']);
     Route::get('/payments/payment-entities/alldata', [PaymentEntityController::class, 'getAllData']);
     Route::post('/payments/payment-entities/search', [PaymentEntityController::class, 'search']);
     Route::resource('/payments/payment-entities', PaymentEntityController::class);

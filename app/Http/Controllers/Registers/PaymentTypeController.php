@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Registers;
 use App\Http\Controllers\Controller;
 use App\Models\PaymentType;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 
 class PaymentTypeController extends Controller
 {
@@ -49,10 +50,25 @@ class PaymentTypeController extends Controller
     public function store(Request $request)
     {
         $validateData = $request->validate(
-            ['name' => 'required|unique:payment_types'],
-            ['name.required' => 'El :attribute es obligatorio', 'name.unique' => 'Este tipo de pago ya existe'],
-            ['name' => 'nombre de un tipo de pago']
+            [
+                'name' => [
+                    'required',
+                    Rule::unique('payment_types')->where(function ($query) {
+                        return $query->where('type', PaymentType::TYPE);
+                    }),
+                ],
+            ],
+            [
+                'name.required' => 'El :attribute es obligatorio',
+                'name.unique' => 'Este tipo de pago ya existe',
+            ],
+            [
+                'name' => 'nombre de un tipo de pago',
+            ]
         );
+
+        $validateData = $validateData + ['type' => PaymentType::TYPE];
+        
         $paymentType = PaymentType::create($validateData);
         return response()->json(['data' => $paymentType, 'message' => 'Se guardó con éxito!'], 200);
     }
@@ -89,10 +105,23 @@ class PaymentTypeController extends Controller
     public function update(Request $request, PaymentType $paymentType)
     {
         $validateData = $request->validate(
-            ['name' => 'required|unique:payment_types,name,' . $paymentType->id],
-            ['name.required' => 'El :attribute es obligatorio', 'name.unique' => 'Este tipo de pago ya existe'],
-            ['name' => 'nombre de un tipo de pago']
+            [
+                'name' => [
+                    'required',
+                    Rule::unique('payment_types')->ignore($paymentType->id)->where(function ($query) {
+                        return $query->where('type', PaymentType::TYPE);
+                    }),
+                ],
+            ],
+            [
+                'name.required' => 'El :attribute es obligatorio',
+                'name.unique' => 'Este tipo de pago ya existe',
+            ],
+            [
+                'name' => 'nombre de un tipo de pago',
+            ]
         );
+
         $paymentType->update($validateData);
         return response()->json(['data' => $paymentType, 'message' => 'Se guardó con éxito!'], 200);
     }

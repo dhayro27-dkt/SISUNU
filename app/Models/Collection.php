@@ -13,9 +13,11 @@ class Collection extends Model implements Auditable
     use HasFactory;
     use \OwenIt\Auditing\Auditable;
 
+    const OFFICE_DA = 1;//Dirección de Admisión 
+
     protected $fillable = [
         'description', 'ruc', 'class_code', 'type_currency', 'date_process', 'collection_account', 'data_headboard', 'total_records',
-        'total_payments', 'total_deposits', 'total_arrears', 'data_totals', 'file_url', 'total_validated'
+        'total_payments', 'total_deposits', 'total_arrears', 'data_totals', 'file_url', 'total_validated', 'office_id'
     ];
 
     protected $appends = ['percentage'];

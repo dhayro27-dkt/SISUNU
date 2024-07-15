@@ -11,8 +11,12 @@ class Account extends Model implements Auditable
     use HasFactory;
     use \OwenIt\Auditing\Auditable;
 
+    const RECAUDOADMISION = 1;
+    const RECAUDOCEPREUNU = 2;
+    const OTROS = 3;
+
     protected $fillable = [
-        'value', 'order', 'type_file', 'state', 'payment_entity_id'
+        'value', 'order', 'type', 'type_file', 'state', 'payment_entity_id'
     ];
 
     public static function create(array $attributes = []){

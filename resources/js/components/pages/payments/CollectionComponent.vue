@@ -253,12 +253,12 @@
                                 <nav aria-label="Page navigation example">
                                     <ul class="pagination justify-content-end">
                                         <li class="page-item" :class="{'disabled': pageActual == 1}">
-                                            <a class="page-link" @click="getPreviousPage()">Previous</a>
+                                            <a class="page-link" @click.prevent="getPreviousPage()">Previous</a>
                                         </li>
-                                        <li class="page-item" v-for="page in totalPages" :key="page" @click="getDataPage(page)">
-                                            <a class="page-link" :class="{'active': page == pageActual}" href="#">{{ page }}</a>
+                                        <li class="page-item" :class="{'active': page == pageActual}" v-for="page in totalPages" :key="page" @click.prevent="getDataPage(page)">
+                                            <a class="page-link" href="#">{{ page }}</a>
                                         </li>
-                                        <li class="page-item" @click="getNextPage()" :class="{'disabled': pageActual == totalPages}">
+                                        <li class="page-item" @click.prevent="getNextPage()" :class="{'disabled': pageActual == totalPages}">
                                             <a class="page-link" href="#">Next</a>
                                         </li>
                                     </ul>
@@ -478,7 +478,7 @@ export default {
             const loader = loading(false, tableContainer.value);
             axios
                 .get(
-                    "/payments/payment-entities/get-accounts-actived"
+                    "/payments/payment-entities/get-accounts-for-collections"
                 )
                 .then((response) => {
                     paymentEntities.value = response.data;

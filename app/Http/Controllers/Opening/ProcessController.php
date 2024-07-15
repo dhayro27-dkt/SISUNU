@@ -55,8 +55,19 @@ class ProcessController extends Controller
     public function getDataEnable()
     {
         $date = Carbon::now()->format('Y-m-d');
-        $processes = Process::select('id', 'name', 'start_date', 'end_date')->where('end_date', '>=', $date)->get();
-        return response()->json($processes, 200);
+        $processes = Process::select('id', 'name', 'start_date', 'end_date')->get();
+
+        $data = [];
+        foreach($processes as $p){
+            if(!$p->state){
+                $data[] = [
+                    'id' => $p->id,
+                    'name' => $p->name
+                ];
+            }
+        }
+
+        return response()->json($data, 200);
     }
 
     public function getVacantsPdf(Process $process){

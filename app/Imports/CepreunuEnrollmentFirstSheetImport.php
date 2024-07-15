@@ -5,6 +5,7 @@ namespace App\Imports;
 use App\Models\CepreunuEnrollment;
 use App\Models\Person;
 use App\Models\Postulant;
+use App\Models\Student;
 use Carbon\Carbon;
 use Exception;
 use Illuminate\Support\Collection;
@@ -55,7 +56,8 @@ class CepreunuEnrollmentFirstSheetImport implements ToCollection, WithHeadingRow
     
     public function collection(Collection $rows)
     {
-        foreach($rows as $row){
+        foreach($rows as $row)
+        {
             $person = Person::with('student')
                                 ->where('document_type_id', $row['codigo_tipo_documento'])
                                 ->where('document_number', $row['numero_documento'])
@@ -64,17 +66,17 @@ class CepreunuEnrollmentFirstSheetImport implements ToCollection, WithHeadingRow
             $exist = false;
             if($person){
                 $exist = true;
+                if($person->student) $student = Student::find($person->student->id);
+                else $student = new Student;
             }else{
                 $person = new Person;
-                $postulant = new Postulant;
+                $student = new Student;
             }
 
             if(!$exist){
                 $person->document_type_id = $row['codigo_tipo_documento'];
                 $person->document_number = $row['numero_documento'];
-            // }
-
-            // if(!$exist || ($exist && !$person->validated)){
+            
                 $person->only_one_lastname = $row['codigo_solo_un_apellido'];
                 $person->first_surname = $row['primer_apellido'];
                 if($row['codigo_solo_un_apellido'] == 0) $person->second_surname = $row['segundo_apellido'];
@@ -101,34 +103,35 @@ class CepreunuEnrollmentFirstSheetImport implements ToCollection, WithHeadingRow
                 $person->foreign_language_id = $row['lengua_extranjera'];
                 $person->save();
 
-                
-                $postulant->disabling_condition = $row['condicion_discapacidad'];
-                if($row['condicion_discapacidad']) $postulant->disability_id = $row['tipo_discapacidad'];
-                $postulant->cellphone = $row['celular'];
-                $postulant->phone = $row['telefono'];
-                $postulant->email = $row['correo_electronico'];
-                $postulant->ubigeo_address_id = $this->ubigeos[$row['codigo_ubigeo_direccion']];
-                $postulant->address = $row['direccion'];
-                $postulant->graduation_year = $row['graduacion'];
-                $postulant->country_school_id = $row['codigo_pais_colegio'];
-
-                if($row['codigo_pais_colegio'] == 1) $postulant->school_id = $this->schools[$row['codigo_colegio']];
-                else {
-                    $postulant->school_name = $row['nombre_colegio'];
-                    $postulant->school_type_id = $row['tipo_colegio'];
-                }
-
-                $postulant->post_unu = $row['veces_post_unu'];
-                $postulant->post_others = $row['veces_post_otros'];
-                $postulant->save();
+                $student->person_id = $person->id;
             }
+                
+            $student->disabling_condition = $row['condicion_discapacidad'];
+            if($row['condicion_discapacidad']) $student->disability_id = $row['tipo_discapacidad'];
+            $student->cellphone = $row['celular'];
+            $student->phone = $row['telefono'];
+            $student->email = $row['correo_electronico'];
+            $student->ubigeo_address_id = $this->ubigeos[$row['codigo_ubigeo_direccion']];
+            $student->address = $row['direccion'];
+            $student->graduation_year = $row['graduacion'];
+            $student->country_school_id = $row['codigo_pais_colegio'];
+
+            if($row['codigo_pais_colegio'] == 1) $student->school_id = $this->schools[$row['codigo_colegio']];
+            else {
+                $student->school_name = $row['nombre_colegio'];
+                $student->school_type_id = $row['tipo_colegio'];
+            }
+
+            $student->post_unu = $row['veces_post_unu'];
+            $student->post_others = $row['veces_post_otros'];
+            $student->save();
 
             $enrollment = new CepreunuEnrollment();
             $enrollment->exam_code = str_pad(substr($row['numero_documento'], -8), 8, "0", STR_PAD_LEFT);
             $enrollment->convocatory_modality_place_id = $row['codigo_lugar_inscripcion'];
             $enrollment->convocatory_modality_vacancy_id = $row['codigo_carrera'];
             $enrollment->description = $row['observacion'];
-            $enrollment->postulant_id = $postulant->id;
+            $enrollment->student_id = $student->id;
             $enrollment->save();
         }
 
@@ -156,7 +159,7 @@ class CepreunuEnrollmentFirstSheetImport implements ToCollection, WithHeadingRow
 
                     $payment_type_code = $this->documentType[explode('.', $attribute)[0] . ".codigo_tipo_documento"];
 
-                    if(!isset($this->dataDocumentNumbers[$payment_type_code.$value])){
+                    if(isset($this->dataDocumentNumbers[$payment_type_code.$value])){
                         $fail('Existe duplicado de registros.');
                     }
 
@@ -166,7 +169,7 @@ class CepreunuEnrollmentFirstSheetImport implements ToCollection, WithHeadingRow
                     ];
                     
                     // verificando postulante duplicado
-                    if(!isset($this->cepreunuEnrollments[$payment_type_code.$value])){
+                    if(isset($this->cepreunuEnrollments[$payment_type_code.$value])){
                         $fail('El postulante ya se encuentra registrado!');
                     }
                     
@@ -309,7 +312,7 @@ class CepreunuEnrollmentFirstSheetImport implements ToCollection, WithHeadingRow
                 'exists:convocatory_modality_vacancies,id',
                 function ($attribute, $value, $fail) {
                     $indice = explode('.', $attribute)[0];
-                    $cmp_cm_id = $this->convocatoryModalityPlace[$indice . ".codigo_lugar_inscripcion"];
+                    $cmp_cm_id = $this->convocatoryModalityPlaces[$this->convocatoryModalityPlace[$indice . ".codigo_lugar_inscripcion"]];
 
                     if(!isset($this->convocatoryModalityVacancies[$value])){
                         $fail('El CODIGO_CARRERA no existe!');

@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Models\Scopes\PaymentTypeScope;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -12,15 +13,15 @@ class PaymentType extends Model implements Auditable
     use HasFactory;
     use \OwenIt\Auditing\Auditable;
 
-    protected $fillable = ['name'];
-    // mb_convert_case(mb_strtoupper($value), MB_CASE_TITLE, "UTF-8")
+    const TYPE = 'admission';
 
-    /**
-     * Interact with the user's first name.
-     *
-     * @param  string  $value
-     * @return \Illuminate\Database\Eloquent\Casts\Attribute
-     */
+    protected $fillable = ['name', 'type'];
+    
+    protected static function booted()
+    {
+        static::addGlobalScope(new PaymentTypeScope);
+    }
+
     protected function name(): Attribute
     {
         return Attribute::make(

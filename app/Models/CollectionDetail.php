@@ -14,7 +14,7 @@ class CollectionDetail extends Model implements Auditable
 
     protected $fillable = [
         'customer_name', 'references', 'source_amount', 'amount_deposited', 'delinquent_amount', 'payment_office', 'movement_number', 'payment_date',
-        'value_type', 'input_channel', 'data_details', 'observation', 'state', 'account_id', 'collection_id'
+        'value_type', 'input_channel', 'data_details', 'observation', 'office_id', 'state', 'account_id', 'collection_id'
     ];
 
     protected $appends = ['amount_deposited_format'];
@@ -28,7 +28,7 @@ class CollectionDetail extends Model implements Auditable
 
     public function scopeAvailable($query) //disponibles
     {
-        return $query->where('state', 1);
+        return $query->where('office_id', Collection::OFFICE_DA)->where('state', 1);
     }
 
     public function account(){

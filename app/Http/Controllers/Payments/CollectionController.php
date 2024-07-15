@@ -21,7 +21,9 @@ class CollectionController extends Controller
     }
 
     public function getAllData(){
-        $collections = Collection::with('collection_details')->orderBy('date_process', 'DESC')->paginate();
+        $collections = Collection::with('collection_details')
+                                    ->where('office_id', Collection::OFFICE_DA)
+                                    ->orderBy('date_process', 'DESC')->paginate();
         return response()->json($collections, 200);
     }
 
@@ -36,13 +38,13 @@ class CollectionController extends Controller
     public function search(Request $request){
         $description = $request->description;
         $collections =Collection::with('collection_details')
+                                ->where('office_id', Collection::OFFICE_DA)
                                 ->whereHas('collection_details', function(Builder $query) use ($description){
                                     $query->where('movement_number', 'LIKE', '%'.$description.'%')
                                     ->orWhere('references', 'LIKE', '%'.$description.'%');
                                 })
                                 ->orderBy('date_process', 'DESC')
                                 ->paginate();
-        // dd($collections);
         return response()->json($collections, 200);
     }
 
@@ -75,8 +77,10 @@ class CollectionController extends Controller
                     $collection = Collection::create($data_collection);
 
                     $dateFile = Carbon::parse($data_collection['date_process']);
-                    $dateFile = $dateFile->subDay(20)->format('Y-m-d');
-                    $collections = CollectionDetail::where('payment_date', '>=', $dateFile)->get();
+                    $dateFile = $dateFile->subDay(30)->format('Y-m-d');
+                    $collections = CollectionDetail::where('office_id', Collection::OFFICE_DA)
+                                                    ->where('payment_date', '>=', $dateFile)
+                                                    ->get();
                 }
 
                 if($typeRegister === "02"){
@@ -147,7 +151,8 @@ class CollectionController extends Controller
             'type_currency' => $type_currency,
             'date_process' => $date_process,
             'collection_account' => $collection_account,
-            'data_headboard' => $data_headboard
+            'data_headboard' => $data_headboard,
+            'office_id' => Collection::OFFICE_DA
         );
 
         return $collection;
@@ -168,15 +173,14 @@ class CollectionController extends Controller
         $account_id = $account_id;
         $state = 1;
         $observation = "";
-        if($payment_date < $collection->date_process){
-            //verificando si el recaudo ya ha sido ingresado CollectionDetail::where('data_details', $data_details)->first()
-            $collectionDetail = $this->verifyCollectionExist($collections, $data_details);
-            if($collectionDetail){
-                $state = 4; //duplicado
-                $observation = "El recaudo fue subido el " . $collectionDetail->payment_date;
-                //actualizando el total de recaudos validados
-                $total_validated++;
-            }
+        
+        //verificando si el recaudo ya ha sido ingresado CollectionDetail::where('data_details', $data_details)->first()
+        $collectionDetail = $this->verifyCollectionExist($collections, $data_details);
+        if($collectionDetail){
+            $state = 4; //duplicado
+            $observation = "El recaudo fue subido el " . $collectionDetail->payment_date;
+            //actualizando el total de recaudos validados
+            $total_validated++;
         }
 
         $details = array(
@@ -192,6 +196,7 @@ class CollectionController extends Controller
             'input_channel' => $input_channel,
             'data_details' => utf8_encode($data_details),
             'observation' => $observation,
+            'office_id' => Collection::OFFICE_DA,
             'state' => $state,
             'account_id' => $account_id,
             'collection_id' => $collection->id

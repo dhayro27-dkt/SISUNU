@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Resources\EnrollmentResourceCollection;
 use App\Http\Resources\PostulantPersonEnrollmentResource;
 use App\Http\Resources\PostulantEnrollmentResource;
+use App\Models\Collection;
 use App\Models\CollectionDetail;
 use App\Models\ConvocatoryModalityPlace;
 use App\Models\ConvocatoryModalityVacancy;
@@ -408,7 +409,8 @@ class PostulantEnrollmentController extends Controller
                 $ok = 0;
             }
         }else{
-            $collection = CollectionDetail::where('account_id', $request->account_id)
+            $collection = CollectionDetail::where('office_id', Collection::OFFICE_DA)
+                                            ->where('account_id', $request->account_id)
                                             ->where('payment_date', $request->payment_date)
                                             ->where('movement_number', $request->movement_number)
                                             ->where('state', '<>', 4)

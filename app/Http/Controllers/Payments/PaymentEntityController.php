@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Payments;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\PaymentEntityRequest;
+use App\Models\Account;
 use App\Models\PaymentEntity;
 use Illuminate\Http\Request;
 
@@ -33,10 +34,34 @@ class PaymentEntityController extends Controller
 
     public function getPaymentEntitiesWithAccounts(){
         $payment_entities = PaymentEntity::with(['accounts' => function($q){
-                                $q->where('state', 1)->orderBy('order', 'asc');
+                                $q->where('state', 1)
+                                ->orderBy('order', 'asc');
                             }])->where('state', 1)
                             ->orderBy('order', 'asc')->get();
 
+        $data = $this->getAllDataEntitiesAccounts($payment_entities);
+
+        return response()->json($data);
+    }
+
+    public function getPaymentEntitiesForCollections(){
+        $payment_entities = PaymentEntity::with(['accounts' => function($q){
+                                $q->where('state', 1)
+                                ->where(function($q1){
+                                    $q1->where('type', Account::RECAUDOADMISION)
+                                    ->orwhere('type', Account::OTROS);
+                                })
+                                ->orderBy('order', 'asc');
+                            }])->where('state', 1)
+                            ->orderBy('order', 'asc')->get();
+
+        $data = $this->getAllDataEntitiesAccounts($payment_entities);
+
+        return response()->json($data);
+    }
+
+    public function getAllDataEntitiesAccounts($payment_entities)
+    {
         $data = array();
 
         foreach($payment_entities as $pe){
@@ -54,7 +79,7 @@ class PaymentEntityController extends Controller
             );
         }
 
-        return response()->json($data);
+        return $data;
     }
 
     /**

@@ -129,14 +129,7 @@
         <div class="modal fade" id="convocatoryIdModal" tabindex="-1" aria-labelledby="convocatoryModalLabel" aria-hidden="true" ref="convocatoryModal">
             <div class="modal-dialog">
                 <div class="modal-content">
-                    <form
-                        @submit.prevent="
-                            condition
-                                ? update()
-                                : store()
-                        "
-                        ref="formContainer"
-                    >
+                    <form @submit.prevent="condition ? update() : store()" ref="formContainer">
                         <div class="modal-header">
                             <h5 class="modal-title" id="convocatoryModalLabel">{{ condition ? 'Modificar' : 'Nueva' }} convocatoria de admisión</h5>
                             <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
