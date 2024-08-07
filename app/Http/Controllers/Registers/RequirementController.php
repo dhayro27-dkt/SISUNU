@@ -20,13 +20,17 @@ class RequirementController extends Controller
 
     public function getAllData()
     {
-        $requirements = Requirement::orderBy('id', 'desc')->paginate(10);
+        $requirements = Requirement::where('type', Requirement::TYPE)->orderBy('id', 'desc')->paginate(10);
         return response()->json($requirements, 200);
     }
 
     public function search(Request $request)
     {
-        $requirements = Requirement::where('name', 'LIKE', '%' . $request->name . '%')->orderBy('id', 'desc')->paginate(10);
+        $requirements = Requirement::where('type', Requirement::TYPE)
+                                    ->where('name', 'LIKE', '%' . $request->name . '%')
+                                    ->orderBy('id', 'desc')
+                                    ->paginate(10);
+                                    
         return response()->json($requirements, 200);
     }
 
@@ -53,7 +57,10 @@ class RequirementController extends Controller
             ['name.required' => 'El :attribute es obligatorio', 'name.unique' => 'Este requisito ya existe'],
             ['name' => 'nombre de un requisito']
         );
-        $requirement = Requirement::create($validateData);
+
+        $data = $validateData + ['type' => Requirement::TYPE];
+
+        $requirement = Requirement::create($data);
         return response()->json(['data' => $requirement, 'message' => 'Se guardó con éxito!'], 200);
     }
 

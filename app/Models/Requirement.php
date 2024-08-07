@@ -12,7 +12,9 @@ class Requirement extends Model implements Auditable
     use HasFactory;
     use \OwenIt\Auditing\Auditable;
 
-    protected $fillable = ['name'];
+    const TYPE = 'admission';
+
+    protected $fillable = ['name', 'type'];
     // mb_convert_case(mb_strtoupper($value), MB_CASE_TITLE, "UTF-8")
 
     /**

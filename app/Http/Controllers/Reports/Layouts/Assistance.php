@@ -109,6 +109,10 @@ class Assistance extends TCPDF
         $this->setXY($x, $y);
         $this->Cell(0, 21, '', 1, 0, 'C');
 
+        $this->setXY($x, $y + 24);
+        $this->SetFont('helvetica', 'B', 8);
+        $this->Cell(0, 5, 'FOR-PM01.02.004-V1.1', 0, 0, 'R');
+
         $this->setXY($x + 2, $y + 1);
         $this->SetFont('helvetica', 'B', 10);
         $this->Cell(0, 6, 'OBSERVACIONES', 0, 0, 'L');

@@ -278,25 +278,54 @@ class EnteringController extends Controller
                     ->orderBy('name', 'asc')
                     ->get();
 
-        // Crear un nombre temporal para el archivo ZIP
         $zipFileName = tempnam(sys_get_temp_dir(), 'fotos_ingresantes');
         $zip = new ZipArchive;
-
-        if ($zip->open($zipFileName, ZipArchive::CREATE) === true) {
+        
+        if (count($enrollments) && $zip->open($zipFileName, ZipArchive::CREATE) === true) {
             foreach ($enrollments as $e) {
                 $photoPath = $e->photo_src;
                 $fileContent = Storage::disk('archivos')->get($photoPath);
-
-                $newNamePhoto = str_replace("[NUM_DOC_IDENT]", $e->document_number, $format);
-                $zip->addFromString($newNamePhoto . '.jpg', $fileContent);
+        
+                // Crear una imagen GD a partir del contenido
+                $imageResource = imagecreatefromstring($fileContent);
+        
+                // Verificar que la imagen se ha creado correctamente
+                if (!$imageResource) {
+                    continue; // O manejar el error de alguna manera
+                }
+        
+                // Establecer la resolución en 300 DPI
+                if (function_exists('imageresolution')) {
+                    imageresolution($imageResource, 300, 300);
+                }
+        
+                // Guardar la imagen en un recurso temporal
+                $tempImage = tempnam(sys_get_temp_dir(), 'img');
+                if (imagejpeg($imageResource, $tempImage)) {
+                    // Leer el contenido de la imagen con la nueva resolución
+                    $newFileContent = file_get_contents($tempImage);
+        
+                    // Verificar que se ha leído el contenido correctamente
+                    if ($newFileContent !== false) {
+                        // Nuevo nombre para la imagen en el ZIP
+                        $newNamePhoto = str_replace("[NUM_DOC_IDENT]", $e->document_number, $format);
+                        $zip->addFromString($newNamePhoto . '.jpg', $newFileContent);
+                    }
+        
+                    // Eliminar el archivo temporal
+                    unlink($tempImage);
+                }
+        
+                // Liberar recursos de la imagen GD
+                imagedestroy($imageResource);
             }
-
+        
             $zip->close();
-
+        
             return response()->download($zipFileName, 'fotos_ingresantes.zip')->deleteFileAfterSend(true);
         }
-
-        return response()->json(['message' => 'Error al crear el archivo ZIP'], 500);
+        
+        return response()->json(['error' => 'No se pudo crear el archivo ZIP'], 500);
     }
 }
 

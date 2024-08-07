@@ -42,7 +42,7 @@ class CertificateModalityController extends Controller
 
             if($convocatory_modality->modality->type === 'cepreunu'){
                 $finalScores = DB::table('final_scores as fs')
-                                        ->select('fs.id', 'p.graduation_year')
+                                        ->select('fs.id', 'st.graduation_year')
                                         ->join('cepreunu_enrollments as e', 'fs.cepreunu_enrollment_id', '=', 'e.id')
                                         ->join('students as st', 'e.student_id', '=', 'st.id')
                                         ->join('people as p', 'st.person_id', '=', 'p.id')
@@ -54,7 +54,7 @@ class CertificateModalityController extends Controller
                                         ->get();
             }else{
                 $finalScores = DB::table('final_scores as fs')
-                                        ->select('fs.id', 'p.graduation_year')
+                                        ->select('fs.id', 'post.graduation_year')
                                         ->join('enrollments as e', 'fs.enrollment_id', '=', 'e.id')
                                         ->join('postulants as post', 'e.student_id', '=', 'post.id')
                                         ->join('people as p', 'post.person_id', '=', 'p.id')

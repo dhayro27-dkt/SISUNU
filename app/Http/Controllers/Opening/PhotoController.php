@@ -42,7 +42,7 @@ class PhotoController extends Controller
 
         $img = Image::make($image);
         $img->resize(240, 288);
-        $img->encode('jpg', 75);
+        $img->encode('jpg');
         $img->save($path);
 
         return response()->json(['status' => 'OK', 'message' => 'Se guardó con correctamente!']);

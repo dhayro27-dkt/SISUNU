@@ -737,7 +737,7 @@ class InscriptionController extends Controller
                 $document_number = $person->document_number;
 
                 $finalScore = FinalScore::where('convocatory_modality_id', $convocatory_modality->id)
-                                        ->whereHas('cepreunu_enrollment.person', function($q) use ($document_type_id, $document_number){
+                                        ->whereHas('cepreunu_enrollment.student.person', function($q) use ($document_type_id, $document_number){
                                             $q->where('document_type_id', $document_type_id)
                                             ->where('document_number', $document_number);
                                         })
