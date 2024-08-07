@@ -115,7 +115,7 @@ export default {
     props: {
         convocatory: Object,
         enrollment_id: Number,
-        state: Number
+        state: Boolean
     },
     setup(props) {
         const userPermissions = ref([]);
