@@ -304,7 +304,7 @@ class PostulantEnrollmentController extends Controller
             'fullname' => $enrollment->convocatory_modality->convocatory->process->name . " - " . $enrollment->convocatory_modality->convocatory->name
         ];
         $convocatory = collect($convocatory);
-        $state = $enrollment->convocatory_modality->state[0]['culminated'];
+        $state = $enrollment->convocatory_modality->state[0]['culminated'] ? 1 : 0;
         
         return view('pages.enrollments.edit', compact('id', 'convocatory', 'state'));
     }
