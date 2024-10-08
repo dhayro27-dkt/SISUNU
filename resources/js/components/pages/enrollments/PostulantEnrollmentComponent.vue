@@ -9,6 +9,13 @@
                         </div>
                         <div class="card-body">
                             <div class="row">
+                                <div class="mt-3 col-md-12">
+                                    <label class="form-label" for="exam_code">Código de examen <span style="font-style: italic">(8 digitos)</span></label>
+                                    <input type="text" v-model="data.exam_code" class="form-control" id="exam_code" :class="{ 'is-invalid': errors.exam_code }"/>
+                                    <div class="invalid-feedback" v-if="errors.exam_code">
+                                        {{ errors.exam_code[0] }}
+                                    </div>
+                                </div>
                                 <div class="mt-3 col-md-4">
                                     <label class="form-label" for="modality_id">Modalidad</label>
                                     <select class="form-select" v-model="data.modality_id" :class="{ 'is-invalid': errors.modality_id }" @change="getPaymentTypesAndPlaces(1)"> <!--@change="getPaymentTypesAndPlaces(1)"-->
@@ -79,7 +86,7 @@
                                 </div>
                             </div>
                             <div class="row">
-                                <div class="mt-3 col-md-6">
+                                <div class="mt-3 col-md-4">
                                     <label class="form-label" for="preparation">Preparación</label>
                                     <select class="form-select" v-model="data.preparation" :class="{ 'is-invalid': errors.preparation }">
                                         <option value="PROFESOR PARTICULAR">PROFESOR PARTICULAR</option>
@@ -92,7 +99,20 @@
                                         {{ errors.preparation[0] }}
                                     </div>
                                 </div>
-                                <div class="mt-3 col-md-6">
+                                <div class="mt-3 col-md-4">
+                                    <label class="form-label" for="studied_university">Postula por su:</label>
+                                    <select class="form-select" v-model="data.studied_university" :class="{ 'is-invalid': errors.studied_university }">
+                                        <option value="1">PRIMERA CARRERA UNIVERSITARIA</option>
+                                        <option value="2">SEGUNDA CARRERA UNIVERSITARIA</option>
+                                        <option value="3">TERCERA CARRERA UNIVERSITARIA</option>
+                                        <option value="4">CUARTA CARRERA UNIVERSITARIA</option>
+                                        <option value="5">QUINTA CARRERA UNIVERSITARIA</option>
+                                    </select>
+                                    <div class="invalid-feedback" v-if="errors.studied_university">
+                                        {{ errors.studied_university[0] }}
+                                    </div>
+                                </div>
+                                <div class="mt-3 col-md-4">
                                     <label class="form-label" for="description">Descripción</label>
                                     <input type="text" v-model="data.description" class="form-control" id="description" :class="{ 'is-invalid': errors.description }"/>
                                     <div class="invalid-feedback" v-if="errors.description">
@@ -166,6 +186,7 @@ export default {
             payment_type_id: null,
             convocatory_modality_place_id: null,
             preparation: null,
+            studied_university: null,
             description: null,
             headquarter_id: null,
             convocatory_modality_vacancy_id: null

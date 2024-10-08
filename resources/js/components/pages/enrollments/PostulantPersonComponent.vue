@@ -60,7 +60,7 @@
                                     </div>
                                     <div class="mb-3" :class="{'col-md-6': data.country_birth_id != 1, 'col-md-4': data.country_birth_id == 1}">
                                         <label class="form-label" for="country_birth_id">Pais de Nacimiento</label>
-                                        <select class="form-select" id="country_birth_id" v-model="data.country_birth_id"  :class="{ 'is-invalid': errors.country_birth_id }" @change="(() => ( data.ubigeo_code = null ))" :disabled="data.validated">
+                                        <select class="form-select" id="country_birth_id" v-model="data.country_birth_id"  :class="{ 'is-invalid': errors.country_birth_id }" @change="(() => { data.ubigeo_code = null; data.ubigeo_birth_id = null; })" :disabled="data.validated">
                                             <option :value="c.id" v-for="(c, i) in countries" :key="i">{{ c.name }}</option>
                                         </select>
                                         <div class="invalid-feedback" v-if="errors.country_birth_id">

@@ -56,7 +56,7 @@ class CertificateModalityController extends Controller
                 $finalScores = DB::table('final_scores as fs')
                                         ->select('fs.id', 'post.graduation_year')
                                         ->join('enrollments as e', 'fs.enrollment_id', '=', 'e.id')
-                                        ->join('postulants as post', 'e.student_id', '=', 'post.id')
+                                        ->join('postulants as post', 'e.postulant_id', '=', 'post.id')
                                         ->join('people as p', 'post.person_id', '=', 'p.id')
                                         ->where('fs.state_evaluation', FinalScore::INGRESO)
                                         ->where('fs.convocatory_modality_id', $request->convocatory_modality_id)

@@ -68,6 +68,10 @@ class Convocatory extends Model implements Auditable
         return $this->belongsTo(Process::class);
     }
 
+    public function convocatory(){
+        return $this->belongsTo(Convocatory::class, 'convocatory_id', 'id');
+    }
+
     public function convocatory_modalities(){
         return $this->hasMany(ConvocatoryModality::class);
     }

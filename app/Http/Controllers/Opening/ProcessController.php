@@ -26,7 +26,7 @@ class ProcessController extends Controller
 
     public function getAllData()
     {
-        $processes = Process::paginate(5);
+        $processes = Process::orderBy('id', 'desc')->paginate();
         return response()->json($processes, 200);
     }
 
@@ -54,12 +54,11 @@ class ProcessController extends Controller
 
     public function getDataEnable()
     {
-        $date = Carbon::now()->format('Y-m-d');
         $processes = Process::select('id', 'name', 'start_date', 'end_date')->get();
 
         $data = [];
         foreach($processes as $p){
-            if(!$p->state){
+            if($p->state){
                 $data[] = [
                     'id' => $p->id,
                     'name' => $p->name
@@ -83,7 +82,7 @@ class ProcessController extends Controller
 
     public function search(Request $request)
     {
-        $processes = Process::where('name', 'LIKE', '%' . $request->name . '%')->orderBy('order', 'asc')->paginate(5);
+        $processes = Process::where('name', 'LIKE', '%' . $request->name . '%')->orderBy('id', 'desc')->paginate();
         return response()->json($processes, 200);
     }
 

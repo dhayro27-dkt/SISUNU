@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Enrollments;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\PersonRequest;
 use App\Http\Resources\EnrollmentResourceCollection;
 use App\Http\Resources\PostulantPersonEnrollmentResource;
 use App\Http\Resources\PostulantEnrollmentResource;
@@ -374,9 +375,18 @@ class PostulantEnrollmentController extends Controller
 
     public function updateCareer(Request $request){
 
-        $enrollment = Enrollment::with('person')->find($request->enrollment_id);
+        $request->validate(
+            [
+                'convocatory_modality_vacancy_id' => 'required',
+            ],
+            [
+                'convocatory_modality_vacancy_id.required' => 'La carrera profesional es obligatoria.',
+            ],
+        );
 
-        $person = $enrollment->person;
+        $enrollment = Enrollment::with('postulant.person')->find($request->enrollment_id);
+
+        $person = $enrollment->postulant->person;
 
         $deposit = Deposit::where('document_type_id', $person->document_type_id)
                             ->where('document_number', $person->document_number)
@@ -486,6 +496,7 @@ class PostulantEnrollmentController extends Controller
 
         $data = [
             'id' => $enrollment->id,
+            'exam_code' => $enrollment->exam_code,
             'modality_id' => $enrollment->convocatory_modality->modality->id,
             'university_origin' => $enrollment->convocatory_modality->modality->university_origin,
             'cycle' => $enrollment->cycle,
@@ -495,6 +506,7 @@ class PostulantEnrollmentController extends Controller
             'payment_type_id' => $enrollment->payment_type_id,
             'convocatory_modality_place_id' => $enrollment->convocatory_modality_place_id,
             'preparation' => $enrollment->preparation,
+            'studied_university' => $enrollment->studied_university,
             'description' => $enrollment->description,
             'headquarter_id' => $enrollment->convocatory_modality_vacancy->headquarter_id,
             'convocatory_modality_vacancy_id' => $enrollment->convocatory_modality_vacancy_id,
@@ -504,6 +516,28 @@ class PostulantEnrollmentController extends Controller
     }
 
     public function updateEnrollment(Request $request){
+
+        $request->validate(
+            [
+                'exam_code' => 'required|numeric|digits:8', 
+                'modality_id' => 'required',
+                'payment_type_id' => 'required',
+                'convocatory_modality_place_id' => 'required',
+                'preparation' => 'required',
+                'studied_university' => 'required',
+            ],
+            [
+                'exam_code.required' => 'El código de examen es obligatorio.', 
+                'exam_code.numeric' => 'El código de examen debe ser un número.', 
+                'exam_code.digits' => 'El código de examen debe tener sólo 8 dígitos.', 
+                'modality_id.required' => 'La modalidad es obligatoria.',
+                'payment_type_id.required' => 'EL tipo de pago es obligatorio.',
+                'convocatory_modality_place_id.required' => 'el lugar de examen es obligatorio.',
+                'preparation.required' => 'La preparación es obligatoria.',
+                'studied_university.required' => 'Seleccione una opción',
+            ],
+        );
+
         $enrollment = Enrollment::with(
                                         'postulant.person',
                                         'convocatory_modality_vacancy',
@@ -567,11 +601,13 @@ class PostulantEnrollmentController extends Controller
         }
 
         // $enrollment->code = Uuid::uuid4()->toString();
+        $enrollment->exam_code = $request->exam_code;
         $enrollment->convocatory_modality_id = $request->convocatory_modality_id;
         $enrollment->convocatory_modality_place_id = $request->convocatory_modality_place_id;
         $enrollment->preparation = $request->preparation;
         $enrollment->description = $request->description;
         $enrollment->cycle = $request->cycle;
+        $enrollment->studied_university = $request->studied_university;
         $enrollment->university_type = $request->university_type;
         $enrollment->university = $request->university;
         $enrollment->save();
@@ -595,10 +631,10 @@ class PostulantEnrollmentController extends Controller
         return response()->json($data, 200);
     }
 
-    public function updatePerson (Request $request){
+    public function updatePerson (PersonRequest $request){
 
         DB::beginTransaction();
-
+        dd('accedio');
         try {
 
             $data = [

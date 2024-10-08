@@ -33,7 +33,7 @@
                                 <!-- <th>Fecha de Examen</th> -->
                                 <th>Año de graduación</th>
                                 <th>Tipo de evaluación</th>
-                                <th>Detalles</th>
+                                <th>Configuración</th>
                                 <!-- <th colspan="2">Fecha de regularización de documentos</th>
                                 <th colspan="2">Fecha de entrega de constancia de ingreso</th> -->
                                 <!-- <th>Estado</th> -->
@@ -72,16 +72,16 @@
                                     </span>
                                 </td>
                                 <td class="table-action">
-                                    <a href="#" title="Editar" @click.prevent="showModal(2, m, i)">
+                                    <a @click.prevent="changeStateConfigFn(m)">
                                         <vue-feather
-                                            type="eye"
+                                            type="settings"
                                         ></vue-feather>
                                     </a>
                                 </td>
                                 <td class="table-action">
-                                    <a @click.prevent="changeStateConfigFn(m)">
+                                    <a href="#" title="Editar" @click.prevent="showModal(2, m, i)">
                                         <vue-feather
-                                            type="settings"
+                                            type="eye"
                                         ></vue-feather>
                                     </a>
                                 </td>
@@ -270,14 +270,64 @@
             <div class="modal-dialog">
                 <div class="modal-content">
                         <div class="modal-header">
-                            <h5 class="modal-title" id="cronogramModalLabel">Cronograma de {{ dataModality.name }}</h5>
+                            <h5 class="modal-title" id="cronogramModalLabel">Modalidad ({{ dataModality.name }})</h5>
                             <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                         </div>
                         <div class="modal-body">
-
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <label for="" style="font-weight: bold;">Fecha de examen</label>
+                                    <div>{{ dataModality.exam_date }}</div>
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <label for="" style="font-weight: bold;">Meta de inscripciones</label>
+                                    <div>{{ dataModality.goal }}</div>
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <label for="" style="font-weight: bold;">Mínimo año de egreso</label>
+                                    <div>{{ dataModality.min_year_graduation }}</div>
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <label for="" style="font-weight: bold;">Máximo año de egreso</label>
+                                    <div>{{ dataModality.max_year_graduation }}</div>
+                                </div>
+                                <div class="col-md-12 mb-3">
+                                    <label for="" style="font-weight: bold;">Tipo de evaluación</label>
+                                    <div>{{ dataModality.admission_type == 1 ? 'PUNTAJE MÍNIMO' : 'ORDEN DE MÉRITO' }}</div>
+                                </div>
+                                <div class="col-md-12 mb-3">
+                                    <label for="" style="font-weight: bold;">Formula de evaluación</label>
+                                    <div v-if="dataModality.evaluation_formula">
+                                        PTE = {{ dataModality.evaluation_formula.formula }} / (en caso de empate 
+                                        {{ dataModality.evaluation_formula.tie_variable ? ' utilizar ' + dataModality.evaluation_formula.tie_variable : 'ambos ingresan' }}).
+                                    </div>
+                                </div>
+                                <div class="col-md-12 mb-2">
+                                    <label for="" style="font-weight: bold;">REGULARIZACIÓN DE DOCUMENTOS</label>
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <label for="" style="font-weight: bold;">Fecha de inicio</label>
+                                    <div>{{ dataModality.start_date_documents }}</div>
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <label for="" style="font-weight: bold;">Fecha de finalización</label>
+                                    <div>{{ dataModality.end_date_documents }}</div>
+                                </div>
+                                <div class="col-md-12 mb-2">
+                                    <label for="" style="font-weight: bold;">ENTREGA DE CONSTANCIAS DE INGRESO</label>
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <label for="" style="font-weight: bold;">Fecha de inicio</label>
+                                    <div>{{ dataModality.start_date_constancies }}</div>
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <label for="" style="font-weight: bold;">Fecha de finalización</label>
+                                    <div>{{ dataModality.end_date_constancies }}</div>
+                                </div>
+                            </div>
                         </div>
                         <div class="modal-footer">
-                            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cerrr</button>
+                            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Salir</button>
                         </div>
                 </div>
             </div>
@@ -325,6 +375,7 @@
                 modality_name: null,
                 min_year_graduation: null,
                 max_year_graduation: null,
+                evaluation_formula: null,
                 evaluation_formula_id: null,
                 places: null,
                 state: null,
@@ -427,6 +478,7 @@
                     dataModality.value.min_year_graduation = data.min_year_graduation;
                     dataModality.value.max_year_graduation = data.max_year_graduation;
                     dataModality.value.evaluation_formula_id = data.evaluation_formula_id;
+                    dataModality.value.evaluation_formula = data.evaluation_formula;
                     dataModality.value.state = data.state;
                     dataModality.value.indice = i;
                     dataModality.value.places = data.places;

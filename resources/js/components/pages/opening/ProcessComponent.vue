@@ -8,7 +8,7 @@
 
         <div class="row">
             <div class="col-5 col-md-6">
-                <button class="btn btn-primary mb-3" @click="showModal(0)">
+                <button class="btn btn-primary mb-3" @click="showModal(0)" v-if="showNew">
                      <i class="fas fa-circle-plus"></i>
                      NUEVO
                 </button>
@@ -37,7 +37,7 @@
                                         <th colspan="2">Fecha y Hora</th>
                                         <th colspan="2">Cuadro General de Vacantes</th>
                                         <th rowspan="2" style="max-width: 130px;">Ingresantes por competencias</th>
-                                        <th rowspan="2">Post/Vac/Ing</th>
+                                        <th rowspan="2" title="Postulantes / Vacantes / Ingresantes">Post/Vac/Ing</th>
                                         <th rowspan="2">Vacantes</th>
                                         <th rowspan="2">Estado</th>
                                         <th rowspan="2">Acciones</th>
@@ -264,6 +264,7 @@ export default {
             to: null,
             total: null,
         });
+        const showNew = ref(false);
         const searchData = ref(null);
         const query = ref("");
         const errors = ref({});
@@ -365,14 +366,15 @@ export default {
             }
 
         const getData = () => {
+            showNew.value = false;
             const loader = loading(false, tableContainer.value);
             axios
-                .get(
-                    "/opening/processes/alldata?page=" +
-                        pagination.value.current_page
-                )
+                .get("/opening/processes/alldata?page=" + pagination.value.current_page)
                 .then((response) => {
                     processes.value = response.data.data;
+
+                    if(processes.value.length && !processes.value[0].state) showNew.value = true;
+
                     updatePagination(response.data);
                     loader.hide();
                 }).catch((error) => {
@@ -501,6 +503,7 @@ export default {
             competenceModels,
             processes,
             process,
+            showNew,
             searchData,
             pagination,
             query,

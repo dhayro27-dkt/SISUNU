@@ -24,7 +24,7 @@ class ProcessRequest extends FormRequest
     public function rules()
     {
         return [
-            'name' => 'required',
+            'name' => 'required|unique:processes,name' . ($this->method() === 'PUT' ?  ',' . $this->process->id : ''),
             'year_study' => 'required',
             'competence_model_id' => 'required',
             'start_date' => 'required|date|before_or_equal:end_date',
@@ -43,6 +43,7 @@ class ProcessRequest extends FormRequest
     {
         return [
             'name.required' => 'El :attribute es obligatorio',
+            'name.unique' => 'El :attribute debe ser único',
             'year_study.required' => 'El :attribute es obligatorio',
             'competence_model_id.required' => 'El :attribute es obligatorio',
             'start_date.required' => 'La :attribute es obligatorio',

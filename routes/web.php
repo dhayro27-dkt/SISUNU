@@ -353,7 +353,8 @@ Route::group(['middleware' => ['auth']], function () {
 
     Route::get('/payments/deposits/alldata', [DepositController::class, 'getAllData'])->middleware('permission:view_deposits');
     Route::post('/payments/deposits/search', [DepositController::class, 'search'])->middleware('permission:search_deposits');
-    Route::post('/payments/deposits/search', [DepositController::class, 'search'])->middleware('permission:search_deposits');
+    Route::post('/payments/deposits/validate', [DepositController::class, 'validateDeposits'])->middleware('permission:validate_deposits');
+    Route::get('/payments/deposits/download/invalidate', [DepositController::class, 'downloadInvalidate'])->name('payments.deposits.download.invalidate')->middleware('permission:validate_deposits');
     Route::get('/payments/deposits', [DepositController::class, 'index'])->name('deposits.index')->middleware('permission:view_deposits');
     Route::post('/payments/deposits', [DepositController::class, 'store'])->middleware('permission:create_deposits');
     Route::put('/payments/deposits/{deposit}', [DepositController::class, 'update'])->middleware('permission:update_deposits');
@@ -770,6 +771,8 @@ Route::group(['middleware' => ['auth']], function () {
     Route::get('/reports/difficulty_index/{exam_code}', [DifficultyIndexController::class, 'index']);
     Route::get('/reports/difficulty_index/{exam_code}/getData', [DifficultyIndexController::class, 'getData']);
 });
+
+Route::get('fotoadmision/{dni}', [PhotoController::class, 'showPhotoByDNI']);
 
 /* ================ INSCRIPCIÓN =============== */
 Route::view('/inscription/{any?}', 'inscriptions.index')->where('any', '.*');

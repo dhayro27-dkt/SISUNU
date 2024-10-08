@@ -195,6 +195,12 @@ export default {
         }
 
         const showModalDeposit = (type) => {
+
+            if(!data.value.convocatory_modality_vacancy_id){
+                errors.value['convocatory_modality_vacancy_id'] = ['La carrera profesional es obligatoria.'];
+                return;
+            }
+
             typeAddDeposit.value = type;
             deposit.value.payment_entity_id = null;
             deposit.value.account_id = null;

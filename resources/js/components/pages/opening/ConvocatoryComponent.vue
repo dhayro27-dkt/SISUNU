@@ -8,7 +8,7 @@
 
         <div class="row">
             <div class="col-5 col-md-6">
-                <button class="btn btn-primary mb-3" @click="showModal(0)">
+                <button class="btn btn-primary mb-3" @click="showModal(0)" v-if="showNew">
                      <i class="fas fa-circle-plus"></i>
                      NUEVO
                 </button>
@@ -32,14 +32,10 @@
                             <table class="table table-hover table-bordered">
                                 <thead>
                                     <tr class="text-center" style="vertical-align: middle;">
-                                        <th rowspan="2">Proceso</th>
                                         <th rowspan="2">Convocatoria</th>
                                         <th rowspan="2" title="Factor de Dificultad del Examen">F.D.E.</th>
                                         <th colspan="2">Fecha y Hora</th>
-                                        <!-- <th colspan="2">Cuadro General de Vacantes</th>
-                                        <th colspan="2">Cronograma de admisión</th>
-                                        <th colspan="2">Prospecto de admisión</th> -->
-                                        <th rowspan="2" style="width: 100px;">Resumen vacantes</th>
+                                        <th rowspan="2" title="Postulantes / Vacantes / Ingresantes">Post/Vac/Ing</th>
                                         <th rowspan="2">Estado</th>
                                         <th rowspan="2">Simulacro de admisión</th>
                                         <th rowspan="2">Modalidades de admisión</th>
@@ -48,27 +44,14 @@
                                     <tr class="text-center" style="vertical-align: middle;">
                                         <th>Inicio</th>
                                         <th>Finalización</th>
-                                        <!-- <th>Número de resolución</th>
-                                        <th>Archivo</th>
-                                        <th>Número de resolución</th>
-                                        <th>Archivo</th>
-                                        <th>Número de resolución</th>
-                                        <th>Archivo</th> -->
                                     </tr>
                                 </thead>
                                 <tbody class="text-center">
                                     <tr v-for="(convocatory, i) in convocatories" :key="i">
-                                        <td> {{ convocatory.process.name }} </td>
-                                        <td> {{ convocatory.name }} </td>
+                                        <td> {{ convocatory.process.name }} - {{ convocatory.name }} </td>
                                         <td> Art. N° {{ convocatory.factor_item }} </td>
                                         <td> {{ dateFormat(convocatory.start_date, 'DD/MM/YYYY') }} <br/> {{ dateFormat(convocatory.start_date, 'h:mm a') }} </td>
                                         <td> {{ dateFormat(convocatory.end_date, 'DD/MM/YYYY') }} <br/> {{ dateFormat(convocatory.end_date, 'h:mm a') }} </td>
-                                        <!-- <td> {{ convocatory.name_resolution_vacants }} </td>
-                                        <td> <a :href="'javascript:window.open(\''+convocatory.url_resolution_vacants+'\',\'Resolución de vacantes\',\'width=600,height=700\'); void 0'"><i class="fa fa-file-pdf fa-2x" style="color: red"></i></a> </td>
-                                        <td> {{ convocatory.name_resolution_cronogram }} </td>
-                                        <td> <a :href="'javascript:window.open(\''+convocatory.url_resolution_cronogram+'\',\'Resolución de vacantes\',\'width=600,height=700\'); void 0'"><i class="fa fa-file-pdf fa-2x" style="color: red"></i></a> </td>
-                                        <td> {{ convocatory.name_resolution_prospect }} </td>
-                                        <td> <a :href="'javascript:window.open(\''+convocatory.url_resolution_prospect+'\',\'Resolución de vacantes\',\'width=600,height=700\'); void 0'"><i class="fa fa-file-pdf fa-2x" style="color: red"></i></a> </td> -->
                                         <td class="table-action">
                                             <a :href="'/opening/convocatories/' + convocatory.id + '/statistics-vacancies'" target="_blank">
                                                 <vue-feather
@@ -82,31 +65,29 @@
                                             <span class="badge badge-danger-light" v-else>NO ACTIVO</span>
                                         </td>
                                         <td class="table-action">
-                                            <a :href="'/opening/convocatories/'+convocatory.id+'/simulacrums'">
-                                                <vue-feather
-                                                    type="settings"
-                                                ></vue-feather>
+                                            <a :href="'/opening/convocatories/' + convocatory.id + '/simulacrums'">
+                                                <vue-feather type="settings"></vue-feather>
                                             </a>
                                         </td>
                                         <td class="table-action">
-                                            <a :href="'/opening/convocatories/'+convocatory.id+'/settings'">
-                                                <vue-feather
-                                                    type="settings"
-                                                ></vue-feather>
+                                            <a :href="'/opening/convocatories/' + convocatory.id + '/settings'">
+                                                <vue-feather type="settings"></vue-feather>
                                             </a>
                                         </td>
                                         <td class="table-action">
-                                            <a href="#" title="Ver" @click.prevent="showModal(1, convocatory, i)">
+                                            <a href="#" title="Ver" @click.prevent="showModal(2, convocatory, i)">
                                                 <vue-feather type="eye"></vue-feather>
                                             </a>
-                                            <span aria-hidden="true" class="me-3"></span>
-                                            <a href="#" title="Editar" @click.prevent="showModal(1, convocatory, i)">
-                                                <vue-feather type="edit-2"></vue-feather>
-                                            </a>
-                                            <span aria-hidden="true" class="me-3"></span>
-                                            <a href="#" title="Eliminar" @click.prevent="destroy(convocatory.id)">
-                                                <vue-feather type="trash"></vue-feather>
-                                            </a>
+                                            <template v-if="i == 0">
+                                                <span aria-hidden="true" class="me-3"></span>
+                                                <a href="#" title="Editar" @click.prevent="showModal(1, convocatory, i)">
+                                                    <vue-feather type="edit-2"></vue-feather>
+                                                </a>
+                                                <span aria-hidden="true" class="me-3"></span>
+                                                <a href="#" title="Eliminar" @click.prevent="destroy(convocatory.id)">
+                                                    <vue-feather type="trash"></vue-feather>
+                                                </a>
+                                            </template>
                                         </td>
                                     </tr>
                                     <tr v-if="convocatories.length == 0">
@@ -131,49 +112,104 @@
                 <div class="modal-content">
                     <form @submit.prevent="condition ? update() : store()" ref="formContainer">
                         <div class="modal-header">
-                            <h5 class="modal-title" id="convocatoryModalLabel">{{ condition ? 'Modificar' : 'Nueva' }} convocatoria de admisión</h5>
+                            <h5 class="modal-title" id="convocatoryModalLabel">{{ condition == 1 ? 'Modificar' : ( condition == 2 ? 'Ver' : 'Nueva') }} convocatoria de admisión</h5>
                             <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                         </div>
                         <div class="modal-body">
                             <div class="row">
                                 <div class="mb-3 col-md-6">
-                                    <label class="form-label">Proceso</label>
-                                    <select class="form-select" v-model="convocatory.process_id"  :class="{ 'is-invalid': errors.process_id }">
-                                        <option :value="p.id" v-for="(p, i) in processes" :key="i">{{ p.name }}</option>
-                                    </select>
-                                    <div class="invalid-feedback" v-if="errors.process_id">
-                                        {{ errors.process_id[0] }}
-                                    </div>
+                                    <label class="form-label">Proceso de Admisión</label>
+                                    <template v-if="condition == 2">
+                                        <div> {{ convocatory.process_name }} </div>
+                                    </template>
+                                    <template v-else>
+                                        <select class="form-select" v-model="convocatory.process_id"  :class="{ 'is-invalid': errors.process_id }">
+                                            <option :value="p.id" v-for="(p, i) in processes" :key="i">{{ p.name }}</option>
+                                        </select>
+                                        <div class="invalid-feedback" v-if="errors.process_id">
+                                            {{ errors.process_id[0] }}
+                                        </div>
+                                    </template>
                                 </div>
                                 <div class="mb-3 col-md-6">
                                     <label for="name" class="form-label">Nombre de la Convocatoria</label>
-                                    <input type="text" v-model="convocatory.name" class="form-control" id="name" :class="{ 'is-invalid': errors.name }"/>
-                                    <div class="invalid-feedback" v-if="errors.name">
-                                        {{ errors.name[0] }}
-                                    </div>
+                                    <template v-if="condition == 2">
+                                        <div> {{ convocatory.name }} </div>
+                                    </template>
+                                    <template v-else>
+                                        <input type="text" v-model="convocatory.name" class="form-control" id="name" :class="{ 'is-invalid': errors.name }"/>
+                                        <div class="invalid-feedback" v-if="errors.name">
+                                            {{ errors.name[0] }}
+                                        </div>
+                                    </template>
                                 </div>
                                 <div class="mb-3 col-md-12">
-                                    <label for="factor_item" class="form-label">Número de artículo del Factor de Dificultad del Examen</label>
-                                    <input type="text" v-model="convocatory.factor_item" class="form-control" id="factor_item" :class="{ 'is-invalid': errors.factor_item }"/>
-                                    <div class="invalid-feedback" v-if="errors.factor_item">
-                                        {{ errors.factor_item[0] }}
-                                    </div>
+                                    <label for="factor_item" class="form-label mb-0">{{ condition == 2 ? '' : 'Número de artículo del ' }}Factor de Dificultad del Examen</label>
+                                    <template v-if="condition == 2">
+                                        <div>Art. {{ convocatory.factor_item }} </div>
+                                    </template>
+                                    <template v-else>
+                                        <div class="mb-3" style="font-style: italic;">Ingresa sólo el número, si tiene inciso agrégalo, (Ejemplo: 80 Inc. a)</div>
+                                        <input type="text" v-model="convocatory.factor_item" class="form-control" id="factor_item" :class="{ 'is-invalid': errors.factor_item }"/>
+                                        <div class="invalid-feedback" v-if="errors.factor_item">
+                                            {{ errors.factor_item[0] }}
+                                        </div>
+                                    </template>
                                 </div>
                                 <div class="mb-3 col-md-6">
                                     <label for="start_date" class="form-label">Fecha de Inicio</label>
-                                    <input type="datetime-local" v-model="convocatory.start_date" class="form-control" id="start_date" :class="{ 'is-invalid': errors.start_date }" :max="convocatory.end_date" step="1"/>
-                                    <div class="invalid-feedback" v-if="errors.start_date">
-                                        {{ errors.start_date[0] }}
-                                    </div>
+                                    <template v-if="condition == 2">
+                                        <div> {{ convocatory.start_date }} </div>
+                                    </template>
+                                    <template v-else>
+                                        <input type="datetime-local" v-model="convocatory.start_date" class="form-control" id="start_date" :class="{ 'is-invalid': errors.start_date }" :max="convocatory.end_date" step="1"/>
+                                        <div class="invalid-feedback" v-if="errors.start_date">
+                                            {{ errors.start_date[0] }}
+                                        </div>
+                                    </template>
                                 </div>
                                 <div class="mb-3 col-md-6">
                                     <label for="end_date" class="form-label">Fecha de Finalización</label>
-                                    <input type="datetime-local" v-model="convocatory.end_date" class="form-control" id="end_date" :class="{ 'is-invalid': errors.end_date }" :min="convocatory.start_date" step="1"/>
-                                    <div class="invalid-feedback" v-if="errors.end_date">
-                                        {{ errors.end_date[0] }}
+                                    <template v-if="condition == 2">
+                                        <div> {{ convocatory.end_date }} </div>
+                                    </template>
+                                    <template v-else>
+                                        <input type="datetime-local" v-model="convocatory.end_date" class="form-control" id="end_date" :class="{ 'is-invalid': errors.end_date }" :min="convocatory.start_date" step="1"/>
+                                        <div class="invalid-feedback" v-if="errors.end_date">
+                                            {{ errors.end_date[0] }}
+                                        </div>
+                                    </template>
+                                </div>
+                                <div v-if="condition == 2">
+                                    <div class="mb-3">
+                                        <label class="form-label">Resolución de la convocatoria</label>
+                                        <div class="d-flex align-items-center">
+                                            <a :href="'javascript:window.open(\''+convocatory.url_resolution_vacants+'\',\'Resolución de vacantes\',\'width=600,height=700\'); void 0'" id="urv">
+                                                <i class="fa fa-file-pdf fa-2x" style="color: red"></i>
+                                            </a>
+                                            <label class="ms-2" for="urv">{{ convocatory.name_resolution_vacants }}</label>
+                                        </div>
+                                    </div>
+                                    <div class="mb-3">
+                                        <label class="form-label">Resolución del cronograma</label>
+                                        <div class="d-flex align-items-center">
+                                            <a :href="'javascript:window.open(\''+convocatory.url_resolution_cronogram+'\',\'Resolución de vacantes\',\'width=600,height=700\'); void 0'" id="urc">
+                                                <i class="fa fa-file-pdf fa-2x" style="color: red"></i>
+                                            </a>
+                                            <label class="ms-2" for="urc">{{ convocatory.name_resolution_cronogram }}</label>
+                                        </div>
+                                    </div>
+                                    <div class="mb-3">
+                                        <label class="form-label">Prospecto de Admisión</label>
+                                        <div class="d-flex align-items-center">
+                                            <a :href="'javascript:window.open(\''+convocatory.url_resolution_prospect+'\',\'Resolución de vacantes\',\'width=600,height=700\'); void 0'" id="urp">
+                                                <i class="fa fa-file-pdf fa-2x" style="color: red"></i>
+                                            </a>
+                                            <label class="ms-2" for="urp">{{ convocatory.name_resolution_prospect }}</label>
+                                        </div>
                                     </div>
                                 </div>
-                                <div class="mb-3 col-md-12" v-if="condition">
+                                <div class="mb-3 col-md-12" v-if="condition == 1">
                                     <div class="form-check form-switch">
 										<input class="form-check-input" type="checkbox" id="change_file_vacant" value="1" v-model="convocatory.change_file_vacant">
 										<label class="form-check-label" for="change_file_vacant">Actualizar resolución del cuadro general de vacantes</label>
@@ -193,7 +229,7 @@
                                         {{ errors.file_vacant[0] }}
                                     </div>
                                 </div>
-                                <div class="mb-3 col-md-12" v-if="condition">
+                                <div class="mb-3 col-md-12" v-if="condition == 1">
                                     <div class="form-check form-switch">
 										<input class="form-check-input" type="checkbox" id="change_file_cronogram" value="1" v-model="convocatory.change_file_cronogram">
 										<label class="form-check-label" for="change_file_cronogram">Actualizar resolución del cronograma</label>
@@ -213,10 +249,10 @@
                                         {{ errors.file_cronogram[0] }}
                                     </div>
                                 </div>
-                                <div class="mb-3 col-md-12" v-if="condition">
+                                <div class="mb-3 col-md-12" v-if="condition == 1">
                                     <div class="form-check form-switch">
 										<input class="form-check-input" type="checkbox" id="change_file_prospect" value="1" v-model="convocatory.change_file_prospect">
-										<label class="form-check-label" for="change_file_prospect">Actualizar resolución del prospecto</label>
+										<label class="form-check-label" for="change_file_prospect">Actualizar el prospecto de admisión</label>
 									</div>
                                 </div>
                                 <div class="mb-3 col-md-6" v-if="convocatory.change_file_prospect">
@@ -233,7 +269,19 @@
                                         {{ errors.file_prospect[0] }}
                                     </div>
                                 </div>
-                                <div class="mb-3 col-md-12">
+                                <div class="mb-3 col-md-12" v-if="condition == 1 && !convocatory.state || condition == 2">
+                                    <hr>
+                                    <div class="d-flex justify-content-between">
+                                        <label class="form-label" style="font-weight: bold;">CONVOCATORIA</label>
+                                        <div v-tooltip title="En caso de que se solicite un pago diferente a los postulantes que se inscribieron en la convocatoria a elegir.">
+                                            <i class="fas fa-question-circle" style="color:#3498DB; cursor:pointer"></i>
+                                        </div>
+                                    </div>
+                                    <div>
+                                        {{ convocatory.convocatory_relation }}
+                                    </div>
+                                </div>
+                                <div class="mb-3 col-md-12" v-else>
                                     <div class="d-flex justify-content-between">
                                         <label class="form-label">Elige una convocatoria</label>
                                         <div v-tooltip title="En caso de que se solicite un pago diferente a los postulantes que se inscribieron en la convocatoria a elegir.">
@@ -242,6 +290,9 @@
                                     </div>
                                     <select class="form-select" v-model="convocatory.convocatory_id"  :class="{ 'is-invalid': errors.convocatory_id }">
                                         <option value="">ELIGE</option>
+                                        <option :value="convocatoryRelation.id" v-if="convocatoryRelation.id">
+                                            {{ convocatoryRelation.process.name + " - " +  convocatoryRelation.name }}
+                                        </option>
                                     </select>
                                     <div class="invalid-feedback" v-if="errors.convocatory_id">
                                         {{ errors.convocatory_id[0] }}
@@ -289,6 +340,7 @@ import moment from 'moment';
 export default {
     name: "ConvocatoryComponent",
     setup() {
+        const convocatoryRelation = ref({});
         const convocatories = ref({});
         const processes  = ref({});
         const convocatory = ref({
@@ -307,7 +359,9 @@ export default {
             path_resolution_prospect: null,
             url_resolution_prospect: null,
             process_id: null,
+            process_name: null,
             convocatory_id: '',
+            convocatory_relation: '',
             state: 1,
             file_vacant: null,
             file_cronogram: null,
@@ -325,6 +379,7 @@ export default {
             to: null,
             total: null,
         });
+        const showNew = ref(false);
         const searchData = ref(null);
         const query = ref("");
         const errors = ref({});
@@ -386,9 +441,17 @@ export default {
                 convocatory.value.name = data.name;
                 convocatory.value.factor_item = data.factor_item;
                 convocatory.value.process_id = data.process_id;
+                convocatory.value.process_name = data.process.name;
+                convocatory.value.convocatory_relation = data.convocatory_id ? data.process.name + ' - ' + data.convocatory.name: '';
                 convocatory.value.start_date = data.start_date;
                 convocatory.value.end_date = data.end_date;
                 convocatory.value.convocatory_id = data.convocatory_id ? data.convocatory_id : '';
+                convocatory.value.name_resolution_vacants = data.name_resolution_vacants;
+                convocatory.value.url_resolution_vacants = data.url_resolution_vacants;
+                convocatory.value.name_resolution_cronogram = data.name_resolution_cronogram;
+                convocatory.value.url_resolution_cronogram = data.url_resolution_cronogram;
+                convocatory.value.name_resolution_prospect = data.name_resolution_prospect;
+                convocatory.value.url_resolution_prospect = data.url_resolution_prospect;
                 convocatory.value.state = data.state;
                 convocatory.value.indice = i;
             }else{
@@ -431,10 +494,15 @@ export default {
         };
 
         const getData = () => {
+            showNew.value = false;
             const loader = loading(false, tableContainer.value);
             axios.get("/opening/convocatories/alldata?page=" + pagination.value.current_page)
                 .then((response) => {
-                    convocatories.value = response.data.data;
+                    convocatories.value = response.data.convocatories.data;
+                    convocatoryRelation.value = response.data.convocatory;
+
+                    if(convocatories.value.length && !convocatories.value[0].state) showNew.value = true;
+
                     updatePagination(response.data);
                     loader.hide();
                 }).catch((error) => {
@@ -567,6 +635,7 @@ export default {
         return {
             processes,
             convocatories,
+            convocatoryRelation,
             convocatory,
             searchData,
             pagination,
@@ -576,6 +645,7 @@ export default {
             fileModal,
             thisModal,
             showFileModal,
+            showNew,
             condition,
             formContainer,
             tableContainer,

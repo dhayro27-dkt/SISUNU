@@ -208,4 +208,24 @@ class PhotoController extends Controller
         
         return 1;
     }
+
+    public function showPhotoByDNI($dni)
+    {
+        $person = Person::where('document_number', $dni)->first();
+        $imagePath = $person->photo_src;
+        
+        if (Storage::disk('archivos')->exists($imagePath)) {
+            $imageFullPath = Storage::disk('archivos')->path($imagePath);
+            $mimeType = Storage::disk('archivos')->mimeType($imagePath);
+
+            return response()->file($imageFullPath, [
+                'Content-Type' => $mimeType,
+                'Cache-Control' => 'no-cache, must-revalidate', // Agregar encabezado de control de caché
+                'Expires' => 'Sat, 01 Jan 2000 00:00:00 GMT', // Fecha de expiración pasada para invalidar la caché
+            ]);
+        } else {
+            // La imagen no existe
+            abort(404);
+        }
+    }
 }

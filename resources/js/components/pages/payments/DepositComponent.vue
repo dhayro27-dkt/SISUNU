@@ -7,23 +7,15 @@
 
             <div class="col-md-auto ms-auto text-end mt-n1">
                 <div class="d-inline-block" v-if="userPermissions.includes('search_deposits')">
-                    <a
-                        href="#"
-                        class="btn btn-secondary me-2"
-                        @click.prevent="conditionDeposit(3)"
-                    >
-                        <i class="fas fa-search"></i> Buscar</a
-                    >
+                    <a href="#" class="btn btn-secondary me-2" @click.prevent="conditionDeposit(3)">
+                        <i class="fas fa-search"></i> Buscar
+                    </a>
                 </div>
 
                 <div class="d-inline-block" v-if="userPermissions.includes('create_deposits')">
-                    <a
-                        href="#"
-                        class="btn btn-primary"
-                        @click.prevent="conditionDeposit(2)"
-                    >
-                        <i class="fas fa-plus"></i> Nuevo</a
-                    >
+                    <a href="#" class="btn btn-primary" @click.prevent="conditionDeposit(2)">
+                        <i class="fas fa-plus"></i> Nuevo
+                    </a>
                 </div>
             </div>
         </div>
@@ -34,16 +26,13 @@
                     <div class="card-header pb-0 mb-0">
                         <div class="card-actions float-end">
                             <div class="dropdown position-relative">
-                                <a href="#" class="">
+                                <a href="#" class="" @click.prevent="validateDeposits()">
                                     <i class="align-middle" data-feather="settings"></i> Validar Depositos
                                 </a>
                             </div>
                         </div>
                         <h5 class="card-title mb-0">Registros</h5>
                     </div>
-                    <!-- <div class="card-header pb-0 mb-0">
-                        <div class="card-title mb-0">Registros</div>
-                    </div> -->
                     <div class="card-body">
                         <div class="table-responsive" ref="tableContainer">
                             <table class="table table-bordered table-hover text-center" style="color: #000">
@@ -56,7 +45,7 @@
                                         <th>N° Movimiento</th>
                                         <th>Fecha</th>
                                         <th style="width: 110px">Monto</th>
-                                        <th v-if="userPermissions.includes('update_deposits') || userPermissions.includes('delete_deposits')">Acciones</th>
+                                        <th v-if="userPermissions.includes('update_deposits') || userPermissions.includes('delete_deposits') || userPermissions.includes('update_deposits_used')">Acciones</th>
                                     </tr>
                                 </thead>
                                 <tbody>
@@ -78,8 +67,8 @@
                                             <td> {{ deposit.movement_number }} </td>
                                             <td> {{ dateFormat(deposit.payment_date, 'DD/MM/Y') }} </td>
                                             <td> S/ {{ deposit.amount_deposited_format }}</td>
-                                            <td class="table-action" v-if="userPermissions.includes('update_deposits') || userPermissions.includes('delete_deposits')">
-                                                <a href="#" title="Editar" @click.prevent=" conditionDeposit(1, deposit, i)" v-if="deposit.state && userPermissions.includes('update_deposits') && deposit.edit">
+                                            <td class="table-action" v-if="userPermissions.includes('update_deposits') || userPermissions.includes('delete_deposits') || userPermissions.includes('update_deposits_used')">
+                                                <a href="#" title="Editar" @click.prevent=" conditionDeposit(1, deposit, i)" v-if="deposit.state && userPermissions.includes('update_deposits') && deposit.edit || userPermissions.includes('update_deposits_used')">
                                                     <vue-feather type="edit-2"></vue-feather>
                                                 </a>
                                                 <span aria-hidden="true">&nbsp;</span>
@@ -133,7 +122,7 @@
                     </div>
                 </div>
             </div>
-            <!-- Crear o actualizar Paises -->
+            <!-- Crear o actualizar Depositos -->
             <div class="col-md-6 col-xxl-4 d-none order-1 order-md-2" id="createId" >
                 <div class="card">
                     <div class="card-header pb-0 mb-0">
@@ -269,6 +258,11 @@
                                                         <tr :key="i" v-if="!dpc.deleted">
                                                             <td>{{ dpc.payment_concept_description }}</td>
                                                             <td class="text-center">S/ {{ dpc.amount.toFixed(2) }}</td>
+                                                            <td class="table-action text-center" v-if="!dpc.state && userPermissions.includes('update_deposits_used')">
+                                                                <a href="#" title="Eliminar" @click.prevent="updatePaymentConceptModal(i)">
+                                                                    <vue-feather type="edit-2"></vue-feather>
+                                                                </a>
+                                                            </td>
                                                             <td class="table-action text-center" v-if="dpc.state">
                                                                 <a href="#" title="Eliminar" @click.prevent="removePaymentConcept(i)">
                                                                     <vue-feather type="trash"></vue-feather>
@@ -308,7 +302,36 @@
                     </div>
                 </div>
             </div>
-            <!-- Fin Crear o actualizar Paises -->
+            <!-- Fin Crear o actualizar Depositos -->
+        </div>
+
+        <!-- Modal -->
+        <div class="modal fade" id="updatePCIdModal" tabindex="-1" data-bs-backdrop="static" data-bs-keyboard="false" aria-labelledby="updatePCModalLabel" aria-hidden="true" ref="updatepcModal">
+            <div class="modal-dialog modal-xs">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <div class="modal-title" id="updatePCModalLabel">
+                            <strong>ACTUALIZAR CONCEPTO DE PAGO</strong>
+                        </div>
+                    </div>
+                    <div class="modal-body">
+                        <div class="row">
+                            <div class="col-md-12 mb-3">
+                                <div for=""><strong>CONCEPTO DE PAGO</strong></div>
+                                <div for="">{{ paymentConcept.concept }}</div>
+                            </div>
+                            <div class="col-md-12">
+                                <label for="" class="mb-1"><strong>MONTO</strong></label>
+                                <input type="text" class="form-control" v-model="paymentConcept.amount"/>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" @click="clearPaymentConcept()">Cancelar</button>
+                        <button type="button" class="btn btn-primary" @click="updatePaymentConcept()">Actualizar</button>
+                    </div>
+                </div>
+            </div>
         </div>
 
         <!-- Modal -->
@@ -348,7 +371,7 @@
                                         <td>{{ dateFormat(detail.payment_date, 'DD/MM/Y') }}</td>
                                         <td>S/ {{ detail.amount_deposited }}</td>
                                         <td>
-                                            <span class="badge badge-success-light" v-if="detail.state == 1">DISPONIBLE</span>
+                                            <span class="badge badge-success-light" v-if="detail.state == 1">NO ASOCIADO</span>
                                             <span class="badge badge-danger-light" v-else-if="detail.state == 2">ASOCIADO</span>
                                             <span class="badge badge-secondary-light" v-else-if="detail.state == 3">INHABILITADO</span>
                                             <span class="badge badge-warning-light" v-else-if="detail.state == 4">DUPLICADO</span>
@@ -379,19 +402,19 @@
                                 <div class="d-inline-block amount-total" v-if="paymentConceptTotal">{{ paymentConceptTotal ? 'MONTO TOTAL: S/ ' + paymentConceptTotal.toFixed(2) : '' }}</div>
                             </div>
                         </h5>
-                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                        <!-- <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button> -->
                     </div>
                     <div class="modal-body">
                         <div class="row">
                             <div class="col-md-12">
-                                <template v-for="(pc, i) in payment_concepts">
+                                <template v-for="(pc, i) in payment_concepts" :key="i">
                                     <div class="payment_concepts_style" :class="{'active': pc.show}" @click="() => {pc.show = !pc.show}">
                                         <i class="fas fa-minus-circle ms-1" v-if="pc.show"></i>
                                         <i class="fas fa-plus-circle ms-1" v-else></i>
                                         {{ pc.description }} <span style="color: #AF601A;">{{ pc.amount_total ? '| S/ ' + (pc.amount_total.toFixed(2)) : '' }}</span>
                                     </div>
                                     <div class="row" v-if="pc.show">
-                                        <div class="mb-3 col-md-3" v-for="(a, j) in pc.amounts" @click="changeSelectedAmount(i, j, 'amount' + i + j)">
+                                        <div class="mb-3 col-md-3" v-for="(a, j) in pc.amounts" @click="changeSelectedAmount(i, j, 'amount' + i + j)" :key="j">
                                             <div :class="{'amount_style_active': a.selected, 'amount_style': !a.selected}" v-if="a.defined_amount">
                                                 <div :class="{'amount-title-active': a.selected, 'amount-title': !a.selected}">S/ {{ a.amount.toFixed(2) }}</div> 
                                                 {{ a.description ?  ' | ' + a.description : '' }}
@@ -410,7 +433,7 @@
                         </div>
                     </div>
                     <div class="modal-footer">
-                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                        <button type="button" class="btn btn-secondary" @click="closePaymentConceptsModal()">Cancelar</button>
                         <button type="button" class="btn btn-primary" @click="addAmountPaymentConcept()">Agregar</button>
                     </div>
                 </div>
@@ -467,6 +490,12 @@ export default {
             indice: null,
         });
 
+        const paymentConcept = ref({
+            indice: null,
+            concept: null,
+            amount: null
+        });
+
         const dataPaymentConcepts = ref([]);
         const amounts = ref([]);
 
@@ -494,9 +523,11 @@ export default {
 
         const collectionDetailModal = ref(null);
         const paymentConceptModal = ref(null);
+        const updatepcModal = ref(null);
 
         let thisModal = null;
         let addPaymentConceptModal = null;
+        let pcModal = null;
 
         onMounted(async () => {
             userPermissions.value = await fetchUserPermissions();
@@ -507,6 +538,7 @@ export default {
             conditionDeposit(2);
             thisModal = new Modal(collectionDetailModal.value);
             addPaymentConceptModal = new Modal(paymentConceptModal.value);
+            pcModal = new Modal(updatepcModal.value);
         });
 
         const boolDepositDetails = computed(() => {
@@ -688,6 +720,7 @@ export default {
             deposit.value.collection_detail_id = null;
             deposit.value.collection_detail = null;
             deposit.value.indice = null;
+            dataPaymentConcepts.value = [];
         };
 
         const dateFormat = (date, format) => {
@@ -767,6 +800,12 @@ export default {
                 }
             }
 
+            for(let i = 0; i < dataPaymentConcepts.value.length; i++){
+                let amount = dataPaymentConcepts.value[i].amount;
+                let total = amount ? parseFloat(amount) : 0;
+                TotalGeneral += total;
+            }
+
             return TotalGeneral;
         });
 
@@ -779,12 +818,17 @@ export default {
             return parseFloat(total);
         });
 
-        const showPaymentConceptsModal = () => {
+        const closePaymentConceptsModal = () => {
             for(let i = 0; i < payment_concepts.value.length; i++){
                 payment_concepts.value[i].show = false;
                 clearPaymentConceptsForConcepts(i);
             }
 
+            addPaymentConceptModal.hide();
+        }
+
+        const showPaymentConceptsModal = () => {
+            closePaymentConceptsModal();
             addPaymentConceptModal.show();
         }
 
@@ -821,9 +865,34 @@ export default {
                     }
                 }
 
-
                 addPaymentConceptModal.hide();
             }
+        }
+
+        const clearPaymentConcept = () => {
+            paymentConcept.value.indice = null;
+            paymentConcept.value.concept = null;
+            paymentConcept.value.amount = null;
+            pcModal.hide();
+        }
+
+        const updatePaymentConceptModal = (i) => {
+            paymentConcept.value.indice = i;
+            paymentConcept.value.concept = dataPaymentConcepts.value[i].payment_concept_description;
+            paymentConcept.value.amount = dataPaymentConcepts.value[i].amount;
+            pcModal.show();
+        }
+
+        const updatePaymentConcept = () => {
+            let i = paymentConcept.value.indice;
+
+            if(!parseFloat(paymentConcept.value.amount) || parseFloat(paymentConcept.value.amount) == 0){
+                notyfError('Ingresa un monto correcto');
+                return;
+            }
+
+            dataPaymentConcepts.value[i].amount = parseFloat(paymentConcept.value.amount);
+            clearPaymentConcept();
         }
 
         const removePaymentConcept = (i) => {
@@ -975,7 +1044,7 @@ export default {
             if(paymentConceptTotal.value > amount_deposited) {
                 notyfError('El monto ingresado excede al monto total del comprobante');
                 return;
-            }
+            }console.log(paymentConceptTotal.value, amount_deposited);
             
             let data = {
                 id: deposit.value.id,
@@ -1051,6 +1120,26 @@ export default {
             });
         };
 
+        const validateDeposits = () => {
+            const loader = loading(false, formContainer.value);
+            axios.post("/payments/deposits/validate")
+                .then((response) => {
+                    const downloadLink = document.createElement('a');
+                    downloadLink.href = response.data.url;
+                    downloadLink.target = '_blank';
+                    downloadLink.style.display = 'none';
+                    document.body.appendChild(downloadLink);
+                    downloadLink.click();
+                    document.body.removeChild(downloadLink);
+
+                    loader.hide();
+                })
+                .catch((error) => {
+                    notyfError();
+                    loader.hide();
+                });
+        }
+
         return {
             userPermissions,
             deposits,
@@ -1058,6 +1147,7 @@ export default {
             document_types,
             payment_concepts,
             payment_entities,
+            paymentConcept,
             accounts,
             collection_details,
             pagination,
@@ -1075,11 +1165,15 @@ export default {
             indexDeposit,
             boolDepositDetails,
             paymentConceptModal,
+            updatepcModal,
             dataPaymentConcepts,
             amounts,
             totalAmounts,
             paymentConceptTotal,
             removePaymentConcept,
+            clearPaymentConcept,
+            updatePaymentConceptModal,
+            updatePaymentConcept,
             changeSelectedAmount,
             addAmountPaymentConcept,
             showDepositDetails,
@@ -1098,10 +1192,12 @@ export default {
             getCollectionDetails,
             addCollectionDetail,
             showPaymentConceptsModal,
+            closePaymentConceptsModal,
             storeDeposit,
             updateDeposit,
             searchDeposit,
             deleteDeposit,
+            validateDeposits,
         };
     },
 };

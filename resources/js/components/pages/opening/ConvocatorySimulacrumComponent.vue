@@ -68,7 +68,7 @@
                                         href="#"
                                         title="Eliminar"
                                         @click.prevent="
-                                            destroy(convocatory.id)
+                                            destroy(s.id)
                                         "
                                     >
                                         <vue-feather
@@ -380,7 +380,7 @@
                         const loader = loading(false, tableContainer.value);
                         axios({
                             method: 'DELETE',
-                            url: "/opening/convocatories/"+props.convocatory.id+"/simulacrums/delete",
+                            url: "/opening/convocatories/" + id + "/simulacrums/delete",
                             data: {
                                 payment_type_id: id,
                             }

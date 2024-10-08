@@ -126,8 +126,8 @@
                                     <label for="inscription_type" class="form-label">Tipo de Inscripción</label>
                                     <select class="form-select" v-model="place.inscription_type"  :class="{ 'is-invalid': errors.inscription_type }">
                                         <option value="1">Presencial</option>
-                                        <option value="2">Virtual</option>
-                                        <option value="3">Presencial y Virtual</option>
+                                        <!-- <option value="2">Virtual</option>
+                                        <option value="3">Presencial y Virtual</option> -->
                                     </select>
                                     <div class="invalid-feedback" v-if="errors.inscription_type">
                                         {{ errors.inscription_type[0] }}

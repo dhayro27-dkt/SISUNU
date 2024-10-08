@@ -5,12 +5,16 @@ namespace App\Http\Controllers\Payments;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\DepositRequest;
 use App\Http\Resources\DepositResourceCollection;
+use App\Models\CollectionDetail;
 use App\Models\Deposit;
 use App\Models\PaymentConcept;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
+use Maatwebsite\Excel\Facades\Excel;
+use App\Exports\Deposits\InvalidDepositsExport;
+use App\Models\Account;
 
 class DepositController extends Controller
 {
@@ -219,5 +223,74 @@ class DepositController extends Controller
             DB::rollback();
             return response()->json(['message' => 'Hubo un error en la eliminación!'], 500);
         }
+    }
+
+    public function validateDeposits(Request $request)
+    {
+        DB::beginTransaction();
+
+        try {
+            $deposits = Deposit::notValidated()->get();
+            $collections = CollectionDetail::available()->get();
+            $accounts = Account::with('paymentEntity')->get()->keyBy('id')->toArray();
+
+            $invalidDeposits = []; // Para almacenar los depósitos no válidos
+
+            foreach($deposits as $d)
+            {
+                $result = $collections->first(function ($c) use ($d) {
+                    return $this->normalizeString($c->movement_number) === $this->normalizeString($d->movement_number) && 
+                        $c->account_id === $d->account_id && 
+                        $c->payment_date === $d->payment_date && 
+                        $c->amount_deposited === $d->amount_deposited;
+                });
+
+                if ($result) {
+                    $deposit = Deposit::find($d->id);
+                    $deposit->collection_detail_id = $result->id;
+                    $deposit->save();
+                } else {
+                    // Almacenar la información en el arreglo
+                    $invalidDeposits[] = [
+                        'CÓDIGO' => $d->id,
+                        'NÚMERO DOCUMENTO' => $d->document_number,
+                        'ENTIDAD DE PAGO' => $accounts[$d->account_id]['payment_entity']['name'],
+                        'NÚMERO DE CUENTA' => $accounts[$d->account_id]['value'],
+                        'NÚMERO MOVIMIENTO' => $d->movement_number,
+                        'FECHA PAGO' => $d->payment_date,
+                        'MONTO DEPOSITADO' => 'S/.' . $d->amount_deposited_format,
+                    ];
+                }
+            }
+
+            if (!empty($invalidDeposits)) {
+                // Guardar los datos no válidos en un archivo Excel
+                Excel::store(new InvalidDepositsExport($invalidDeposits), 'temp/depositos-no-validados.xlsx', 'public');
+            }
+
+            DB::commit();
+
+            return response()->json(['url' => route('payments.deposits.download.invalidate')]);
+
+        } catch (\Exception $e) {
+            DB::rollback();
+            return $this->error('Error en la validación: ' . $e->getMessage());
+        }
+    }
+
+    public function downloadInvalidate()
+    {
+        $filePath = storage_path('app/public/temp/depositos-no-validados.xlsx');
+
+        $currentDate = Carbon::now()->format('Y-m-d');
+        $filename = "depositos-no-validados-{$currentDate}.xlsx";
+
+        return response()->download($filePath, $filename)->deleteFileAfterSend(true);
+    }
+
+    function normalizeString($value)
+    {
+        $value = ltrim($value, '0');
+        return intval($value);
     }
 }

@@ -24,13 +24,14 @@ class ConvocatoryController extends Controller
         return view('pages.opening.convocatories.index');
     }
 
-    public function getDataExamPlaces(){
+    public function getDataExamPlaces()
+    {
         $now = Carbon::now()->format('Y-m-d H:i:s');
         $convocatory = Convocatory::where('start_date', '<=', $now)
                                     ->where('end_date', '>=', $now)
                                     ->orderBy('id', 'desc')
                                     ->first();
-                                    
+        
         $examPlaces = [];
 
         if($convocatory){
@@ -40,15 +41,17 @@ class ConvocatoryController extends Controller
 
             $examPlaces = $places->pluck('exam_place')->unique('id')->map(function ($examPlace) {
                 return ['id' => $examPlace->id, 'name' => $examPlace->name];
-            })->values();
+            })
+            ->values();
         }
         
         return response()->json(['exam_places' => $examPlaces], 200);
     }
 
-    public function getDataEnable(){
+    public function getDataEnable()
+    {
         $now = Carbon::now()->format('Y-m-d H:i:s');
-        $convocatories = Convocatory::with('process')->where('start_date', '<=', $now)->where('end_date', '>=', $now)->get();
+        $convocatories = Convocatory::with('process', 'convocatory')->where('start_date', '<=', $now)->where('end_date', '>=', $now)->get();
 
         $data = array();
         foreach($convocatories as $c){
@@ -63,7 +66,8 @@ class ConvocatoryController extends Controller
         return response()->json($data, 200);
     }
 
-    public function getDataEnableForProcess(Request $request){
+    public function getDataEnableForProcess(Request $request)
+    {
         $convocatories = Convocatory::where('process_id', $request->process_id)->get();
 
         $data = array();
@@ -75,8 +79,15 @@ class ConvocatoryController extends Controller
 
     public function getAllData()
     {
-        $convocatories = Convocatory::with('process')->paginate(5);
-        return response()->json($convocatories, 200);
+        $convocatories = Convocatory::with('process', 'convocatory')->orderBy('id', 'desc')->paginate();
+
+        $convocatory = array();
+        if(count($convocatories)){
+            if(isset($convocatories[0]) && !$convocatories[0]->state) $convocatory = $convocatories[0];
+            if(isset($convocatories[0]) && isset($convocatories[1]) && $convocatories[0]->state && $convocatories[0]->process_id === $convocatories[1]->process_id) $convocatory = $convocatories[1];
+        }
+
+        return response()->json(['convocatories' => $convocatories, 'convocatory' => $convocatory], 200);
     }
 
     public function getPdf(Convocatory $convocatory, $type){
@@ -100,7 +111,12 @@ class ConvocatoryController extends Controller
 
     public function search(Request $request)
     {
-        $convocatories = Convocatory::where('name', 'LIKE', '%' . $request->name . '%')->orderBy('order', 'asc')->paginate(5);
+        $convocatories = Convocatory::with('process', 'convocatory')
+                                    ->whereHas('process', function($q) use ($request){
+                                        $q->where('name', 'LIKE', '%' . $request->name . '%');
+                                    })
+                                    ->orderBy('id', 'desc')
+                                    ->paginate();
         return response()->json($convocatories, 200);
     }
 

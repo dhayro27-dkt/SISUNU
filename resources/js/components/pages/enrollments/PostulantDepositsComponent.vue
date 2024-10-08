@@ -5,9 +5,9 @@
                 <div class="card">
                     <div class="card-header pb-0">
                         <div class="card-actions float-end" @click="showModalDeposit(1)" style="cursor: pointer;" v-if="userPermissions.includes('add_deposits_postulants')">
-                            <vue-feather
-                                type="plus-circle"
-                            ></vue-feather>
+                            <div class="d-flex align-items-center">
+                                <vue-feather type="plus-circle"></vue-feather> <div class="ms-2">Agregar</div>
+                            </div>
                         </div>
                         <h5 class="card-title mb-0">Pagos del postulante</h5>
                     </div>
