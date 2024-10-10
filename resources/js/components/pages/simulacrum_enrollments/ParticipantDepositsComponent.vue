@@ -5,9 +5,9 @@
                 <div class="card">
                     <div class="card-header pb-0">
                         <div class="card-actions float-end" @click="showModalDeposit(1)" style="cursor: pointer;" v-if="userPermissions.includes('add_deposits_postulants')">
-                            <vue-feather
-                                type="plus-circle"
-                            ></vue-feather>
+                            <div class="d-flex align-items-center">
+                                <vue-feather type="plus-circle"></vue-feather> <div class="ms-2">Agregar</div>
+                            </div>
                         </div>
                         <h5 class="card-title mb-0">Pagos del postulante</h5>
                     </div>
@@ -203,10 +203,7 @@ export default {
         
         const getData = () => {
             const loader = loading(false, tableContainer.value);
-            axios
-                .get(
-                    "/enrollments/postulants/" + props.enrollment_id + "/get-deposits"
-                )
+            axios.get("/enrollments/participants/" + props.enrollment_id + "/get-deposits")
                 .then((response) => {
                     deposit_enrollment.value = response.data;
                     loader.hide();
@@ -218,7 +215,7 @@ export default {
 
         const storeDeposit = () => {
             const loader = loading(false, tableContainer.value);
-            axios.post("/enrollments/postulants/" + props.enrollment_id + "/store-deposits", deposit.value)
+            axios.post("/enrollments/participants/" + props.enrollment_id + "/store-deposits", deposit.value)
                 .then((response) => {
                     if(response.data.ok){
                         getData();
@@ -261,7 +258,7 @@ export default {
                         deposit_id: deposit_id
                     }
 
-                    return axios.post(`/enrollments/postulants/deposit/delete`, data)
+                    return axios.post(`/enrollments/participants/deposit/delete`, data)
                     .then(response => {
                         if (!response.data.ok) {
                             throw new Error(response.statusText)
@@ -280,7 +277,6 @@ export default {
                 },
                 allowOutsideClick: () => !Swal.isLoading()
             }).then((result) => {
-                console.log("result: " + result);
                 if (result.isConfirmed) {
                     getData();
                     Swal.fire({

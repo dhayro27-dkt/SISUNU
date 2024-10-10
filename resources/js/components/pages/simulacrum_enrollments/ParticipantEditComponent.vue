@@ -17,10 +17,10 @@
                         <a class="list-group-item list-group-item-action" :class="{'active': menu == 1}" data-bs-toggle="list" href="#person" role="tab" @click="menu = 1">
                             Datos del participante
                         </a>
-                        <a class="list-group-item list-group-item-action" :class="{'active': menu == 2}" data-bs-toggle="list" href="#deposits" role="tab" @click="menu = 2">
+                        <a class="list-group-item list-group-item-action" :class="{'active': menu == 2}" data-bs-toggle="list" href="#deposits" role="tab" @click="menu = 2" v-if="convocatory.state">
                             Pagos del participante
                         </a>
-                        <a class="list-group-item list-group-item-action" :class="{'active': menu == 3}" data-bs-toggle="list" href="#enrollment" role="tab" @click="menu = 3">
+                        <a class="list-group-item list-group-item-action" :class="{'active': menu == 3}" data-bs-toggle="list" href="#enrollment" role="tab" @click="menu = 3" v-if="convocatory.state">
                             Datos de la inscripción
                         </a>
                     </div>
@@ -38,10 +38,10 @@
                     <div class="tab-pane fade" :class="{'show active': menu == 1}" id="person" role="tabpanel">
                         <ParticipantPersonComponent :convocatory="convocatory" :enrollment_id="enrollment_id" v-if="menu == 1"></ParticipantPersonComponent>
                     </div>
-                    <div class="tab-pane fade" :class="{'show active': menu == 2}" id="deposits" role="tabpanel">
+                    <div class="tab-pane fade" :class="{'show active': menu == 2}" id="deposits" role="tabpanel" v-if="convocatory.state">
                         <ParticipantDepositsComponent :convocatory="convocatory" :enrollment_id="enrollment_id" v-if="menu == 2"></ParticipantDepositsComponent>
                     </div>
-                    <div class="tab-pane fade" :class="{'show active': menu == 3}" id="enrollment" role="tabpanel">
+                    <div class="tab-pane fade" :class="{'show active': menu == 3}" id="enrollment" role="tabpanel" v-if="convocatory.state">
                         <ParticipantEnrollmentComponent :convocatory="convocatory" :enrollment_id="enrollment_id" v-if="menu == 3"></ParticipantEnrollmentComponent>
                     </div>
                 </div>

@@ -52,8 +52,8 @@
             ],
             'participants' => [
                 'enrollments_participants.index',
-                // 'enrollments_participants.edit',
-                // 'enrollments_participants.show'
+                'enrollments_participants.edit',
+                'enrollments_participants.show'
             ],
             'cepreunu' => [
                 'bulk-uploads.index',

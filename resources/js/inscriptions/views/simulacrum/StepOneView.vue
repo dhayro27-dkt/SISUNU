@@ -189,7 +189,6 @@ export default {
         return {
             document_types,
             places,
-            places,
             data,
             dt_index,
             sp_index,

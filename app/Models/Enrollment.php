@@ -68,7 +68,7 @@ class Enrollment extends Model implements Auditable
             case 5:
                 return 'QUINTA CARRERA UNIVERSITARIA';
             default:
-                return 'Valor Desconocido';
+                return 'VALOR DESCONOCIDO';
         }
     }
 

@@ -3,7 +3,9 @@
 namespace App\Http\Controllers\Enrollments;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\ParticipantRequest;
 use App\Http\Resources\ParticipantEnrollmentResource;
+use App\Http\Resources\ParticipantPersonEnrollmentResource;
 use App\Http\Resources\PostulantEnrollmentResource;
 use App\Http\Resources\SimulacrumEnrollmentResourceCollection;
 use App\Models\Collection;
@@ -40,7 +42,6 @@ class ParticipantEnrollmentController extends Controller
 
     public function search(Request $request)
     {
-        $process_id = $request->process_id;
         $search = $request->data;
 
         $user = Auth::user();
@@ -149,7 +150,9 @@ class ParticipantEnrollmentController extends Controller
                                             ->first();
         $convocatory = [
             'id' => $enrollment->simulacrum_place->simulacrum->convocatory->id,
-            'fullname' => $enrollment->simulacrum_place->simulacrum->convocatory->process->name . " - " . $enrollment->simulacrum_place->simulacrum->convocatory->name
+            'fullname' => $enrollment->simulacrum_place->simulacrum->convocatory->process->name . " - " . $enrollment->simulacrum_place->simulacrum->convocatory->name,
+            'process_id' => $enrollment->simulacrum_place->simulacrum->convocatory->process_id,
+            'state' => $enrollment->simulacrum_place->simulacrum->convocatory->state,
         ];
         $convocatory = collect($convocatory);
         return view('pages.simulacrum_enrollments.edit', compact('id', 'convocatory'));
@@ -157,62 +160,50 @@ class ParticipantEnrollmentController extends Controller
 
     public function viewEnrollment($id)
     {
-        $enrollment = SimulacrumEnrollment::with('convocatory_modality.convocatory', 'convocatory_modality.convocatory.process')->where('id', $id)->first();
+        $enrollment = SimulacrumEnrollment::with('simulacrum_place.simulacrum.convocatory.process')->where('id', $id)->first();
         $convocatory = [
-            'id' => $enrollment->convocatory_modality->convocatory->id,
-            'fullname' => $enrollment->convocatory_modality->convocatory->process->name . " - " . $enrollment->convocatory_modality->convocatory->name
+            'id' => $enrollment->simulacrum_place->simulacrum->convocatory->id,
+            'fullname' => $enrollment->simulacrum_place->simulacrum->convocatory->process->name . " - " . $enrollment->simulacrum_place->simulacrum->convocatory->name
         ];
         $convocatory = collect($convocatory);
-        return view('pages.enrollments.show', compact('id', 'convocatory'));
+        return view('pages.simulacrum_enrollments.show', compact('id', 'convocatory'));
     }
 
     public function show($enrollment_id)
     {
-        $enrollment = SimulacrumEnrollment::with(
-                        'participant.person',
-                        'participant.person.ubigeo_birth',
-                        'participant.person.country_birth',
-                        'participant.person.nationality',
-                        'participant.person.ubigeo_address',
-                        'participant.person.school',
-                        'payment_type',
-                        'other_modality',
-                        'convocatory_modality.convocatory',
-                        'convocatory_modality.modality',
-                        'convocatory_modality_vacancy',
-                        'convocatory_modality_vacancy.headquarter',
-                        'convocatory_modality_vacancy.career',
-                        'convocatory_modality_vacancy',
-                        'convocatory_modality_place',
-                        'convocatory_modality_place.place',
-                        'convocatory_modality_place.exam_place',
-                        'deposits',
-                        'deposits.account',
-                        'deposits.account.paymentEntity',
-                        'deposits.payment_concept',
-                        'requirements'
-                    )
-                    ->where('id', $enrollment_id)
-                    ->first();
+        $enrollment = SimulacrumEnrollment::with([
+                            'participant.person',
+                            'participant.person.ubigeo_birth',
+                            'participant.person.country_birth',
+                            'participant.person.nationality',
+                            'participant.country_school',
+                            'participant.ubigeo_address',
+                            'participant.school.ubigeo',
+                            'simulacrum_place.exam_place',
+                            'deposits' => function ($query) {
+                                $query->whereNull('deleted_at');
+                            },
+                            'deposits.account',
+                            'deposits.account.paymentEntity',
+                            'deposits.payment_concept',
+                        ])
+                        ->where('id', $enrollment_id)
+                        ->first();
 
-        $data = new PostulantEnrollmentResource($enrollment);
+        $data = new ParticipantEnrollmentResource($enrollment);
         
-        return response()->json(['data' => $data, 'deposits' => $enrollment->deposits], 200);
+        return response()->json($data, 200);
     }
 
     public function getDataCareer($enrollment_id)
     {
-        $enrollment = SimulacrumEnrollment::with(
-                        'convocatory_modality_vacancy',
-                    )
+        $enrollment = SimulacrumEnrollment::with('career')
                     ->where('id', $enrollment_id)
                     ->first();
 
         $data = [
             'id' => $enrollment->id,
-            'convocatory_modality_id' => $enrollment->convocatory_modality_id,
-            'convocatory_modality_vacancy_id' => $enrollment->convocatory_modality_vacancy_id,
-            'headquarter_id' => $enrollment->convocatory_modality_vacancy->headquarter_id
+            'career_id' => $enrollment->career_id
         ];
         
         return response()->json($data, 200);
@@ -221,113 +212,22 @@ class ParticipantEnrollmentController extends Controller
     public function updateCareer(Request $request)
     {
 
-        $enrollment = SimulacrumEnrollment::with('participant.person')->find($request->enrollment_id);
-
-        $person = $enrollment->participant->person;
-
-        $deposit = Deposit::where('document_type_id', $person->document_type_id)
-                            ->where('document_number', $person->document_number)
-                            ->where('account_id', $request->account_id)
-                            ->where('payment_date', $request->payment_date)
-                            ->where('movement_number', $request->movement_number)
-                            ->first();
+        $enrollment = SimulacrumEnrollment::find($request->enrollment_id);
+        $enrollment->update(['career_id' => $request->career_id]);
         
-        $message = '';
-        $ok = 1;
-        $code = 500;
-
-        if($deposit){
-            if($deposit->state == 1){
-
-                DepositSimulacrumEnrollment::create([
-                    'deposit_id' => $deposit->id,
-                    'enrollment_id' => $enrollment->id,
-                ]);
-                
-                $deposit->user_id = auth()->id();
-                $deposit->state = 0;
-                $deposit->save();
-
-                $message = "Se agregó con éxito.";
-                    
-            }else {
-                $message = "Este deposito ya fue utilizado.";
-                $ok = 0;
-            }
-        }else{
-            $collection = CollectionDetail::where('office_id', Collection::OFFICE_DA)
-                                            ->where('account_id', $request->account_id)
-                                            ->where('payment_date', $request->payment_date)
-                                            ->where('movement_number', $request->movement_number)
-                                            ->where('state', '<>', 4)
-                                            ->first();
-            if($collection){
-                if($collection->state == 1){
-                    $deposit = Deposit::create([
-                        'document_type_id' => $person->document_type_id,
-                        'document_number' => $person->document_number,
-                        'movement_number' => $collection->movement_number,
-                        'payment_date' => $collection->payment_date,
-                        'amount_deposited' => $collection->amount_deposited,
-                        'payment_concept_id' => 12, //cambio de carrera
-                        'account_id' => $collection->account_id,
-                        'collection_detail_id' => $collection->id,
-                        'user_id' => auth()->id(),
-                        'state' => 0,
-                        // 'user_id' => auth()->id(),
-                    ]);
-
-                    DepositSimulacrumEnrollment::create([
-                        'deposit_id' => $deposit->id,
-                        'enrollment_id' => $enrollment->id,
-                    ]);
-    
-                    $message = "Se agregó con éxito.";
-                    
-                } else{
-                    $message = "Este deposito ya fue utilizado.";
-                    $ok = 0;
-                }
-            }else {
-                $message = "El deposito no existe.";
-                $ok = 0;
-            }
-        }
-
-        if($ok){            
-            $enrollment->update(['convocatory_modality_vacancy_id' => $request->convocatory_modality_vacancy_id]);
-            $message = "Se actualizó correctamente";
-            $code = 200;
-        }
-
-        return response()->json(['message' => $message], $code);
+        return response()->json(['message' => "Se actualizó correctamente"], 200);
     }
 
     public function getDataEnrollment($enrollment_id)
     {
-        $enrollment = SimulacrumEnrollment::with(
-                        'payment_type',
-                        'other_modality',
-                        'convocatory_modality',
-                        'convocatory_modality.modality',
-                        'convocatory_modality_vacancy',
-                    )
-                    ->where('id', $enrollment_id)
-                    ->first();
+        $enrollment = SimulacrumEnrollment::with('simulacrum_place')->where('id', $enrollment_id)->first();
 
         $data = [
             'id' => $enrollment->id,
-            'university_origin' => $enrollment->convocatory_modality->modality->university_origin,
-            'cycle' => $enrollment->cycle,
-            'university_type' => $enrollment->university_type,
-            'university' => $enrollment->university,
-            'convocatory_modality_id' => $enrollment->convocatory_modality_id,
-            'payment_type_id' => $enrollment->payment_type_id,
-            'convocatory_modality_place_id' => $enrollment->convocatory_modality_place_id,
-            'preparation' => $enrollment->preparation,
-            'description' => $enrollment->description,
-            'headquarter_id' => $enrollment->convocatory_modality_vacancy->headquarter_id,
-            'convocatory_modality_vacancy_id' => $enrollment->convocatory_modality_vacancy_id,
+            'exam_code' => $enrollment->exam_code,
+            'career_id' => $enrollment->career_id,
+            'simulacrum_id' => $enrollment->simulacrum_place->simulacrum_id,
+            'simulacrum_place_id' => $enrollment->simulacrum_place_id,
         ];
         
         return response()->json($data, 200);
@@ -335,79 +235,22 @@ class ParticipantEnrollmentController extends Controller
 
     public function updateEnrollment(Request $request)
     {
-        $enrollment = SimulacrumEnrollment::with(
-                                        'participant.person',
-                                        'convocatory_modality_vacancy',
-                                        'deposits',
-                                        'deposits.payment_concept'
-                                )->find($request->id);
+        $request->validate(
+            [
+                'exam_code' => 'required|numeric|digits:8', 
+                'simulacrum_place_id' => 'required',
+            ],
+            [
+                'exam_code.required' => 'El código de examen es obligatorio.', 
+                'exam_code.numeric' => 'El código de examen debe ser un número.', 
+                'exam_code.digits' => 'El código de examen debe tener sólo 8 dígitos.', 
+                'simulacrum_place_id.required' => 'El lugar de examen es obligatorio.',
+            ],
+        );
 
-        // return $enrollment;
-        $vacancy = [];
-        if($request->convocatory_modality_id != $enrollment->convocatory_modality_id){
-            $vacancy = ConvocatoryModalityVacancy::where('convocatory_modality_id', $request->convocatory_modality_id)
-                                                ->where('headquarter_id', $enrollment->convocatory_modality_vacancy->headquarter_id)
-                                                ->where('career_id', $enrollment->convocatory_modality_vacancy->career_id)
-                                                ->first();
-            if($vacancy){
-                //actualizando la modalidad sin cambiar la carrera profesional
-                $enrollment->convocatory_modality_vacancy_id = $vacancy->id;
-            }else{
-                return response()->json(['message' => 'No existe vacante en esta modalidad'], 500);
-            }
-        }
-
-        if($request->payment_type_id != $enrollment->payment_type_id){
-
-            $convocatory_modality = ConvocatoryModality::find($request->convocatory_modality_id);
-                                        
-            $payment_type = ModalityPaymentType::with('modality')
-                                                ->where('modality_id', $convocatory_modality->modality_id)
-                                                ->where('payment_type_id', $request->payment_type_id)
-                                                ->first();
-
-            // Verificando al postulante en base de datos peticionarios
-            if($payment_type->check_out){
-                $petitioner = Petitioner::where('document_type_id', $enrollment->participant->person->document_type_id)
-                                        ->where('document_number', $enrollment->participant->person->document_number)
-                                        ->where('convocatory_modality_id', $request->convocatory_modality_id)
-                                        ->where('payment_type_id', $request->payment_type_id)
-                                        ->first();
-
-                if(!$petitioner) return response()->json(['message' => 'Seleccionaste un tipo de pago incorrecto'], 500);
-            }
-
-            
-            $cmp = ConvocatoryModalityPlace::find($request->convocatory_modality_place_id);
-            $deposits = $enrollment->deposits;
-
-            $amountRequired = $payment_type->amount;
-
-            $amountPostulant = 0;
-            $requireExtemporaneo = 1;
-
-            foreach($deposits as $d){
-                if($d->payment_date < $cmp->start_date_extemporaneous && $requireExtemporaneo) $requireExtemporaneo = 0;
-                if($d->payment_concept->type == 1) $amountPostulant += $d->amount_deposited;
-            }
-
-            if($cmp->state_extemporaneous && $requireExtemporaneo) $amountRequired += $cmp->amount_extemporaneous;
-
-            if($amountRequired <= $amountPostulant){
-                //cambiando el tipo de pago
-                $enrollment->payment_type_id = $request->payment_type_id;
-            }else{
-                return response()->json(['message' => 'Falta S/ ' . number_format($amountRequired - $amountPostulant, 2) . ' para completar el monto requerido (S/ ' . number_format($amountRequired, 2) . ")."], 500);
-            }
-        }
-
-        // $enrollment->code = Uuid::uuid4()->toString();
-        $enrollment->convocatory_modality_place_id = $request->convocatory_modality_place_id;
-        $enrollment->preparation = $request->preparation;
-        $enrollment->description = $request->description;
-        $enrollment->cycle = $request->cycle;
-        $enrollment->university_type = $request->university_type;
-        $enrollment->university = $request->university;
+        $enrollment = SimulacrumEnrollment::find($request->id);
+        $enrollment->simulacrum_place_id = $request->simulacrum_place_id;
+        $enrollment->exam_code = $request->exam_code;
         $enrollment->save();
 
         return response()->json(['message' => 'Se actualizó correctamente.'], 200);
@@ -418,27 +261,25 @@ class ParticipantEnrollmentController extends Controller
         $enrollment = SimulacrumEnrollment::with(
                         'participant.person',
                         'participant.person.ubigeo_birth',
-                        'participant.person.school',
+                        'participant.school',
                         'requirements'
                     )
                     ->where('id', $simulacrum_enrollment_id)
                     ->first();
                 
-        $data = new ParticipantEnrollmentResource($enrollment);
+        $data = new ParticipantPersonEnrollmentResource($enrollment);
         
         return response()->json($data, 200);
     }
 
 
-    public function updatePerson (Request $request){
+    public function updatePerson (ParticipantRequest $request){
 
         DB::beginTransaction();
 
         try {
 
             $data = [
-                'document_type_id' => $request->document_type_id,
-                'document_number' => $request->document_number,
                 'only_one_lastname' => $request->second_surname ? 0 : 1,
                 'first_surname' => $request->first_surname,//falta
                 'second_surname' => $request->second_surname,
@@ -469,8 +310,6 @@ class ParticipantEnrollmentController extends Controller
                 'school_id' => $request->school_id,
                 'school_type_id' => $request->school_type_id,
                 'school_name' => $request->school_name,
-                'post_unu' => $request->post_unu,
-                'post_others' => $request->post_others,
             ];
 
             $person = Person::find($request->person_id);
@@ -496,10 +335,10 @@ class ParticipantEnrollmentController extends Controller
             $person->update($data);
             $participant->update($dataParticipant);
 
-            $enrollment = SimulacrumEnrollment::with(['convocatory_modality.convocatory.process'])->find($request->enrollment_id);
+            $enrollment = SimulacrumEnrollment::with(['simulacrum_place.simulacrum.convocatory.process'])->find($request->enrollment_id);
 
             if($request->photo_file){
-                $year_study = $enrollment->convocatory_modality->convocatory->process->year_study;
+                $year_study = $enrollment->simulacrum_place->simulacrum->convocatory->process->year_study;
                 $name = md5($person->document_number);
                 $image = $request->file('photo_file');
 
@@ -613,8 +452,6 @@ class ParticipantEnrollmentController extends Controller
             $de->delete();
 
             DB::commit();
-
-            $enrollment = SimulacrumEnrollment::find($request->enrollment_id);
 
             return response()->json(["ok" => true, "message" => "Se eliminó con éxito"], 200);
         

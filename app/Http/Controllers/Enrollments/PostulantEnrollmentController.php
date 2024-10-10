@@ -323,13 +323,14 @@ class PostulantEnrollmentController extends Controller
 
     public function show($enrollment_id)
     {
-        $enrollment = Enrollment::with(
+        $enrollment = Enrollment::with([
                         'postulant.person',
                         'postulant.person.ubigeo_birth',
                         'postulant.person.country_birth',
                         'postulant.person.nationality',
+                        'postulant.country_school',
                         'postulant.ubigeo_address',
-                        'postulant.school',
+                        'postulant.school.ubigeo',
                         'payment_type',
                         'other_modality',
                         'convocatory_modality.convocatory',
@@ -341,18 +342,20 @@ class PostulantEnrollmentController extends Controller
                         'convocatory_modality_place',
                         'convocatory_modality_place.place',
                         'convocatory_modality_place.exam_place',
-                        'deposits',
+                        'deposits' => function ($query) {
+                            $query->whereNull('deleted_at');
+                        },
                         'deposits.account',
                         'deposits.account.paymentEntity',
                         'deposits.payment_concept',
                         'requirements'
-                    )
+                    ])
                     ->where('id', $enrollment_id)
                     ->first();
 
         $data = new PostulantEnrollmentResource($enrollment);
         
-        return response()->json(['data' => $data, 'deposits' => $enrollment->deposits], 200);
+        return response()->json($data, 200);
     }
 
     public function getDataCareer($enrollment_id)
@@ -634,7 +637,7 @@ class PostulantEnrollmentController extends Controller
     public function updatePerson (PersonRequest $request){
 
         DB::beginTransaction();
-        dd('accedio');
+        
         try {
 
             $data = [
@@ -835,8 +838,6 @@ class PostulantEnrollmentController extends Controller
             $de->delete();
 
             DB::commit();
-
-            $enrollment = Enrollment::find($request->enrollment_id);
 
             return response()->json(["ok" => true, "message" => "Se eliminó con éxito"], 200);
         

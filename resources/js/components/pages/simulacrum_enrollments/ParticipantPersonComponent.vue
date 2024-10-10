@@ -12,7 +12,7 @@
                                 <div class="row">
                                     <div class="mb-3 col-md-6">
                                         <label class="form-label" for="document_type_id">Tipo de Documento</label>
-                                        <select class="form-select" id="document_type_id" v-model="data.document_type_id"  :class="{ 'is-invalid': errors.document_type_id }" :disabled="data.validated">
+                                        <select class="form-select" id="document_type_id" v-model="data.document_type_id"  :class="{ 'is-invalid': errors.document_type_id }" :disabled="true">
                                             <option :value="dt.id" v-for="(dt, i) in document_types" :key="i">{{ dt.abbreviation }}</option>
                                         </select>
                                         <div class="invalid-feedback" v-if="errors.document_type_id">
@@ -135,7 +135,7 @@
                             </div>
                             <div class="mb-3" :class="{'col-md-4': (data.civil_status == 'CASADO(A)' && data.gender == 'F'), 'col-md-6': (data.civil_status != 'CASADO(A)' || data.gender != 'F')}">
                                 <label class="form-label" for="direction">Ubicación de dirección</label>
-                                <input type="text" v-model="data.ubigeo_address.ubigeo_fullname" class="form-control" id="direction" :class="{ 'is-invalid': errors.ubigeo_fullname }" style="cursor: pointer;" @click="showModalAddress(1)" readonly>
+                                <input type="text" v-model="data.ubigeo_address.ubigeo_fullname" class="form-control" id="direction" :class="{ 'is-invalid': errors.ubigeo_fullname }" style="cursor: pointer; background-color: #FFF;" @click="showModalAddress(1)" readonly>
                                 <div class="invalid-feedback" v-if="errors.ubigeo_fullname">
                                     {{ errors.ubigeo_fullname[0] }}
                                 </div>
@@ -225,20 +225,6 @@
                                 </select>
                                 <div class="invalid-feedback" v-if="errors.disability_id">
                                     {{ errors.disability_id[0] }}
-                                </div>
-                            </div>
-                            <div class="mb-3 col-md-4">
-                                <label class="form-label" for="post_unu">Veces que postuló a la UNU</label>
-                                <input type="text" v-model="data.post_unu" class="form-control" id="post_unu" :class="{ 'is-invalid': errors.post_unu }"/>
-                                <div class="invalid-feedback" v-if="errors.post_unu">
-                                    {{ errors.post_unu[0] }}
-                                </div>
-                            </div>
-                            <div class="mb-3 col-md-4">
-                                <label class="form-label" for="post_others">Veces que postuló a otras universidades</label>
-                                <input type="text" v-model="data.post_others" class="form-control" id="post_others" :class="{ 'is-invalid': errors.post_others }"/>
-                                <div class="invalid-feedback" v-if="errors.post_others">
-                                    {{ errors.post_others[0] }}
                                 </div>
                             </div>
                             <div class="mb-3 col-md-4">
@@ -722,7 +708,7 @@ export default {
             person['ubigeo_address_id'] = data.value.ubigeo_address.id;
 
             const loader = loading(false, tableContainer.value);
-            axios.post("/enrollments/postulants/update-person", person, {headers : {'content-type': 'multipart/form-data'}})
+            axios.post("/enrollments/participants/update-person", person, {headers : {'content-type': 'multipart/form-data'}})
                 .then((response) => {
                     getData();
                     notyfSuccess(response.data.message);

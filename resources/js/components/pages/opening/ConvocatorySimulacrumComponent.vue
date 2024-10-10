@@ -7,7 +7,7 @@
             <div class="card-body">
                 <div class="row">
                     <div class="col-5 mb-4 col-md-6">
-                        <button class="btn btn-primary" @click="showModal(0)" v-if="convocatory.state">
+                        <button class="btn btn-primary" @click="showModal(0)" v-if="convocatory.state && simulacrums.length == 0">
                             <i class="fas fa-circle-plus"></i>
                             AGREGAR
                         </button>
