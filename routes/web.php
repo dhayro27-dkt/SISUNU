@@ -493,10 +493,11 @@ Route::group(['middleware' => ['auth']], function () {
     Route::get('/enrollments/participants', [ParticipantEnrollmentController::class, 'index'])->name('enrollments_participants.index')->middleware('permission:view_participants');
     Route::get('/enrollments/participants/{enrollment_id}/edit', [ParticipantEnrollmentController::class, 'edit'])->name('enrollments_participants.edit')->middleware('permission:update_participants|view_deposits_participants|update_careers_participants|update_enrollments_participants');
     Route::get('/enrollments/participants/{enrollment_id}/get-deposits', [ParticipantEnrollmentController::class, 'getDataDeposits'])->middleware('permission:view_deposits_participants');
+    Route::post('/enrollments/participants/renounce', [ParticipantEnrollmentController::class, 'renounce'])->middleware('permission:renounce_participants');
     Route::post('/enrollments/participants/searchdata', [ParticipantEnrollmentController::class, 'search'])->middleware('permission:search_participants');
     Route::post('/enrollments/participants/update-person', [ParticipantEnrollmentController::class, 'updatePerson'])->middleware('permission:update_participants');
     Route::post('/enrollments/participants/update-career', [ParticipantEnrollmentController::class, 'updateCareer'])->middleware('permission:update_careers_participants');
-    // Route::post('/enrollments/participants/delete', [ParticipantEnrollmentController::class, 'destroy'])->middleware('permission:delete_enrollments_participants');
+    Route::post('/enrollments/participants/delete', [ParticipantEnrollmentController::class, 'destroy'])->middleware('permission:delete_enrollments_participants');
     Route::post('/enrollments/participants/deposit/delete', [ParticipantEnrollmentController::class, 'deleteDeposit'])->middleware('permission:delete_deposits_participants');
     Route::post('/enrollments/participants/update-enrollment', [ParticipantEnrollmentController::class, 'updateEnrollment'])->middleware('permission:update_enrollments_participants');
     Route::post('/enrollments/participants/{enrollment_id}/store-deposits', [ParticipantEnrollmentController::class, 'storeDeposit'])->middleware('permission:add_deposits_participants');

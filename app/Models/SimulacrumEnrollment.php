@@ -19,7 +19,7 @@ class SimulacrumEnrollment extends Model implements Auditable
     const WITHDRAWN = 2; // RETIRADO
     const NOELIGIBLE = 3; // NO-APTO
 
-    const ABANDONO = 0;
+    const RENUNCIO = 0;
     const INSCRITO = 1;
 
     protected $fillable = ['code', 'exam_code', 'participant_id', 'career_id', 'simulacrum_place_id', 'state', 'description', 'state_evaluation', 'withdrawal_reason', 'withdrawal_datetime'];

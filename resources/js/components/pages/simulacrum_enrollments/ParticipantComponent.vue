@@ -60,8 +60,8 @@
                                         <td class="text-center">{{ e.career }}</td>
                                         <td class="text-center">{{ e.exam_place }}</td>
                                         <td class="text-center">
-                                            <span class="badge bg-success" v-if="e.state == 1">ACTIVO</span>
-                                            <span class="badge bg-danger" v-else>NO ACTIVO</span>
+                                            <span class="badge bg-success" v-if="e.state == 1">INSCRITO</span>
+                                            <span class="badge bg-danger" v-else>RENUNCIÓ</span>
                                         </td>
                                         <td class="table-action text-center">
                                             <a :href="'/enrollments/participants/' + e.id + '/view'">
@@ -70,7 +70,7 @@
                                                 ></vue-feather>
                                             </a>
                                         </td>
-                                        <td class="table-action text-center">
+                                        <td class="table-action text-center" v-if="e.state">
                                             <a :href="'/enrollments/participants/' + e.id + '/edit'">
                                                 <vue-feather
                                                     type="edit-2"

@@ -300,6 +300,9 @@ class PostulantEnrollmentController extends Controller
     public function edit($id)
     {
         $enrollment = Enrollment::with('convocatory_modality.convocatory.process')->where('id', $id)->first();
+
+        if(!$enrollment->state) abort(404);
+        
         $convocatory = [
             'id' => $enrollment->convocatory_modality->convocatory->id,
             'fullname' => $enrollment->convocatory_modality->convocatory->process->name . " - " . $enrollment->convocatory_modality->convocatory->name

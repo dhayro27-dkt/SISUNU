@@ -9,7 +9,7 @@
 
                         <div class="text-center">
                             <h1 class="display-1 font-weight-bold">404</h1>
-                            <p class="h1">Página no econtrada</p>
+                            <p class="h1">Página no encontrada</p>
                             <p class="h2 font-weight-normal mt-3 mb-4">
                                 La página que está buscando podría haber sido eliminada.
                             </p>

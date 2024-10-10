@@ -29,7 +29,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\Validator;
 use Intervention\Image\Facades\Image;
-use Ramsey\Uuid\Uuid;
+use setasign\Fpdi\Fpdi;
 
 class ParticipantEnrollmentController extends Controller
 {
@@ -141,6 +141,82 @@ class ParticipantEnrollmentController extends Controller
             return new SimulacrumEnrollmentResourceCollection($inscriptions);
     }
 
+    public function renounce(Request $request)
+    {
+        // $validator = Validator::make($request->all(), [
+        //     'file_renounce' => 'required|file|mimes:pdf|max:10240' // Tamaño máximo de 1M en kilobytes (1024 KB)
+        // ],['file_renounce.required' => 'El archivo debe ser un PDF con un tamaño máximo de 10MB']);
+
+        // if ($validator->fails()) return response()->json(['message' => 'El archivo debe ser un PDF con un tamaño máximo de 10MB', 'errors' => $validator->errors()], 422);
+
+        // $enrollment_id = $request->enrollment_id;
+        // $pdfFile = $request->file('file_renounce');
+
+        // $enrollment = SimulacrumEnrollment::with('simulacrum_place.simulacrum.convocatory.process')->find($enrollment_id);
+
+        // if($enrollment->file){
+        //     $pdfPath1 = Storage::disk('archivos')->path($enrollment->file);
+        //     $pdfPath2 = $pdfFile->getRealPath();
+        //     $pdf = new Fpdi();
+        //     $this->addPages($pdf, $pdfPath2);
+        //     $this->addPages($pdf, $pdfPath1);
+        //     $pdf->Output($pdfPath1, "F");
+        // }else{
+        //     $path = $enrollment->simulacrum_place->simulacrum->convocatory->process->year_study . "/fichas/";
+        //     $nameFile = $enrollment->code . ".pdf";
+
+        //     $outputPdfPath = Storage::disk('archivos')->path($path);
+        //     if (!Storage::exists($outputPdfPath)) Storage::makeDirectory($outputPdfPath);
+
+        //     Storage::disk('archivos')->putFileAs($path, $pdfFile, $nameFile);
+
+        //     $enrollment->file = $path . $nameFile;
+        // }
+
+        // $enrollment->state = SimulacrumEnrollment::RENUNCIO;
+        // $enrollment->save();
+
+        $validator = Validator::make($request->all(), [
+            'reason' => 'required',
+        ]);
+
+        if ($validator->fails()) return response()->json(['errors' => $validator->errors()], 400);
+
+        DB::beginTransaction();
+
+        try {
+
+            $enrollment_id = $request->enrollment_id;
+            $enrollment = SimulacrumEnrollment::find($enrollment_id);
+            $enrollment->description = 'Motivo de la renuncia: ' . $request->reason;
+            $enrollment->state = SimulacrumEnrollment::RENUNCIO;
+            $enrollment->save();
+
+            DB::commit();
+
+            return response()->json(["ok" => true, "message" => "la renuncia se realizó con éxito"], 200);
+        
+        } catch (\Exception $e) {
+            DB::rollBack();
+            return response()->json([
+                'error' => $e->getMessage(),
+                'code' => $e->getCode()
+            ], 500);
+        }
+        
+        return response()->json(['message' => 'Se guardó con éxito!'], 200);
+    }
+
+    public function addPages(&$pdf, $sourceFile, $startPage = 1, $endPage = null) {
+        $pageCount = $pdf->setSourceFile($sourceFile);
+        $endPage = $endPage ?? $pageCount;
+        for ($pageNumber = $startPage; $pageNumber <= $endPage; $pageNumber++) {
+            $tpl = $pdf->importPage($pageNumber);
+            $pdf->AddPage();
+            $pdf->useTemplate($tpl, ['adjustPageSize' => true]);
+        }
+    }
+
     public function edit($id)
     {
         $enrollment = SimulacrumEnrollment::with(
@@ -148,6 +224,9 @@ class ParticipantEnrollmentController extends Controller
                                                 'simulacrum_place.simulacrum.convocatory.process'
                                             )->where('id', $id)
                                             ->first();
+
+        if(!$enrollment->state) abort(404);
+        
         $convocatory = [
             'id' => $enrollment->simulacrum_place->simulacrum->convocatory->id,
             'fullname' => $enrollment->simulacrum_place->simulacrum->convocatory->process->name . " - " . $enrollment->simulacrum_place->simulacrum->convocatory->name,
@@ -484,7 +563,7 @@ class ParticipantEnrollmentController extends Controller
 
             foreach($deposits as $d){
                 $deposit_enrollment = DepositSimulacrumEnrollment::where('deposit_id', $d->id)
-                                                        ->where('enrollment_id', $enrollment->id)
+                                                        ->where('simulacrum_enrollment_id', $enrollment->id)
                                                         ->first();
                 $deposit_enrollment->reason = $request->reason;
                 $deposit_enrollment->save();
