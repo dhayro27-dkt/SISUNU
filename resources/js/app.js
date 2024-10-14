@@ -70,6 +70,13 @@ import EnrollmentPhotosComponent from "./components/pages/enrollments/PhotosComp
 import EnrollmentFilesComponent from "./components/pages/enrollments/FilesComponent.vue";
 import FilesTotalComponent from "./components/pages/enrollments/FilesTotalComponent.vue";
 
+import PreEnrollmentPostulantComponent from "./components/pages/preenrollments/PostulantComponent.vue";
+import PreEnrollmentPostulantShowComponent from "./components/pages/preenrollments/PostulantShowComponent.vue";
+import PreEnrollmentPostulantAttendComponent from "./components/pages/preenrollments/PostulantEditComponent.vue";
+import PreEnrollmentPhotosComponent from "./components/pages/preenrollments/PhotosComponent.vue";
+import PreEnrollmentFilesComponent from "./components/pages/preenrollments/FilesComponent.vue";
+// import FilesTotalComponent from "./components/pages/preenrollments/FilesTotalComponent.vue";
+
 import EnrollmentParticipantComponent from "./components/pages/simulacrum_enrollments/ParticipantComponent.vue";
 import EnrollmentParticipantShowComponent from "./components/pages/simulacrum_enrollments/ParticipantShowComponent.vue";
 import EnrollmentParticipantEditComponent from "./components/pages/simulacrum_enrollments/ParticipantEditComponent.vue";
@@ -208,6 +215,13 @@ app.component('cepreunu-applicants', CepreunuApplicantComponent);
 app.component('cepreunu-statistics', CepreunuStatisticComponent);
 
 app.component('opening-simulacrum-settings', SimulacrumSettingsComponent);
+
+app.component('pre-enrollments-postulants', PreEnrollmentPostulantComponent);
+app.component('pre-enrollments-postulants-show', PreEnrollmentPostulantShowComponent);
+app.component('pre-enrollments-postulants-attend', PreEnrollmentPostulantAttendComponent);
+app.component('pre-enrollments-photos', PreEnrollmentPhotosComponent);
+app.component('pre-enrollments-files', PreEnrollmentFilesComponent);
+// app.component('files-total-components', FilesTotalComponent);
 
 app.component('enrollments-postulants', EnrollmentPostulantComponent);
 app.component('enrollments-postulants-show', EnrollmentPostulantShowComponent);

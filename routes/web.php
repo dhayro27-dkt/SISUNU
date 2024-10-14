@@ -10,6 +10,7 @@ use App\Http\Controllers\Enrollments\EnrollmentFormController;
 use App\Http\Controllers\Enrollments\ParticipantEnrollmentController;
 use App\Http\Controllers\Enrollments\PostulantDocumentController;
 use App\Http\Controllers\Enrollments\PostulantEnrollmentController;
+use App\Http\Controllers\Enrollments\PostulantPreEnrollmentController;
 use App\Http\Controllers\Enrollments\SanctionedPersonController;
 use App\Http\Controllers\Enrollments\SimulacrumEnrollmentFormController;
 use App\Http\Controllers\Entering\IncomingStudentController;
@@ -470,6 +471,27 @@ Route::group(['middleware' => ['auth']], function () {
     Route::get('/cepreunu/statistics', [CepreunuStatisticController::class, 'index'])->name('cepreunu.statistics.index');
     Route::get('/cepreunu/statistics/{convocatory_id}/getApplicants', [CepreunuStatisticController::class, 'getApplicants'])->name('cepreunu.statistics.applicants');
 
+    Route::get('/preenrollments/postulants', [PostulantPreEnrollmentController::class, 'index'])->name('preenrollments_postulants.index')->middleware('permission:view_postulants');
+    // Route::get('/preenrollments/postulants/{person_id}/{answer_type}/alternatives', [PostulantPreEnrollmentController::class, 'getPersonAnswers'])->middleware('permission:view_postulants');
+    Route::get('/preenrollments/postulants/{enrollment_id}/attend', [PostulantPreEnrollmentController::class, 'attend']);
+    Route::get('/preenrollments/postulants/{enrollment_id}/get-deposits', [PostulantPreEnrollmentController::class, 'getDataDeposits']);
+    // Route::post('/preenrollments/postulants/renounce', [PostulantPreEnrollmentController::class, 'renounce'])->middleware('permission:renounce_postulants');
+    // Route::post('/preenrollments/postulants/searchdata', [PostulantPreEnrollmentController::class, 'search'])->middleware('permission:search_postulants');
+    // Route::post('/preenrollments/postulants/confirm', [PostulantPreEnrollmentController::class, 'confirm']);
+    Route::post('/preenrollments/postulants/update-person', [PostulantPreEnrollmentController::class, 'updatePerson']);
+    Route::post('/preenrollments/postulants/update-career', [PostulantPreEnrollmentController::class, 'updateCareer']);
+    // Route::post('/preenrollments/postulants/delete', [PostulantPreEnrollmentController::class, 'destroy'])->middleware('permission:delete_enrollments_postulants');
+    Route::post('/preenrollments/postulants/deposit/delete', [PostulantPreEnrollmentController::class, 'deleteDeposit']);
+    Route::post('/preenrollments/postulants/update-enrollment', [PostulantPreEnrollmentController::class, 'updateEnrollment']);
+    Route::post('/preenrollments/postulants/{enrollment_id}/store-deposits', [PostulantPreEnrollmentController::class, 'storeDeposit']);
+
+    // Route::get('/preenrollments/postulants/{enrollment_id}/view', [PostulantPreEnrollmentController::class, 'viewEnrollment'])->name('enrollments_postulants.show');
+    // Route::get('/preenrollments/postulants/{enrollment_id}/show', [PostulantPreEnrollmentController::class, 'show']);
+    Route::get('/preenrollments/postulants/{enrollment_id}/show-career', [PostulantPreEnrollmentController::class, 'getDataCareer']);
+    Route::get('/preenrollments/postulants/{enrollment_id}/show-enrollment', [PostulantPreEnrollmentController::class, 'getDataEnrollment']);
+    Route::get('/preenrollments/postulants/{enrollment_id}/show-person', [PostulantPreEnrollmentController::class, 'getDataPerson']);
+    Route::get('/preenrollments/postulants/{process}/getalldata', [PostulantPreEnrollmentController::class, 'getDataInscriptions']);
+
     Route::get('/enrollments/postulants', [PostulantEnrollmentController::class, 'index'])->name('enrollments_postulants.index')->middleware('permission:view_postulants');
     Route::get('/enrollments/postulants/{person_id}/{answer_type}/alternatives', [PostulantEnrollmentController::class, 'getPersonAnswers'])->middleware('permission:view_postulants');
     Route::get('/enrollments/postulants/{enrollment_id}/edit', [PostulantEnrollmentController::class, 'edit'])->name('enrollments_postulants.edit')->middleware('permission:update_postulants|view_deposits_postulants|update_careers_postulants|update_enrollments_postulants');
@@ -483,7 +505,14 @@ Route::group(['middleware' => ['auth']], function () {
     Route::post('/enrollments/postulants/deposit/delete', [PostulantEnrollmentController::class, 'deleteDeposit'])->middleware('permission:delete_deposits_postulants');
     Route::post('/enrollments/postulants/update-enrollment', [PostulantEnrollmentController::class, 'updateEnrollment'])->middleware('permission:update_enrollments_postulants');
     Route::post('/enrollments/postulants/{enrollment_id}/store-deposits', [PostulantEnrollmentController::class, 'storeDeposit'])->middleware('permission:add_deposits_postulants');
-    
+
+    Route::get('/enrollments/postulants/{enrollment_id}/view', [PostulantEnrollmentController::class, 'viewEnrollment'])->name('enrollments_postulants.show');
+    Route::get('/enrollments/postulants/{enrollment_id}/show', [PostulantEnrollmentController::class, 'show']);
+    Route::get('/enrollments/postulants/{enrollment_id}/show-career', [PostulantEnrollmentController::class, 'getDataCareer']);
+    Route::get('/enrollments/postulants/{enrollment_id}/show-enrollment', [PostulantEnrollmentController::class, 'getDataEnrollment']);
+    Route::get('/enrollments/postulants/{enrollment_id}/show-person', [PostulantEnrollmentController::class, 'getDataPerson']);
+    Route::get('/enrollments/postulants/{process}/getalldata', [PostulantEnrollmentController::class, 'getDataInscriptions']);
+
     Route::get('/enrollments/postulants/{enrollment}/show-file-documents', [PostulantDocumentController::class, 'showFilePDF'])->name('enrollment.showFilePDF');
     Route::post('/enrollments/postulants/peview-merge-documents', [PostulantDocumentController::class, 'previewMergeDocuments']);
     Route::post('/enrollments/postulants/peview-remove-documents', [PostulantDocumentController::class, 'previewRemoveDocuments']);
@@ -514,13 +543,6 @@ Route::group(['middleware' => ['auth']], function () {
     Route::post('/enrollments/simulacrums/forms/upload', [SimulacrumEnrollmentFormController::class, 'upload'])->name('simulacrum-form.upload');
     Route::delete('/enrollments/simulacrums/forms/{enrollment}/delete', [SimulacrumEnrollmentFormController::class, 'destroy'])->name('simulacrum-form.delete');
     Route::get('/enrollments/simulacrums/forms/{code}', [SimulacrumEnrollmentFormController::class, 'enrollment'])->name('simulacrum.form');
-
-    Route::get('/enrollments/postulants/{enrollment_id}/view', [PostulantEnrollmentController::class, 'viewEnrollment'])->name('enrollments_postulants.show');
-    Route::get('/enrollments/postulants/{enrollment_id}/show', [PostulantEnrollmentController::class, 'show']);
-    Route::get('/enrollments/postulants/{enrollment_id}/show-career', [PostulantEnrollmentController::class, 'getDataCareer']);
-    Route::get('/enrollments/postulants/{enrollment_id}/show-enrollment', [PostulantEnrollmentController::class, 'getDataEnrollment']);
-    Route::get('/enrollments/postulants/{enrollment_id}/show-person', [PostulantEnrollmentController::class, 'getDataPerson']);
-    Route::get('/enrollments/postulants/{process}/getalldata', [PostulantEnrollmentController::class, 'getDataInscriptions']);
 
     Route::get('/enrollments/forms/postulants', [EnrollmentFormController::class, 'index'])->name('enrollment-form.index');
     Route::get('/enrollments/forms/get-missing-file', [EnrollmentFormController::class, 'getMissingFile'])->name('enrollment-form.getmissing');

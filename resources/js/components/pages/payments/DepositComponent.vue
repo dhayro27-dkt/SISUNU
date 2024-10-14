@@ -834,8 +834,6 @@ export default {
 
         const addAmountPaymentConcept = () => {
             let total = paymentConceptTotal.value;
-            
-            total += totalAmounts.value;
 
             if(total > deposit.value.amount_deposited){
                 notyfError('El monto ingresado excede al monto total del comprobante');

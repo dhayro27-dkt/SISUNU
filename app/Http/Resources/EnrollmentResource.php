@@ -68,12 +68,27 @@ class EnrollmentResource extends JsonResource
             'convocatory' => $this->convocatory_modality->convocatory->process->name . ' - ' . $this->convocatory_modality->convocatory->name,
             'modality' => $this->convocatory_modality->modality->abbreviature,
             'career' => $this->convocatory_modality_vacancy->headquarter->name . " - " . $this->convocatory_modality_vacancy->career->abbreviature,
+            'career_abbreviation' => $this->getInitialsFromText($this->convocatory_modality_vacancy->headquarter->name) . " - " . $this->convocatory_modality_vacancy->career->abbreviature,
             'exam_place' => $this->convocatory_modality_place->exam_place->name,
+            'user_id' => $this->user_id,
             'user' => $this->user ? $this->user->fullname : '',
+            'user_abbreviation' => $this->user ? $this->getInitialsFromText($this->user->fullname) : '',
             'state' => $this->state,
             'classState' => $classState,
             'registration_finished' => $registration_finished,
-            'scanning' => $this->file ? true : false
+            'scanning' => $this->file ? true : false,
+            'user_auth' => auth()->id()
         ];
+    }
+
+    function getInitialsFromText($text) {
+        $words = explode(' ', $text);
+        $initials = '';
+    
+        foreach ($words as $word) {
+            $initials .= strtoupper(substr($word, 0, 1));
+        }
+    
+        return $initials;
     }
 }

@@ -16,8 +16,8 @@
                         <span class="indicator">4</span>
                     </div>
                 </a>
-            </li>
-            <li class="nav-item dropdown">
+            </li> --}}
+            {{-- <li class="nav-item dropdown">
                 <a class="nav-icon " href="#" id="messagesDropdown">
                     <div class="position-relative">
                         <i class="align-middle" data-feather="message-square"></i>
