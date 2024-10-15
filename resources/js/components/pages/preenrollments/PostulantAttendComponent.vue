@@ -21,16 +21,16 @@
                             Pagos del postulante
                         </a>
                         <a class="list-group-item list-group-item-action" :class="{'active': menu == 3}" data-bs-toggle="list" href="#enrollment" role="tab" @click="menu = 3">
-                            Datos de la inscripción
+                            Datos de inscripción
                         </a>
-                        <a class="list-group-item list-group-item-action" :class="{'active': menu == 4}" data-bs-toggle="list" href="#document" role="tab" @click="menu = 4">
+                        <!-- <a class="list-group-item list-group-item-action" :class="{'active': menu == 4}" data-bs-toggle="list" href="#document" role="tab" @click="menu = 4">
                             Documentos
-                        </a>
+                        </a> -->
                     </div>
                 </div>
                 <div class="order-1">
                     <div class="d-grid">
-                        <a class="btn btn-success mb-3" href="#" @click.prevent="storeRenounce()">
+                        <a class="btn btn-dark mb-3" href="#" @click.prevent="storeRenounce()">
                             <i class="far fa-fw fa-handshake"></i>
                             Inscribir
                         </a>
@@ -55,9 +55,9 @@
                     <div class="tab-pane fade" :class="{'show active': menu == 3}" id="enrollment" role="tabpanel">
                         <PostulantEnrollmentComponent :convocatory="convocatory" :enrollment_id="enrollment_id" v-if="menu == 3"></PostulantEnrollmentComponent>
                     </div>
-                    <div class="tab-pane fade" :class="{'show active': menu == 4}" id="document" role="tabpanel">
+                    <!-- <div class="tab-pane fade" :class="{'show active': menu == 4}" id="document" role="tabpanel">
                         <PostulantDocumentComponent :convocatory="convocatory" :enrollment_id="enrollment_id" v-if="menu == 4"></PostulantDocumentComponent>
-                    </div>
+                    </div> -->
                 </div>
             </div>
         </div>
@@ -92,17 +92,13 @@ export default {
         const userPermissions = ref([]);
         const { fetchUserPermissions } = usePermissions();
 
-        const file_renounce = ref(null);
-
-        const menu = ref(1);
+        const menu = ref(3);
 
         const errors = ref([]);
 
         onMounted(async () => {
             userPermissions.value = await fetchUserPermissions();
-            if(userPermissions.value.includes('update_postulants')) menu.value = 1;
-            else if(userPermissions.value.includes('view_deposits_postulants')) menu.value = 2;
-            else menu.value = 3;
+            menu.value = 3;
         });
 
         const notyfSuccess = (text) => {
@@ -124,10 +120,6 @@ export default {
                     y: "top",
                 },
             });
-        };
-
-        const fileChanged = (e) => {
-            file_renounce.value = e.target.files[0];
         };
 
         const storeRenounce = () => {
@@ -172,7 +164,6 @@ export default {
             menu,
             errors,
             userPermissions,
-            fileChanged,
             storeRenounce
         };
     },

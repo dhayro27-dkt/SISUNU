@@ -5,7 +5,7 @@
                 <div class="card" ref="tableContainer">
                     <form @submit.prevent="update()">
                         <div class="card-header pb-0">
-                            <h5 class="card-title mb-0">Inscripción</h5>
+                            <h5 class="card-title mb-0">Datos de inscripción</h5>
                         </div>
                         <div class="card-body">
                             <div class="row">
