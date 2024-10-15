@@ -801,9 +801,11 @@ export default {
             }
 
             for(let i = 0; i < dataPaymentConcepts.value.length; i++){
-                let amount = dataPaymentConcepts.value[i].amount;
-                let total = amount ? parseFloat(amount) : 0;
-                TotalGeneral += total;
+                if(!dataPaymentConcepts.value[i].deleted){
+                    let amount = dataPaymentConcepts.value[i].amount;
+                    let total = amount ? parseFloat(amount) : 0;
+                    TotalGeneral += total;
+                }
             }
 
             return TotalGeneral;
@@ -838,7 +840,6 @@ export default {
             if(total > deposit.value.amount_deposited){
                 notyfError('El monto ingresado excede al monto total del comprobante');
             }else{
-                
                 let pc = payment_concepts.value;
 
                 for(let i = 0; i < pc.length; i++)
@@ -864,6 +865,7 @@ export default {
                 }
 
                 addPaymentConceptModal.hide();
+                closePaymentConceptsModal();
             }
         }
 
@@ -1042,7 +1044,20 @@ export default {
             if(paymentConceptTotal.value > amount_deposited) {
                 notyfError('El monto ingresado excede al monto total del comprobante');
                 return;
-            }console.log(paymentConceptTotal.value, amount_deposited);
+            }
+
+            let next = false;
+            for(let i = 0; i < dataPaymentConcepts.value.length; i++){
+                if(!dataPaymentConcepts.value[i].deleted){
+                    next = true;
+                    break;
+                }
+            }
+
+            if(!next) {
+                notyfError('Ingresa al menos un concepto');
+                return;
+            }
             
             let data = {
                 id: deposit.value.id,
