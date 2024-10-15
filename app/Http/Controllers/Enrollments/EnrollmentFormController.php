@@ -269,6 +269,8 @@ class EnrollmentFormController extends Controller
       ->where('code', $code)
       ->first();
 
+      if($enrollment->state === Enrollment::PREINSCRITO) abort(404);
+
       $person = $enrollment->postulant->person;
 
       $pdf = new TCPDF();

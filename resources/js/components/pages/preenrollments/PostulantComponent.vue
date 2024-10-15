@@ -15,13 +15,7 @@
                                 <h5 class="card-title mb-0">Postulantes</h5>
                             </div>
                             <div class="col-md-6 mt-3 mt-md-0">
-                                <div class="card-actions d-flex justify-content-between align-items-center" v-if="userPermissions.includes('filter_enrollments_exam_place') || userPermissions.includes('search_postulants')">
-                                    <div class="d-inline-block me-3" v-if="userPermissions.includes('filter_enrollments_exam_place')">
-                                        <select name="exam_place" id="exam_place" v-model="search_exam_place_id" class="form-select" @change="search()">
-                                            <option value="">ELIGE</option>
-                                            <option v-for="(e,i) in exam_places" :value="e.id" :key="i">{{ e.name }}</option>
-                                        </select>
-                                    </div>
+                                <div class="card-actions d-flex justify-content-between align-items-center" v-if="userPermissions.includes('search_postulants')">
                                     <div class="input-group" v-if="userPermissions.includes('search_postulants')">
                                         <input type="text" class="form-control" placeholder="Buscar por Doc. Ident. o Nombres completos" v-model="searchData" @keyup.enter="search()">
                                         <button class="btn btn-primary" type="button" @click="search()">BUSCAR</button>
@@ -45,7 +39,7 @@
                                         <th>CARRERA PROFESIONAL</th>
                                         <th>LUGAR DE EXAMEN</th>
                                         <th>USUARIO</th>
-                                        <th colspan="2">OPERACIÓN</th>
+                                        <th colspan="2" v-if="userPermissions.includes('unlock_preenrollments_postulants') || userPermissions.includes('delete_preenrollments_postulants')">OPERACIÓN</th>
                                     </tr>
                                 </thead>
                                 <tbody>
@@ -71,19 +65,17 @@
                                         <td class="text-center" :title="e.user.toUpperCase()">
                                             {{ e.user_abbreviation.toUpperCase() }}
                                         </td>
-                                        <td>
+                                        <td v-if="userPermissions.includes('unlock_preenrollments_postulants') && e.user_id">
                                             <div class="table-action text-center">
-                                                <a :href="'/preenrollments/postulants/' + e.id + '/edit'" v-if="e.user_id">
+                                                <a href="#" v-if="e.user_id" @click.prevent="unlockEnrollment(e)">
                                                     <vue-feather type="lock"></vue-feather>
                                                 </a>
                                             </div>
                                         </td>
-                                        <td>
+                                        <td :colspan="userPermissions.includes('unlock_preenrollments_postulants') && !e.user_id ? 2 : 1" v-if="userPermissions.includes('delete_preenrollments_postulants')">
                                             <div class="table-action text-center">
                                                 <a href="#" @click.prevent="deleteEnrollment(e.id)">
-                                                    <vue-feather
-                                                        type="trash-2"
-                                                    ></vue-feather>
+                                                    <vue-feather type="trash-2"></vue-feather>
                                                 </a>
                                             </div>
                                         </td>
@@ -103,129 +95,6 @@
                 </div>
             </div>
         </div>
-
-        <!-- Modal -->
-        <div class="modal fade" id="enrollmentIdModal" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1"  aria-labelledby="enrollmentModalLabel" aria-hidden="true" ref="verifyEnrollmentModal">
-            <div class="modal-dialog">
-                <div class="modal-content">
-                    <form @submit.prevent="attendEnrollmentStore()" ref="formContainer">
-                        <div class="modal-header">
-                            <h5 class="modal-title" id="enrollmentModalLabel"><strong>PRE-INSCRIPCIÓN DEL POSTULANTE</strong></h5>
-                            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-                        </div>
-                        <div class="modal-body">
-                            <div class="mb-2 row">
-                                <label class="col-sm-4 text-sm-end">
-                                    <strong>Documento de Identidad: </strong>
-                                </label>
-                                <div class="col-sm-8"> {{ enrollment.identification_document }} </div>
-                            </div>
-                            <div class="mb-2 row">
-                                <label class="col-sm-4 text-sm-end">
-                                    <strong>Nombre Completo: </strong>
-                                </label>
-                                <div class="col-sm-8"> {{ enrollment.fullname }} </div>
-                            </div>
-                            <div class="mb-2 row">
-                                <label class="col-sm-4 text-sm-end">
-                                    <strong>Contacto: </strong>
-                                </label>
-                                <div class="col-sm-8"> {{ enrollment.contact }} </div>
-                            </div>
-                            <div class="mb-2 row">
-                                <label class="col-sm-4 text-sm-end">
-                                    <strong>Año de egreso (I.E.): </strong>
-                                </label>
-                                <div class="col-sm-8"> {{ enrollment.graduation_year }} </div>
-                            </div>
-                            <div class="mb-2 row">
-                                <label class="col-sm-4 text-sm-end">
-                                    <strong>Postula por su: </strong>
-                                </label>
-                                <div class="col-sm-8"> {{ enrollment.studied_university_value }} </div>
-                            </div>
-                            <div class="mb-2 row">
-                                <label class="col-sm-4 text-sm-end">
-                                    <strong>Modalidad de Admisión: </strong>
-                                </label>
-                                <div class="col-sm-8"> {{ enrollment.modality }} </div>
-                            </div>
-                            <div class="mb-2 row">
-                                <label class="col-sm-4 text-sm-end">
-                                    <strong>Carrera Profesional: </strong>
-                                </label>
-                                <div class="col-sm-8"> {{ enrollment.career }} </div>
-                            </div>
-                            <div class="mb-2 row">
-                                <label class="col-sm-4 text-sm-end">
-                                    <strong>Lugar de Examen: </strong>
-                                </label>
-                                <div class="col-sm-8"> {{ enrollment.exam_place }} </div>
-                            </div>
-                        </div>
-                        <div class="modal-footer">
-                            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
-                            <button type="submit" class="btn btn-primary">Confirmar</button>
-                        </div>
-                    </form>
-                </div>
-            </div>
-        </div>
-
-        <!-- Modal -->
-        <div class="modal fade" id="showEnrollmentIdModal" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1"  aria-labelledby="showEnrollmentEFModalLabel" aria-hidden="true" ref="showEnrollmentEFModal">
-            <div class="modal-dialog">
-                <div class="modal-content">
-                    <div class="modal-header">
-                        <h5 class="modal-title" id="showEnrollmentEFModalLabel"><strong>DOCUMENTOS DEL POSTULANTE</strong></h5>
-                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-                    </div>
-                    <div class="modal-body">
-                        <table class="table table-borderless my-0">
-                            <tbody>
-                                <tr>
-                                    <td>
-                                        <a :href="fileEnrollmentGenerate" target="_blank">
-                                            <div class="d-flex">
-                                                <div class="flex-shrink-0">
-                                                    <div class="bg-light rounded-2">
-                                                        <i class="fas fa-file-pdf fa-2x" style="color: #E74C3C;"></i>
-                                                    </div>
-                                                </div>
-                                                <div class="flex-grow-1 ms-3">
-                                                    <strong></strong>
-                                                    <div class="text-muted">Ficha de inscripción del postulante</div>
-                                                </div>
-                                            </div>
-                                        </a>
-                                    </td>
-                                </tr>
-                                <tr>
-                                    <td>
-                                        <a :href="fileEnrollmentScaning" target="_blank">
-                                            <div class="d-flex">
-                                                <div class="flex-shrink-0">
-                                                    <div class="bg-light rounded-2">
-                                                        <i class="fas fa-file-pdf fa-2x" style="color: #E74C3C;"></i>
-                                                    </div>
-                                                </div>
-                                                <div class="flex-grow-1 ms-3">
-                                                    <strong></strong>
-                                                    <div class="text-muted">Documentos escaneados del postulante</div>
-                                                </div>
-                                            </div>
-                                        </a>
-                                    </td>
-                                </tr>
-                            </tbody>
-                        </table>
-                    </div>
-                    <div class="modal-footer">
-                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Salir</button>
-                    </div>
-                </div>
-            </div>
-        </div>
     </div>
 </template>
 
@@ -238,7 +107,7 @@ import { usePermissions } from '../../modules/permissions';
 export default {
     name: "PreEnrollmentPostulantComponent",
     props: {
-        process: Object
+        convocatory: Object
     },
     setup(props) {
         const userPermissions = ref([]);
@@ -266,10 +135,7 @@ export default {
             total: null,
         });
 
-        let thisModal = null;
-        let thisModalEF = null;
         const verifyEnrollmentModal = ref(null);
-        const showEnrollmentEFModal = ref(null);
         const formContainer = ref(null);
 
         const errors = ref({});
@@ -278,18 +144,37 @@ export default {
             userPermissions.value = await fetchUserPermissions();
             getDataExamPlaces();
             getData();
-            thisModal = new Modal(verifyEnrollmentModal.value);
-            thisModalEF = new Modal(showEnrollmentEFModal.value);
         });
 
         const capitalizeWords = (text) => {
             return text.toLowerCase().replace(/(^|\s)\S/g, firstChar => firstChar.toUpperCase());
         }
 
-        const showEnrollmentForm = (e) => {
-            fileEnrollmentGenerate.value = e.file_url;
-            fileEnrollmentScaning.value = e.file_url_scanning;
-            thisModalEF.show();
+        const unlockEnrollment = (e) => {
+            Swal.fire({
+                    title: "Seguro que desea liberar la inscripción?",
+                    text: "No podrás revertir esto!",
+                    icon: "warning",
+                    showCancelButton: true,
+                    showConfirmButton: true,
+                    cancelButtonColor: "#909497",
+                    cancelButtonText: "Cancelar",
+                    confirmButtonColor: "#E74C3C",
+                    confirmButtonText: "Confirmar",
+                    reverseButtons: true,
+                }).then((result) => {
+                    if (result.value) {
+                        axios.post("/preenrollments/postulants/unlock-enrollment", {enrollment_id: e.id})
+                        .then((response) => {
+                            getData();
+                            notyfSuccess(response.data.message);
+                        })
+                        .catch((error) => {
+                            notyfError();
+                        });
+                    }
+                });
+            
         }
 
         const handleClick = (event, id) => {
@@ -310,8 +195,7 @@ export default {
                 }).then((result) => {
                     if (result.value) {
                         const loader = loading(false, tableContainer.value);
-                        axios
-                            .delete("/enrollments/forms/" + id + "/delete")
+                        axios.delete("/enrollments/forms/" + id + "/delete")
                             .then((response) => {
                                 getData();
                                 notyfSuccess(response.data.message);
@@ -382,7 +266,6 @@ export default {
                 .then((response) => {
                     notyfSuccess(response.data.message);
                     searchData === '' ? getData() : search()
-                    thisModal.hide();
                     loader.hide();
                 }).catch((error) => {
                     console.log(error);
@@ -403,7 +286,7 @@ export default {
         
         const getData = () => {
             const loader = loading(false, tableContainer.value);
-            axios.get("/preenrollments/postulants/" + props.process.id + "/getalldata?page=" + pagination.value.current_page)
+            axios.get("/preenrollments/postulants/" + props.convocatory.id + "/getalldata?page=" + pagination.value.current_page)
                 .then((response) => {
                     enrollments.value = response.data.data;
                     updatePagination(response.data);
@@ -418,8 +301,8 @@ export default {
         const search = () => {
             pagination.value.current_page = null;
             const loader = loading(false, tableContainer.value);
-            axios.post("/preenrollments/postulants/searchdata?page=" + pagination.value.current_page, 
-                        {process_id: props.process.id, data: searchData.value, exam_place_id: search_exam_place_id.value}
+            axios.post("/preenrollments/postulants/searchdata?page=" + pagination.value.current_page,
+                        {convocatory_id: props.convocatory.id, data: searchData.value, exam_place_id: search_exam_place_id.value}
                 )
                 .then((response) => {
                     enrollments.value = response.data.data;
@@ -496,13 +379,12 @@ export default {
             searchData,
             tableContainer,
             verifyEnrollmentModal,
-            showEnrollmentEFModal,
             formContainer,
             fileEnrollmentGenerate,
             fileEnrollmentScaning,
             capitalizeWords,
             handleClick,
-            showEnrollmentForm,
+            unlockEnrollment,
             getData,
             search,
             attendEnrollment,

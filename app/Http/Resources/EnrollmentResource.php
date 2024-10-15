@@ -77,7 +77,7 @@ class EnrollmentResource extends JsonResource
             'classState' => $classState,
             'registration_finished' => $registration_finished,
             'scanning' => $this->file ? true : false,
-            'user_auth' => auth()->id()
+            'user_auth' => auth()->id(),
         ];
     }
 

@@ -4,11 +4,11 @@
             <div class="col-md-12">
                 <div class="card">
                     <div class="card-header pb-0">
-                        <div class="card-actions float-end" @click="showModalDeposit(1)" style="cursor: pointer;" v-if="userPermissions.includes('add_deposits_postulants')">
+                        <!-- <div class="card-actions float-end" @click="showModalDeposit(1)" style="cursor: pointer;">
                             <div class="d-flex align-items-center">
                                 <vue-feather type="plus-circle"></vue-feather> <div class="ms-2">Agregar</div>
                             </div>
-                        </div>
+                        </div> -->
                         <h5 class="card-title mb-0">Pagos del postulante</h5>
                     </div>
                     <div class="card-body" ref="tableContainer">
@@ -53,36 +53,6 @@
                     <div class="modal-header text-white">
                         <h6 class="modal-title" id="depositModalLabel">Agregar deposito</h6>
                     </div>
-                    <form @submit.prevent="typeAddDeposit == 1 ? storeDeposit() : updateCareer()">
-                        <div class="modal-body">
-                            <div class="row">
-                                <div class="mb-3 col-md-6">
-                                    <label for="payment_entity_id" class="form-label">Entidad de pago</label>
-                                    <select class="form-select" id="payment_entity_id" name="payment_entity_id"  v-model="deposit.payment_entity_id" @change="getAccounts()">
-                                        <option v-for="(pe, i) in payment_entities" :value="pe.id" :key="i">{{ pe.name }}</option>
-                                    </select>
-                                </div>
-                                <div class="mb-3 col-md-6">
-                                    <label for="account_id" class="form-label">Cuenta de pago</label>
-                                    <select class="form-select" id="account_id" name="account_id"  v-model="deposit.account_id">
-                                        <option v-for="(a, i) in accounts" :value="a.id" :key="i">{{ a.value }}</option>
-                                    </select>
-                                </div>
-                                <div class="mb-3 col-md-12">
-                                    <label for="payment_date" class="form-label">Fecha de pago</label>
-                                    <input type="date" class="form-control" :class="{'is-invalid': errors.payment_date}" id="payment_date" name="payment_date" v-model="deposit.payment_date"/>
-                                </div>
-                                <div class="mb-3 col-md-12">
-                                    <label for="movement_number" class="form-label">Número de movimiento</label>
-                                    <input type="text" class="form-control" :class="{'is-invalid': errors.movement_number}" id="movement_number" name="movement_number" v-model="deposit.movement_number"/>
-                                </div>
-                            </div>
-                        </div>
-                        <div class="modal-footer">
-                            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
-                            <button type="submit" class="btn btn-primary bg-green">{{ typeAddDeposit == 1 ? "Agregar" : "Modificar"}}</button>
-                        </div>
-                    </form>
                 </div>
             </div>
         </div>

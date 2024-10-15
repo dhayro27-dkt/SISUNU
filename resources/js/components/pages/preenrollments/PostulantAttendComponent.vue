@@ -29,14 +29,14 @@
                     </div>
                 </div>
                 <div class="order-1">
-                    <div class="d-grid" v-if="userPermissions.includes('renounce_postulants') && !state">
-                        <a class="btn btn-danger mb-3" href="#" @click.prevent="showModalRenounce()">
+                    <div class="d-grid">
+                        <a class="btn btn-success mb-3" href="#" @click.prevent="storeRenounce()">
                             <i class="far fa-fw fa-handshake"></i>
-                            Renunciar
+                            Inscribir
                         </a>
                     </div>
                     <div class="d-grid mt-5">
-                        <a class="btn btn-outline-primary mb-3" href="/enrollments/postulants">
+                        <a class="btn btn-outline-primary mb-3" href="/preenrollments/postulants">
                             <i class="far fa-fw fa-hand-point-left"></i>
                             Regresar
                         </a>
@@ -58,35 +58,6 @@
                     <div class="tab-pane fade" :class="{'show active': menu == 4}" id="document" role="tabpanel">
                         <PostulantDocumentComponent :convocatory="convocatory" :enrollment_id="enrollment_id" v-if="menu == 4"></PostulantDocumentComponent>
                     </div>
-                </div>
-            </div>
-        </div>
-
-        <!-- Modal -->
-        <div class="modal fade" id="enrollmentIdModal" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1"  aria-labelledby="enrollmentModalLabel" aria-hidden="true" ref="verifyEnrollmentModal">
-            <div class="modal-dialog">
-                <div class="modal-content">
-                    <form @submit.prevent="storeRenounce()" ref="formContainer">
-                        <div class="modal-header">
-                            <h5 class="modal-title" id="enrollmentModalLabel"><strong>RENUNCIAR</strong></h5>
-                            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-                        </div>
-                        <div class="modal-body">
-                            <div class="row">
-                                <div class="mb-3 col-md-12">
-                                    <label for="file" class="form-label">Documento de renuncia</label>
-                                    <input type="file" @change="fileChanged" class="form-control" id="file" accept="application/pdf" :class="{ 'is-invalid': errors.file_renounce }"/>
-                                    <div class="invalid-feedback" v-if="errors.file_renounce">
-                                        {{ errors.file_renounce[0] }}
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                        <div class="modal-footer">
-                            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
-                            <button type="submit" class="btn btn-primary">Confirmar</button>
-                        </div>
-                    </form>
                 </div>
             </div>
         </div>
@@ -127,16 +98,11 @@ export default {
 
         const errors = ref([]);
 
-        let thisModal = null;
-        const verifyEnrollmentModal = ref(null);
-
         onMounted(async () => {
             userPermissions.value = await fetchUserPermissions();
             if(userPermissions.value.includes('update_postulants')) menu.value = 1;
             else if(userPermissions.value.includes('view_deposits_postulants')) menu.value = 2;
             else menu.value = 3;
-
-            thisModal = new Modal(verifyEnrollmentModal.value);
         });
 
         const notyfSuccess = (text) => {
@@ -164,34 +130,48 @@ export default {
             file_renounce.value = e.target.files[0];
         };
 
-        const showModalRenounce = () => {
-            thisModal.show();
-        }
-
         const storeRenounce = () => {
             let data = {
                 enrollment_id: props.enrollment_id,
-                file_renounce: file_renounce.value
             };
 
-            axios.post("/enrollments/postulants/renounce", data, {headers : {'content-type': 'multipart/form-data'}})
-                .then((response) => {
-                    notyfSuccess(response.data.message);
-                    thisModal.hide();
-                    window.location.href = "/enrollments/postulants";
-                })
-                .catch((error) => {
-                    if (error.response.status === 422) errors.value = error.response.data.errors;
-                    else notyfError();
-                });
+            Swal.fire({
+			  	title: 'Seguro que deseas realizar la inscripción?',
+			  	text: "No podrás revertir esto!",
+			  	icon: 'warning',
+			  	showCancelButton: true,
+                cancelButtonColor: "#909497",
+                cancelButtonText: "Cancelar",
+                confirmButtonColor: "#16a085",
+                confirmButtonText: "Confirmar",
+                reverseButtons: true,
+	  		}).then((result) => {
+                if (result.value){
+                    axios.post("/preenrollments/postulants/store-enrollment", data)
+                    .then((response) => {
+                        let url = response.data.url;
+                        window.open(url, '_blank');
+
+                        Swal.fire({
+                            title: 'Inscripción exitoso!',
+                            icon: 'success',
+                            confirmButtonColor: "#16a085",
+                            confirmButtonText: 'Salir',
+                        }).then(() => {
+                            window.location.href = '/preenrollments/postulants';
+                        });
+                    })
+                    .catch((error) => {
+                        notyfError();
+                    });
+                }
+			})
         }
         
         return {
             menu,
             errors,
             userPermissions,
-            verifyEnrollmentModal,
-            showModalRenounce,
             fileChanged,
             storeRenounce
         };

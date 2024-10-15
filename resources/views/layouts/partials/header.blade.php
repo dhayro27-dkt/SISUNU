@@ -9,22 +9,9 @@
 
     <div class="navbar-collapse collapse">
         <ul class="navbar-nav navbar-align">
-            {{-- <li class="nav-item dropdown">
-                <a class="nav-icon" href="#" id="alertsDropdown">
-                    <div class="position-relative">
-                        <i class="align-middle" data-feather="bell"></i>
-                        <span class="indicator">4</span>
-                    </div>
-                </a>
-            </li> --}}
-            {{-- <li class="nav-item dropdown">
-                <a class="nav-icon " href="#" id="messagesDropdown">
-                    <div class="position-relative">
-                        <i class="align-middle" data-feather="message-square"></i>
-                        <span class="indicator">4</span>
-                    </div>
-                </a>
-            </li> --}}
+            <li class="nav-item">
+                <pre-enrollments-total-components/>
+            </li>
             <li class="nav-item">
                 <a class="nav-icon d-none d-lg-block" href="#" onclick="fullscreen(event)">
                     <div class="position-relative">

@@ -472,25 +472,24 @@ Route::group(['middleware' => ['auth']], function () {
     Route::get('/cepreunu/statistics/{convocatory_id}/getApplicants', [CepreunuStatisticController::class, 'getApplicants'])->name('cepreunu.statistics.applicants');
 
     Route::get('/preenrollments/postulants', [PostulantPreEnrollmentController::class, 'index'])->name('preenrollments_postulants.index')->middleware('permission:view_postulants');
+    Route::get('/preenrollments/postulants/total-pre-enrollments', [PostulantPreEnrollmentController::class, 'totalPreEnrollment']);
     // Route::get('/preenrollments/postulants/{person_id}/{answer_type}/alternatives', [PostulantPreEnrollmentController::class, 'getPersonAnswers'])->middleware('permission:view_postulants');
     Route::get('/preenrollments/postulants/{enrollment_id}/attend', [PostulantPreEnrollmentController::class, 'attend']);
     Route::get('/preenrollments/postulants/{enrollment_id}/get-deposits', [PostulantPreEnrollmentController::class, 'getDataDeposits']);
-    // Route::post('/preenrollments/postulants/renounce', [PostulantPreEnrollmentController::class, 'renounce'])->middleware('permission:renounce_postulants');
-    // Route::post('/preenrollments/postulants/searchdata', [PostulantPreEnrollmentController::class, 'search'])->middleware('permission:search_postulants');
-    // Route::post('/preenrollments/postulants/confirm', [PostulantPreEnrollmentController::class, 'confirm']);
+    Route::post('/preenrollments/postulants/searchdata', [PostulantPreEnrollmentController::class, 'search']);
     Route::post('/preenrollments/postulants/update-person', [PostulantPreEnrollmentController::class, 'updatePerson']);
     Route::post('/preenrollments/postulants/update-career', [PostulantPreEnrollmentController::class, 'updateCareer']);
-    // Route::post('/preenrollments/postulants/delete', [PostulantPreEnrollmentController::class, 'destroy'])->middleware('permission:delete_enrollments_postulants');
+    Route::post('/preenrollments/postulants/delete', [PostulantPreEnrollmentController::class, 'destroy']);
     Route::post('/preenrollments/postulants/deposit/delete', [PostulantPreEnrollmentController::class, 'deleteDeposit']);
     Route::post('/preenrollments/postulants/update-enrollment', [PostulantPreEnrollmentController::class, 'updateEnrollment']);
+    Route::post('/preenrollments/postulants/unlock-enrollment', [PostulantPreEnrollmentController::class, 'unlockEnrollment']);
+    Route::post('/preenrollments/postulants/store-enrollment', [PostulantPreEnrollmentController::class, 'storeEnrollment']);
     Route::post('/preenrollments/postulants/{enrollment_id}/store-deposits', [PostulantPreEnrollmentController::class, 'storeDeposit']);
 
-    // Route::get('/preenrollments/postulants/{enrollment_id}/view', [PostulantPreEnrollmentController::class, 'viewEnrollment'])->name('enrollments_postulants.show');
-    // Route::get('/preenrollments/postulants/{enrollment_id}/show', [PostulantPreEnrollmentController::class, 'show']);
     Route::get('/preenrollments/postulants/{enrollment_id}/show-career', [PostulantPreEnrollmentController::class, 'getDataCareer']);
     Route::get('/preenrollments/postulants/{enrollment_id}/show-enrollment', [PostulantPreEnrollmentController::class, 'getDataEnrollment']);
     Route::get('/preenrollments/postulants/{enrollment_id}/show-person', [PostulantPreEnrollmentController::class, 'getDataPerson']);
-    Route::get('/preenrollments/postulants/{process}/getalldata', [PostulantPreEnrollmentController::class, 'getDataInscriptions']);
+    Route::get('/preenrollments/postulants/{convocatory_id}/getalldata', [PostulantPreEnrollmentController::class, 'getDataInscriptions']);
 
     Route::get('/enrollments/postulants', [PostulantEnrollmentController::class, 'index'])->name('enrollments_postulants.index')->middleware('permission:view_postulants');
     Route::get('/enrollments/postulants/{person_id}/{answer_type}/alternatives', [PostulantEnrollmentController::class, 'getPersonAnswers'])->middleware('permission:view_postulants');

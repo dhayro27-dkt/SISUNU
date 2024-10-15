@@ -14,6 +14,10 @@ class PaymentConcept extends Model implements Auditable
 
     protected $fillable = ['order', 'description', 'minimum_amount', 'change_status', 'type', 'state'];
 
+    const INSCRIPTION = 1;
+    const SIMULACRUM = 2;
+    const OTROS = 0;
+
     public static function create(array $attributes = []){
     	$order = static::query()->count() + 1;
         $question = static::query()->create([

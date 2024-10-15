@@ -206,6 +206,7 @@ class PostulantEnrollmentController extends Controller
                                             )
                                             // ->whereRelation('convocatory_modality.convocatory.process', 'id', $process)
                                             ->where('inscription_type', Enrollment::INPERSON)
+                                            ->where('state', Enrollment::INSCRITO)
                                             ->orderBy('id', 'desc')
                                             ->paginate();
         }else{
@@ -229,6 +230,7 @@ class PostulantEnrollmentController extends Controller
                                             )
                                             // ->whereRelation('convocatory_modality.convocatory.process', 'id', $process)
                                             ->where('inscription_type', Enrollment::INPERSON)
+                                            ->where('state', Enrollment::INSCRITO)
                                             ->whereHas('convocatory_modality_place', function ($query) use ($places) {
                                                 $query->whereIn('place_id', $places->pluck('id'));
                                             })
