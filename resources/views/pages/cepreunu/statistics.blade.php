@@ -1,5 +1,5 @@
 @extends('layouts.admin')
 
 @section('content')
-    <cepreunu-statistics :convocatory="{{ $convocatory }}"></cepreunu-statistics>
+    <cepreunu-statistics></cepreunu-statistics>
 @endsection

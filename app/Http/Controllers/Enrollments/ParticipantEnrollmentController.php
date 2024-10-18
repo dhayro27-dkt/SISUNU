@@ -473,20 +473,22 @@ class ParticipantEnrollmentController extends Controller
 
         $deposit = Deposit::where('document_type_id', $person->document_type_id)
                             ->where('document_number', $person->document_number)
+                            ->where('payment_concept_id', $request->payment_concept_id)
                             ->where('account_id', $request->account_id)
                             ->where('payment_date', $request->payment_date)
                             ->where('movement_number', $request->movement_number)
+                            ->where('state', '!=', Deposit::STATELESS)
                             ->first();
 
         $message = '';
         $ok = 1;
 
         if($deposit){
-            if($deposit->state == 1){
+            if($deposit->state == Deposit::AVAILABLE){
 
                 DepositSimulacrumEnrollment::create([
                     'deposit_id' => $deposit->id,
-                    'enrollment_id' => $enrollment->id,
+                    'simulacrum_enrollment_id' => $enrollment->id,
                 ]);
                 
                 $deposit->state = 0;
@@ -518,7 +520,7 @@ class ParticipantEnrollmentController extends Controller
 
         try {
         
-            $de = DepositSimulacrumEnrollment::where('enrollment_id', $request->enrollment_id)
+            $de = DepositSimulacrumEnrollment::where('simulacrum_enrollment_id', $request->enrollment_id)
                                     ->where('deposit_id', $request->deposit_id)
                                     ->first();
             $de->reason = $request->reason;

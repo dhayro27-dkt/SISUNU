@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Reports;
 use App\Http\Controllers\Controller;
 use App\Http\Controllers\Reports\Layouts\CepreunuEligible;
 use App\Models\CepreunuEnrollment;
+use App\Models\Convocatory;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 
@@ -12,6 +13,7 @@ class ReportCepreunuController extends Controller
 {
     public function eligible($convocatory_id)
     {
+        $convocatory = Convocatory::find($convocatory_id);
         $enrollments = CepreunuEnrollment::with(
                                                 'student.person.document_type', 
                                                 'student.person.ubigeo_birth', 
@@ -35,7 +37,7 @@ class ReportCepreunuController extends Controller
         
         $pdf = new CepreunuEligible('L');
 
-        $pdf->SetMargins(10, 45, 10);
+        $pdf->SetMargins(10, 49, 10);
 
         $pdf->setTitle("POR CARRERA PROFESIONAL");
 
@@ -45,6 +47,8 @@ class ReportCepreunuController extends Controller
 
         $newCM = 0;
         $newCMP = 0;
+
+        $pdf->setConvocatory($convocatory);
         
         foreach($enrollments as $e)
         {

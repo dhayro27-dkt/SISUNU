@@ -11,6 +11,7 @@ class CepreunuEligible extends TCPDF
     protected $modality = '';
     protected $place = '';
     protected $footerHeadquarters = [];
+    protected $convocatory_name = '';
 
     public function __construct($orientation='P', $unit='mm', $format='A4'){
         parent::__construct($orientation,$unit,$format);
@@ -32,6 +33,7 @@ class CepreunuEligible extends TCPDF
 	    $this->Cell(0,4,'VICERRECTORADO ACADÉMICO',$line,1,'C');
 
         $this->ln(2);
+	    $this->Cell(0,4, $this->convocatory_name, $line,1,'C');
 	    $this->Cell(0,4, $this->modality, $line,1,'C');
 	    $this->Cell(0,4,'PUCALLPA',$line,1,'C');
 
@@ -91,6 +93,11 @@ class CepreunuEligible extends TCPDF
         foreach($this->footerHeadquarters as $h){
             $this->Cell(0, 3, $h->abreviature . " => " . $h->name, 0, 1);
         }
+    }
+
+    public function setConvocatory($convocatory)
+    {
+        $this->convocatory_name = $convocatory->process->name . ' - ' . $convocatory->name;
     }
 
     public function setModality($modality)

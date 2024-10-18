@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests;
 
+use App\Models\Deposit;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
@@ -25,16 +26,18 @@ class DepositRequest extends FormRequest
     public function rules()
     {
         $rule = Rule::unique('deposits')->where(function ($query) {
-            return $query->where('movement_number', $this->movement_number)
-                        ->where('payment_date', $this->payment_date);
+            return $query->where('payment_date', $this->payment_date)
+                        ->whereNull('deleted_at');
         });
 
-        if ($this->method() === 'PUT') $rule = Rule::unique('deposits')->where(function ($query) {
-            return $query->where('movement_number', $this->movement_number)
-                        ->where('payment_date', $this->payment_date)
-                        ->whereNull('deposit_id');
-        })->ignore($this->id);
-
+        if ($this->method() === 'PUT') {
+            $rule = Rule::unique('deposits')->where(function ($query) {
+                return $query->where('payment_date', $this->payment_date)
+                            ->where('state', Deposit::STATELESS)
+                            ->whereNull('deleted_at');
+            })->ignore($this->id);
+        }
+        
         return [
             'document_type_id' => 'required',
             'document_number' => 'required',

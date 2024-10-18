@@ -1,7 +1,7 @@
 <template>
     <div>
         <div class="row mb-2 mb-xl-3">
-            <div class="col-md-auto">
+            <div class="col-md-auto" v-if="convocatory">
                 <h3><strong>{{ convocatory.process.name + '- ' + convocatory.name + ' /' }} Cepreunu / Postulantes</strong></h3>
             </div>
         </div>
@@ -9,6 +9,22 @@
         <div class="row">
             <div class="col-md-12">
                 <div class="card">
+                    <div class="card-header pb-0">
+                        <div class="row d-flex align-items-center">
+                            <div class="col-md-6">
+                                <h5 class="card-title mb-0">Postulantes</h5>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="card-actions d-flex justify-content-end">
+                                    <div class="d-inline-block">
+                                        <select name="exam_place" id="exam_place" v-model="convocatory_index" class="form-select" @change="changeConvocatory()">
+                                            <option v-for="(c, i) in convocatories" :value="i" :key="i">{{ c.process.name }} - {{ c.name }}</option>
+                                        </select>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
                     <div class="card-body">
                         <div class="table-responsive" ref="tableContainer">
                             <table class="table table-bordered table-hover table-sm" style="width:100%">
@@ -66,74 +82,6 @@
                 </div>
             </div>
         </div>
-
-        <!-- Modal -->
-        <div class="modal fade" id="enrollmentIdModal" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1"  aria-labelledby="enrollmentModalLabel" aria-hidden="true" ref="verifyEnrollmentModal">
-            <div class="modal-dialog">
-                <div class="modal-content">
-                    <form @submit.prevent="confirmEnrollmentStore()" ref="formContainer">
-                        <div class="modal-header">
-                            <h5 class="modal-title" id="enrollmentModalLabel"><strong>PRE-INSCRIPCIÓN DEL POSTULANTE</strong></h5>
-                            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-                        </div>
-                        <div class="modal-body">
-                            <div class="mb-2 row">
-                                <label class="col-sm-4 text-sm-end">
-                                    <strong>Documento de Identidad: </strong>
-                                </label>
-                                <div class="col-sm-8"> {{ enrollment.identification_document }} </div>
-                            </div>
-                            <div class="mb-2 row">
-                                <label class="col-sm-4 text-sm-end">
-                                    <strong>Nombre Completo: </strong>
-                                </label>
-                                <div class="col-sm-8"> {{ enrollment.fullname }} </div>
-                            </div>
-                            <div class="mb-2 row">
-                                <label class="col-sm-4 text-sm-end">
-                                    <strong>Contacto: </strong>
-                                </label>
-                                <div class="col-sm-8"> {{ enrollment.contact }} </div>
-                            </div>
-                            <div class="mb-2 row">
-                                <label class="col-sm-4 text-sm-end">
-                                    <strong>Año de egreso (I.E.): </strong>
-                                </label>
-                                <div class="col-sm-8"> {{ enrollment.graduation_year }} </div>
-                            </div>
-                            <div class="mb-2 row">
-                                <label class="col-sm-4 text-sm-end">
-                                    <strong>Postula por su: </strong>
-                                </label>
-                                <div class="col-sm-8"> {{ enrollment.studied_university_value }} </div>
-                            </div>
-                            <div class="mb-2 row">
-                                <label class="col-sm-4 text-sm-end">
-                                    <strong>Modalidad de Admisión: </strong>
-                                </label>
-                                <div class="col-sm-8"> {{ enrollment.modality }} </div>
-                            </div>
-                            <div class="mb-2 row">
-                                <label class="col-sm-4 text-sm-end">
-                                    <strong>Carrera Profesional: </strong>
-                                </label>
-                                <div class="col-sm-8"> {{ enrollment.career }} </div>
-                            </div>
-                            <div class="mb-2 row">
-                                <label class="col-sm-4 text-sm-end">
-                                    <strong>Lugar de Examen: </strong>
-                                </label>
-                                <div class="col-sm-8"> {{ enrollment.exam_place }} </div>
-                            </div>
-                        </div>
-                        <div class="modal-footer">
-                            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
-                            <button type="submit" class="btn btn-primary">Confirmar</button>
-                        </div>
-                    </form>
-                </div>
-            </div>
-        </div>
     </div>
 </template>
 
@@ -145,19 +93,18 @@ import { usePermissions } from '../../modules/permissions';
 
 export default {
     name: "CepreunuStatisticComponent",
-    props: {
-        convocatory: Object
-    },
-    setup(props) {
+    setup() {
         const userPermissions = ref([]);
         const { fetchUserPermissions } = usePermissions();
 
         const header = ref([]);
         const body = ref([]);
         const total = ref([]);
-
         const enrollments = ref([]);
-        const exam_places = ref([]);
+
+        const convocatories = ref([]);
+        const convocatory = ref(null);
+        const convocatory_index = ref(null);
         const tableContainer = ref(null);
 
         const enrollment = ref({});
@@ -176,15 +123,13 @@ export default {
         });
 
         let thisModal = null;
-        const verifyEnrollmentModal = ref(null);
         const formContainer = ref(null);
 
         const errors = ref({});
 
         onMounted(async () => {
             userPermissions.value = await fetchUserPermissions();
-            getDataStatistics();
-            thisModal = new Modal(verifyEnrollmentModal.value);
+            getConvocatories();
         });
 
         const dataStudents = (participants) => {
@@ -253,17 +198,6 @@ export default {
             });
         };
 
-        const notyfSuccess = (text) => {
-            notyf.success({
-                message: text,
-                position: {
-                    x: "right",
-                    y: "top",
-                },
-                type: "success",
-            });
-        }
-
         const notyfError = () => {
             notyf.error({
                 message: "Sucedió un error...",
@@ -274,13 +208,28 @@ export default {
             });
         };
 
-        const confirmEnrollment = (e) => {
-            enrollment.value = e;
-            thisModal.show();
+        const getConvocatories = () => {
+            axios.get("/cepreunu/convocatories")
+                .then((response) => {
+                    convocatories.value = response.data.convocatories;
+                    if(convocatories.value.length){
+                        convocatory_index.value = 0;
+                        convocatory.value = convocatories.value[0];
+                        getDataStatistics();
+                    }
+                }).catch((error) => {
+                    console.log(error);
+                    notyfError();
+                });
+        };
+
+        const changeConvocatory = () => {
+            convocatory.value = convocatories.value[convocatory_index.value];
+            getDataStatistics();
         };
 
         const getDataStatistics = () => {
-            axios.get("/cepreunu/statistics/" + props.convocatory.id + "/getApplicants")
+            axios.get("/cepreunu/statistics/" + convocatory.value.id + "/getApplicants")
                 .then((response) => {
                     header.value = response.data.header;
                     body.value = response.data.body;
@@ -298,15 +247,16 @@ export default {
             total,
             enrollments,
             enrollment,
-            exam_places,
+            convocatories,
+            convocatory,
+            convocatory_index,
             search_exam_place_id,
             pagination,
             searchData,
             tableContainer,
-            verifyEnrollmentModal,
             formContainer,
             dataStudents,
-            confirmEnrollment,
+            changeConvocatory,
         };
     },
 };

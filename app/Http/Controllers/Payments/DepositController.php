@@ -15,6 +15,9 @@ use Illuminate\Support\Facades\Log;
 use Maatwebsite\Excel\Facades\Excel;
 use App\Exports\Deposits\InvalidDepositsExport;
 use App\Models\Account;
+use App\Models\DepositEnrollment;
+use App\Models\DepositSimulacrumEnrollment;
+use App\Models\SimulacrumEnrollment;
 
 class DepositController extends Controller
 {
@@ -94,7 +97,7 @@ class DepositController extends Controller
                     'collection_detail_id' => null,
                     'user_id' => auth()->id(),
                     'observation' => $request->observation,
-                    'state' => Deposit::AVAILABLE,
+                    'state' => $pc['state'],
                     'deposit_id' => $depositFather->id,
                     'created_at' => $now,
                     'updated_at' => $now,
@@ -160,13 +163,23 @@ class DepositController extends Controller
                 if($pc['id']){
                     if($pc['deleted']) Deposit::find($pc['id'])->delete();
                     else{
-                        Deposit::find($pc['id'])->update([
+                        $dep = Deposit::find($pc['id']);
+
+                        if($pc['state'] && $dep->state != $pc['state']){
+                            if((DepositEnrollment::where('deposit_id', $dep->id)->exists() || DepositSimulacrumEnrollment::where('deposit_id', $dep->id)->exists())){
+                                DB::rollback();
+                                return response()->json(['message' => 'El estado del concepto de pago no puede ser actualizado porque está en uso'], 500);
+                            }
+                        }
+
+                        $dep->update([
                             'document_type_id' => $request->document_type_id,
                             'document_number' => $request->document_number,
                             'account_id' => $request->account_id,
                             'payment_date' => $request->payment_date,
                             'movement_number' => $request->movement_number,
                             'amount_deposited' => $pc['amount'],
+                            'state' => $pc['state'],
                             'user_id' => auth()->id(),
                             'observation' => $request->observation,
                         ]);
@@ -183,7 +196,7 @@ class DepositController extends Controller
                         'collection_detail_id' => null,
                         'user_id' => auth()->id(),
                         'observation' => $request->observation,
-                        'state' => Deposit::AVAILABLE,
+                        'state' => $pc['state'],
                         'deposit_id' => $deposit->id,
                     ]);
                 }

@@ -69,6 +69,7 @@ class PaymentConceptController extends Controller
             ];
 
             $data[] = [
+                'id' => $pc->id,
                 'description' => $pc->description,
                 'type' => $pc->type,
                 'amounts' => $amounts,

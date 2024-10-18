@@ -12,6 +12,9 @@ class Modality extends Model implements Auditable
     use HasFactory;
     use \OwenIt\Auditing\Auditable;
 
+    const CEPREUNU = 'cepreunu';
+    const ADMISION = 'admission';
+
     protected $fillable = ['code', 'name', 'abbreviature', 'slug', 'university_origin', 'type', 'is_reserve', 'description', 'start_graduation', 'end_graduation', 'state'];
 
     /**

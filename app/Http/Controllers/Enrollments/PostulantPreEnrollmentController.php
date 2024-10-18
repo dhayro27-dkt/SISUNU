@@ -41,8 +41,7 @@ class PostulantPreEnrollmentController extends Controller
 
     public function totalPreEnrollment(Request $request)
     {
-        $date = Carbon::now()->format('Y-m-d H:i:s');
-        $convocatory = Convocatory::where('start_date', '<=', $date)->where('end_date', '>=', $date)->orderBy('id', 'DESC')->first();
+        $convocatory = Convocatory::orderBy('id', 'DESC')->first();
 
         $totalEnrollments = Enrollment::whereRelation('convocatory_modality', 'convocatory_id', $convocatory->id)
         ->where('inscription_type', Enrollment::INPERSON)
@@ -536,16 +535,18 @@ class PostulantPreEnrollmentController extends Controller
 
         $deposit = Deposit::where('document_type_id', $person->document_type_id)
                             ->where('document_number', $person->document_number)
+                            ->where('payment_concept_id', $request->payment_concept_id)
                             ->where('account_id', $request->account_id)
                             ->where('payment_date', $request->payment_date)
                             ->where('movement_number', $request->movement_number)
+                            ->where('state', '!=', Deposit::STATELESS)
                             ->first();
 
         $message = '';
         $ok = 1;
 
         if($deposit){
-            if($deposit->state == 1){
+            if($deposit->state == Deposit::AVAILABLE){
 
                 DepositEnrollment::create([
                     'deposit_id' => $deposit->id,

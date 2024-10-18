@@ -2,16 +2,16 @@
     <div>
         <div class="row mb-2 mb-xl-3">
             <div class="col-md-auto">
-                <h3><strong> {{ convocatory.process.name + '- ' + convocatory.name + ' /' }} CEPREUNU</strong></h3>
+                <h3><strong>CEPREUNU</strong></h3>
             </div>
         </div>
 
         <div class="row">
             <div class="col-md-12 mb-3">
-                <div class="d-flex justify-content-between">
+                <div class="d-flex justify-content-between" v-if="convocatory">
                     <div class="d-flex justify-content-between align-items-center" style="width: 200px">
                         <div data-bs-toggle="popover" data-bs-content="Descargar formato Excel" data-bs-placement="top" class="d-inline-block me-2">
-                            <a :href="'/cepreunu/bulk-uploads/'+convocatory.id+'/export-format'">
+                            <a :href="'/cepreunu/bulk-uploads/' + convocatory.id + '/export-format'">
                                 <i class="fa fa-file-excel" style="color: #17A589; font-size: 33px;"></i>
                             </a>
                         </div>
@@ -196,7 +196,10 @@ export default {
         // DropzoneComponent
     },
     props: {
-        convocatory: Object
+        convocatory: {
+            type: Object,
+            default: null
+        }
     },
     setup(props) {
         const paymentEntities = ref({});
@@ -365,9 +368,7 @@ export default {
 
         const getData = () => {
             const loader = loading(false, tableContainer.value);
-            axios
-                .get(
-                    "/cepreunu/bulk-uploads/"+props.convocatory.id+"/getAllData?page=" +
+            axios.get("/cepreunu/bulk-uploads/getAllData?page=" +
                         pagination.value.current_page
                 )
                 .then((response) => {

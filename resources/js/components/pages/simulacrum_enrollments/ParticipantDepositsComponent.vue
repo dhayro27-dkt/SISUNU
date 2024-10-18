@@ -57,6 +57,12 @@
                     <form @submit.prevent="typeAddDeposit == 1 ? storeDeposit() : updateCareer()">
                         <div class="modal-body">
                             <div class="row">
+                                <div class="mb-3 col-md-12">
+                                    <label for="payment_concept_id" class="form-label">Concepto de pago</label>
+                                    <select class="form-select" id="payment_concept_id" name="payment_concept_id"  v-model="deposit.payment_concept_id">
+                                        <option v-for="(pc, i) in payment_concepts" :value="pc.id" :key="i">{{ pc.description }}</option>
+                                    </select>
+                                </div>
                                 <div class="mb-3 col-md-6">
                                     <label for="payment_entity_id" class="form-label">Entidad de pago</label>
                                     <select class="form-select" id="payment_entity_id" name="payment_entity_id"  v-model="deposit.payment_entity_id" @change="getAccounts()">
@@ -107,6 +113,7 @@ export default {
         const userPermissions = ref([]);
         const { fetchUserPermissions } = usePermissions();
 
+        const payment_concepts = ref([]);
         const deposit_enrollment = ref([]);
         const payment_entities = ref([]);
         const accounts = ref([]);
@@ -120,6 +127,7 @@ export default {
         });
 
         const deposit = ref({
+            payment_concept_id: null,
             payment_entity_id: null,
             account_id: null,
             payment_date: null,
@@ -139,6 +147,7 @@ export default {
 
         onMounted(async () => {
             userPermissions.value = await fetchUserPermissions();
+            getPaymentConcepts();
             getPaymentEntities();
             getData();
             modalDeposit = new Modal(depositModal.value);
@@ -176,6 +185,16 @@ export default {
             });
         };
 
+        const getPaymentConcepts = () => {
+            axios.get("/payments/payment-concepts/getDataEnable")
+                .then((response) => {
+                    payment_concepts.value = response.data;
+                }).catch((error) => {
+                    console.log(error);
+                    notyfError();
+                });
+        }
+
         const getPaymentEntities = () => {
             axios.get("/payments/payment-entities/get-accounts-actived")
                 .then((response) => {
@@ -194,6 +213,7 @@ export default {
 
         const showModalDeposit = (type) => {
             typeAddDeposit.value = type;
+            deposit.value.payment_concept_id = null;
             deposit.value.payment_entity_id = null;
             deposit.value.account_id = null;
             deposit.value.payment_date = null;
@@ -293,6 +313,7 @@ export default {
         return {
             userPermissions,
             deposit_enrollment,
+            payment_concepts,
             payment_entities,
             accounts,
             deposit,

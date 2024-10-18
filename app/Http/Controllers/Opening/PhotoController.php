@@ -68,14 +68,9 @@ class PhotoController extends Controller
         }
     }
 
-    public function showPhotoCepreunu($document_number)
+    public function showPhotoCepreunu($convocatory_id, $document_number)
     {
-        $date = Carbon::now()->format('Y-m-d H:i:s');
-        $convocatory = Convocatory::with('process')
-                        ->where('start_date', '<=', $date)
-                        ->where('end_date', '>=', $date)
-                        ->orderBy('id', 'DESC')
-                        ->first();
+        $convocatory = Convocatory::with('process')->find($convocatory_id);
 
         $img = md5($document_number) . ".jpg";
         $imagePath = $convocatory->process->year_study . "/cepreunu/fotos/" . $img;

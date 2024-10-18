@@ -24,7 +24,7 @@ class BulkUploadController extends Controller
         return view('pages.cepreunu.bulk_upload', compact('convocatory'));
     }
 
-    public function getAllData($convocatory_id)
+    public function getAllData()
     {
         $bulkUploads = BulkUpload::with('user', 'convocatory.process')->orderBy('id', 'desc')->paginate();
 
@@ -40,7 +40,8 @@ class BulkUploadController extends Controller
         return Storage::disk('archivos')->download($url);
     }
 
-    public function store(Request $request){
+    public function store(Request $request)
+    {
         ini_set('max_execution_time', 100000);
 
         $request->validate(
@@ -48,13 +49,14 @@ class BulkUploadController extends Controller
             ['file.required' => 'El :attribute es obligatorio', 'file.mimes' => 'El :attribute debe tener extensión .xlsx'],
             ['file' => 'archivo']
         );
-            
+        
         $date = Carbon::now()->format('Y-m-d H:i:s');
         $convocatory = Convocatory::with('process')
                         ->where('start_date', '<=', $date)
                         ->where('end_date', '>=', $date)
                         ->orderBy('id', 'DESC')
                         ->first();
+
         $year_study = $convocatory->process->year_study;
 
         $url = Storage::disk('archivos')->path($year_study. "/cepreunu");

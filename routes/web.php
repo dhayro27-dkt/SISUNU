@@ -455,16 +455,17 @@ Route::group(['middleware' => ['auth']], function () {
     Route::get('/opening/photos/lists', [PhotoController::class, 'getPhotoList'])->name('photos.lists');
     Route::post('/opening/photos/upload', [PhotoController::class, 'upload'])->name('photos.upload')->middleware('permission:upload_photos_temp');
     
-    Route::post('/opening/photos/{convocatory_id}/store', [PhotoController::class, 'store'])->name('photos.store'); //CEPREUNU
-    Route::get('/opening/photos/{convocatory_id}/show-cepreunu', [PhotoController::class, 'showPhotoCepreunu'])->name('photos.store_cepreunu'); //CEPREUNU
+    Route::post('/opening/photos/{convocatory_id}/store', [PhotoController::class, 'store'])->name('photos.store');
+    Route::get('/opening/photos/{convocatory_id}/{document_number}/show-cepreunu', [PhotoController::class, 'showPhotoCepreunu'])->name('photos.store_cepreunu'); //CEPREUNU
 
     Route::get('/cepreunu/bulk-uploads', [BulkUploadController::class, 'index'])->name('bulk-uploads.index');
+    Route::get('/cepreunu/bulk-uploads/getAllData', [BulkUploadController::class, 'getAllData']);
     Route::post('/cepreunu/bulk-uploads/{convocatory_id}/store', [BulkUploadController::class, 'store']);
     Route::get('/cepreunu/bulk-uploads/{convocatory_id}/export-format', [BulkUploadController::class, 'downloadExcel']);
     Route::get('/cepreunu/bulk-uploads/{bulkUpload}/getFile', [BulkUploadController::class, 'getFile']);
-    Route::get('/cepreunu/bulk-uploads/{convocatory_id}/getAllData', [BulkUploadController::class, 'getAllData']);
 
     Route::get('/cepreunu/applicants', [CepreunuApplicantController::class, 'index'])->name('cepreunu.applicants.index');
+    Route::get('/cepreunu/convocatories', [CepreunuApplicantController::class, 'getConvocatories']);
     Route::post('/cepreunu/applicants/searchdata', [CepreunuApplicantController::class, 'search'])->name('cepreunu.applicants.searchdata');
     Route::get('/cepreunu/applicants/{convocatory_id}/getAllData', [CepreunuApplicantController::class, 'getEnrollments'])->name('cepreunu.applicants.getAllEnrollments');
     

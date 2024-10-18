@@ -777,8 +777,8 @@ class PostulantEnrollmentController extends Controller
         return response()->json($enrollment->deposits, 200);
     }
 
-    public function storeDeposit(Request $request, $enrollment_id){
-
+    public function storeDeposit(Request $request, $enrollment_id)
+    {
         $enrollment = Enrollment::with('postulant.person')->find($enrollment_id);
         
         $postulant = $enrollment->postulant;
@@ -786,16 +786,18 @@ class PostulantEnrollmentController extends Controller
 
         $deposit = Deposit::where('document_type_id', $person->document_type_id)
                             ->where('document_number', $person->document_number)
+                            ->where('payment_concept_id', $request->payment_concept_id)
                             ->where('account_id', $request->account_id)
                             ->where('payment_date', $request->payment_date)
                             ->where('movement_number', $request->movement_number)
+                            ->where('state', '!=', Deposit::STATELESS)
                             ->first();
 
         $message = '';
         $ok = 1;
 
         if($deposit){
-            if($deposit->state == 1){
+            if($deposit->state == Deposit::AVAILABLE){
 
                 DepositEnrollment::create([
                     'deposit_id' => $deposit->id,

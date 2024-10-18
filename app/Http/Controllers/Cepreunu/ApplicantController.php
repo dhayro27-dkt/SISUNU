@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Resources\CepreunuApplicantResourceCollection;
 use App\Models\CepreunuEnrollment;
 use App\Models\Convocatory;
+use App\Models\Modality;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -14,14 +15,17 @@ class ApplicantController extends Controller
 {
     public function index()
     {
-        $date = Carbon::now()->format('Y-m-d H:i:s');
-        $convocatory = Convocatory::with('process')
-                        ->where('start_date', '<=', $date)
-                        ->where('end_date', '>=', $date)
-                        ->orderBy('id', 'DESC')
-                        ->first();
+        return view('pages.cepreunu.applicants');
+    }
 
-        return view('pages.cepreunu.applicants', compact('convocatory'));
+    public function getConvocatories()
+    {
+        $convocatories = Convocatory::with('process')
+                                    ->whereRelation('convocatory_modalities.modality', 'type', Modality::CEPREUNU)
+                                    ->orderBy('id', 'desc')
+                                    ->get();
+
+        return response()->json(['convocatories' => $convocatories], 200);
     }
 
     public function getEnrollments($convocatory_id)

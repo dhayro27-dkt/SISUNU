@@ -1,7 +1,7 @@
 <template>
     <div>
         <div class="row mb-2 mb-xl-3">
-            <div class="col-md-auto">
+            <div class="col-md-auto" v-if="convocatory">
                 <h3><strong>{{ convocatory.process.name + '- ' + convocatory.name + ' /' }} Cepreunu / Postulantes</strong></h3>
             </div>
         </div>
@@ -15,11 +15,16 @@
                                 <h5 class="card-title mb-0">Postulantes</h5>
                             </div>
                             <div class="col-md-6 mt-3 mt-md-0">
-                                <div class="card-actions d-flex justify-content-between align-items-center" v-if="userPermissions.includes('filter_enrollments_exam_place') || userPermissions.includes('search_postulants')">
-                                    <div data-bs-toggle="popover" data-bs-content="Descargar formato Excel" data-bs-placement="top" class="d-inline-block me-5">
+                                <div class="card-actions d-flex justify-content-between align-items-center" v-if="userPermissions.includes('search_postulants')">
+                                    <div data-bs-toggle="popover" data-bs-content="Descargar formato Excel" data-bs-placement="top" class="d-inline-block me-5" v-if="convocatory">
                                         <a :href="'/reports/cepreunu/'+convocatory.id+'/eligible'" target="_blank">
                                             <i class="fa fa-file-pdf" style="color: #F23623; font-size: 33px;"></i>
                                         </a>
+                                    </div>
+                                    <div class="d-inline-block me-3">
+                                        <select name="exam_place" id="exam_place" v-model="convocatory_index" class="form-select" @change="changeConvocatory()">
+                                            <option v-for="(c, i) in convocatories" :value="i" :key="i">{{ c.process.name }} - {{ c.name }}</option>
+                                        </select>
                                     </div>
                                     <div class="input-group" v-if="userPermissions.includes('search_postulants')">
                                         <input type="text" class="form-control" placeholder="Buscar por Doc. Ident. o Nombres completos" v-model="searchData" @keyup.enter="search()">
@@ -38,12 +43,11 @@
                                         <th>DOC. IDENT.</th>
                                         <th>NOMBRE COMPLETO</th>
                                         <th>CONTACTO</th>
-                                        <th>CONVOCATORIA</th>
                                         <th>MODALIDAD</th>
                                         <th>CARRERA PROFESIONAL</th>
                                         <th>LUGAR DE EXAMEN</th>
                                         <th>ESTADO</th>
-                                        <th colspan="3">OPERACIÓN</th>
+                                        <!-- <th colspan="3">OPERACIÓN</th> -->
                                     </tr>
                                 </thead>
                                 <tbody>
@@ -54,7 +58,6 @@
                                         <td class="text-center">{{ e.identification_document }}</td>
                                         <td>{{ e.fullname }}</td>
                                         <td>{{ e.contact }}</td>
-                                        <td>{{ e.convocatory }}</td>
                                         <td>{{ e.modality }}</td>
                                         <td>{{ e.career }}</td>
                                         <td class="text-center">{{ e.exam_place }}</td>
@@ -62,27 +65,21 @@
                                             <span class="badge bg-success" v-if="e.state">ACTIVO</span>
                                             <span class="badge bg-danger" v-else>NO ACTIVO</span>
                                         </td>
-                                        <td class="table-action text-center">
+                                        <!-- <td class="table-action text-center">
                                             <a :href="'/enrollments/postulants/' + e.id + '/view'">
-                                                <vue-feather
-                                                    type="eye"
-                                                ></vue-feather>
+                                                <vue-feather type="eye"></vue-feather>
                                             </a>
                                         </td>
-                                        <td class="table-action text-center" v-if="userPermissions.includes('update_postulants') || userPermissions.includes('view_deposits_postulants') || userPermissions.includes('update_careers_postulants') || userPermissions.includes('update_enrollments_postulants') ">
+                                        <td class="table-action text-center" v-if="e.convocatory_state && (userPermissions.includes('update_postulants') || userPermissions.includes('view_deposits_postulants') || userPermissions.includes('update_careers_postulants') || userPermissions.includes('update_enrollments_postulants'))">
                                             <a :href="'/enrollments/postulants/' + e.id + '/edit'">
-                                                <vue-feather
-                                                    type="edit-2"
-                                                ></vue-feather>
+                                                <vue-feather type="edit-2"></vue-feather>
                                             </a>
                                         </td>
-                                        <td class="table-action text-center" v-if="userPermissions.includes('delete_enrollments_postulants')">
+                                        <td class="table-action text-center" v-if="userPermissions.includes('delete_enrollments_postulants') && e.convocatory_state">
                                             <a href="#" @click.prevent="deleteEnrollment(e.id)">
-                                                <vue-feather
-                                                    type="trash-2"
-                                                ></vue-feather>
+                                                <vue-feather type="trash-2"></vue-feather>
                                             </a>
-                                        </td>
+                                        </td> -->
                                     </tr>
                                     <tr v-if="enrollments.length == 0" class="text-center">
                                         <td colspan="14">No se encontraron registros</td>
@@ -178,16 +175,16 @@ import { usePermissions } from '../../modules/permissions';
 
 export default {
     name: "ApplicantComponent",
-    props: {
-        convocatory: Object
-    },
-    setup(props) {
+    setup() {
         const userPermissions = ref([]);
         const { fetchUserPermissions } = usePermissions();
 
+        const convocatory = ref(null);
+
         const enrollments = ref([]);
-        const exam_places = ref([]);
+        const convocatories = ref([]);
         const tableContainer = ref(null);
+        const convocatory_index = ref(null);
 
         const enrollment = ref({});
 
@@ -212,8 +209,7 @@ export default {
 
         onMounted(async () => {
             userPermissions.value = await fetchUserPermissions();
-            getDataExamPlaces();
-            getData(1);
+            getConvocatories();
             thisModal = new Modal(verifyEnrollmentModal.value);
         });
 
@@ -316,19 +312,29 @@ export default {
                 });
         }
 
-        const getDataExamPlaces = () => {
-            axios.get("/opening/convocatories/getDataExamPlaces")
+        const getConvocatories = () => {
+            axios.get("/cepreunu/convocatories")
                 .then((response) => {
-                    exam_places.value = response.data.exam_places;
+                    convocatories.value = response.data.convocatories;
+                    if(convocatories.value.length){
+                        convocatory_index.value = 0;
+                        convocatory.value = convocatories.value[0];
+                        getData();
+                    }
                 }).catch((error) => {
                     console.log(error);
                     notyfError();
                 });
         };
+
+        const changeConvocatory = () => {
+            convocatory.value = convocatories.value[convocatory_index.value];
+            getData();
+        };
         
         const getData = () => {
             const loader = loading(false, tableContainer.value);
-            axios.get("/cepreunu/applicants/" + props.convocatory.id + "/getAllData?page=" + pagination.value.current_page)
+            axios.get("/cepreunu/applicants/" + convocatory.value.id + "/getAllData?page=" + pagination.value.current_page)
                 .then((response) => {
                     enrollments.value = response.data.data;
                     updatePagination(response.data);
@@ -344,7 +350,7 @@ export default {
             if(page) pagination.value.current_page = null;
             const loader = loading(false, tableContainer.value);
             axios.post("/cepreunu/applicants/searchdata?page=" + pagination.value.current_page,
-                        {convocatory_id: props.convocatory.id, search: searchData.value}
+                        {convocatory_id: convocatory.value.id, search: searchData.value}
                 )
                 .then((response) => {
                     enrollments.value = response.data.data;
@@ -415,10 +421,13 @@ export default {
             userPermissions,
             enrollments,
             enrollment,
-            exam_places,
+            convocatories,
+            convocatory,
+            convocatory_index,
             search_exam_place_id,
             pagination,
             searchData,
+            changeConvocatory,
             tableContainer,
             verifyEnrollmentModal,
             formContainer,

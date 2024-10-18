@@ -249,6 +249,7 @@
                                                 <thead>
                                                     <tr>
                                                         <th>Concepto de pago</th>
+                                                        <th class="text-center">Estado</th>
                                                         <th class="text-center">Monto</th>
                                                         <th></th>
                                                     </tr>
@@ -257,6 +258,12 @@
                                                     <template v-for="(dpc, i) in dataPaymentConcepts">
                                                         <tr :key="i" v-if="!dpc.deleted">
                                                             <td>{{ dpc.payment_concept_description }}</td>
+                                                            <td>
+                                                                <div class="d-flex justify-content-center" :class="{'cursorPointer': (!dpc.id || userPermissions.includes('update_deposits_used'))}" @click="changeStateDeposit(i)">
+                                                                    <span class="badge bg-success" v-if="dpc.state">DISPONIBLE</span>
+                                                                    <span class="badge bg-danger" v-else>UTILIZADO</span>
+                                                                </div>
+                                                            </td>
                                                             <td class="text-center">S/ {{ dpc.amount.toFixed(2) }}</td>
                                                             <td class="table-action text-center" v-if="!dpc.state && userPermissions.includes('update_deposits_used')">
                                                                 <a href="#" title="Eliminar" @click.prevent="updatePaymentConceptModal(i)">
@@ -271,13 +278,13 @@
                                                             <td v-else></td>
                                                         </tr>
                                                     </template>
-                                                    <tr>
-                                                        <th class="text-end">Total</th>
+                                                    <tr v-if="dataPaymentConcepts.length > 0">
+                                                        <th colspan="2" class="text-end">Total</th>
                                                         <th class="text-center">S/ {{ totalAmounts.toFixed(2) }}</th>
                                                         <td></td>
                                                     </tr>
                                                     <tr v-if="dataPaymentConcepts.length === 0">
-                                                        <td colspan="3" class="text-center">No hay registros</td>
+                                                        <td colspan="4" class="text-center">No hay registros</td>
                                                     </tr>
                                                 </tbody>
                                             </table>
@@ -999,6 +1006,14 @@ export default {
             });
         }
 
+        const changeStateDeposit = (i) => {
+            let paymentConceptEdit = dataPaymentConcepts.value[i];
+            if(!paymentConceptEdit.id || userPermissions.value.includes('update_deposits_used')){
+                let state = !paymentConceptEdit.state;
+                dataPaymentConcepts.value[i].state = state;
+            }else return;
+        }
+
         const storeDeposit = async () => {
             let amount_deposited = parseFloat(deposit.value.amount_deposited);
             if(paymentConceptTotal.value > amount_deposited) {
@@ -1084,6 +1099,7 @@ export default {
                 })
                 .catch((error) => {
                     if (error.response.status === 422) errors.value = error.response.data.errors;
+                    else if(error.response.data.message) notyfError(error.response.data.message);
                     else notyfError();
                     loader.hide();
                 });
@@ -1182,6 +1198,7 @@ export default {
             dataPaymentConcepts,
             amounts,
             totalAmounts,
+            changeStateDeposit,
             paymentConceptTotal,
             removePaymentConcept,
             clearPaymentConcept,
@@ -1389,6 +1406,10 @@ export default {
         padding: 4px;
         border-radius: 4px;
         margin-left: 15px;
+    }
+
+    .cursorPointer{
+        cursor: pointer;
     }
 </style>
 <style>
