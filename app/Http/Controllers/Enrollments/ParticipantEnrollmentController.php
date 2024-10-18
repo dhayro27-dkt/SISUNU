@@ -259,9 +259,7 @@ class ParticipantEnrollmentController extends Controller
                             'participant.ubigeo_address',
                             'participant.school.ubigeo',
                             'simulacrum_place.exam_place',
-                            'deposits' => function ($query) {
-                                $query->whereNull('deleted_at');
-                            },
+                            'deposits',
                             'deposits.account',
                             'deposits.account.paymentEntity',
                             'deposits.payment_concept',
@@ -450,9 +448,7 @@ class ParticipantEnrollmentController extends Controller
     {
         $enrollment = SimulacrumEnrollment::with(
                         [
-                            'deposits' => function ($query) {
-                                $query->whereNull('deleted_at');
-                            },
+                            'deposits',
                             'deposits.account',
                             'deposits.account.paymentEntity',
                             'deposits.payment_concept',

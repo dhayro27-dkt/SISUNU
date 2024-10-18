@@ -347,9 +347,7 @@ class PostulantEnrollmentController extends Controller
                         'convocatory_modality_place',
                         'convocatory_modality_place.place',
                         'convocatory_modality_place.exam_place',
-                        'deposits' => function ($query) {
-                            $query->whereNull('deleted_at');
-                        },
+                        'deposits',
                         'deposits.account',
                         'deposits.account.paymentEntity',
                         'deposits.payment_concept',
@@ -401,7 +399,7 @@ class PostulantEnrollmentController extends Controller
                             ->where('account_id', $request->account_id)
                             ->where('payment_date', $request->payment_date)
                             ->where('movement_number', $request->movement_number)
-                            ->whereNotNull('payment_concept_id')
+                            ->where('payment_concept_id', Deposit::CHANGE_CAREER)
                             ->first();
         
         $message = '';
@@ -416,72 +414,19 @@ class PostulantEnrollmentController extends Controller
                     'enrollment_id' => $enrollment->id,
                 ]);
                 
-                $deposit->user_id = auth()->id();
                 $deposit->state = 0;
                 $deposit->save();
-
-                $message = "Se agregó con éxito.";
                     
             }else {
                 $message = "Este deposito ya fue utilizado.";
                 $ok = 0;
             }
-        }else{
-            $collection = CollectionDetail::where('office_id', Collection::OFFICE_DA)
-                                            ->where('account_id', $request->account_id)
-                                            ->where('payment_date', $request->payment_date)
-                                            ->where('movement_number', $request->movement_number)
-                                            ->where('state', '<>', 4)
-                                            ->first();
-            if($collection){
-                if($collection->state == 1){
-                    $depositFather = Deposit::create([
-                        'document_type_id' => $person->document_type_id,
-                        'document_number' => $person->document_number,
-                        'movement_number' => $collection->movement_number,
-                        'payment_date' => $collection->payment_date,
-                        'amount_deposited' => $collection->amount_deposited,
-                        //'payment_concept_id' => 12, //cambio de carrera
-                        'account_id' => $collection->account_id,
-                        'collection_detail_id' => $collection->id,
-                        'user_id' => auth()->id(),
-                        'state' => 0,
-                        // 'user_id' => auth()->id(),
-                    ]);
-
-                    $deposit = Deposit::create([
-                        'document_type_id' => $person->document_type_id,
-                        'document_number' => $person->document_number,
-                        'movement_number' => $collection->movement_number,
-                        'payment_date' => $collection->payment_date,
-                        'amount_deposited' => $collection->amount_deposited,
-                        'payment_concept_id' => 12, //cambio de carrera
-                        'account_id' => $collection->account_id,
-                        //'collection_detail_id' => $collection->id,
-                        'user_id' => auth()->id(),
-                        'deposit_id' => $depositFather->id,
-                        'state' => 0,
-                        // 'user_id' => auth()->id(),
-                    ]);
-
-                    DepositEnrollment::create([
-                        'deposit_id' => $deposit->id,
-                        'enrollment_id' => $enrollment->id,
-                    ]);
-    
-                    $message = "Se agregó con éxito.";
-                    
-                } else{
-                    $message = "Este deposito ya fue utilizado.";
-                    $ok = 0;
-                }
-            }else {
-                $message = "El deposito no existe.";
-                $ok = 0;
-            }
+        }else {
+            $message = "El deposito no existe.";
+            $ok = 0;
         }
 
-        if($ok){            
+        if($ok){
             $enrollment->update(['convocatory_modality_vacancy_id' => $request->convocatory_modality_vacancy_id]);
             $message = "Se actualizó correctamente";
             $code = 200;
@@ -763,9 +708,7 @@ class PostulantEnrollmentController extends Controller
     {
         $enrollment = Enrollment::with(
                         [
-                            'deposits' => function ($query) {
-                                $query->whereNull('deleted_at');
-                            },
+                            'deposits',
                             'deposits.account',
                             'deposits.account.paymentEntity',
                             'deposits.payment_concept',

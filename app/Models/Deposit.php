@@ -20,6 +20,8 @@ class Deposit extends Model implements Auditable
     const AVAILABLE = 1; //available
     const NOT_AVAILABLE = 0; //no available
 
+    const CHANGE_CAREER = 12;
+
     protected $fillable = ['document_type_id', 'document_number', 'movement_number', 'payment_date', 'amount_deposited', 'state',
                            'observation', 'payment_concept_id', 'account_id', 'collection_detail_id', 'user_id', 'deposit_id'];
 

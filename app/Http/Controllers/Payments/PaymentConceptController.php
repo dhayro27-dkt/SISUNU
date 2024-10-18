@@ -63,7 +63,7 @@ class PaymentConceptController extends Controller
             $amounts[] = [
                 'description' => 'OTRO MONTO',
                 'amount' => null,
-                'payment_concept_id' => $a->payment_concept_id,
+                'payment_concept_id' => $pc->id,
                 'selected' => false,
                 'defined_amount' => false,
             ];

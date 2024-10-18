@@ -511,9 +511,7 @@ class PostulantPreEnrollmentController extends Controller
     {
         $enrollment = Enrollment::with(
                         [
-                            'deposits' => function ($query) {
-                                $query->whereNull('deleted_at');
-                            },
+                            'deposits',
                             'deposits.account',
                             'deposits.account.paymentEntity',
                             'deposits.payment_concept',
