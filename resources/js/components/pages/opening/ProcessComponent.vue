@@ -86,29 +86,15 @@
                                             <span class="badge badge-danger-light" v-else>NO ACTIVO</span>
                                         </td>
                                         <td class="table-action">
-                                            <a
-                                                href="#"
-                                                title="Editar"
-                                                @click.prevent="
-                                                    showModal(1, process, i)
-                                                "
-                                            >
-                                                <vue-feather
-                                                    type="edit-2"
-                                                ></vue-feather>
-                                            </a>
-                                            <span aria-hidden="true">&nbsp;</span>
-                                            <a
-                                                href="#"
-                                                title="Eliminar"
-                                                @click.prevent="
-                                                    destroy(process.id)
-                                                "
-                                            >
-                                                <vue-feather
-                                                    type="trash"
-                                                ></vue-feather>
-                                            </a>
+                                            <template v-if="i == 0">
+                                                <a href="#" title="Editar" @click.prevent="showModal(1, process, i)">
+                                                    <vue-feather type="edit-2"></vue-feather>
+                                                </a>
+                                                <span aria-hidden="true">&nbsp;</span>
+                                                <a href="#" title="Eliminar" @click.prevent=" destroy(process.id)">
+                                                    <vue-feather type="trash"></vue-feather>
+                                                </a>
+                                            </template>
                                         </td>
                                     </tr>
                                     <tr v-if="processes.length == 0">
@@ -147,7 +133,7 @@
                                 </div>
                                 <div class="mb-3 col-md-6">
                                     <label for="year_study" class="form-label">Año lectivo</label>
-                                    <input type="text" v-model="process.year_study" class="form-control" id="year_study" :class="{ 'is-invalid': errors.year_study }"/>
+                                    <input type="text" v-model="process.year_study" class="form-control" id="year_study" :class="{ 'is-invalid': errors.year_study }" :disabled="condition ? true : false"/>
                                     <div class="invalid-feedback" v-if="errors.year_study">
                                         {{ errors.year_study[0] }}
                                     </div>

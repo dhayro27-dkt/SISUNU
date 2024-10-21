@@ -158,6 +158,8 @@ class ConvocatoryController extends Controller
             'factor_item' => $request->factor_item,
             'start_date' => $request->start_date,
             'end_date' => $request->end_date,
+            'cepreunu_start_date' => $request->cepreunu_start_date,
+            'cepreunu_end_date' => $request->cepreunu_end_date,
             'name_resolution_vacants' => $request->name_resolution_vacants,
             'path_resolution_vacants' => $file_vacant->store('convocatorias', 'archivos', ['recursive' => true]),
             'name_resolution_cronogram' => $request->name_resolution_cronogram,
@@ -211,6 +213,8 @@ class ConvocatoryController extends Controller
             'factor_item' => $request->factor_item,
             'start_date' => $request->start_date,
             'end_date' => $request->end_date,
+            'cepreunu_start_date' => $request->cepreunu_start_date,
+            'cepreunu_end_date' => $request->cepreunu_end_date,
             'convocatory_id' => $request->convocatory_id,
         ];
 

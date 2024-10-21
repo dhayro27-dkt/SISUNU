@@ -36,7 +36,7 @@ class CepreunuApplicantResource extends JsonResource
             'graduation_year' => $this->student->graduation_year,
             'contact' => $this->student->cellphone . " / " . $this->student->phone,
             'convocatory' => $convocatory->name,
-            'convocatory_state' => $convocatory->state,
+            'convocatory_state' => $convocatory->cepreunu_state,
             'modality' => $convocatory_modality->modality->abbreviature,
             'career' => $convocatory_modality_vacancy->headquarter->name . " - " . $convocatory_modality_vacancy->career->abbreviature,
             'exam_place' => $this->convocatory_modality_place->exam_place->name,

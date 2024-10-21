@@ -298,6 +298,34 @@
                                         {{ errors.convocatory_id[0] }}
                                     </div>
                                 </div>
+                                <hr>
+                                <div class="mb-3 col-md-12">
+                                    <label for=""><strong>Registrar postulantes aptos de CEPREUNU</strong></label>
+                                </div>
+                                <div class="mb-3 col-md-6">
+                                    <label for="cepreunu_start_date" class="form-label">Fecha de Inicio</label>
+                                    <template v-if="condition == 2">
+                                        <div> {{ convocatory.cepreunu_start_date }} </div>
+                                    </template>
+                                    <template v-else>
+                                        <input type="datetime-local" v-model="convocatory.cepreunu_start_date" class="form-control" id="cepreunu_start_date" :class="{ 'is-invalid': errors.cepreunu_start_date }" :max="convocatory.end_date" step="1"/>
+                                        <div class="invalid-feedback" v-if="errors.cepreunu_start_date">
+                                            {{ errors.cepreunu_start_date[0] }}
+                                        </div>
+                                    </template>
+                                </div>
+                                <div class="mb-3 col-md-6">
+                                    <label for="cepreunu_end_date" class="form-label">Fecha de Finalización</label>
+                                    <template v-if="condition == 2">
+                                        <div> {{ convocatory.cepreunu_end_date }} </div>
+                                    </template>
+                                    <template v-else>
+                                        <input type="datetime-local" v-model="convocatory.cepreunu_end_date" class="form-control" id="cepreunu_end_date" :class="{ 'is-invalid': errors.cepreunu_end_date }" :min="convocatory.start_date" step="1"/>
+                                        <div class="invalid-feedback" v-if="errors.cepreunu_end_date">
+                                            {{ errors.cepreunu_end_date[0] }}
+                                        </div>
+                                    </template>
+                                </div>
                             </div>
                         </div>
                         <div class="modal-footer">
@@ -349,6 +377,8 @@ export default {
             factor_item: null,
             start_date: null,
             end_date: null,
+            cepreunu_start_date: null,
+            cepreunu_end_date: null,
             name_resolution_vacants: null,
             path_resolution_vacants: null,
             url_resolution_vacants: null,
@@ -445,6 +475,8 @@ export default {
                 convocatory.value.convocatory_relation = data.convocatory_id ? data.process.name + ' - ' + data.convocatory.name: '';
                 convocatory.value.start_date = data.start_date;
                 convocatory.value.end_date = data.end_date;
+                convocatory.value.cepreunu_start_date = data.cepreunu_start_date;
+                convocatory.value.cepreunu_end_date = data.cepreunu_end_date;
                 convocatory.value.convocatory_id = data.convocatory_id ? data.convocatory_id : '';
                 convocatory.value.name_resolution_vacants = data.name_resolution_vacants;
                 convocatory.value.url_resolution_vacants = data.url_resolution_vacants;
@@ -469,6 +501,8 @@ export default {
             convocatory.value.factor_item = null;
             convocatory.value.start_date = null;
             convocatory.value.end_date = null;
+            convocatory.value.cepreunu_start_date = null;
+            convocatory.value.cepreunu_end_date = null;
             convocatory.value.name_resolution_vacants = null;
             convocatory.value.path_resolution_vacants = null;
             convocatory.value.url_resolution_vacants = null;

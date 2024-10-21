@@ -165,7 +165,7 @@ class ProcessController extends Controller
             Storage::disk('archivos')->delete($process->path_resolution_vacants);
             $data = [
                 'name' => $request->name,
-                'year_study' => $request->year_study,
+                // 'year_study' => $request->year_study,
                 'start_date' => $request->start_date,
                 'end_date' => $request->end_date,
                 'competence_model_id' => $request->competence_model_id,
@@ -174,7 +174,7 @@ class ProcessController extends Controller
             ];
         }else $data = [
                 'name' => $request->name,
-                'year_study' => $request->year_study,
+                // 'year_study' => $request->year_study,
                 'start_date' => $request->start_date,
                 'end_date' => $request->end_date,
             ];

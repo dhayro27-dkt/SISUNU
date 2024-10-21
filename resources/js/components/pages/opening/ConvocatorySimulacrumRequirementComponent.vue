@@ -108,8 +108,8 @@
                                     <label for="required_registration" class="form-label">Solicitar en digital al momento de la inscripción:</label>
                                     <select class="form-select" v-model="requirement.pivot.required_registration"  :class="{ 'is-invalid': errors.required_registration }">
                                         <option value="1">PRESENCIAL</option>
-                                        <option value="2">VIRTUAL</option>
-                                        <option value="3">PRESENCIAL Y VIRTUAL</option>
+                                        <!-- <option value="2">VIRTUAL</option>
+                                        <option value="3">PRESENCIAL Y VIRTUAL</option> -->
                                     </select>
                                     <div class="invalid-feedback" v-if="errors.required_registration">
                                         {{ errors.required_registration[0] }}

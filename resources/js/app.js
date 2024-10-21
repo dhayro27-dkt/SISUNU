@@ -60,8 +60,10 @@ import SimulacrumSettingsComponent from "./components/pages/opening/SimulacrumSe
 
 import CepreunuComponent from "./components/pages/opening/CepreunuComponent.vue";
 import CepreunuBulkUploadComponent from "./components/pages/cepreunu/BulkUploadComponent.vue";
-import CepreunuApplicantComponent from "./components/pages/cepreunu/ApplicantComponent.vue";
 import CepreunuStatisticComponent from "./components/pages/cepreunu/StatisticComponent.vue";
+import CepreunuApplicantComponent from "./components/pages/cepreunu/ApplicantComponent.vue";
+import CepreunuApplicantShowComponent from "./components/pages/cepreunu/ApplicantShowComponent.vue";
+import CepreunuApplicantEditComponent from "./components/pages/cepreunu/ApplicantEditComponent.vue";
 
 import EnrollmentPostulantComponent from "./components/pages/enrollments/PostulantComponent.vue";
 import EnrollmentPostulantShowComponent from "./components/pages/enrollments/PostulantShowComponent.vue";
@@ -210,8 +212,10 @@ app.component('opening-convocatory-settings', ConvocatorySettingsComponent);
 app.component('opening-cepreunu', CepreunuComponent);
 
 app.component('cepreunu-bulk-upload', CepreunuBulkUploadComponent);
-app.component('cepreunu-applicants', CepreunuApplicantComponent);
 app.component('cepreunu-statistics', CepreunuStatisticComponent);
+app.component('cepreunu-applicants', CepreunuApplicantComponent);
+app.component('cepreunu-applicants-show', CepreunuApplicantShowComponent);
+app.component('cepreunu-applicants-edit', CepreunuApplicantEditComponent);
 
 app.component('opening-simulacrum-settings', SimulacrumSettingsComponent);
 

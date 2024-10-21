@@ -19,6 +19,8 @@ return new class extends Migration
             $table->string('factor_item', 10);
             $table->datetime('start_date');
             $table->datetime('end_date');
+            $table->datetime('cepreunu_start_date')->nullable();
+            $table->datetime('cepreunu_end_date')->nullable();
             $table->string('name_resolution_vacants', 50)->nullable();
             $table->string('path_resolution_vacants')->nullable();
             $table->string('name_resolution_cronogram', 50)->nullable();

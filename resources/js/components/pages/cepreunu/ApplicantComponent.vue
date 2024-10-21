@@ -47,7 +47,7 @@
                                         <th>CARRERA PROFESIONAL</th>
                                         <th>LUGAR DE EXAMEN</th>
                                         <th>ESTADO</th>
-                                        <!-- <th colspan="3">OPERACIÓN</th> -->
+                                        <th colspan="3">OPERACIÓN</th>
                                     </tr>
                                 </thead>
                                 <tbody>
@@ -65,21 +65,21 @@
                                             <span class="badge bg-success" v-if="e.state">ACTIVO</span>
                                             <span class="badge bg-danger" v-else>NO ACTIVO</span>
                                         </td>
-                                        <!-- <td class="table-action text-center">
-                                            <a :href="'/enrollments/postulants/' + e.id + '/view'">
+                                        <td :colspan="e.convocatory_state === 1 ? 1 : 3" class="table-action text-center">
+                                            <a :href="'/cepreunu/applicants/' + e.id + '/view'" target="_blank">
                                                 <vue-feather type="eye"></vue-feather>
                                             </a>
                                         </td>
-                                        <td class="table-action text-center" v-if="e.convocatory_state && (userPermissions.includes('update_postulants') || userPermissions.includes('view_deposits_postulants') || userPermissions.includes('update_careers_postulants') || userPermissions.includes('update_enrollments_postulants'))">
-                                            <a :href="'/enrollments/postulants/' + e.id + '/edit'">
+                                        <td class="table-action text-center" v-if="e.convocatory_state === 1">
+                                            <a :href="'/cepreunu/applicants/' + e.id + '/edit'" target="_blank">
                                                 <vue-feather type="edit-2"></vue-feather>
                                             </a>
                                         </td>
-                                        <td class="table-action text-center" v-if="userPermissions.includes('delete_enrollments_postulants') && e.convocatory_state">
-                                            <a href="#" @click.prevent="deleteEnrollment(e.id)">
+                                        <td class="table-action text-center" v-if="e.convocatory_state === 1">
+                                            <a href="#" @click.prevent="deleteEnrollment(e)">
                                                 <vue-feather type="trash-2"></vue-feather>
                                             </a>
-                                        </td> -->
+                                        </td>
                                     </tr>
                                     <tr v-if="enrollments.length == 0" class="text-center">
                                         <td colspan="14">No se encontraron registros</td>
@@ -362,10 +362,12 @@ export default {
                 });
         };
 
-        const deleteEnrollment = (enrollment_id) => {
+        const deleteEnrollment = (e) => {
+            let enrollment_id = e.id;
+            
             Swal.fire({
                 icon: "warning",
-                title: "Seguro que desea eliminar la inscripción N° " + enrollment_id + "?",
+                title: "Seguro que desea eliminar la inscripción de " + e.fullname + "?",
                 text: "Ingresa el motivo de la eliminación",
                 input: 'text',
                 inputAttributes: {
@@ -385,7 +387,7 @@ export default {
                         enrollment_id: enrollment_id,
                     }
 
-                    return axios.post(`/enrollments/postulants/delete`, data)
+                    return axios.post(`/cepreunu/applicants/delete`, data)
                     .then(response => {
                         if (!response.data.ok) {
                             throw new Error(response.statusText)

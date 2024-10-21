@@ -336,6 +336,8 @@ class PostulantEnrollmentController extends Controller
                         'postulant.country_school',
                         'postulant.ubigeo_address',
                         'postulant.school.ubigeo',
+                        'postulant.school.schoolType',
+                        'postulant.school_type',
                         'payment_type',
                         'other_modality',
                         'convocatory_modality.convocatory',

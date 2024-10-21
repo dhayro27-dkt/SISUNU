@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Casts\CheckState;
+use App\Casts\CheckCepreunuState;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -13,11 +14,11 @@ class Convocatory extends Model implements Auditable
     use HasFactory;
     use \OwenIt\Auditing\Auditable;
 
-    protected $fillable = ['name', 'factor_item', 'start_date', 'end_date', 'name_resolution_vacants', 'path_resolution_vacants',
+    protected $fillable = ['name', 'factor_item', 'start_date', 'end_date', 'cepreunu_start_date', 'cepreunu_end_date', 'name_resolution_vacants', 'path_resolution_vacants',
     'name_resolution_cronogram', 'path_resolution_cronogram', 'name_resolution_prospect', 'path_resolution_prospect',
     'process_id', 'convocatory_id'];
 
-    protected $appends = ['url_resolution_vacants', 'url_resolution_cronogram', 'url_resolution_prospect', 'state'];
+    protected $appends = ['url_resolution_vacants', 'url_resolution_cronogram', 'url_resolution_prospect', 'state', 'cepreunu_state'];
 
     public function getUrlResolutionVacantsAttribute(){
         if(isset($this->attributes['path_resolution_vacants'])) {
@@ -81,6 +82,7 @@ class Convocatory extends Model implements Auditable
     }
 
     protected $casts = [
-        'state' => CheckState::class
+        'state' => CheckState::class,
+        'cepreunu_state' => CheckCepreunuState::class
     ];
 }

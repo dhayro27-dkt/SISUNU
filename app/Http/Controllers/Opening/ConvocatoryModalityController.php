@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\ConvocatoryModalityRequest;
 use App\Models\Convocatory;
 use App\Models\ConvocatoryModality;
+use App\Models\Modality;
 use Illuminate\Http\Request;
 
 class ConvocatoryModalityController extends Controller
@@ -48,6 +49,27 @@ class ConvocatoryModalityController extends Controller
             'convocatory_modality_places',
             'convocatory_modality_places.place'
         ])
+        ->where('convocatory_id', $convocatory_id)
+        ->orderBy('modality_id')
+        ->get();
+
+        $data = $this->getModalitiesPaymentTypesAndPlaces($modalities);
+
+        return response()->json($data, 200);
+    }
+
+    public function getModalityCepreunu($convocatory_id)
+    {
+        $modalities = ConvocatoryModality::with([
+            'modality',
+            'modality.payment_types',
+            'modality.requirements',
+            'convocatory_modality_places',
+            'convocatory_modality_places.place'
+        ])
+        ->whereHas('modality', function($q){
+            $q->where('type', Modality::CEPREUNU);
+        })
         ->where('convocatory_id', $convocatory_id)
         ->orderBy('modality_id')
         ->get();

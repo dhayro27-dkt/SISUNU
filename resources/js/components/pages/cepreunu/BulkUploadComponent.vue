@@ -8,7 +8,7 @@
 
         <div class="row">
             <div class="col-md-12 mb-3">
-                <div class="d-flex justify-content-between" v-if="convocatory">
+                <div class="d-flex justify-content-between" v-if="convocatory.cepreunu_state === 1">
                     <div class="d-flex justify-content-between align-items-center" style="width: 200px">
                         <div data-bs-toggle="popover" data-bs-content="Descargar formato Excel" data-bs-placement="top" class="d-inline-block me-2">
                             <a :href="'/cepreunu/bulk-uploads/' + convocatory.id + '/export-format'">

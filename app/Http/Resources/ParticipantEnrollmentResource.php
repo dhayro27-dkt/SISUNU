@@ -71,7 +71,7 @@ class ParticipantEnrollmentResource extends JsonResource
             'country_school_id' => $participant->country_school_id,
             'school_id' => $participant->school_id,
             'school_type_id' => $participant->school_type_id,
-            'school_type_name' => $participant->school_type->name,
+            'school_type_name' => $participant->school_type_id ? $participant->school_type->name : $participant->school->schoolType->name,
             'school_code' => $participant->school_id ? $participant->school->code : null,
             'school_name' => $participant->school_id ? $participant->school->name : $participant->school_name,
             'ubigeo_school' => $participant->school_id ? $participant->country_school->name . ' / ' . $participant->school->ubigeo->department . " / " . $participant->school->ubigeo->province . " / " . $participant->school->ubigeo->district : $participant->school_name,

@@ -404,6 +404,7 @@ Route::group(['middleware' => ['auth']], function () {
 
     Route::post('/opening/convocatories/{id}/modalities/', [ConvocatoryModalityController::class, 'store'])->name('convocatory_modalities.store');
     Route::get('/opening/convocatories/{id}/getmodalities', [ConvocatoryModalityController::class, 'getModality']);
+    Route::get('/opening/convocatories/{id}/getmodalities-cepreunu', [ConvocatoryModalityController::class, 'getModalityCepreunu']);
     Route::get('/opening/convocatories/modalities/{id}/getDataVariables', [ConvocatoryModalityController::class, 'getDataVariables']);
     Route::put('/opening/convocatories/modalities/{convocatory_modality}/', [ConvocatoryModalityController::class, 'update'])->name('convocatory_modalities.update');
     Route::get('/opening/convocatories/{id}/modalities/alldata', [ConvocatoryModalityController::class, 'getAllData']);
@@ -466,8 +467,18 @@ Route::group(['middleware' => ['auth']], function () {
 
     Route::get('/cepreunu/applicants', [CepreunuApplicantController::class, 'index'])->name('cepreunu.applicants.index');
     Route::get('/cepreunu/convocatories', [CepreunuApplicantController::class, 'getConvocatories']);
-    Route::post('/cepreunu/applicants/searchdata', [CepreunuApplicantController::class, 'search'])->name('cepreunu.applicants.searchdata');
-    Route::get('/cepreunu/applicants/{convocatory_id}/getAllData', [CepreunuApplicantController::class, 'getEnrollments'])->name('cepreunu.applicants.getAllEnrollments');
+    Route::get('/cepreunu/applicants/{convocatory_id}/getAllData', [CepreunuApplicantController::class, 'getEnrollments']);
+    Route::get('/cepreunu/applicants/{cepreunu_enrollment_id}/view', [CepreunuApplicantController::class, 'viewEnrollment'])->name('cepreunu.applicants.view');
+    Route::get('/cepreunu/applicants/{cepreunu_enrollment_id}/show', [CepreunuApplicantController::class, 'show']);
+    Route::get('/cepreunu/applicants/{cepreunu_enrollment_id}/edit', [CepreunuApplicantController::class, 'edit']);
+    Route::get('/cepreunu/applicants/{cepreunu_enrollment_id}/show-person', [CepreunuApplicantController::class, 'getDataPerson']);
+    Route::get('/cepreunu/applicants/{cepreunu_enrollment_id}/show-enrollment', [CepreunuApplicantController::class, 'getDataEnrollment']);
+    Route::get('/cepreunu/applicants/{cepreunu_enrollment_id}/show-career', [CepreunuApplicantController::class, 'getDataCareer']);
+    Route::post('/cepreunu/applicants/update-career', [CepreunuApplicantController::class, 'updateCareer']);
+    Route::post('/cepreunu/applicants/update-person', [CepreunuApplicantController::class, 'updatePerson']);
+    Route::post('/cepreunu/applicants/update-enrollment', [CepreunuApplicantController::class, 'updateEnrollment']);
+    Route::post('/cepreunu/applicants/searchdata', [CepreunuApplicantController::class, 'search']);
+    Route::post('/cepreunu/applicants/delete', [CepreunuApplicantController::class, 'destroy']);
     
     Route::get('/cepreunu/statistics', [CepreunuStatisticController::class, 'index'])->name('cepreunu.statistics.index');
     Route::get('/cepreunu/statistics/{convocatory_id}/getApplicants', [CepreunuStatisticController::class, 'getApplicants'])->name('cepreunu.statistics.applicants');

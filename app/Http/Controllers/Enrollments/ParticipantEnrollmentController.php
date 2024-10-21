@@ -258,6 +258,8 @@ class ParticipantEnrollmentController extends Controller
                             'participant.country_school',
                             'participant.ubigeo_address',
                             'participant.school.ubigeo',
+                            'participant.school.schoolType',
+                            'participant.school_type',
                             'simulacrum_place.exam_place',
                             'deposits',
                             'deposits.account',

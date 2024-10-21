@@ -71,7 +71,7 @@ class PostulantEnrollmentResource extends JsonResource
             'country_school_id' => $postulant->country_school_id,
             'school_id' => $postulant->school_id,
             'school_type_id' => $postulant->school_type_id,
-            'school_type_name' => $postulant->school_type->name,
+            'school_type_name' => $postulant->school_type_id ? $postulant->school_type->name : $postulant->school->schoolType->name,
             'school_code' => $postulant->school_id ? $postulant->school->code : null,
             'school_name' => $postulant->school_id ? $postulant->school->name : $postulant->school_name,
             'ubigeo_school' => $postulant->school_id ? $postulant->country_school->name . ' / ' . $postulant->school->ubigeo->department . " / " . $postulant->school->ubigeo->province . " / " . $postulant->school->ubigeo->district : $postulant->school_name,
