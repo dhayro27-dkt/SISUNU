@@ -32,40 +32,19 @@
                                 <thead>
                                     <tr>
                                         <th>Nombre del tipo de pago</th>
-                                        <th>Acciones</th>
+                                        <th class="text-center">Acciones</th>
                                     </tr>
                                 </thead>
                                 <tbody>
-                                    <tr
-                                        v-for="(paymentType, i) in paymentTypes"
-                                        :key="paymentType.id"
-                                    >
-                                        <td>
-                                            {{ paymentType.name }}
-                                        </td>
-                                        <td class="table-action">
-                                            <a
-                                                href="#"
-                                                title="Editar"
-                                                @click.prevent="
-                                                    conditionPaymentType(1, paymentType, i)
-                                                "
-                                            >
-                                                <vue-feather
-                                                    type="edit-2"
-                                                ></vue-feather>
+                                    <tr v-for="(paymentType, i) in paymentTypes" :key="i">
+                                        <td> {{ paymentType.name }} </td>
+                                        <td class="table-action text-center">
+                                            <!-- <a href="#" title="Editar" @click.prevent=" conditionPaymentType(1, paymentType, i)">
+                                                <vue-feather type="edit-2" ></vue-feather>
                                             </a>
-                                            <span aria-hidden="true">&nbsp;</span>
-                                            <a
-                                                href="#"
-                                                title="Eliminar"
-                                                @click.prevent="
-                                                    deletePaymentType(paymentType.id)
-                                                "
-                                            >
-                                                <vue-feather
-                                                    type="trash"
-                                                ></vue-feather>
+                                            <span aria-hidden="true">&nbsp;</span> -->
+                                            <a href="#" title="Eliminar" @click.prevent="deletePaymentType(paymentType.id)">
+                                                <vue-feather type="trash"></vue-feather>
                                             </a>
                                         </td>
                                     </tr>

@@ -40,45 +40,12 @@
                         </table>
                     </div>
                 </div>
-                <div class="" v-if="reports">
+                <div class="" v-if="reports && state">
                     <p class="text-end">
-                        <button class="btn btn-danger">ELiminar evaluación</button>
+                        <button class="btn btn-danger" @click="destroy()">ELiminar evaluación</button>
                     </p>
-                    <!-- <table class="table table-borderless my-0">
-                        <thead>
-                            <tr>
-                                <th>REPORTES</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            <tr v-for="(r, i) in reports" :key="i">
-                                <td>
-                                    <a :href="r.url" target="_blank">
-                                        <div class="d-flex">
-                                            <div class="flex-shrink-0">
-                                                <div class="bg-light rounded-2">
-                                                    <i class="fas fa-file-pdf fa-2x" style="color: #E74C3C;"></i>
-                                                </div>
-                                            </div>
-                                            <div class="flex-grow-1 ms-3">
-                                                <strong></strong>
-                                                <div class="text-muted">
-                                                    {{ r.name }}
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </a>
-                                </td>
-                            </tr>
-                            <tr>
-                                <td class="text-end">
-                                    <button class="btn btn-danger" @click="destroy()">Eliminar Evaluación</button>
-                                </td>
-                            </tr>
-                        </tbody>
-                    </table> -->
                 </div>
-                <div class="row" v-else>
+                <div class="row" v-else-if="!reports">
                     <div class="col-md-12 text-end">
                         <button class="btn btn-primary mb-3" @click="store()">
                             <i class="fas fa-edit"></i>
@@ -101,6 +68,7 @@ export default {
     props: {
         convocatory_modality_id: Number,
         competence_model_id: Number,
+        state: Number
     },
     setup(props) {
         const competences = ref([]);
@@ -135,9 +103,9 @@ export default {
             });
         }
 
-        const notyfError = () => {
+        const notyfError = (msg = "Sucedió un error...") => {
             notyf.error({
-                message: "Sucedió un error...",
+                message: msg,
                 position: {
                     x: "right",
                     y: "top",
@@ -198,7 +166,7 @@ export default {
 
         const destroy = () => {
             Swal.fire({
-                title: "Seguro que desea eliminar la evaluación?",
+                title: "Seguro que desea eliminar las competencias?",
                 text: "No podrás revertir esto!",
                 icon: "warning",
                 showCancelButton: true,
@@ -211,14 +179,14 @@ export default {
             }).then((result) => {
                 if (result.value) {
                     const loader = loading(false, tableContainer.value);
-                    axios.delete("/evaluations/modalities/" + props.convocatory_modality_id + "/delete")
+                    axios.delete("/evaluations/modalities/"+props.convocatory_modality_id+"/competences")
                         .then((response) => {
                             getData();
                             notyfSuccess(response.data.message);
                             loader.hide();
                         })
                         .catch((error) => {
-                            notyfError();
+                            notyfError(error.response.data.message);
                             loader.hide();
                         });
                 }

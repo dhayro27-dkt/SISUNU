@@ -12,9 +12,12 @@ use App\Models\CepreunuEnrollment;
 use App\Models\Convocatory;
 use App\Models\ConvocatoryModality;
 use App\Models\CourseScore;
+use App\Models\DifficultyIndex;
 use App\Models\Enrollment;
 use App\Models\Exam;
+use App\Models\ExamAreaCourse;
 use App\Models\IdentificationSheet;
+use App\Models\Job;
 use App\Models\KeySheet;
 use App\Models\ModalityVariableExam;
 use App\Models\Score;
@@ -84,6 +87,89 @@ class ExamController extends Controller
         ->get();
 
         return response()->json($areas, 200);
+    }
+
+    public function getStructure($exam_id)
+    {
+        $structure = [];
+        $totalAreas = [];
+        $data = ExamAreaCourse::with('area', 'course')
+                                ->where('exam_id', $exam_id)
+                                ->orderBy('area_id')
+                                ->orderByRaw("CAST(SUBSTRING_INDEX(range_questions, '-', 1) AS UNSIGNED), CAST(SUBSTRING_INDEX(range_questions, '-', -1) AS UNSIGNED)")
+                                ->get();
+        
+        $show = false;
+        if(count($data)) $show = true;
+
+        foreach($data as $d){
+            if(!isset($structure[$d->course_id])){
+                $structure[$d->course_id] = [
+                    'id' => $d->course_id,
+                    'name' => $d->course->name,
+                    'areas' => []
+                ];
+            }
+
+            if(!isset($totalAreas[$d->area_id])){
+                $totalAreas[$d->area_id] = 0;
+            }
+
+            $structure[$d->course_id]['areas'][$d->area_id] = [
+                'id' => $d->area_id,
+                'name' => $d->area->name,
+                'range_questions' => $d->range_questions,
+                'range' => $d->total
+            ];
+
+            $totalAreas[$d->area_id] += $d->total;
+        }
+
+        $structure = array_values($structure);
+
+        return response()->json(['structure' => $structure, 'totalStructure' => $totalAreas, 'show' => $show], 200);
+    }
+
+    public function storeStructure(Request $request)
+    {
+        DB::beginTransaction();
+
+        try {
+            $data = [];
+
+            foreach($request->courses as $c)
+            {
+                foreach($c['areas'] as $a)
+                {
+                    if($a['total']){
+                        $data[] = [
+                            'exam_id' => $c['exam_id'],
+                            'area_id' => $a['id'],
+                            'course_id' => $c['id'],
+                            'range_questions' => $a['range'],
+                        ];
+                    }
+                }
+            }
+
+            ExamAreaCourse::insert($data);
+
+            DB::commit();
+
+            return response()->json(['message' => 'Se guardó con éxito!']);
+
+        } catch (\Exception $e) {
+            DB::rollBack();
+            Log::error('Error en el guardado: ' . $e->getMessage());
+            return response()->json(['message' => 'Ha ocurrido un error al momento de guardar. Por favor, inténtelo de nuevo.'], 500);
+        }
+    }
+
+    public function deleteStructure($exam_id)
+    {
+        ExamAreaCourse::where('exam_id', $exam_id)->delete();
+
+        return response()->json(['message' => 'Se eliminó con éxito!']);
     }
 
     public function getExamPlaces($type)
@@ -300,6 +386,7 @@ class ExamController extends Controller
 
             $enrollments_count = Enrollment::where('state', Enrollment::INSCRITO)
                                             ->whereIn('convocatory_modality_place_id', $convocatoryModalityPlaceIds)
+                                            ->where('state_evaluation', '!=', Enrollment::NOELIGIBLE)
                                             ->count();
 
             $enrollments_withdrawn = Enrollment::where('state', Enrollment::INSCRITO)
@@ -398,9 +485,12 @@ class ExamController extends Controller
 
         DB::beginTransaction();
 
+        $exam_id = $request->exam_id;
+
+        if(Job::count()) return response()->json(['message' => 'Ejecuta los jobs pendientes antes de realizar la evaluación del examen'], 500);
+        if(!ExamAreaCourse::where('exam_id', $exam_id)->count()) return response()->json(['message' => 'Define la estructura del examen'], 500);
+
         try {
-            $exam_id = $request->exam_id;
-            
             $dataScores = $this->getDataEvaluation($exam_id);
 
             $evaluation = $dataScores['scores'];
@@ -435,6 +525,7 @@ class ExamController extends Controller
     {
         Score::where('exam_id', $exam_id)->delete();
         CourseScore::where('exam_id', $exam_id)->delete();
+        DifficultyIndex::where('exam_id', $exam_id)->delete();
         
         return response()->json(['message' => 'Se eliminó con éxito!'], 200);
     }
@@ -507,7 +598,7 @@ class ExamController extends Controller
         $enrollments = $this->getEnrollmentsOfExam($exam);
         $key_sheets = KeySheet::where('exam_id', $exam_id)->get()->keyBy('area_id');
         $wrongQuestions = WrongQuestion::where('exam_id', $exam_id)->get();
-        $areaCourses = $this->getCoursesForArea();
+        $areaCourses = $this->getCoursesForArea($exam_id);
         
         $scores = [];
         $dateTime = Carbon::now();
@@ -646,9 +737,9 @@ class ExamController extends Controller
         ];
     }
 
-    public function getCoursesForArea()
+    public function getCoursesForArea($exam_id)
     {
-        $areasCourses = AreaCourse::where('state', 1)
+        $areasCourses = ExamAreaCourse::where('exam_id', $exam_id)
                                     ->orderByRaw("CAST(SUBSTRING_INDEX(range_questions, '-', 1) AS UNSIGNED), CAST(SUBSTRING_INDEX(range_questions, '-', -1) AS UNSIGNED)")
                                     ->get()->groupBy('area_id')->map(function ($areaCourses) {
                                         return $areaCourses->map(function ($areaCourse) {

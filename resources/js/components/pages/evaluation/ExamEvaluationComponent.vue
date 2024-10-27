@@ -125,9 +125,9 @@ export default {
             });
         }
 
-        const notyfError = () => {
+        const notyfError = (msg = "Sucedió un error...") => {
             notyf.error({
-                message: "Sucedió un error...",
+                message: msg,
                 position: {
                     x: "right",
                     y: "top",
@@ -168,7 +168,8 @@ export default {
                     loader.hide();
                 })
                 .catch((error) => {
-                    notyfError();
+                    console.log(error);
+                    notyfError(error.response.data.message);
                     loader.hide();
                 });
         };

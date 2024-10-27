@@ -37,6 +37,7 @@
                                         <th class="d-none d-lg-table-cell">Abreviatura</th>
                                         <th class="d-none d-lg-table-cell">¿Es reserva?</th>
                                         <th class="d-none d-lg-table-cell">Tipo</th>
+                                        <th class="d-none d-lg-table-cell">Inscripción Automática</th>
                                         <th class="d-none d-lg-table-cell">Descripción</th>
                                         <th>Estado</th>
                                         <th>Requisitos</th>
@@ -54,6 +55,7 @@
                                         <td> {{ modality.abbreviature }} </td>
                                         <td> {{ modality.is_reserve ? 'SI' : 'NO' }} </td>
                                         <td> {{ modality.type === 'admission' ? 'ADMISIÓN' : 'CEPREUNU' }} </td>
+                                        <td> {{ modality.automatic_registration ? 'SI' : 'NO' }} </td>
                                         <td> <span v-html="modality.description"></span> </td>
                                         <!-- style="white-space: pre-line;" -->
                                         <td>
@@ -176,6 +178,16 @@
                                         {{ errors.university_origin[0] }}
                                     </div>
                                 </div>
+                                <div class="mb-3 col-md-12">
+                                    <label for="automatic_registration" class="form-label">¿Inscripción automática en caso el postulante no ingrese?</label>
+                                    <select class="form-select" v-model="modality.automatic_registration"  :class="{ 'is-invalid': errors.automatic_registration }">
+                                        <option selected value="0">NO</option>
+                                        <option value="1">SI</option>
+                                    </select>
+                                    <div class="invalid-feedback" v-if="errors.automatic_registration">
+                                        {{ errors.automatic_registration[0] }}
+                                    </div>
+                                </div>
                                 <div class="mb-3 col-md-6">
                                     <label for="type" class="form-label">Tipo de modalidad:</label>
                                     <select class="form-select" v-model="modality.type"  :class="{ 'is-invalid': errors.type }">
@@ -236,6 +248,7 @@ export default {
             university_origin: null,
             type: null,
             is_reserve: null,
+            automatic_registration: null,
             description: null,
             state: null,
             indice: null,
@@ -308,6 +321,7 @@ export default {
                 modality.value.university_origin = data.university_origin;
                 modality.value.type = data.type;
                 modality.value.is_reserve = data.is_reserve;
+                modality.value.automatic_registration = data.automatic_registration;
                 modality.value.description = data.description;
                 modality.value.state = data.state;
                 modality.value.indice = i;
@@ -324,6 +338,7 @@ export default {
             modality.value.university_origin = 0;
             modality.value.type = null;
             modality.value.is_reserve = null;
+            modality.value.automatic_registration = null;
             modality.value.description = null;
             modality.value.state = null;
             modality.value.indice = null;

@@ -436,6 +436,7 @@ export default {
 
         const store = () => {
             let data = sanctionedPerson.value;
+            data['_method'] = '';
             const loader = loading(false, formContainer.value);
             axios.post("/enrollments/sanctioned-people", data, {headers : {'content-type': 'multipart/form-data'}})
                 .then((response) => {

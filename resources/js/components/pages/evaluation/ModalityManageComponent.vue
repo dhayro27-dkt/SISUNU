@@ -24,7 +24,7 @@
                         <a class="list-group-item list-group-item-action" data-bs-toggle="list" href="#vacancies" role="tab" @click="menu = 3">
                             Vacantes
                         </a>
-                        <a class="list-group-item list-group-item-action" data-bs-toggle="list" href="#automaticEnrollment" role="tab" @click="menu = 4">
+                        <a class="list-group-item list-group-item-action" data-bs-toggle="list" href="#automaticEnrollment" role="tab" @click="menu = 4" v-if="convocatory_modality.modality.automatic_registration">
                             Inscripción Automática
                         </a>
                         <a class="list-group-item list-group-item-action" data-bs-toggle="list" href="#competences" role="tab" @click="menu = 5">
@@ -54,11 +54,11 @@
                     <div class="tab-pane fade show" id="vacancies" role="tabpanel">
                         <modality-vacancy-component :convocatory_modality_id="convocatory_modality.id" v-if="menu == 3"> </modality-vacancy-component>
                     </div>
-                    <div class="tab-pane fade show" id="automaticEnrollment" role="tabpanel">
-                        <modality-automatic-enrollment-component :convocatory_modality_id="convocatory_modality.id" v-if="menu == 4"> </modality-automatic-enrollment-component>
+                    <div class="tab-pane fade show" id="automaticEnrollment" role="tabpanel" v-if="convocatory_modality.modality.automatic_registration">
+                        <modality-automatic-enrollment-component :convocatory_modality_id="convocatory_modality.id" :convocatory_id="convocatory_modality.convocatory_id" v-if="menu == 4"> </modality-automatic-enrollment-component>
                     </div>
                     <div class="tab-pane fade show" id="competences" role="tabpanel">
-                        <modality-competence-component :convocatory_modality_id="convocatory_modality.id" :competence_model_id="convocatory_modality.convocatory.process.competence_model_id" v-if="menu == 5"> </modality-competence-component>
+                        <modality-competence-component :convocatory_modality_id="convocatory_modality.id" :state="convocatory_modality.convocatory.process.state" :competence_model_id="convocatory_modality.convocatory.process.competence_model_id" v-if="menu == 5"> </modality-competence-component>
                     </div>
                     
                     <!-- <div class="tab-pane fade" id="pavilions" role="tabpanel">

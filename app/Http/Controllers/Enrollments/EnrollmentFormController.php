@@ -569,7 +569,7 @@ class EnrollmentFormController extends Controller
       else $my = 7;
 
       $automatic_enrollment = '';
-      if($enrollment->enrollment_id) $automatic_enrollment = ' ( FICHA N° ' . $enrollment->enrollment_id .'; ART. 23 RGAP )';
+      if($enrollment->enrollment_id) $automatic_enrollment = ' ( FICHA N° ' . $enrollment->enrollment_id .'; ART. ' . $enrollment->convocatory_modality->convocatory->automatic_item . ' R.G.A.P. )';
       
       // ===== CONTENIDO CUERPO ======
       $pdf::setXY(10,45);

@@ -35,7 +35,7 @@
                                         <th rowspan="2">Carrera profesional</th>
                                         <th colspan="3">Total de preguntas</th>
                                         <th colspan="2">Puntajes</th>
-                                        <th rowspan="2"></th>
+                                        <!-- <th rowspan="2"></th> -->
                                     </tr>
                                     <tr class="text-center" style="vertical-align: middle;">
                                         <th>Correcto</th>
@@ -61,11 +61,11 @@
                                         <td> {{ enrollment.blank_score }} </td>
                                         <td> {{ enrollment.academic_aptitude_value }} </td>
                                         <td> {{ enrollment.score_value }} </td>
-                                        <td class="table-action"> 
+                                        <!-- <td class="table-action"> 
                                             <a href="#">
                                                 <i class="fas fa-chart-line" style="font-size: 25px; color: #3498DB;"></i>
                                             </a>
-                                        </td>
+                                        </td> -->
                                     </tr>
                                     <tr v-if="enrollments.length == 0">
                                         <td colspan="10" class="text-center">No se encontró ningún registro...</td>

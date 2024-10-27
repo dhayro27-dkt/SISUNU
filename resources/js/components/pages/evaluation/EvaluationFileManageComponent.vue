@@ -43,6 +43,7 @@
                             :ef_id="evaluation_file.id" 
                             :efm_id="m.id"
                             :state="m.state_evaluation"
+                            :state_ef="evaluation_file.state"
                             v-if="menu == m.convocatory_modality_id"
                         > </evaluation-file-scores-component>
                     </div>

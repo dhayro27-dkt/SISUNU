@@ -205,7 +205,7 @@ class EvaluationModalityController extends Controller
         foreach($enrollments as $e){
             $total_score = $e->score;
             $total_tie_score = $e->score;
-            $state = 2;
+            $state = FinalScore::NOINGRESO;
 
             // Obteniendo el orden de merito por carrera
             if(!isset($orderMeritByCareer[$e->convocatory_modality_vacancy_id])){
@@ -214,8 +214,8 @@ class EvaluationModalityController extends Controller
             $orderMeritByCareer[$e->convocatory_modality_vacancy_id]++;
             // termino...
 
-            if($total_score){
-
+            if($total_score && $e->state_evaluation === Enrollment::ELIGIBLE)
+            {
                 $minimum_score = 0.01;
                 
                 if($convocatory_modality->admission_type){
@@ -240,8 +240,9 @@ class EvaluationModalityController extends Controller
                     }
                 }
             }else{
-                //Aqui verificar si asistió o nó, dependiendo se mantendrá en estado = 2 o cambiará a estado = 3
-                if(!isset($attendances[$e->id])) $state = 3;
+                //Aqui verificar si asistió o nó, dependiendo se mantendrá en estado = 2 (no ingreso) o cambiará a estado = 3 (nsp).
+                if($e->state_evaluation === Enrollment::NOELIGIBLE || $e->state_evaluation === Enrollment::WITHDRAWN) $state = FinalScore::NOINGRESO;
+                else if(!isset($attendances[$e->id])) $state = FinalScore::NSP;
             }
 
             $e->state = $state;
@@ -261,7 +262,7 @@ class EvaluationModalityController extends Controller
                     'order_merit_career' => $e->order_merit_career,
                     'order_merit_area' => $e->order_merit_area,
                     'state_evaluation' => $e->state,
-                    'state_regulation' => $e->state === 1 ? 1 : 2,
+                    'state_regulation' => $e->state === FinalScore::INGRESO ? FinalScore::INGRESO : FinalScore::NOINGRESO,
                     'convocatory_modality_id' => $e->convocatory_modality_id,
                     'enrollment_id' => $e->id,
                     'created_at' => $now,
@@ -274,7 +275,7 @@ class EvaluationModalityController extends Controller
                     'order_merit_career' => $e->order_merit_career,
                     'order_merit_area' => $e->order_merit_area,
                     'state_evaluation' => $e->state,
-                    'state_regulation' => $e->state === 1 ? FinalScore::POSIBLEABANDONO : 2,
+                    'state_regulation' => $e->state === FinalScore::INGRESO ? FinalScore::POSIBLEABANDONO : FinalScore::NOINGRESO,
                     'convocatory_modality_id' => $e->convocatory_modality_id,
                     'cepreunu_enrollment_id' => $e->id,
                     'created_at' => $now,
@@ -305,14 +306,14 @@ class EvaluationModalityController extends Controller
         $formulaFromDatabase = $convocatory_modality->evaluation_formula;
 
         if($convocatory_modality->modality->type === 'admission'){
-            $enrollments = Enrollment::select('id', 'exam_code', 'convocatory_modality_id', 'convocatory_modality_vacancy_id')
+            $enrollments = Enrollment::select('id', 'exam_code', 'convocatory_modality_id', 'convocatory_modality_vacancy_id', 'state_evaluation')
                                     ->with('scores.evaluation_variable', 'convocatory_modality_vacancy.career')
                                     ->withCount('scores')
                                     ->where('state', Enrollment::INSCRITO)
                                     ->where('convocatory_modality_id', $cm_id)
                                     ->get();
         }else if($convocatory_modality->modality->type === 'cepreunu'){
-            $enrollments = CepreunuEnrollment::select('id', 'exam_code', 'convocatory_modality_vacancy_id')
+            $enrollments = CepreunuEnrollment::select('id', 'exam_code', 'convocatory_modality_vacancy_id', 'state_evaluation')
                                     ->with('scores.evaluation_variable', 'convocatory_modality_vacancy.career', 'convocatory_modality_vacancy.convocatory_modality')
                                     ->withCount('scores')
                                     ->whereRelation('convocatory_modality_vacancy.convocatory_modality', 'id', $cm_id)
@@ -350,6 +351,7 @@ class EvaluationModalityController extends Controller
                 'career_id' => $e->convocatory_modality_vacancy->career_id,
                 'area_id' => $e->convocatory_modality_vacancy->career->area_id,
                 'state' => 0,
+                'state_evaluation' => $e->state_evaluation,
                 'score' => $score->score_value,
                 'score_tie_variable' => $score->score_tie_variable,
                 'order_merit_general' => null,

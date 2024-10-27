@@ -34,6 +34,7 @@
                                     <tr class="text-center" style="vertical-align: middle;">
                                         <th rowspan="2">Convocatoria</th>
                                         <th rowspan="2" title="Factor de Dificultad del Examen">F.D.E.</th>
+                                        <th rowspan="2" title="Número de artículo de la inscripción automática">Inscripción Automática</th>
                                         <th colspan="2">Fecha y Hora</th>
                                         <th rowspan="2" title="Postulantes / Vacantes / Ingresantes">Post/Vac/Ing</th>
                                         <th rowspan="2">Estado</th>
@@ -50,6 +51,7 @@
                                     <tr v-for="(convocatory, i) in convocatories" :key="i">
                                         <td> {{ convocatory.process.name }} - {{ convocatory.name }} </td>
                                         <td> Art. N° {{ convocatory.factor_item }} </td>
+                                        <td> Art. N° {{ convocatory.automatic_item }}</td>
                                         <td> {{ dateFormat(convocatory.start_date, 'DD/MM/YYYY') }} <br/> {{ dateFormat(convocatory.start_date, 'h:mm a') }} </td>
                                         <td> {{ dateFormat(convocatory.end_date, 'DD/MM/YYYY') }} <br/> {{ dateFormat(convocatory.end_date, 'h:mm a') }} </td>
                                         <td class="table-action">
@@ -153,6 +155,19 @@
                                         <input type="text" v-model="convocatory.factor_item" class="form-control" id="factor_item" :class="{ 'is-invalid': errors.factor_item }"/>
                                         <div class="invalid-feedback" v-if="errors.factor_item">
                                             {{ errors.factor_item[0] }}
+                                        </div>
+                                    </template>
+                                </div>
+                                <div class="mb-3 col-md-12">
+                                    <label for="automatic_item" class="form-label mb-0">Número de artículo de la Inscripción Automática</label>
+                                    <template v-if="condition == 2">
+                                        <div>Art. {{ convocatory.automatic_item }} </div>
+                                    </template>
+                                    <template v-else>
+                                        <div class="mb-3" style="font-style: italic;">Ingresa sólo el número, si tiene inciso agrégalo, (Ejemplo: 23 Inc. a)</div>
+                                        <input type="text" v-model="convocatory.automatic_item" class="form-control" id="automatic_item" :class="{ 'is-invalid': errors.automatic_item }"/>
+                                        <div class="invalid-feedback" v-if="errors.automatic_item">
+                                            {{ errors.automatic_item[0] }}
                                         </div>
                                     </template>
                                 </div>
@@ -375,6 +390,7 @@ export default {
             id: null,
             name: null,
             factor_item: null,
+            automatic_item: null,
             start_date: null,
             end_date: null,
             cepreunu_start_date: null,
@@ -470,6 +486,7 @@ export default {
                 convocatory.value.id = data.id;
                 convocatory.value.name = data.name;
                 convocatory.value.factor_item = data.factor_item;
+                convocatory.value.automatic_item = data.automatic_item;
                 convocatory.value.process_id = data.process_id;
                 convocatory.value.process_name = data.process.name;
                 convocatory.value.convocatory_relation = data.convocatory_id ? data.process.name + ' - ' + data.convocatory.name: '';
@@ -498,7 +515,9 @@ export default {
             errors.value = {};
             convocatory.value.id = null;
             convocatory.value.name = null;
+            convocatory.value.process_id = null;
             convocatory.value.factor_item = null;
+            convocatory.value.automatic_item = null;
             convocatory.value.start_date = null;
             convocatory.value.end_date = null;
             convocatory.value.cepreunu_start_date = null;
@@ -509,6 +528,9 @@ export default {
             convocatory.value.name_resolution_cronogram = null;
             convocatory.value.path_resolution_cronogram = null;
             convocatory.value.url_resolution_cronogram = null;
+            convocatory.value.name_resolution_prospect = null;
+            convocatory.value.path_resolution_prospect = null;
+            convocatory.value.url_resolution_prospect = null;
             convocatory.value.change_file_vacant = false;
             convocatory.value.change_file_cronogram = false;
             convocatory.value.change_file_prospect = false;
@@ -537,7 +559,7 @@ export default {
 
                     if(convocatories.value.length && !convocatories.value[0].state) showNew.value = true;
 
-                    updatePagination(response.data);
+                    updatePagination(response.data.convocatories);
                     loader.hide();
                 }).catch((error) => {
                     console.log(error);
@@ -578,6 +600,7 @@ export default {
         const store = () => {
             let data = convocatory.value;
             const loader = loading(false, formContainer.value);
+            data['_method'] = '';
             axios.post("/opening/convocatories", data, {headers : {'content-type': 'multipart/form-data'}})
                 .then((response) => {
                     pagination.value.current_page = 1;

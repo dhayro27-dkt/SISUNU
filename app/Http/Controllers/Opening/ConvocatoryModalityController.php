@@ -58,6 +58,29 @@ class ConvocatoryModalityController extends Controller
         return response()->json($data, 200);
     }
 
+    public function getModalityForAutomaticRegistration($convocatory_id)
+    {
+        $modalities = ConvocatoryModality::with([
+            'modality',
+            'modality.payment_types',
+            'modality.requirements',
+            'convocatory_modality_places',
+            'convocatory_modality_places.place'
+        ])
+        ->whereHas('modality', function($q){
+            $q->where('automatic_registration', 0)
+                ->where('is_reserve', 0)
+                ->where('type', Modality::ADMISION);
+        })
+        ->where('convocatory_id', $convocatory_id)
+        ->orderBy('modality_id')
+        ->get();
+
+        $data = $this->getModalitiesPaymentTypesAndPlaces($modalities);
+
+        return response()->json($data, 200);
+    }
+
     public function getModalityCepreunu($convocatory_id)
     {
         $modalities = ConvocatoryModality::with([

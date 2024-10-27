@@ -364,6 +364,7 @@ export default {
 
         const store = () => {
             let data = authority.value;
+            data['_method'] = '';
             const loader = loading(false, formContainer.value);
             axios.post("/registers/authorities", data, {headers : {'content-type': 'multipart/form-data'}})
                 .then((response) => {

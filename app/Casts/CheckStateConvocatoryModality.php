@@ -50,15 +50,24 @@ class CheckStateConvocatoryModality implements CastsAttributes
         // =============================== STATE EVALUATION ==================================
         
         $maxEndDate = $places->flatMap(function($place) {
-            return [$place->end_date, $place->end_date_extemporaneous];
-        })
-        ->filter()
-        ->sortDesc()
-        ->first();
-        // return $maxEndDate;
+                        try {
+                            $endDateTime = Carbon::parse("{$place->end_date} {$place->end_time}");
+                            if($place->end_date_extemporaneous){
+                                $endDateExtemporaneous = Carbon::parse("{$place->end_date_extemporaneous} {$place->end_time}");
+                                return [$endDateTime, $endDateExtemporaneous];
+                            }
+                            return [$endDateTime];
+                        } catch (\Exception $e) {
+                            return [];
+                        }
+                    })
+                    ->filter()
+                    ->sortByDesc(fn($date) => $date->getTimestamp())
+                    ->first();
+        
         $date_exam = $attributes['exam_date'];
         $date_exam = Carbon::parse($date_exam . " 23:59:59");
-        $date_max_inscription = Carbon::parse($maxEndDate . " 00:00:01")->addDay();
+        $date_max_inscription = Carbon::parse($maxEndDate);
 
         if($inscription){
             $state[] = ['code' => 2, 'culminated' => false, 'description' => 'evaluation', 'value' => false ];

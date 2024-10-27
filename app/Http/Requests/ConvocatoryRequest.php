@@ -26,6 +26,7 @@ class ConvocatoryRequest extends FormRequest
         return [
             'name' => 'required',
             'factor_item' => 'required',
+            'automatic_item' => 'required',
             'start_date' => 'required|date|before_or_equal:end_date',
             'end_date' => 'required|date|after_or_equal:start_date',
             'name_resolution_vacants' => ($this->method() === 'PUT' ? ($this->change_file_vacant == 'true' ? 'required' : '') : 'required'),
@@ -33,7 +34,7 @@ class ConvocatoryRequest extends FormRequest
             'name_resolution_prospect' => ($this->method() === 'PUT' ? ($this->change_file_prospect == 'true' ? 'required' : '') : 'required'),
             'file_vacant' =>  ($this->method() === 'PUT' ? ($this->change_file_vacant == 'true' ? 'required|mimes:pdf|max:2000' : '') : 'required|mimes:pdf|max:2000'),
             'file_cronogram' =>  ($this->method() === 'PUT' ? ($this->change_file_cronogram == 'true' ? 'required|mimes:pdf|max:2000' : '') : 'required|mimes:pdf|max:2000'),
-            'file_prospect' =>  ($this->method() === 'PUT' ? ($this->change_file_prospect == 'true' ? 'required|mimes:pdf|max:25000' : '') : 'required|mimes:pdf|max:2000'),
+            'file_prospect' =>  ($this->method() === 'PUT' ? ($this->change_file_prospect == 'true' ? 'required|mimes:pdf|max:25000' : '') : 'required|mimes:pdf|max:25000'),
             'process_id' => 'required',
         ];
     }
@@ -48,6 +49,7 @@ class ConvocatoryRequest extends FormRequest
         return [
             'name.required' => 'El :attribute es obligatorio',
             'factor_item.required' => 'El :attribute es obligatorio',
+            'automatic_item' => 'El número de artículo es obligatorio',
             'process_id' => 'El :attribute es obligatorio',
             'start_date.required' => 'La :attribute es obligatorio',
             'start_date.date' => 'La :attribute debe estar en formato fecha',

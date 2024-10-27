@@ -14,6 +14,7 @@ class PaymentType extends Model implements Auditable
     use \OwenIt\Auditing\Auditable;
 
     const TYPE = 'admission';
+    const EXONERACION = 4; //EXONERACIÓN
 
     protected $fillable = ['name', 'type'];
     

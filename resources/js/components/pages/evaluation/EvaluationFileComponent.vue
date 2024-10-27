@@ -66,16 +66,21 @@
                                                 <vue-feather type="settings"></vue-feather>
                                             </a>
                                         </td>
-                                        <td class="table-action">
-                                            <a href="#" title="Editar" @click.prevent="showModal(1, file, i)">
-                                                <vue-feather type="edit-2"></vue-feather>
-                                            </a>
-                                        </td>
-                                        <td class="table-action">
-                                            <a href="#" title="Eliminar" @click.prevent="destroy(file.id)">
-                                                <vue-feather type="trash"></vue-feather>
-                                            </a>
-                                        </td>
+                                        <template v-if="file.convocatory.state">
+                                            <td class="table-action">
+                                                <a href="#" title="Editar" @click.prevent="showModal(1, file, i)">
+                                                    <vue-feather type="edit-2"></vue-feather>
+                                                </a>
+                                            </td>
+                                            <td class="table-action">
+                                                <a href="#" title="Eliminar" @click.prevent="destroy(file.id)">
+                                                    <vue-feather type="trash"></vue-feather>
+                                                </a>
+                                            </td>
+                                        </template>
+                                        <template v-else>
+                                            <td></td>
+                                        </template>
                                     </tr>
                                     <tr v-if="evaluation_files.length == 0">
                                         <td colspan="8" class="text-center">No se encontró ningún registro...</td>

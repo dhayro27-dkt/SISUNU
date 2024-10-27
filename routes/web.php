@@ -404,6 +404,7 @@ Route::group(['middleware' => ['auth']], function () {
 
     Route::post('/opening/convocatories/{id}/modalities/', [ConvocatoryModalityController::class, 'store'])->name('convocatory_modalities.store');
     Route::get('/opening/convocatories/{id}/getmodalities', [ConvocatoryModalityController::class, 'getModality']);
+    Route::get('/opening/convocatories/{id}/getmodalities-automatic-registration', [ConvocatoryModalityController::class, 'getModalityForAutomaticRegistration']);
     Route::get('/opening/convocatories/{id}/getmodalities-cepreunu', [ConvocatoryModalityController::class, 'getModalityCepreunu']);
     Route::get('/opening/convocatories/modalities/{id}/getDataVariables', [ConvocatoryModalityController::class, 'getDataVariables']);
     Route::put('/opening/convocatories/modalities/{convocatory_modality}/', [ConvocatoryModalityController::class, 'update'])->name('convocatory_modalities.update');
@@ -639,6 +640,7 @@ Route::group(['middleware' => ['auth']], function () {
     Route::get('/exams/getAllData', [ExamController::class, 'getAllData']);
     Route::get('/exams/{type}/get-places', [ExamController::class, 'getExamPlaces'])->where('type', '(admission|cepreunu|simulacrum)')->name('exams.places');
     Route::get('/exams/{exam_id}/getAreasEnabled', [ExamController::class, 'getAreasEnabled']);
+    Route::get('/exams/{exam_id}/get-structure', [ExamController::class, 'getStructure']);
     Route::get('/exams/{exam_id}/getDataScoreExam', [ExamController::class, 'getDataScoreExam']);
     Route::post('/exams', [ExamController::class, 'store'])->name('exams.store');
     Route::put('/exams/{exam_id}', [ExamController::class, 'update'])->name('exams.update');
@@ -646,6 +648,8 @@ Route::group(['middleware' => ['auth']], function () {
     Route::get('/exams/{exam_id}/manage', [ExamController::class, 'manage'])->name('exams.manage.index');
     Route::get('/exams/{exam_id}/evaluation', [ExamController::class, 'show'])->name('exams.show');
     Route::post('/exams/evaluation', [ExamController::class, 'evaluation'])->name('exams.evaluation');
+    Route::post('/exams/structure/store', [ExamController::class, 'storeStructure'])->name('exams.structure');
+    Route::post('/exams/{exam_id}/delete-structure', [ExamController::class, 'deleteStructure']);
     Route::delete('/exams/evaluation/{exam_id}/delete', [ExamController::class, 'destroyEvaluation'])->name('exams.destroyEvaluation');
 
     Route::get('/exams/{exam}/evaluation/enrollments', [EvaluationEnrollmentController::class, 'enrollments'])->name('exams.evaluation.enrollments');
@@ -659,8 +663,12 @@ Route::group(['middleware' => ['auth']], function () {
     Route::post('/evaluations/modalities', [EvaluationModalityController::class, 'store']);
     Route::post('/evaluations/modalities/withfactor', [EvaluationModalityController::class, 'storeEvaluationWithFactor']);
     Route::delete('/evaluations/modalities/{cm_id}/delete', [EvaluationModalityController::class, 'destroy']);
-    
+
+
+    //EVALUACIÓN POR COMPETENCIAS
     Route::get('/evaluations/modalities/{cm_id}/competences', [EvaluationCompetenceController::class, 'viewReport']);
+    Route::post('/evaluations/modalities/competences', [EvaluationCompetenceController::class, 'store']);
+    Route::delete('/evaluations/modalities/{cm_id}/competences', [EvaluationCompetenceController::class, 'destroy']);
     
     Route::get('/evaluations/modalities/{cm_id}/automatic-enrollment', [AutomaticEnrollmentController::class, 'index']);
     Route::post('/evaluations/modalities/automatic-enrollment', [AutomaticEnrollmentController::class, 'store']);
@@ -689,9 +697,6 @@ Route::group(['middleware' => ['auth']], function () {
     Route::post('/evaluations/constancies', [CertificateModalityController::class, 'store']);
     Route::put('/evaluations/constancies/{certificate_modality}', [CertificateModalityController::class, 'update']);
     // Route::delete('/evaluations/constancies/{sId}/delete', [CertificateModalityController::class, 'destroy']);
-
-    //EVALUACIÓN POR COMPETENCIAS
-    Route::post('/evaluations/modalities/competences', [EvaluationCompetenceController::class, 'store']);
 
     //----- UBICACIÓN DE AULA -------
     Route::get('/classroom_locations/{exam_id}', [ClassroomLocationController::class, 'getDataForReports'])->name('classroom_location.reports');

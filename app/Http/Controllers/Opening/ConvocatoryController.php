@@ -156,6 +156,7 @@ class ConvocatoryController extends Controller
         $convocatory = Convocatory::create([
             'name' => $request->name,
             'factor_item' => $request->factor_item,
+            'automatic_item' => $request->automatic_item,
             'start_date' => $request->start_date,
             'end_date' => $request->end_date,
             'cepreunu_start_date' => $request->cepreunu_start_date,
@@ -211,6 +212,7 @@ class ConvocatoryController extends Controller
         $data = [
             'name' => $request->name,
             'factor_item' => $request->factor_item,
+            'automatic_item' => $request->automatic_item,
             'start_date' => $request->start_date,
             'end_date' => $request->end_date,
             'cepreunu_start_date' => $request->cepreunu_start_date,

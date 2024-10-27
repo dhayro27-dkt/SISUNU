@@ -28,6 +28,7 @@ return new class extends Migration
             $table->foreignId('collection_detail_id')->nullable()->constrained();
             $table->foreignId('user_id')->constrained();
             $table->unsignedBigInteger('deposit_id')->nullable();
+            $table->softDeletes();
             $table->timestamps();
         });
     }

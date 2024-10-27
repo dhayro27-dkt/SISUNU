@@ -35,7 +35,7 @@
                                         </td>
                                     </tr>
                                     <tr>
-                                        <td class="text-end">
+                                        <td class="text-end" v-if="state_ef">
                                             <button class="btn btn-danger" @click="destroy()">Eliminar</button>
                                         </td>
                                     </tr>
@@ -54,6 +54,7 @@
                                         <thead class="text-center" style="vertical-align: middle;">
                                             <tr>
                                                 <th rowspan="2">#</th>
+                                                <th rowspan="2">CÓDIGO</th>
                                                 <th rowspan="2">APELLIDOS Y NOMRBES</th>
                                                 <th rowspan="2">CARRERA PROFESIONAL</th>
                                                 <th :colspan="variables.length" v-if="variables.length > 0">PUNTAJES</th>
@@ -67,6 +68,7 @@
                                         <tbody style="vertical-align: middle;">
                                             <tr v-for="(e, i) in evaluation_files" :class="{'table-danger': e.state_evaluation == 3}" :key="i">
                                                 <th class="text-center">{{ i + 1 }}</th>
+                                                <td>{{ e.exam_code }}</td>
                                                 <td>{{ e.fullname }}</td>
                                                 <td>
                                                     <div style="font-size: 13px; font-weight: bold; border-bottom: 1px solid #CCD1D1;">{{ e.headquarter_name }}</div>
@@ -132,6 +134,7 @@ export default {
         efm_id: Number,
         cm_id: Number,
         state: Number,
+        state_ef: Number,
     }, 
     setup(props) {
         const files = ref([]);

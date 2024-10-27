@@ -16,7 +16,9 @@ class FinalScore extends Model
     const RENUNCIO = 3;
     const ABANDONO = 4;
     const NOMATRICULADO = 5;
-
+    
+    const NSP = 3;
+    
     protected $fillable = ['number_constancy', 'final_score_value', 'order_merit_general', 'order_merit_career', 'order_merit_area', 'academic_semester',
                             'state_evaluation', 'state_regulation', 'file', 'reason', 'convocatory_modality_id', 'enrollment_id', 'cepreunu_enrollment_id'];
 

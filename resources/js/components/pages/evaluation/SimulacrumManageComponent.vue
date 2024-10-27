@@ -18,9 +18,9 @@
                         <a class="list-group-item list-group-item-action active" data-bs-toggle="list" href="#final_evaluation" role="tab" @click="menu = 1">
                             Evaluación Final
                         </a>
-                        <a class="list-group-item list-group-item-action" data-bs-toggle="list" href="#upload_final_evaluation" role="tab" @click="menu = 1">
+                        <!-- <a class="list-group-item list-group-item-action" data-bs-toggle="list" href="#upload_final_evaluation" role="tab" @click="menu = 1">
                             Subir Evaluación Final
-                        </a>
+                        </a> -->
                     </div>
                 </div>
             </div>
@@ -28,7 +28,7 @@
             <div class="col-md-12 col-xl-9">
                 <div class="tab-content">
                     <div class="tab-pane fade show active" id="final_evaluation" role="tabpanel">
-                        <simulacrum-evaluation-component :simulacrum_id="simulacrum.id" v-if="menu == 1"> </simulacrum-evaluation-component>
+                        <simulacrum-evaluation-component :simulacrum_id="simulacrum.id" :state="simulacrum.state[1].culminated"  v-if="menu == 1"> </simulacrum-evaluation-component>
                     </div>
                 </div>
             </div>

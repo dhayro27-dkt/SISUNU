@@ -37,7 +37,7 @@
                                         <th style="text-align: justify">Denominación</th>
                                         <th>Tipo de prueba</th>
                                         <th>Estado</th>
-                                        <th>Cursos</th>
+                                        <!-- <th>Cursos</th> -->
                                         <th>Carreras profesionales</th>
                                         <th>Acciones</th>
                                     </tr>
@@ -52,11 +52,11 @@
                                             <span class="badge badge-success-light" v-if="area.state">ACTIVO</span>
                                             <span class="badge badge-danger-light" v-else>NO ACTIVO</span>
                                         </td>
-                                        <td class="table-action">
+                                        <!-- <td class="table-action">
                                             <a :href="'/registers/areas/'+area.id+'/courses'">
                                                 <vue-feather type="list"></vue-feather>
                                             </a>
-                                        </td>
+                                        </td> -->
                                         <td class="table-action">
                                             <a :href="'/registers/areas/'+area.id+'/careers'">
                                                 <vue-feather type="list"></vue-feather>

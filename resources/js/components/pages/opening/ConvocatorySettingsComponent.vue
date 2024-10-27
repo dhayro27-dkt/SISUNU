@@ -96,6 +96,7 @@ export default {
             type: null,
             is_reserve: null,
             process_id: props.convocatory.process.id,
+            culminated_evaluation: null,
             name: null
         });
 
@@ -109,6 +110,9 @@ export default {
                 modality.value.cm_id = null;
                 modality.value.modality_id = null;
                 modality.value.name = null;
+                modality.value.type = null;
+                modality.value.culminated_evaluation = null;
+                modality.value.is_reserve = null;
             }else{
                 stateConfig.value = true;
                 modality.value.cm_id = data.cm_id;

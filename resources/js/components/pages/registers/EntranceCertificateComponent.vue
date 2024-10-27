@@ -406,6 +406,7 @@ export default {
 
         const store = () => {
             let data = entrance_certificate.value;
+            data['_method'] = '';
             const loader = loading(false, formContainer.value);
             axios.post("/registers/entrance-certificates", data, {headers : {'content-type': 'multipart/form-data'}})
                 .then((response) => {

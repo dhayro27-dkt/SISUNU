@@ -394,9 +394,9 @@ export default {
 
         const store = () => {
             let data = process.value;
+            data['_method'] = '';
             const loader = loading(false, formContainer.value);
-            axios
-                .post("/opening/processes", data, {headers : {'content-type': 'multipart/form-data'}})
+            axios.post("/opening/processes", data, {headers : {'content-type': 'multipart/form-data'}})
                 .then((response) => {
                     pagination.value.current_page = 1;
                     getData();

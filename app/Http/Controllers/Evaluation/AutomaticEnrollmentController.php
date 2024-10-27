@@ -8,9 +8,11 @@ use App\Models\ConvocatoryModality;
 use App\Models\ConvocatoryModalityVacancy;
 use App\Models\Enrollment;
 use App\Models\FinalScore;
+use App\Models\PaymentType;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 use Ramsey\Uuid\Uuid;
 
 class AutomaticEnrollmentController extends Controller
@@ -28,10 +30,10 @@ class AutomaticEnrollmentController extends Controller
         DB::beginTransaction();
 
         try {
-            $cmId = $request->convocatory_modality_id;
-            $new_cmId = 113;//$request->new_convocatory_modality_id;
-            $new_cmpId = 514;
-            $payment_type = 4;//$request->payment_type;
+            $cmId = $request->cm_id;
+            $new_cmId = $request->convocatory_modality_id;;//$request->new_convocatory_modality_id;
+            $new_cmpId = $request->convocatory_modality_place_id;
+            $payment_type = PaymentType::EXONERACION;//$request->payment_type;
             $user_id = auth()->user()->id;
 
             $enrollments = Enrollment::with('convocatory_modality_vacancy')
@@ -77,14 +79,19 @@ class AutomaticEnrollmentController extends Controller
                 ];
             }
 
-            Enrollment::insert($data);
+            $dataChunks = array_chunk($data, 500);
+
+            foreach ($dataChunks as $chunk) {
+                Enrollment::insert($chunk);
+            }
         
             DB::commit();
 
             return response()->json(['message' => 'La inscripción automática se realizó con éxito!'], 200);
         } catch (\Exception $e) {
             DB::rollBack();
-            return $e;
+            Log::info($e);
+            return response()->json(['message' => 'Hubo un error en la inscripción automática, por favor revise bien las carreras profesionales!', 'error' => $e], 500);
         }
     }
 

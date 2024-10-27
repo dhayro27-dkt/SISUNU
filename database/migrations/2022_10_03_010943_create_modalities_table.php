@@ -21,6 +21,7 @@ return new class extends Migration
             $table->string('slug')->unique();
             $table->text('description');
             $table->boolean('is_reserve')->default(0);
+            $table->boolean('automatic_registration')->default(0);
             $table->integer('university_origin')->default(0);
             $table->enum('type', ['admission', 'cepreunu'])->default('admission')->index();
             $table->boolean('state')->default(1);

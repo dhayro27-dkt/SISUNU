@@ -43,30 +43,31 @@
                     </table> -->
                 </div>
                 <div class="row" v-else>
-                    <!-- <div class="col-md-12 mb-3">
-                        <p>Ingrese la Modalidad de Admisión y el Lugar de Examen para realizar la inscripción automática de todos los postulantes que no ocuparon una vacante</p>
+                    <div class="col-md-12">
+                        <p>Seleccione la Modalidad de Admisión y el Lugar de Examen para realizar la inscripción automática de todos los postulantes que no ocuparon una vacante</p>
                     </div>
-                    <div class="mb-3 col-md-4">
-                        <label for="modality_id" class="form-label">Modalidad de admisión</label>
-                        <select class="form-select" :class="{ 'is-invalid': errors.modality_id }" name="modality_id" id="modality_id" v-model="enrollment.modality_id" @change="getPaymentTypePlaces()">
-                            <option v-for="(m, i) in modalities" :value="i" :key="i">{{ m.name }}</option>
+                    <div class="mb-3 col-md-6">
+                        <label class="form-label" for="modality_id">Modalidad</label>
+                        <select class="form-select" v-model="data.modality_id" :class="{ 'is-invalid': errors.modality_id }" @change="getPaymentTypesAndPlaces(1)">
+                            <option v-for="(m, i) in modalities" :key="i" :value="m.m_id">{{ m.name }}</option>
                         </select>
-                        <span class="invalid-feedback">{{ errors.modality_id }}</span>
+                        <div class="invalid-feedback" v-if="errors.modality_id">
+                            {{ errors.modality_id[0] }}
+                        </div>
                     </div>
-                    <div class="mb-3 col-md-4">
-                        <label for="payment_type_id" class="form-label">Tipo de pago</label>
-                        <select class="form-select" :class="{ 'is-invalid': errors.payment_type_id }" name="payment_type_id" id="payment_type_id" v-model="enrollment.payment_type_id">
-                            <option v-for="(pt, i) in payment_types" :value="pt.pt_id" :key="i">{{ pt.name }}</option>
+                    <div class="mb-3 col-md-6">
+                        <label class="form-label" for="convocatory_modality_place_id">Lugar de Examen</label>
+                        <select class="form-select" v-model="data.convocatory_modality_place_id" :class="{ 'is-invalid': errors.convocatory_modality_place_id }" @change="changeConvocatoryModality()">
+                            <template v-for="(p, i) in places" :key="i">
+                                <optgroup :label="'Lugar de Inscripción: ' + p.p_name">
+                                    <option :value="p.cmp_id">{{ p.p_exam_name }}</option>
+                                </optgroup>
+                            </template>
                         </select>
-                        <span class="invalid-feedback">{{ errors.payment_type_id }}</span>
+                        <div class="invalid-feedback" v-if="errors.convocatory_modality_place_id">
+                            {{ errors.convocatory_modality_place_id[0] }}
+                        </div>
                     </div>
-                    <div class="mb-3 col-md-4">
-                        <label for="place_id" class="form-label">Lugar de examen</label>
-                        <select class="form-select" :class="{ 'is-invalid': errors.cmp_id }" name="cmp_id" id="cmp_id" v-model="enrollment.cmp_id" @change="getConvocatoryModalityId()">
-                            <option v-for="(p, i) in places" :value="p.cmp_id" :key="i">{{ p.name }}</option>
-                        </select>
-                        <span class="invalid-feedback">{{ errors.cmp_id }}</span>
-                    </div> -->
                     <div class="col-md-12 text-end">
                         <button class="btn btn-primary mb-3" @click="store()">
                             <i class="fas fa-edit"></i>
@@ -88,25 +89,29 @@ export default {
     name: "ExamEvaluationComponent",
     props: {
         convocatory_modality_id: Number,
+        convocatory_id: Number,
     },
     setup(props) {
+        const data = ref({
+            modality_id: null,
+            convocatory_modality_id: null,
+            convocatory_modality_place_id: null,
+            cm_id: props.convocatory_modality_id
+        });
         const modalities = ref([]);
         const places = ref([]);
-        const payment_types = ref([]);
-        const enrollment = ref({
-            modality_id: null,
-            cm_id: null,
-            cmp_id: null,
-            pt_id: null,
-        });
+
         const errors = ref([]);
         const reports = ref([]);
         const formContainer = ref(null);
         const tableContainer = ref(null);
         const $loading = useLoading();
 
-        onMounted(() => {
-            getData();
+        onMounted(async () => {
+            const loader = loading(false, tableContainer.value);
+            await getModalities();
+            await getData();
+            loader.hide();
         });
 
         const notyfSuccess = (text) => {
@@ -120,9 +125,9 @@ export default {
             });
         }
 
-        const notyfError = () => {
+        const notyfError = (msg = "Sucedió un error...") => {
             notyf.error({
-                message: "Sucedió un error...",
+                message: msg,
                 position: {
                     x: "right",
                     y: "top",
@@ -141,9 +146,38 @@ export default {
             });
         };
 
-        const getData = () => {
+        const getModalities = async () => {
+            await axios.get("/opening/convocatories/" + props.convocatory_id + "/getmodalities-automatic-registration")
+                .then((response) => {
+                    modalities.value = Object.values(response.data);
+                }).catch((error) => {
+                    console.log(error);
+                    notyfError();
+                });
+        }
+
+        const getPaymentTypesAndPlaces = async (bool = 0) => {
+            if(bool) {
+                data.value.convocatory_modality_place_id = null;
+            }
+
+            let m_id = data.value.modality_id;
+            let modality = modalities.value.find((m) => m.m_id === m_id);
+
+            places.value = modality.places;
+        }
+
+        const changeConvocatoryModality = () => {
+            let m_id = data.value.modality_id;
+            let cmp_id = data.value.convocatory_modality_place_id;
+            let modality = modalities.value.find((m) => m.m_id === m_id);
+            let place = modality.places.find((p) => p.cmp_id === cmp_id);
+            data.value.convocatory_modality_id = place.cm_id;
+        }
+
+        const getData = async () => {
             const loader = loading(false, tableContainer.value);
-            axios.get("/evaluations/modalities/"+props.convocatory_modality_id+"/automatic-enrollment")
+            await axios.get("/evaluations/modalities/"+props.convocatory_modality_id+"/automatic-enrollment")
                 .then((response) => {
                     reports.value = response.data;
                     loader.hide();
@@ -156,14 +190,15 @@ export default {
 
         const store = () => {
             const loader = loading(false, formContainer.value);
-            axios.post("/evaluations/modalities/automatic-enrollment", {convocatory_modality_id: props.convocatory_modality_id})
+
+            axios.post("/evaluations/modalities/automatic-enrollment", data.value)
                 .then((response) => {
                     getData();
                     notyfSuccess(response.data.message);
                     loader.hide();
                 })
                 .catch((error) => {
-                    notyfError();
+                    notyfError(error.response.data.message);
                     loader.hide();
                 });
         };
@@ -198,15 +233,16 @@ export default {
         };
 
         return {
-            enrollment,
+            data,
             places,
-            payment_types,
             modalities,
             reports,
             errors,
             formContainer,
             tableContainer,
-            getData,
+            getModalities,
+            changeConvocatoryModality,
+            getPaymentTypesAndPlaces,
             store,
             destroy,
         };

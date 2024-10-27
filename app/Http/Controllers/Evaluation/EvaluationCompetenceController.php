@@ -171,4 +171,22 @@ class EvaluationCompetenceController extends Controller
         if($number > $low_limit) return 'BAJO';
         return 'MUY BAJO';
     }
+
+    public function destroy($cm_id)
+    {
+        DB::beginTransaction();
+
+        try {
+
+            EvaluationCompetence::whereRelation('final_score', 'convocatory_modality_id', $cm_id)->delete();
+
+            DB::commit();
+        
+            return response()->json(['message' => 'Se eliminó con éxito!'], 200);
+            
+        } catch (\Exception $e) {
+            DB::rollBack();
+            return response()->json(['message' => 'Hubo problemas al eliminar las competencias', 'error' => $e], 500);
+        }
+    }
 }

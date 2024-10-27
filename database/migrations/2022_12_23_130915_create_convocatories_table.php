@@ -17,6 +17,7 @@ return new class extends Migration
             $table->id();
             $table->string('name', 50);
             $table->string('factor_item', 10);
+            $table->string('automatic_item', 10);
             $table->datetime('start_date');
             $table->datetime('end_date');
             $table->datetime('cepreunu_start_date')->nullable();
