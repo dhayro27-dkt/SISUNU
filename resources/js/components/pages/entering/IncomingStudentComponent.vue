@@ -2,21 +2,45 @@
     <div>
         <div class="row mb-2 mb-xl-3">
             <div class="col-md-auto">
-                <h3><strong>Proceso {{ process.name }} / Ingresantes</strong></h3>
+                <h3 v-if="process"><strong>Proceso {{ process.name }} / Ingresantes</strong></h3>
             </div>
         </div>
 
-        <div class="row">            
+        <div class="row">
             <div class="col-md-12">
                 <div class="card">
                     <div class="card-header pb-0">
                         <div class="row d-flex align-items-center">
-                            <div class="col-md-6">
+                            <div class="col-md-4">
                                 <h5 class="card-title mb-0">Ingresantes</h5>
                             </div>
-                            <div class="col-md-6 mt-3 mt-md-0">
-                                <div class="card-actions d-flex justify-content-between align-items-center">
-                                    <div class="input-group">
+                            <div class="col-md-8 mt-3 mt-md-0">
+                                <div class="card-actions d-sm-flex justify-content-between align-items-center">
+                                    <div class="d-inline-block me-3 mb-2">
+                                        <select name="process_id" id="process_id" v-model="process_index" class="form-select" @change="changeProcess()" style="min-width: 100px;">
+                                            <option v-for="(p, i) in processes" :value="i" :key="i">{{ p.name }}</option>
+                                        </select>
+                                    </div>
+                                    <div class="btn-group me-3 mb-2">
+                                        <button type="button" class="btn btn-secondary dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false">
+                                            {{ action_value[action] }}
+                                        </button>
+                                        <ul class="dropdown-menu">
+                                            <li><a class="dropdown-item" href="#" @click.prevent="getData(0)">Todos</a></li>
+                                            <li><a class="dropdown-item" href="#" @click.prevent="getData(1)">Renunciantes</a></li>
+                                            <li><a class="dropdown-item" href="#" @click.prevent="getData(2)">Anulados</a></li>
+                                            <li><a class="dropdown-item" href="#" @click.prevent="getData(3)">Abandonos</a></li>
+                                            <li><a class="dropdown-item" href="#" @click.prevent="getData(4)">No matriculados</a></li>
+                                            <li><a class="dropdown-item" href="#" @click.prevent="getData(5)">Inmediatos inferiores</a></li>
+                                            <li><hr class="dropdown-divider"></li>
+                                            <li>
+                                                <a class="dropdown-item active" :href="'/inmediately-bellow/' + process.id" target="_blank">
+                                                    Agregar no matriculados
+                                                </a>
+                                            </li>
+                                        </ul>
+                                    </div>
+                                    <div class="input-group mb-2">
                                         <input type="text" class="form-control" placeholder="Buscar por Doc. Ident. o Nombres completos" v-model="searchData" @keyup.enter="search()">
                                         <button class="btn btn-primary" type="button" @click="search()">BUSCAR</button>
                                     </div>
@@ -46,9 +70,16 @@
                                 <tbody>
                                     <tr class="align-middle" v-for="(e, i) in incomingStudents" :key="i">
                                         <td class="text-center">
-                                            <a :href="e.file_url" target="_blank" v-if="e.state_regulation === 1">
-                                                <i class="fas fa-file-pdf fa-2x" style="color: #DE3C21;"></i>
-                                            </a>
+                                            <template v-if="e.is_reserve">
+                                                <a href="#" target="_blank" v-if="e.state_regulation === 1" @click.prevent="showFile(e)">
+                                                    <i class="fas fa-file-pdf fa-2x" style="color: #DE3C21;"></i>
+                                                </a>
+                                            </template>
+                                            <template v-else>
+                                                <a :href="e.file_url" target="_blank" v-if="e.state_regulation === 1">
+                                                    <i class="fas fa-file-pdf fa-2x" style="color: #DE3C21;"></i>
+                                                </a>
+                                            </template>
                                         </td>
                                         <td>{{ e.id }}</td>
                                         <td>
@@ -68,6 +99,7 @@
                                             <span class="badge badge-warning-light" style="background: #F7DC6F; color: #000;" v-if="e.state_regulation === 3">{{ e.state_regulation_value }}</span>
                                             <span class="badge badge-warning-light" style="background: #F7DC6F; color: #000;" v-if="e.state_regulation === 4">{{ e.state_regulation_value }}</span>
                                             <span class="badge badge-primary-light" v-if="e.state_regulation === 5">{{ e.state_regulation_value }}</span>
+                                            <span class="badge badge-dark-light" v-if="e.state_regulation === 6">{{ e.state_regulation_value }}</span>
                                         </td>
                                         <td class="table-action text-center">
                                             <a href="#" @click.prevent="showModal(e)">
@@ -86,7 +118,7 @@
                         <pagination
                             :pagination="pagination"
                             :offset="5"
-                            @paginate="searchData == '' || searchData == null ? getData() : search()"
+                            @paginate="search(0)"
                         ></pagination>
                     </div>
                 </div>
@@ -124,7 +156,7 @@
                                     <div class="headerShowData">CARRERA PROFESIONAL</div>
                                     <div>{{ incomingStudent.career }}</div>
                                 </div>
-                                <div class="mb-3 col-md-12" v-if="incomingStudent.before_state_regulation != 3 && incomingStudent.before_state_regulation != 4">
+                                <div class="mb-3 col-md-12" v-if="incomingStudent.before_state_regulation != 3 && incomingStudent.before_state_regulation != 4  && incomingStudent.before_state_regulation != 6">
                                     <label for="state_regulation" class="form-label"><strong>ESTADO</strong></label>
                                     <select class="form-select" v-model="incomingStudent.state_regulation" :class="{ 'is-invalid': errors.state_regulation }">
                                         <option :value="sr.state_regulation" v-for="(sr, i) in stateRegulations" :key="i">{{ sr.state_regulation_value }}</option>
@@ -161,13 +193,56 @@
         <!-- PDF EMBEBIDO  -->
         <div class="modal fade" id="showFileModal" tabindex="-1" role="dialog" aria-labelledby="showFileModalTittle" ref="fileModal">
             <div class="modal-dialog modal-lg" role="document">
-                <div class="modal-content vh-100">
+                <div class="modal-content">
                     <div class="modal-header">
-                        <h5 class="modal-title" id="showFileModalTittle">Documento</h5>
+                        <h5 class="modal-title" id="showFileModalTittle">{{ process.name }} - {{ incomingStudent.convocatory }} / {{ incomingStudent.modality }}</h5>
                         <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                     </div>
                     <div class="modal-body">
-                        <embed height="100%" width="100%" name="embed_content" id="embed_file" src="" type="application/pdf"/>
+                        <div class="row">
+                            <div class="mb-3 col-md-12">
+                                <div>{{ incomingStudent.fullname }}</div>
+                                <div>{{ incomingStudent.career }}</div>
+                            </div>
+                        </div>
+                        <div class="row mb-3">
+                            <div class="row mb-3" v-if="incomingStudent.is_reserve">
+                                <div class="col-md-12">
+                                    <a :href="'/constancies/'+incomingStudent.convocatory_modality_id+ '/' + incomingStudent.id +'/one-reservation'" target="_blank">
+                                        <div class="d-flex align-items-center">
+                                            <div class="flex-shrink-0">
+                                                <div class="bg-light rounded-2">
+                                                    <i class="fas fa-file-pdf fa-2x" style="color: #E74C3C;"></i>
+                                                </div>
+                                            </div>
+                                            <div class="flex-grow-1 ms-3">
+                                                <strong></strong>
+                                                <div class="text-muted">
+                                                    Constancia de reserva de vacante
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </a>
+                                </div>
+                            </div>
+                            <div class="col-md-12">
+                                <a :href="'/constancies/' + incomingStudent.convocatory_modality_id + '/' + incomingStudent.id +'/one-entrance'" target="_blank">
+                                    <div class="d-flex align-items-center">
+                                        <div class="flex-shrink-0">
+                                            <div class="bg-light rounded-2">
+                                                <i class="fas fa-file-pdf fa-2x" style="color: #E74C3C;"></i>
+                                            </div>
+                                        </div>
+                                        <div class="flex-grow-1 ms-3">
+                                            <strong></strong>
+                                            <div class="text-muted">
+                                                Constancia de ingreso
+                                            </div>
+                                        </div>
+                                    </div>
+                                </a>
+                            </div>
+                        </div>
                     </div>
                     <div class="modal-footer">
                         <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cerrar</button>
@@ -186,17 +261,21 @@ import { usePermissions } from '../../modules/permissions';
 
 export default {
     name: "IncomingStudentComponent",
-    props: {
-        process: Object
-    },
-    setup(props) {
+    setup() {
         const userPermissions = ref([]);
         const { fetchUserPermissions } = usePermissions();
+
+        const processes = ref([]);
+        const process = ref({});
+        const process_index = ref(null);
+        const action = ref(0); //0->Todos | 1->Renunciantes | 2->Anulados | 3->Abandonos | 4->No matriculados | 5->Inmediatos Inferiores
+        const action_value = ref(['Todos', 'Renunciantes', 'Anulados', 'Abandonos', 'No matriculados', 'Inmediatos inferiores']);
 
         const incomingStudents = ref([]);
         const incomingStudent = ref({
             id: null,
             fsId: null,
+            convocatory_modality_id: null,
             convocatory: null,
             modality: null,
             identification_document: null,
@@ -225,10 +304,11 @@ export default {
         let showFileModal = null;
 
         const dataStateRegulation = ref([
-            { state_regulation: 1, state_regulation_value: 'INGRESÓ' },
+            // { state_regulation: 1, state_regulation_value: 'INGRESÓ' },
             { state_regulation: 3, state_regulation_value: 'RENUNCIÓ' },
             { state_regulation: 4, state_regulation_value: 'ABANDONÓ' },
-            { state_regulation: 5, state_regulation_value: 'NO SE MATRICULÓ'},
+            // { state_regulation: 5, state_regulation_value: 'NO SE MATRICULÓ'},
+            { state_regulation: 6, state_regulation_value: 'ANULADO' },
         ]);
         const stateRegulations = ref([]);
         const incomingStudentModal = ref(null);
@@ -237,7 +317,7 @@ export default {
 
         onMounted(async () => {
             userPermissions.value = await fetchUserPermissions();
-            getData();
+            getProcesses();
             thisModal = new Modal(incomingStudentModal.value);
             showFileModal = new Modal(fileModal.value);
         });
@@ -287,7 +367,7 @@ export default {
             pagination.value = data;
         };
 
-        const fileChanged = (e) => {console.log('#c hola', 'background: red');
+        const fileChanged = (e) => {
             incomingStudent.value.file = e.target.files[0];
         };
 
@@ -324,29 +404,53 @@ export default {
             incomingStudent.value.state_regulation = null;
             incomingStudent.value.reason = null;
         };
-        
-        const getData = () => {
-            const loader = loading(false, tableContainer.value);
-            axios
-                .get(
-                    "/incoming-students/" + props.process.id + "/getalldata?page=" +
-                        pagination.value.current_page
-                )
+
+        const changeProcess = () => {
+            process.value = processes.value[process_index.value];
+            pagination.value.current_page = 1;
+            search();
+        };
+
+        const getProcesses = () => {
+            axios.get("/opening/processes/getAllDataForSelect")
                 .then((response) => {
-                    incomingStudents.value = response.data.data;
-                    updatePagination(response.data);
-                    loader.hide();
+                    processes.value = response.data;
+                    if(processes.value.length){
+                        process_index.value = 0;
+                        process.value = processes.value[0];
+                        search();
+                    }
                 }).catch((error) => {
                     console.log(error);
                     notyfError();
-                    loader.hide();
                 });
         };
+        
+        // const getData = () => {
+        //     const loader = loading(false, tableContainer.value);
+        //     axios.get("/incoming-students/" + process.value.id + "/getalldata?page=" + pagination.value.current_page)
+        //         .then((response) => {
+        //             incomingStudents.value = response.data.data;
+        //             updatePagination(response.data);
+        //             loader.hide();
+        //         }).catch((error) => {
+        //             console.log(error);
+        //             notyfError();
+        //             loader.hide();
+        //         });
+        // };
 
-        const search = () => {
+        const getData = (i) => {
+            action.value = i;
+            search();
+        }
+
+        const search = (i = 1) => {
+            if(i) pagination.value.current_page;
             const loader = loading(false, tableContainer.value);
+
             axios.post("/incoming-students/searchdata?page=" + pagination.value.current_page,
-                        {process_id: props.process.id, data: searchData.value}
+                        {process_id: process.value.id, data: searchData.value, action: action.value}
                 )
                 .then((response) => {
                     incomingStudents.value = response.data.data;
@@ -358,12 +462,17 @@ export default {
                 });
         };
 
-        const showFile = (fs) => {
-            // this.form.path_resolution_vacants = fs.path_resolution_vacants;
-            let oldEmbed = document.getElementById('embed_file');
-            let newEmbed = oldEmbed.cloneNode(true);
-            newEmbed.src = fs.file_url;
-            oldEmbed.parentNode.replaceChild(newEmbed, oldEmbed);
+        const showFile = (e) => {
+            incomingStudent.value.id = e.id;
+            incomingStudent.value.fsId = e.fsId;
+            incomingStudent.value.is_reserve = e.is_reserve;
+            incomingStudent.value.convocatory_modality_id = e.convocatory_modality_id;
+            incomingStudent.value.convocatory = e.convocatory;
+            incomingStudent.value.modality = e.modality;
+            incomingStudent.value.identification_document = e.identification_document;
+            incomingStudent.value.fullname = e.fullname;
+            incomingStudent.value.career = e.career;
+            incomingStudent.value.before_state_regulation = e.state_regulation;
             showFileModal.show();
         };
 
@@ -385,7 +494,7 @@ export default {
                     axios.post("/incoming-students/update", incomingStudent.value, {headers : {'content-type': 'multipart/form-data'}})
                         .then((response) => {
                             clear();
-                            searchData.value ? search() : getData();
+                            search();
                             notyfSuccess(response.data.message);
                             loader.hide();
                             thisModal.hide();
@@ -401,6 +510,11 @@ export default {
 
         return {
             userPermissions,
+            action,
+            action_value,
+            processes,
+            process,
+            process_index,
             dataStateRegulation,
             stateRegulations,
             incomingStudents,
@@ -412,7 +526,9 @@ export default {
             tableContainer,
             errors,
             fileChanged,
+            showFile,
             showModal,
+            changeProcess,
             getData,
             search,
             update,

@@ -285,13 +285,20 @@
                     <span class="align-middle">Entrega de constancias</span>
                 </a>
             </li> --}}
-
-            <li class="sidebar-item{{ is_active_route(['incoming_students.index']) }}">
+            
+            <li class="sidebar-item{{ is_active_route(config('project.menus.results')) }}">
                 <a class="sidebar-link" href="{{ route('incoming_students.index') }}">
                     <i class="align-middle" data-feather="users"></i> 
                     <span class="align-middle">Ingresantes</span>
                 </a>
             </li>
+
+            {{-- <li class="sidebar-item{{ is_active_route(['inmediately_bellow.index']) }}">
+                <a class="sidebar-link" href="{{ route('inmediately_bellow.index') }}">
+                    <i class="align-middle" data-feather="users"></i> 
+                    <span class="align-middle">Inmediato Inferior</span>
+                </a>
+            </li> --}}
 
             {{-- <li class="sidebar-item">
                 <a class="sidebar-link" href="{{ route('evaluation.simulacrum.index') }}">

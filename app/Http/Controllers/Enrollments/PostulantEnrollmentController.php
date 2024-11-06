@@ -75,6 +75,7 @@ class PostulantEnrollmentController extends Controller
                                             });
                                         })
                                         ->where('inscription_type', Enrollment::INPERSON)
+                                        ->where('state', Enrollment::INSCRITO)
                                         ->orderBy('id', 'desc')
                                         ->paginate();
         }else if($user->hasAnyRole(['admin'])){
@@ -102,6 +103,7 @@ class PostulantEnrollmentController extends Controller
                                             });
                                         })
                                         ->where('inscription_type', Enrollment::INPERSON)
+                                        ->where('state', Enrollment::INSCRITO)
                                         ->orderBy('id', 'desc')
                                         ->paginate();
         }else{
@@ -134,6 +136,7 @@ class PostulantEnrollmentController extends Controller
                                             $query->whereIn('place_id', $places->pluck('id'));
                                         })
                                         ->where('inscription_type', Enrollment::INPERSON)
+                                        ->where('state', Enrollment::INSCRITO)
                                         ->orderBy('id', 'desc')
                                         ->paginate();
         }

@@ -85,7 +85,7 @@
                                     <li><strong>C =></strong> VACANTE CUBIERTA</li>
                                     <li><strong>E =></strong> VACANTE EMPATE</li>
                                     <li><strong>NC => </strong> VACANTE NO CUBIERTA</li>
-                                    <li><strong>RA => </strong> VACANTE RENUNCIÓ / ABANDONÓ</li>
+                                    <li><strong>RA => </strong> VACANTE RENUNCIÓ / ABANDONÓ / ANULADO</li>
                                 </ul>
                             </div>
                         </div>

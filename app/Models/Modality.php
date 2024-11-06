@@ -15,6 +15,9 @@ class Modality extends Model implements Auditable
     const CEPREUNU = 'cepreunu';
     const ADMISION = 'admission';
 
+    const IS_RESERVE = 1;
+    const IS_NOT_RESERVE = 0;
+
     protected $fillable = ['code', 'name', 'abbreviature', 'slug', 'university_origin', 'type', 'is_reserve', 'automatic_registration', 'description', 'start_graduation', 'end_graduation', 'state'];
 
     /**

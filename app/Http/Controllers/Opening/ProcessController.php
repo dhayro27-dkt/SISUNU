@@ -32,7 +32,7 @@ class ProcessController extends Controller
 
     public function getAllDataForSelect()
     {
-        $processes = Process::get();
+        $processes = Process::orderBy('id', 'desc')->get();
         return response()->json($processes, 200);
     }
 

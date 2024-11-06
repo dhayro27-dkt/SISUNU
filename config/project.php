@@ -37,7 +37,7 @@
             'processes' => [
                 'processes.index',
                 'processes.vacancies.index',
-                'processes.statistics-vacancies.index'
+                'processes.statistics-vacancies.index',
             ],
             'convocatories' => [
                 'convocatories.index',
@@ -74,6 +74,10 @@
             'evaluation_simulacrums' => [
                 'evaluation.simulacrum.index',
                 'evaluation.simulacrum.manage'
+            ],
+            'results' => [
+                'incoming_students.index',
+                'processes.inmediately-bellow.index'
             ]
         ],
 		'admin' => [

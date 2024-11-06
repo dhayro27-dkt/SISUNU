@@ -42,7 +42,10 @@ class IncomingStudentController extends Controller
                                         $query->whereRelation('enrollment.convocatory_modality_vacancy.convocatory_modality.convocatory', 'process_id', $process_id)
                                             ->orWhereRelation('cepreunu_enrollment.convocatory_modality_vacancy.convocatory_modality.convocatory', 'process_id', $process_id);
                                     })
-                                    ->where('state_evaluation', FinalScore::INGRESO)
+                                    ->where(function($q){
+                                        $q->where('state_evaluation', FinalScore::INGRESO)
+                                            ->orwhere('state_regulation', FinalScore::INGRESO);
+                                    })
                                     ->orderBy('enrollment_id', 'desc')
                                     ->paginate();
 
@@ -53,6 +56,7 @@ class IncomingStudentController extends Controller
     {
         $process_id = $request->process_id;
         $search = $request->data;
+        $action = $request->action;
         
         $incomingStudents = FinalScore::with(
             'enrollment.postulant.person.document_type',
@@ -68,7 +72,24 @@ class IncomingStudentController extends Controller
             $query->whereRelation('enrollment.convocatory_modality_vacancy.convocatory_modality.convocatory', 'process_id', $process_id)
                 ->orWhereRelation('cepreunu_enrollment.convocatory_modality_vacancy.convocatory_modality.convocatory', 'process_id', $process_id);
         })
-        ->where('state_evaluation', FinalScore::INGRESO)
+        ->where(function($q) use ($action){
+            if($action === 1){
+                $q->where('state_regulation', FinalScore::RENUNCIO);
+            }else if($action === 2){
+                $q->where('state_regulation', FinalScore::ANULADO);
+            }else if($action === 3){
+                $q->where('state_regulation', FinalScore::ABANDONO);
+            }else if($action === 4){
+                $q->where('state_regulation', FinalScore::NOMATRICULADO);
+            }else if($action === 5){
+                $q->where('state_evaluation', FinalScore::NOINGRESO)
+                ->where('state_regulation', FinalScore::INGRESO);
+            }else{
+                $q->where('state_evaluation', FinalScore::INGRESO)
+                ->orwhere('state_regulation', FinalScore::INGRESO);
+            }
+            
+        })
         ->where(function ($query) use ($search) {
             $query->where('enrollment_id', 'LIKE', "%{$search}%")
                     ->orWhereHas('enrollment.postulant.person', function ($q) use ($search) {
@@ -100,7 +121,7 @@ class IncomingStudentController extends Controller
             'file' => $document_file->store('ingresantes', 'archivos', ['recursive' => true]),
         ];
 
-        if($finalStore->state_regulation != FinalScore::RENUNCIO && $finalStore->state_regulation != FinalScore::ABANDONO){
+        if($finalStore->state_regulation != FinalScore::RENUNCIO && $finalStore->state_regulation != FinalScore::ABANDONO && $finalStore->state_regulation != FinalScore::ANULADO){
             $data['state_regulation'] = $request->state_regulation;
         }
         

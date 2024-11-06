@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\ConvocatoryRequest;
 use App\Models\Convocatory;
 use App\Models\ConvocatoryModalityPlace;
+use App\Models\Process;
 use Carbon\Carbon;
 use Exception;
 use Illuminate\Http\Request;
@@ -63,6 +64,32 @@ class ConvocatoryController extends Controller
                 'process_name' => $c->process->name
             );
         }
+        return response()->json($data, 200);
+    }
+
+    public function getDataWithProcess()
+    {
+        $processes = Process::get();
+        $convocatories = [];
+
+        if(isset($processes[3]))
+        {
+            $process_id = $processes[3]->id;
+        
+            $convocatories = Convocatory::with('process')
+                                        ->whereHas('process', function($q) use($process_id){
+                                            $q->where('id', '>=', $process_id);
+                                        })
+                                        ->orderBy('id', 'desc')
+                                        ->get();
+        }else{
+            $convocatories = Convocatory::with('process')->orderBy('id', 'desc')->get();
+        }
+
+        $data = array();
+        
+        foreach($convocatories as $c) $data[] = array('id' => $c->id, 'name' => $c->name, 'fullname' => $c->process->name . ' - ' . $c->name);
+        
         return response()->json($data, 200);
     }
 

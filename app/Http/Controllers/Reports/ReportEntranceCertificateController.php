@@ -11,6 +11,7 @@ use App\Models\CertificateModality;
 use App\Models\ConvocatoryModality;
 use App\Models\Enrollment;
 use App\Models\EntranceCertificate;
+use App\Models\FinalScore;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
@@ -38,6 +39,28 @@ class ReportEntranceCertificateController extends Controller
                                 ->first();
 
         $data = $this->getDataEntrances($convocatory_modality_id, $order_by);
+
+        $this->showConstancyToPdf($cm->reservation_certificate, $data, true);
+    }
+
+    public function generateOneEntranceCertificate($convocatory_modality_id, $enrollment_id)
+    {
+        $cm = CertificateModality::with('entrance_certificate')
+                                ->where('convocatory_modality_id', $convocatory_modality_id)
+                                ->first();
+
+        $data = $this->getDataOneEntrances($enrollment_id);
+
+        $this->showConstancyToPdf($cm->entrance_certificate, $data, true);
+    }
+
+    public function generateOneReservationCertificate($convocatory_modality_id, $enrollment_id)
+    {
+        $cm = CertificateModality::with('reservation_certificate')
+                                ->where('convocatory_modality_id', $convocatory_modality_id)
+                                ->first();
+
+        $data = $this->getDataOneEntrances($enrollment_id);
 
         $this->showConstancyToPdf($cm->reservation_certificate, $data, true);
     }
@@ -116,6 +139,28 @@ class ReportEntranceCertificateController extends Controller
         exit;
     }
 
+    public function getDataOneEntrances($enrollment_id)
+    {
+        $enrollments = Enrollment::with(
+                                        'final_score',
+                                        'postulant.person.document_type',
+                                        'convocatory_modality.certificate_modality',
+                                        'convocatory_modality.convocatory.process',
+                                        'convocatory_modality.modality',
+                                        'convocatory_modality_vacancy.career',
+                                        'convocatory_modality_vacancy.headquarter',
+                                        'convocatory_modality_place.exam_place',
+                                        'convocatory_modality_place.place',
+                                    )
+                                    ->whereRelation('final_score', 'state_regulation', FinalScore::INGRESO)
+                                    ->where('id', $enrollment_id)
+                                    ->get();
+
+        $data = $this->getDataEnrollments($enrollments);
+
+        return $data;
+    }
+
     public function getDataEntrances($convocatory_modality_id, $order_by)
     {
         $enrollments = Enrollment::with(
@@ -129,7 +174,7 @@ class ReportEntranceCertificateController extends Controller
                                         'convocatory_modality_place.exam_place',
                                         'convocatory_modality_place.place',
                                     )
-                                    ->whereRelation('final_score', 'state_regulation', 1)
+                                    ->whereRelation('final_score', 'state_regulation', FinalScore::INGRESO)
                                     ->where('convocatory_modality_id', $convocatory_modality_id)
                                     ->get();
 

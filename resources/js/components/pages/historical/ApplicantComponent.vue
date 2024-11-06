@@ -83,7 +83,7 @@
                                         <th>Celular</th>
                                         <th>Telefono</th>
                                         <th>Correo</th>
-                                        <th>Acciones</th>
+                                        <!-- <th>Acciones</th> -->
                                     </tr>
                                 </thead>
                                 <tbody class="text-center">
@@ -96,11 +96,11 @@
                                         <td> {{ a.postulant ? a.postulant.cellphone : a.student.cellphone }} </td>
                                         <td> {{ a.postulant ? a.postulant.phone : a.student.phone }} </td>
                                         <td  style="text-align: justify"> {{ a.postulant ? a.postulant.email : a.student.email }}</td>
-                                        <td class="table-action">
+                                        <!-- <td class="table-action">
                                             <a href="#" title="Ver mas..." @click.prevent="showModal(1, a, i)">
                                                 <vue-feather type="eye"></vue-feather>
                                             </a>
-                                        </td>
+                                        </td> -->
                                     </tr>
                                     <tr v-if="applicants.length == 0">
                                         <td colspan="7" class="text-center">No se encontró ningún registro...</td>

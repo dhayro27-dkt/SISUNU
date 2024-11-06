@@ -4,7 +4,7 @@
         <div class="col-md-2"></div>
         <div class="col-md-8">
           <div class="text-center mb-4">
-            <strong style="font-size: 20px; color: #0B5345;">CONSULTA EL ESTADO DE TU INSCRIPCIÓN Y EVALUACIÓN</strong>
+            <strong style="font-size: 20px; color: #0B5345;">CONSULTA EL ESTADO DE TU INSCRIPCIÓN</strong>
           </div>
           <Form @submit="onSubmit" :validation-schema="schema" v-slot="{ errors }">
             <div class="card">

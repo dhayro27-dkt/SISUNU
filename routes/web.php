@@ -14,6 +14,7 @@ use App\Http\Controllers\Enrollments\PostulantPreEnrollmentController;
 use App\Http\Controllers\Enrollments\SanctionedPersonController;
 use App\Http\Controllers\Enrollments\SimulacrumEnrollmentFormController;
 use App\Http\Controllers\Entering\IncomingStudentController;
+use App\Http\Controllers\Entering\InmediatelyBellowController;
 use App\Http\Controllers\Evaluation\AutomaticEnrollmentController;
 use App\Http\Controllers\Evaluation\CertificateModalityController;
 use App\Http\Controllers\Evaluation\ClassroomLocationController;
@@ -385,6 +386,7 @@ Route::group(['middleware' => ['auth']], function () {
     Route::get('/opening/convocatories/{cm_id}/{cmv_id}/get-data-dropouts-quitters', [ConvocatoryStatisticController::class, 'getDropoutsQuitters']);
     
     Route::get('/opening/convocatories/getDataEnable', [ConvocatoryController::class, 'getDataEnable']);
+    Route::get('/opening/convocatories/getDataWithProcess', [ConvocatoryController::class, 'getDataWithProcess']);
     Route::post('/opening/convocatories/getDataEnableForProcess', [ConvocatoryController::class, 'getDataEnableForProcess']);
     Route::get('/opening/convocatories/getDataExamPlaces', [ConvocatoryController::class, 'getDataExamPlaces']);
     Route::get('/opening/convocatories/{id}/settings', [ConvocatoryController::class, 'settings'])->name('convocatory.settings.index');
@@ -664,7 +666,6 @@ Route::group(['middleware' => ['auth']], function () {
     Route::post('/evaluations/modalities/withfactor', [EvaluationModalityController::class, 'storeEvaluationWithFactor']);
     Route::delete('/evaluations/modalities/{cm_id}/delete', [EvaluationModalityController::class, 'destroy']);
 
-
     //EVALUACIÓN POR COMPETENCIAS
     Route::get('/evaluations/modalities/{cm_id}/competences', [EvaluationCompetenceController::class, 'viewReport']);
     Route::post('/evaluations/modalities/competences', [EvaluationCompetenceController::class, 'store']);
@@ -749,6 +750,15 @@ Route::group(['middleware' => ['auth']], function () {
     Route::post('/incoming-students/update', [IncomingStudentController::class, 'update']);
     Route::get('/incoming-students/{finalScore}/show-document', [IncomingStudentController::class, 'showPdf'])->name('incoming_students.showPdf');
 
+    // INMEDIATELY BELLOW
+    Route::get('/inmediately-bellow/{process}', [InmediatelyBellowController::class, 'index'])->name('processes.inmediately-bellow.index');
+    Route::get('/inmediately-bellow/{process_id}/getalldata', [InmediatelyBellowController::class, 'getAllData']);
+    Route::post('/inmediately-bellow/not-enrollments', [InmediatelyBellowController::class, 'getNotEnrollments']);
+    Route::post('/inmediately-bellow/new-incoming-students', [InmediatelyBellowController::class, 'getNewIncomingStudent']);
+    Route::post('/inmediately-bellow/store', [InmediatelyBellowController::class, 'store']);
+    Route::post('/inmediately-bellow/destroy', [InmediatelyBellowController::class, 'destroy']);
+
+    //
     Route::get('/person/{dni}/getdata', [PersonController::class, 'getPersonByDni']);
     Route::post('/person/getdatabydni', [PersonController::class, 'getDataPersonByDni']);
 
@@ -758,6 +768,9 @@ Route::group(['middleware' => ['auth']], function () {
     Route::get('/constancies/{convocatory_modality}/{order_by}/reservation', [ReportEntranceCertificateController::class, 'generateReservationCertificate']);
     Route::get('/constancies/{convocatory_modality}/{order_by}/assistance-entrance', [ReportEntranceCertificateController::class, 'generateEntranceAssistance']);
     Route::get('/constancies/{convocatory_modality}/{order_by}/assistance-reservation', [ReportEntranceCertificateController::class, 'generateReservationAssistance']);
+
+    Route::get('/constancies/{convocatory_modality}/{enrollment_id}/one-entrance', [ReportEntranceCertificateController::class, 'generateOneEntranceCertificate']);
+    Route::get('/constancies/{convocatory_modality}/{enrollment_id}/one-reservation', [ReportEntranceCertificateController::class, 'generateOneReservationCertificate']);
 
     //STATISTICS
     Route::get('/statistics/applicants', [StatisticGeneralController::class, 'applicants'])->name('statistics.applicants.index');

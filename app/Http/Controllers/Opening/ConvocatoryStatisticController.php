@@ -72,7 +72,7 @@ class ConvocatoryStatisticController extends Controller
             $totalApplicantsForCM[$ta->convocatory_modality_id] += $ta->applicant_count;
         }
         
-        //Abandonos - Renunciantes por cmv_id
+        //Anulados - Abandonos - Renunciantes por cmv_id
         $dataDropoutsQuittersEnrollments = Enrollment::select(
                             'convocatory_modality_id as cm_id',
                             'convocatory_modality_vacancy_id',
@@ -81,7 +81,8 @@ class ConvocatoryStatisticController extends Controller
                         ->whereHas('final_score', function($q){
                             $q->where('state_regulation', FinalScore::POSIBLEABANDONO)
                             ->orWhere('state_regulation', FinalScore::RENUNCIO)
-                            ->orWhere('state_regulation', FinalScore::ABANDONO);
+                            ->orWhere('state_regulation', FinalScore::ABANDONO)
+                            ->orWhere('state_regulation', FinalScore::ANULADO);
                         })
                         ->join('convocatory_modalities as cm', 'enrollments.convocatory_modality_id', '=', 'cm.id')
                         ->whereRelation('convocatory_modality_place.convocatory_modality', 'convocatory_id', $convocatory_id)
@@ -101,7 +102,8 @@ class ConvocatoryStatisticController extends Controller
                         ->whereHas('final_score', function($q){
                             $q->where('state_regulation', FinalScore::POSIBLEABANDONO)
                             ->orWhere('state_regulation', FinalScore::RENUNCIO)
-                            ->orWhere('state_regulation', FinalScore::ABANDONO);
+                            ->orWhere('state_regulation', FinalScore::ABANDONO)
+                            ->orWhere('state_regulation', FinalScore::ANULADO);
                         })
                         ->whereRelation('convocatory_modality_place.convocatory_modality', 'convocatory_id', $convocatory_id)
                         ->where('cm.exam_date', '<', $date)
@@ -129,7 +131,7 @@ class ConvocatoryStatisticController extends Controller
                         ->get()
                         ->keyBy('cm_id');
         
-        //Total de abandonos o renuncias por ConvocatoryModality
+        //Total de abandonos, renuncias o retiros por ConvocatoryModality
         $totalDataDropoutsQuitters = [];
         foreach($dataDropoutsQuitters as $ddq)
         {

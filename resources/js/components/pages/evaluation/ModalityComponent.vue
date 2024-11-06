@@ -151,7 +151,7 @@
                                     </div>
                                 </div>
 
-                                <label for="date_expiry" class="form-label my-4">
+                                <!-- <label for="date_expiry" class="form-label my-4">
                                     <strong>Firmas en las constancias</strong>
                                 </label>
 
@@ -170,7 +170,7 @@
                                         <input class="form-check-input" type="checkbox" id="signature_member_two" value="1" v-model="constancy.signature_member_two">
                                         <label class="form-check-label" for="signature_member_two">Firma del segundo miembro de la CCA.</label>
                                     </div>
-                                </div>
+                                </div> -->
                             </div>
                         </div>
                         <div class="modal-footer">

@@ -40,7 +40,8 @@
                                         <th rowspan="2">Estado</th>
                                         <th rowspan="2">Simulacro de admisión</th>
                                         <th rowspan="2">Modalidades de admisión</th>
-                                        <th rowspan="2">Acciones</th>
+                                        <th rowspan="2">Enlace de inscripción</th>
+                                        <th rowspan="2" style="min-width: 120px;">Acciones</th>
                                     </tr>
                                     <tr class="text-center" style="vertical-align: middle;">
                                         <th>Inicio</th>
@@ -75,6 +76,20 @@
                                             <a :href="'/opening/convocatories/' + convocatory.id + '/settings'">
                                                 <vue-feather type="settings"></vue-feather>
                                             </a>
+                                        </td>
+                                        <td class="table-action">
+                                            <template v-if="convocatory.state">
+                                                <span aria-hidden="true" class="me-3"></span>
+                                                <a href="/inscription/presentially" target="_blank">
+                                                    <vue-feather type="link"></vue-feather>
+                                                </a>
+                                            </template>
+                                            <template v-else>
+                                                <!-- <span aria-hidden="true" class="me-3"></span>
+                                                <a href="/consulta" target="_blank">
+                                                    <vue-feather type="link"></vue-feather>
+                                                </a> -->
+                                            </template>
                                         </td>
                                         <td class="table-action">
                                             <a href="#" title="Ver" @click.prevent="showModal(2, convocatory, i)">

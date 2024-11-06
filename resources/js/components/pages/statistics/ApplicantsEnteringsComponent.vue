@@ -49,7 +49,7 @@
                                             <a :href="r.url" target="_blank">
                                                 <div class="d-flex justify-content-between">
                                                     <div>{{ r.name }}</div>
-                                                    <div><i class="fa fa-file-excel fa-2x" style="color: #17A589;"></i></div>
+                                                    <div><i class="fa fa-file-pdf fa-2x" style="color: #e74c3c;"></i></div>
                                                 </div>
                                             </a>
                                         </td>
