@@ -662,7 +662,8 @@ class InscriptionController extends Controller
 
             if($person_id){
                 $person = Person::find($person_id);
-                $person->update($request->person);
+                $dataPerson = $this->getDataPersonUpdate($request->person, $person->validated);
+                $person->update($dataPerson);
 
                 if($postulant_id){
                     $postulant = Postulant::find($postulant_id);
@@ -783,6 +784,35 @@ class InscriptionController extends Controller
             DB::rollBack();
             return $e;
         }
+    }
+
+    public function getDataPersonUpdate($person, $validated)
+    {
+        $data = [];
+        if(!$validated){
+            $data = [
+                'only_one_lastname' => $person['only_one_lastname'],
+                'first_surname' => $person['first_surname'],
+                'second_surname' => $person['second_surname'],
+                'name' => $person['name'],
+                'gender' => $person['gender'],
+                'country_birth_id' => $person['country_birth_id'],
+                'nationality_id' => $person['nationality_id'],
+                'ubigeo_birth_id' => $person['ubigeo_birth_id'],
+                'birthdate' => $person['birthdate'],
+                'mother_tongue' => $person['mother_tongue'],
+                'ethnic_identity' => $person['ethnic_identity'],
+                'native_language_id' => $person['native_language_id'],
+            ];
+        }
+
+        $data = $data + [
+            'civil_status' => $person['civil_status'],
+            'married_name' => $person['married_name'],
+            'foreign_language_id' => $person['foreign_language_id'],
+        ];
+        
+        return $data;
     }
 
     function getFileName($file){

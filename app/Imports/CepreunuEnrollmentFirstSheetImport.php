@@ -83,30 +83,39 @@ class CepreunuEnrollmentFirstSheetImport implements ToCollection, WithHeadingRow
             $person = new Person;
             $this->updatePersonData($person, $row);
             $person->save();
+        }else{
+            $this->updatePersonData($person, $row, 0);
+            $person->save();
         }
 
         return $person;
     }
 
     // Método para actualizar datos de la persona
-    protected function updatePersonData($person, $row)
+    protected function updatePersonData($person, $row, $new = 1)
     {
-        $person->document_type_id = $row['codigo_tipo_documento'];
-        $person->document_number = $row['numero_documento'];
-        $person->only_one_lastname = $row['codigo_solo_un_apellido'];
-        $person->first_surname = $row['primer_apellido'];
-        if($row['codigo_solo_un_apellido'] == 0) $person->second_surname = $row['segundo_apellido'];
-        $person->name = $row['nombres'];
-        $person->gender = $row['sexo'];
-        $person->country_birth_id = $row['codigo_nacimiento_pais'];
-        $person->nationality_id = $row['codigo_nacionalidad'];
-        if($row['codigo_nacimiento_pais'] == 1) $person->ubigeo_birth_id = $this->ubigeos[$row['codigo_nacimiento_ubigeo']];
-        $person->birthdate = $this->parseDate($row['fecha_nacimiento']);
+        if($new || $person && !$person->validated){
+            if($new){
+                $person->document_type_id = $row['codigo_tipo_documento'];
+                $person->document_number = $row['numero_documento'];
+            }
+            
+            $person->only_one_lastname = $row['codigo_solo_un_apellido'];
+            $person->first_surname = $row['primer_apellido'];
+            if($row['codigo_solo_un_apellido'] == 0) $person->second_surname = $row['segundo_apellido'];
+            $person->name = $row['nombres'];
+            $person->gender = $row['sexo'];
+            $person->country_birth_id = $row['codigo_nacimiento_pais'];
+            $person->nationality_id = $row['codigo_nacionalidad'];
+            if($row['codigo_nacimiento_pais'] == 1) $person->ubigeo_birth_id = $this->ubigeos[$row['codigo_nacimiento_ubigeo']];
+            $person->birthdate = $this->parseDate($row['fecha_nacimiento']);
+            $person->mother_tongue = $row['lengua_materna'];
+            $person->ethnic_identity = $row['identidad_etnica'];
+            $person->native_language_id = $row['lengua_nativa'];
+        }
+
         $person->civil_status = $row['estado_civil'];
         $person->married_name = $row['apellido_casada'];
-        $person->mother_tongue = $row['lengua_materna'];
-        $person->ethnic_identity = $row['identidad_etnica'];
-        $person->native_language_id = $row['lengua_nativa'];
         $person->foreign_language_id = $row['lengua_extranjera'];
     }
 
