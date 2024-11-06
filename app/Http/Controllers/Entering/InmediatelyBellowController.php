@@ -234,6 +234,7 @@ class InmediatelyBellowController extends Controller
                 $nib->reason = 'INGRESÓ POR LA NO MATRICULA DEL INGRESANTE DE CODIGO DE FICHA N° ' . $notEnrollment->enrollment_id;
                 $nib->not_enrollment_id = $final_score_id;
                 $nib->number_constancy = $maxNumberConstancy;
+                $nib->academic_semester = $notEnrollment->academic_semester;
                 $nib->save();
             }
             
