@@ -2,6 +2,8 @@
 
 namespace App\Providers;
 
+use App\Listeners\RenameBackupFile;
+use App\Listeners\RenameBackupFileOnError;
 use App\Models\Collection;
 use App\Models\CollectionDetail;
 use App\Models\Deposit;

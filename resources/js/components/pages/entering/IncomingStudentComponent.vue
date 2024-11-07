@@ -446,7 +446,7 @@ export default {
         }
 
         const search = (i = 1) => {
-            if(i) pagination.value.current_page;
+            if(i) pagination.value.current_page = 1;
             const loader = loading(false, tableContainer.value);
 
             axios.post("/incoming-students/searchdata?page=" + pagination.value.current_page,

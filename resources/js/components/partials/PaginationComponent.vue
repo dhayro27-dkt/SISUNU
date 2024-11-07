@@ -38,7 +38,7 @@ export default {
   	props:['pagination', 'offset'],
 	methods: {
 	    isCurrentPage(page){
-	        return this.pagination.current_page === page
+	        return this.pagination.current_page == page
 	    },
 	    changePage(page) {
 	        if (page > this.pagination.last_page) {

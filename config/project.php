@@ -1,5 +1,9 @@
 <?php    
 	return [
+        'name' => 'siepa',
+        'backup' => [
+            'disk' => 'backup_local'
+        ],
         'menus' => [
             'registers' => [
                 'competence-models.index',

@@ -131,6 +131,12 @@
                     </li>
                 </ul>
             </li>
+
+            {{-- <li class="sidebar-item{{ is_active_route(['user.statistics.records']) }}">
+                <a class="sidebar-link" href="{{ route('user.statistics.records') }}">
+                    <i class="align-middle" data-feather="check-square"></i> <span class="align-middle">Tareas</span>
+                </a>
+            </li> --}}
             
             <li class="sidebar-header">
                 APERTURA
@@ -348,15 +354,24 @@
             </li>
             @endrole
             
-            @role(['superadmin'])
+            @role(['superadmin', 'admin'])
 
             <li class="sidebar-header">
                 CONFIGURACIÓN
             </li>
 
+            <li class="sidebar-item{{ is_active_route(['backups.index']) }}">
+                <a class="sidebar-link" href="{{ route('backups.index') }}">
+                    <i class="fas fa-database"></i>
+                    <span class="align-middle">Backups</span>
+                </a>
+            </li>
+            @endrole
+
+            @role(['superadmin'])
             <li class="sidebar-item{{ is_active_route(['users.index']) }}">
                 <a class="sidebar-link" href="{{ route('users.index') }}">
-                    <i class="fas fa-users"></i> 
+                    <i class="fas fa-users"></i>
                     <span class="align-middle">Usuarios</span>
                 </a>
             </li>
