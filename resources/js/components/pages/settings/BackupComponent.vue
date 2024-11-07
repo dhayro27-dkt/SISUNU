@@ -72,7 +72,7 @@
                                         </td>
                                     </tr>
                                     <tr v-if="dataBackups.length == 0">
-                                        <td colspan="5" class="text-center">No se encontró ningún registro...</td>
+                                        <td colspan="7" class="text-center">No se encontró ningún registro...</td>
                                     </tr>
                                 </tbody>
                             </table>

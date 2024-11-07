@@ -140,6 +140,9 @@ class BackupController extends Controller
     }
 
     public function store(Request $request){
+        
+        ini_set('max_execution_time', 10000);
+
         try{
             $backup = $request->backup;
 

@@ -113,6 +113,7 @@ use App\Http\Controllers\Statistics\StatisticProcessesForAgeController;
 use App\Http\Controllers\Statistics\StatisticProcessesForCountryController;
 use App\Http\Controllers\Statistics\StatisticProcessesForSexController;
 use App\Http\Controllers\Statistics\StatisticProcessesForSTController;
+use App\Http\Controllers\Task\JobController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -608,12 +609,21 @@ Route::group(['middleware' => ['auth']], function () {
     Route::post('/settings/backups/store', [BackupController::class, 'store']);
     Route::post('/settings/backups/delete', [BackupController::class, 'destroy']);
 
-    Route::get('/reports/statistics/{cm_id}/competences', [StatisticCompetenceController::class, 'reportForModality']);
-    Route::get('/reports/statistics/{process_id}/competences/entering', [StatisticCompetenceController::class, 'enteringForProcess']);
+    /**
+     * Tareas Jobs
+     *   */
+
+    Route::get('/jobs', [JobController::class, 'index'])->name('jobs.index');
+    Route::get('/jobs/getAllData', [JobController::class, 'getAllData']);
+    // Route::post('/jobs/store', [JobController::class, 'store']);
+    
 
     /**
      * Reporte de estadistica de postulantes
      *   */
+
+    Route::get('/reports/statistics/{cm_id}/competences', [StatisticCompetenceController::class, 'reportForModality']);
+    Route::get('/reports/statistics/{process_id}/competences/entering', [StatisticCompetenceController::class, 'enteringForProcess']);
 
     Route::get('/reports/statistics/{convocatory_id}/total-postulants-by-modalities', [StatisticsController::class, 'postulantsByModalities']);
     Route::get('/reports/statistics/{convocatory_id}/total-postulants-by-month', [StatisticsController::class, 'postulantsByMonth']);

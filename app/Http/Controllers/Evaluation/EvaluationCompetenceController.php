@@ -25,6 +25,8 @@ class EvaluationCompetenceController extends Controller
 
         try {
             $convocatory_modality_id = $request->convocatory_modality_id;
+            //EvaluationCompetence::whereRelation('final_score', 'convocatory_modality_id', $convocatory_modality_id)->delete();
+
             $convocatory_modality = ConvocatoryModality::with('convocatory.process')->find($convocatory_modality_id);
             $process = $convocatory_modality->convocatory->process;
             $process_id = $process->id;
@@ -54,7 +56,7 @@ class EvaluationCompetenceController extends Controller
                             ->where('fs.convocatory_modality_id', $convocatory_modality_id)
                             ->whereIn('course_scores.course_id', $courseIds)
                             ->get();
-
+                            
             $courseScoreCepreunu = CourseScore::select(
                                 'fs.id as final_score_id',
                                 'course_scores.range_scores',
@@ -72,11 +74,11 @@ class EvaluationCompetenceController extends Controller
                             ->get();
 
             $courseScore = collect($courseScoreAdmission)->concat($courseScoreCepreunu);
-
+            
             $dataCourseScores = $this->getDataScoresCourse($courseScore, $competences);
-        
+            
             $dataChunks = array_chunk($dataCourseScores, 1000);
-
+            
             foreach ($dataChunks as $chunk) {
                 EvaluationCompetence::insert($chunk);
             }

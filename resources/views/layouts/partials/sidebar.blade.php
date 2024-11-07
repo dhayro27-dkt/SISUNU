@@ -132,11 +132,12 @@
                 </ul>
             </li>
 
-            {{-- <li class="sidebar-item{{ is_active_route(['user.statistics.records']) }}">
-                <a class="sidebar-link" href="{{ route('user.statistics.records') }}">
-                    <i class="align-middle" data-feather="check-square"></i> <span class="align-middle">Tareas</span>
+            <li class="sidebar-item{{ is_active_route(['jobs.index']) }}">
+                <a class="sidebar-link" href="{{ route('jobs.index') }}">
+                    <i class="align-middle" data-feather="check-square"></i> 
+                    <span class="align-middle">Tareas</span>
                 </a>
-            </li> --}}
+            </li>
             
             <li class="sidebar-header">
                 APERTURA

@@ -95,6 +95,8 @@ import SettingUserRecordComponent from "./components/pages/settings/UserRecordCo
 import SettingRoleComponent from "./components/pages/settings/RoleComponent.vue";
 import SettingBackupComponent from "./components/pages/settings/BackupComponent.vue";
 
+import TasksJobComponent from "./components/pages/tasks/JobComponent.vue";
+
 import EvaluationFileComponent from "./components/pages/evaluation/EvaluationFileComponent.vue";
 import EvaluationFileManageComponent from "./components/pages/evaluation/EvaluationFileManageComponent.vue";
 
@@ -246,6 +248,8 @@ app.component('settings-users-statistics', SettingUserStatisticComponent);
 app.component('settings-users-records', SettingUserRecordComponent);
 app.component('settings-roles', SettingRoleComponent);
 app.component('settings-backups', SettingBackupComponent);
+
+app.component('tasks-jobs-component', TasksJobComponent);
 
 app.component('evaluation-files-index', EvaluationFileComponent);
 app.component('evaluation-files-manage', EvaluationFileManageComponent);

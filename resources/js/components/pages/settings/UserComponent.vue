@@ -205,11 +205,11 @@
                             </div>
                             <div class="row">
                                 <div class="col-md-12">
-                                    <div class="text-center py-1 my-1" style="border-bottom;: 2px solid #ccc">
+                                    <div class="text-center py-1 my-1" style="border-bottom: 1px solid #ccc">
                                         <strong>LUGARES</strong>
                                     </div>
                                     <div class="text-center row">
-                                        <div class="col-md-4 py-1" v-for="(p, i) in places" style="cursor: pointer" @click="selectedPlace(i)">
+                                        <div class="col-md-4 py-1" v-for="(p, i) in places" style="cursor: pointer" @click="selectedPlace(i)" :key="i">
                                             <span class="badge badge-primary-light" v-if="p.selected">{{ p.name }}</span>
                                             <span v-else>{{ p.name }}</span>
                                         </div>
