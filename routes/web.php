@@ -603,6 +603,7 @@ Route::group(['middleware' => ['auth']], function () {
     Route::get('/settings/backups', [BackupController::class, 'index'])->name('backups.index');
     Route::get('/settings/backups/getAllData', [BackupController::class, 'getAllData']);
     Route::get('/settings/backups/size', [BackupController::class, 'getBackupSize']);
+    Route::get('/settings/backups/getDiskCapacity', [BackupController::class, 'getDiskCapacity']);
     Route::get('/settings/backups/download/{file_name}', [BackupController::class, 'download']);
     Route::post('/settings/backups/store', [BackupController::class, 'store']);
     Route::post('/settings/backups/delete', [BackupController::class, 'destroy']);

@@ -82,6 +82,23 @@ class BackupController extends Controller
         if($backup === 'DF') return 'Base de datos y Archivos';
     }
 
+    public function getDiskCapacity()
+    {
+        $disk = Storage::disk(config('project.backup.disk'));
+        $backupPath = $disk->path('/'); // Ruta base del disco de backup
+        
+        $totalSpace = disk_total_space($backupPath);  // Capacidad total en bytes
+        $freeSpace = disk_free_space($backupPath);    // Espacio libre en bytes
+
+        return response()->json([
+            'total_space' => $this->human_filesize($totalSpace),
+            'free_space' => $this->human_filesize($freeSpace),
+            'used_space' => $this->human_filesize($totalSpace - $freeSpace),
+            'total_space_value' => $totalSpace,
+            'free_space_value' => $freeSpace 
+        ]);
+    }
+
     public function getBackupSize()
     {
         $totalSize = 0;

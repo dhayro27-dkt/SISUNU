@@ -18,6 +18,28 @@
         <div class="row">
             <div class="col-12 order-2 order-sm-1" id="tableId">
                 <div class="card">
+                    <div class="card-header" v-if="diskCapacity">
+                        <div style="display: flex; align-items: center; justify-content: space-between;">
+                            <div style="display: flex; align-items: center;">
+                                <i class="fas fa-hdd" style="font-size: 24px; color: #2874a6; margin-right: 10px;"></i>
+                                <span style="font-size: 14px; color: #1b4f72;">Capacidad de Disco</span>
+                            </div>
+                            <div style="text-align: right;">
+                                <span style="color: #0b5345; font-size: 14px;">Espacio libre:</span>
+                                <strong style="color: #0b5345;">{{ diskCapacity.free_space }}</strong>
+                            </div>
+                        </div>
+                        <div class="progress" style="height: 20px; background-color: #f0f0f0; margin-top: 15px;">
+                            <div class="progress-bar" 
+                                :style="{ width: usedPercentage + '%', backgroundColor: progressBarColor }"
+                                role="progressbar" 
+                                :aria-valuenow="usedPercentage" 
+                                aria-valuemin="0" 
+                                aria-valuemax="100">
+                                {{ usedPercentage }}% usado
+                            </div>
+                        </div>
+                    </div>
                     <div class="card-body">
                         <div class="table-responsive" ref="tableContainer">
                             <table class="table table-hover table-sm">
@@ -66,12 +88,12 @@
         </div>
 
         <!-- Modal -->
-        <div class="modal fade" id="documentTypeIdModal" tabindex="-1" aria-labelledby="documentTypeModalLabel" aria-hidden="true" ref="documentTypeModal">
+        <div class="modal fade" id="documentTypeIdModal" tabindex="-1" aria-labelledby="backupModalLabel" aria-hidden="true" ref="backupModal">
             <div class="modal-dialog modal-xs">
                 <div class="modal-content">
                     <form @submit.prevent="store()" ref="formContainer">
                         <div class="modal-header">
-                            <h5 class="modal-title" id="documentTypeModalLabel">Nueva copia de seguridad</h5>
+                            <h5 class="modal-title" id="backupModalLabel">Nueva copia de seguridad</h5>
                             <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                         </div>
                         <div class="modal-body">
@@ -113,16 +135,9 @@ import { useLoading } from "vue-loading-overlay";
 import { Modal } from "bootstrap";
 
 export default {
-    name: "DocumentTypeComponent",
+    name: "BackupComponent",
     setup() {
         const dataBackups = ref({});
-        const documentType = ref({
-            id: null,
-            abbreviation: null,
-            description: null,
-            state: 1,
-            indice: null,
-        });
         const pagination = ref({
             current_page: 1,
             last_page: null,
@@ -137,8 +152,9 @@ export default {
         const formContainer = ref(null);
         const tableContainer = ref(null);
         const $loading = useLoading();
-        const documentTypeModal = ref(null);
-        const backupSize = ref(null);
+        const backupModal = ref(null);
+        const backupSize = ref({});
+        const diskCapacity = ref({});
 
         const backupDB = ref(false);
         const backupFile = ref(false);
@@ -148,7 +164,8 @@ export default {
         onMounted(() => {
             getData();
             getBackupSize();
-            thisModal = new Modal(documentTypeModal.value);
+            getDiskCapacity();
+            thisModal = new Modal(backupModal.value);
         });
 
         const notyfSuccess = (text) => {
@@ -202,11 +219,43 @@ export default {
             return null;
         });
 
+        const usedPercentage = computed(() => {
+            const total = diskCapacity.value.total_space_value;
+            const free = diskCapacity.value.free_space_value;
+            const used = total - free;
+            return Math.round((used / total) * 100);
+        });
+
+        const progressBarColor = computed(() => {
+            if (usedPercentage.value <= 50) {
+                return '#28B463';  // Verde
+            } else if (usedPercentage.value <= 75) {
+                return '#F39C12';  // Amarillo
+            } else if (usedPercentage.value <= 90) {
+                return '#e67e22';  // Naranja
+            } else {
+                return '#E74C3C';  // Rojo
+            }
+        });
+
         const getBackupSize = () => {
             const loader = loading(false, tableContainer.value);
             axios.get("/settings/backups/size")
                 .then((response) => {
                     backupSize.value = response.data;
+                    loader.hide();
+                }).catch((error) => {
+                    console.log(error);
+                    notyfError();
+                    loader.hide();
+                });
+        };
+
+        const getDiskCapacity = () => {
+            const loader = loading(false, tableContainer.value);
+            axios.get("/settings/backups/getDiskCapacity")
+                .then((response) => {
+                    diskCapacity.value = response.data;
                     loader.hide();
                 }).catch((error) => {
                     console.log(error);
@@ -253,25 +302,7 @@ export default {
                 .then((response) => {
                     pagination.value.current_page = 1;
                     getData();
-                    clear();
-                    notyfSuccess(response.data.message);
-                    loader.hide();
-                    thisModal.hide();
-                })
-                .catch((error) => {
-                    if (error.response.status === 422) errors.value = error.response.data.errors;
-                    else notyfError();
-                    loader.hide();
-                });
-        };
-
-        const update = () => {
-            let data = documentType.value;
-            const loader = loading(null, formContainer.value);
-            axios
-                .put("/registers/document-types/" + data.id, data)
-                .then((response) => {
-                    getData();
+                    getDiskCapacity();
                     clear();
                     notyfSuccess(response.data.message);
                     loader.hide();
@@ -303,6 +334,7 @@ export default {
                         .then((response) => {
                             clear();
                             getData();
+                            getDiskCapacity();
                             notyfSuccess(response.data.message);
                             loader.hide();
                         })
@@ -315,15 +347,17 @@ export default {
         };
 
         return {
+            diskCapacity,
+            usedPercentage,
+            progressBarColor,
             sizeDBFile,
             backupDB,
             backupFile,
             dataBackups,
-            documentType,
             pagination,
             query,
             errors,
-            documentTypeModal,
+            backupModal,
             thisModal,
             formContainer,
             tableContainer,
@@ -332,7 +366,6 @@ export default {
             clear,
             getData,
             store,
-            update,
             destroy,
         };
     },
