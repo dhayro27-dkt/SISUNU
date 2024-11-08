@@ -106,12 +106,12 @@
                                             Base de datos
                                         </label>
                                     </div>
-                                    <!-- <div class="form-check">
+                                    <div class="form-check">
                                         <input class="form-check-input" type="checkbox" value="" id="files" v-model="backupFile">
                                         <label class="form-check-label" for="files" style="cursor: pointer;">
                                             Archivos
                                         </label>
-                                    </div> -->
+                                    </div>
                                 </div>
                                 <div class="col-md-12" v-if="sizeDBFile">
                                     <p>El tamaño aproximado de la copia de seguridad es de <strong>{{ sizeDBFile }}</strong></p>
@@ -162,8 +162,8 @@ export default {
         let thisModal = null;
 
         onMounted(() => {
-            getBackupSize();
             getData();
+            getBackupSize();
             getDiskCapacity();
             thisModal = new Modal(backupModal.value);
         });
@@ -207,7 +207,7 @@ export default {
 
         const clear = () => {
             errors.value = {};
-            backupDB.value = true;
+            backupDB.value = false;
             backupFile.value = false;
         };
 
@@ -239,12 +239,15 @@ export default {
         });
 
         const getBackupSize = () => {
+            const loader = loading(false, tableContainer.value);
             axios.get("/settings/backups/size")
                 .then((response) => {
                     backupSize.value = response.data;
+                    loader.hide();
                 }).catch((error) => {
                     console.log(error);
                     notyfError();
+                    loader.hide();
                 });
         };
 
@@ -262,13 +265,16 @@ export default {
         };
 
         const getData = () => {
+            const loader = loading(false, tableContainer.value);
             axios.get("/settings/backups/getAllData?page=" + pagination.value.current_page)
                 .then((response) => {
                     dataBackups.value = response.data.data;
                     updatePagination(response.data);
+                    loader.hide();
                 }).catch((error) => {
                     console.log(error);
                     notyfError();
+                    loader.hide();
                 });
         };
 
