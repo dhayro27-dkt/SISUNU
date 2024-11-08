@@ -187,14 +187,13 @@ class BackupController extends Controller
     {
         // Guardar el archivo SQL en el disco 'backup_local'
         $databasePath = Storage::disk('backup_local')->path($databaseFileName);
-        $dbConfig = config('database.connections.mysql');
-        
+
         $command = sprintf(
             'mysqldump --user=%s --password=%s --host=%s %s > %s',
-            $dbConfig['username'],
-            $dbConfig['password'],
-            $dbConfig['host'],
-            $dbConfig['database'],
+            env('DB_USERNAME_RESPALDO'),
+            env('DB_PASSWORD_RESPALDO'),
+            env('DB_HOST'),
+            env('DB_DATABASE'),
             $databasePath
         );
 

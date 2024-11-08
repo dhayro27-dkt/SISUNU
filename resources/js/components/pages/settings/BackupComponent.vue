@@ -162,8 +162,8 @@ export default {
         let thisModal = null;
 
         onMounted(() => {
-            getData();
             getBackupSize();
+            getData();
             getDiskCapacity();
             thisModal = new Modal(backupModal.value);
         });
@@ -239,15 +239,12 @@ export default {
         });
 
         const getBackupSize = () => {
-            const loader = loading(false, tableContainer.value);
             axios.get("/settings/backups/size")
                 .then((response) => {
                     backupSize.value = response.data;
-                    loader.hide();
                 }).catch((error) => {
                     console.log(error);
                     notyfError();
-                    loader.hide();
                 });
         };
 
@@ -265,16 +262,13 @@ export default {
         };
 
         const getData = () => {
-            const loader = loading(false, tableContainer.value);
             axios.get("/settings/backups/getAllData?page=" + pagination.value.current_page)
                 .then((response) => {
                     dataBackups.value = response.data.data;
                     updatePagination(response.data);
-                    loader.hide();
                 }).catch((error) => {
                     console.log(error);
                     notyfError();
-                    loader.hide();
                 });
         };
 
