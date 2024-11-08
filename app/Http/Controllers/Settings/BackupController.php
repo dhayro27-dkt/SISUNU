@@ -12,6 +12,7 @@ use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Response;
 use Illuminate\Support\Facades\Config;
+use ZipArchive;
 
 class BackupController extends Controller
 {
@@ -104,10 +105,6 @@ class BackupController extends Controller
         $totalSize = 0;
         $files = Storage::disk('archivos')->allFiles(); // Usa el disk 'archivos'
 
-        if (empty($files)) {
-            return "No se encontraron archivos en el directorio.";
-        }
-
         foreach ($files as $file) {
             $totalSize += Storage::disk('archivos')->size($file); // Obtiene el tamaño de cada archivo
         }
@@ -139,37 +136,94 @@ class BackupController extends Controller
         return $sizeInBytes;
     }
 
-    public function store(Request $request){
-        
+    public function store(Request $request)
+    {
         ini_set('max_execution_time', 10000);
 
-        try{
+        try {
             $backup = $request->backup;
+            $date = now()->format('Y-m-d-H-i-s');
+            $filesFolder = storage_path('app/archivos');
 
+            // Ejecutar los casos de backup según la opción seleccionada
             switch ($backup) {
-                case 1:
-                    $prefix = 'D_'; // Solo base de datos
-                    $backupCommand = 'backup:run --only-db';
+                case 1: // Solo base de datos en un ZIP
+
+                    $zipFileName = "D_{$date}.zip";
+                    $zipFilePath = Storage::disk('backup_local')->path($zipFileName);
+                    $databaseFileName = "backup_database_{$date}.sql";
+                    $this->backupDatabase($databaseFileName);
+                    $this->createZip($zipFilePath, null, Storage::disk('backup_local')->path($databaseFileName));
+                    Storage::disk('backup_local')->delete($databaseFileName); // Eliminar archivo temporal
                     break;
-                case 2:
-                    $prefix = 'F_'; // Solo archivos
-                    $backupCommand = 'backup:run --only-files';
+
+                case 2: // Solo archivos en un ZIP
+                    $zipFileName = "F_{$date}.zip";
+                    $zipFilePath = Storage::disk('backup_local')->path($zipFileName);
+                    $this->createZip($zipFilePath, $filesFolder);
                     break;
+
+                case 0: // Base de datos y archivos en un solo ZIP
+                    $zipFileName = "DF_{$date}.zip";
+                    $zipFilePath = Storage::disk('backup_local')->path($zipFileName);
+                    $databaseFileName = "backup_database_{$date}.sql";
+                    $this->backupDatabase($databaseFileName);
+                    $this->createZip($zipFilePath, $filesFolder, Storage::disk('backup_local')->path($databaseFileName));
+                    Storage::disk('backup_local')->delete($databaseFileName); // Eliminar archivo temporal
+                    break;
+
                 default:
-                    $prefix = 'DF_'; // Base de datos y archivos
-                    $backupCommand = 'backup:run';
-                    break;
+                    return response()->json(['message' => 'Opción de backup no válida.'], 400);
             }
 
-            Config::set('backup.backup.destination.filename_prefix', $prefix);
+            return response()->json(['message' => 'El backup se realizó con éxito!', 'zip_file' => $zipFilePath], 200);
 
-            Artisan::call($backupCommand);
-            Artisan::output();
+        } catch (\Exception $e) {
+            return response()->json(['error' => $e->getMessage()], 500);
+        }
+    }
 
-            return response()->json(['message' => 'El backup se realizó con éxito!'], 200);
+    protected function backupDatabase($databaseFileName)
+    {
+        // Guardar el archivo SQL en el disco 'backup_local'
+        $databasePath = Storage::disk('backup_local')->path($databaseFileName);
+        $dbConfig = config('database.connections.mysql');
+        
+        $command = sprintf(
+            'mysqldump --user=%s --password=%s --host=%s %s > %s',
+            $dbConfig['username'],
+            $dbConfig['password'],
+            $dbConfig['host'],
+            $dbConfig['database'],
+            $databasePath
+        );
 
-        } catch(Exception $e){
-            return $e->getMessage();
+        system($command);
+    }
+
+    protected function createZip($zipFilePath, $filesFolder = null, $databaseFilePath = null)
+    {
+        $zip = new ZipArchive;
+
+        if ($zip->open($zipFilePath, ZipArchive::CREATE | ZipArchive::OVERWRITE) === true) {
+            // Agregar archivos de la carpeta especificada
+            if ($filesFolder && is_dir($filesFolder)) {
+                $files = new \RecursiveIteratorIterator(new \RecursiveDirectoryIterator($filesFolder));
+                foreach ($files as $file) {
+                    if (!$file->isDir()) {
+                        $filePath = $file->getRealPath();
+                        $relativePath = 'archivos/' . substr($filePath, strlen($filesFolder) + 1);
+                        $zip->addFile($filePath, $relativePath);
+                    }
+                }
+            }
+
+            // Agregar base de datos si se proporcionó
+            if ($databaseFilePath && file_exists($databaseFilePath)) {
+                $zip->addFile($databaseFilePath, basename($databaseFilePath));
+            }
+
+            $zip->close();
         }
     }
 

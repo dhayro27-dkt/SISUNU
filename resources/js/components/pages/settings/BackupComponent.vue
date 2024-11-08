@@ -25,7 +25,7 @@
                                 <span style="font-size: 14px; color: #1b4f72;">Capacidad de Disco</span>
                             </div>
                             <div style="text-align: right;">
-                                <span style="color: #0b5345; font-size: 14px;">Espacio libre:</span>
+                                <span style="color: #0b5345; font-size: 14px;">Espacio libre: </span>
                                 <strong style="color: #0b5345;">{{ diskCapacity.free_space }}</strong>
                             </div>
                         </div>
