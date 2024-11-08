@@ -854,4 +854,4 @@ Route::view('/consulta/{any?}', 'queries.index')->where('any', '.*');
 Route::view('/asistencia/{any?}', 'assists.index')->where('any', '.*');
 
 /* ============== FICHA DE INSCRIPCIÓN DEL POSTULANTE POR CODIGO QR ============ */
-Route::view('/report/enrollments/form/{code}', 'inscriptions.form');
+Route::get('/report/enrollments/forms/{code}', [EnrollmentFormController::class, 'enrollment']);
