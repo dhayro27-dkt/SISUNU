@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\ReniecConsultation;
 use App\Services\DniService;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Log;
 
 class PersonController extends Controller
 {
@@ -31,6 +32,7 @@ class PersonController extends Controller
     public function getAllDataReniec($dni)
     {
         $person = ReniecConsultation::where('dni', $dni)->first();
+        $data = [];
 
         $exists = false;
 
@@ -43,22 +45,29 @@ class PersonController extends Controller
             ];
             $exists = true;
         }else{
-            $response = $this->dniService->getPersonByDni($dni);
-            $statusCode = $response->getStatusCode();
-            $exists = false;
 
-            $data = $response->getData();
+            try {
+                $response = $this->dniService->getPersonByDni($dni);
+                $statusCode = $response->getStatusCode();
+                $exists = false;
 
-            if(isset($response->getData()->nombres) && $response->getData()->nombres != '' && $statusCode == 200) {
+                $data = $response->getData();
 
-                ReniecConsultation::create([
-                    'dni' => $data->numeroDocumento,
-                    'first_surname' => $data->apellidoPaterno,
-                    'second_surname' => $data->apellidoMaterno,
-                    'name' => $data->nombres,
-                ]);
+                if(isset($response->getData()->nombres) && $response->getData()->nombres != '' && $statusCode == 200) {
 
-                $exists = true;
+                    ReniecConsultation::create([
+                        'dni' => $data->numeroDocumento,
+                        'first_surname' => $data->apellidoPaterno,
+                        'second_surname' => $data->apellidoMaterno,
+                        'name' => $data->nombres,
+                    ]);
+
+                    $exists = true;
+                }
+            } catch (\GuzzleHttp\Exception\RequestException $e) {
+                Log::error('Error en la consulta a la API RENIEC: ' . $e->getMessage());
+            } catch (\Exception $e) {
+                Log::error('Error inesperado: ' . $e->getMessage());
             }
         }
 
