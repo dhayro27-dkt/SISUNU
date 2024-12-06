@@ -27,7 +27,7 @@
                                 <th rowspan="2">Inscripción</th>
                                 <th rowspan="2">Tipo de Acceso</th>
                                 <th rowspan="2">URL</th>
-                                <th rowspan="2" colspan="2"  v-if="!modality.culminated_evaluation">Acciones</th>
+                                <th rowspan="2" colspan="2"  v-if="!modality.culminated_evaluation || cmState && modality.type === 'cepreunu'">Acciones</th>
                             </tr>
                             <tr class="text-center" style="vertical-align: middle;">
                                 <th>Inicio</th>
@@ -63,7 +63,7 @@
                                         ></vue-feather>
                                     </a>
                                 </td>
-                                <td class="table-action" v-if="!modality.culminated_evaluation">
+                                <td class="table-action" v-if="!modality.culminated_evaluation || cmState && modality.type === 'cepreunu'">
                                     <a href="#" title="Editar" @click.prevent="showModal(1, p, i)">
                                         <vue-feather type="edit-2"></vue-feather>
                                     </a>
@@ -250,6 +250,7 @@
         name: "ConvocatoryModalityPlaceComponent",
         props: {
             cmId: Number,
+            cmState: Number,
             modality: Object,
         },
         setup(props, context) {
