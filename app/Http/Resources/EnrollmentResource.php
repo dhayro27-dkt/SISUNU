@@ -5,6 +5,7 @@ namespace App\Http\Resources;
 use App\Models\Enrollment;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Storage;
 
@@ -47,10 +48,11 @@ class EnrollmentResource extends JsonResource
             }
         }
 
-        $registration_finished = $this->convocatory_modality->convocatory->process->state;;
-
+        $registration_finished = $this->convocatory_modality->convocatory->process->state;
+        $user = Auth::user();
+        
         $classState = 'justify-content-center';
-        if($this->state == 2 || ($this->state == 1 && $registration_finished)){
+        if($this->state == 2 || ($this->state == 1 && ($user->hasPermissionTo('update_postulants') || $user->hasPermissionTo('view_deposits_postulants') || $user->hasPermissionTo('update_careers_postulants')))){
             $classState = 'justify-content-between';
         }
 

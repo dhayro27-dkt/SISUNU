@@ -70,7 +70,7 @@
                                                 ></vue-feather>
                                             </a>
                                         </td>
-                                        <td class="table-action text-center" v-if="e.state">
+                                        <td class="table-action text-center" v-if="e.state && userPermissions.includes('update_participants')">
                                             <a :href="'/enrollments/participants/' + e.id + '/edit'">
                                                 <vue-feather
                                                     type="edit-2"

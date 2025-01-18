@@ -95,7 +95,7 @@
                                                         ></vue-feather>
                                                     </a>
                                                 </div>
-                                                <div class="table-action text-center" v-if="e.state == 1 && e.registration_finished && (userPermissions.includes('update_postulants') || userPermissions.includes('view_deposits_postulants') || userPermissions.includes('update_careers_postulants') || userPermissions.includes('update_enrollments_postulants'))">
+                                                <div class="table-action text-center" v-if="e.state == 1 && (userPermissions.includes('update_postulants') || userPermissions.includes('view_deposits_postulants') || userPermissions.includes('update_careers_postulants') || userPermissions.includes('update_enrollments_postulants'))">
                                                     <a :href="'/enrollments/postulants/' + e.id + '/edit'">
                                                         <vue-feather
                                                             type="edit-2"
