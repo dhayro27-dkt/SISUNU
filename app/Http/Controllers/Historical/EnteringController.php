@@ -284,6 +284,11 @@ class EnteringController extends Controller
         if (count($enrollments) && $zip->open($zipFileName, ZipArchive::CREATE) === true) {
             foreach ($enrollments as $e) {
                 $photoPath = $e->photo_src;
+
+                if (!Storage::disk('archivos')->exists($photoPath)) {
+                    continue; // O manejar el error apropiadamente
+                }
+
                 $fileContent = Storage::disk('archivos')->get($photoPath);
         
                 // Crear una imagen GD a partir del contenido
@@ -319,13 +324,15 @@ class EnteringController extends Controller
                 // Liberar recursos de la imagen GD
                 imagedestroy($imageResource);
             }
-        
-            $zip->close();
-        
-            return response()->download($zipFileName, 'fotos_ingresantes.zip')->deleteFileAfterSend(true);
         }
         
-        return response()->json(['error' => 'No se pudo crear el archivo ZIP'], 500);
+        $zip->close();
+
+        if (!file_exists($zipFileName) || filesize($zipFileName) === 0) {
+            return response()->json(['error' => 'No se pudo generar el archivo ZIP correctamente'], 500);
+        }
+        
+        return response()->download($zipFileName, 'fotos_ingresantes.zip')->deleteFileAfterSend(true);
     }
 }
 

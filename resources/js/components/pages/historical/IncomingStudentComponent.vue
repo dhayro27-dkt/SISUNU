@@ -517,9 +517,9 @@ export default {
             });
         }
 
-        const notyfError = () => {
+        const notyfError = (msg = "Sucedió un error...") => {
             notyf.error({
-                message: "Sucedió un error...",
+                message: msg,
                 position: {
                     x: "right",
                     y: "top",
@@ -640,6 +640,9 @@ export default {
         };
 
         const downloadPhotos = async () => {
+
+            const loader = loading(false, formContainerPhoto.value);
+
             try {
                 let data = {
                     process_id: incomingStudent.value.process_id,
@@ -650,8 +653,6 @@ export default {
                     dataExport: dataExport.value,
                     format: formatPhotoName.value
                 };
-
-                const loader = loading(false, formContainerPhoto.value);
 
                 const response = await axios.post('/historical/incoming-students/download-photos', data, {
                     responseType: 'blob',
@@ -670,7 +671,8 @@ export default {
                 document.body.removeChild(link);
                 loader.hide();
             } catch (error) {
-                console.error('Error al descargar fotos:', error);
+                // console.error('Error al descargar fotos:', error);
+                notyfError("Error al descargar fotos...");
                 loader.hide();
             }
         }

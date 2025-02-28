@@ -263,7 +263,7 @@ class BackupController extends Controller
 
     /* Create function date modify */
     function getDate($date_modify){
-        return Carbon::createFromTimestamp($date_modify)->formatLocalized('%d/%m/%Y %H:%Mh');
+        return Carbon::createFromTimestamp($date_modify)->translatedFormat('d/m/Y H:i');
     }
     /* Create Function to get size into bytes kb mb gb ... */
     function human_filesize($bytes, $decimals = 2){
