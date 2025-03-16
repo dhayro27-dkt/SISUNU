@@ -3,6 +3,7 @@
         <div class="row mb-2 mb-xl-3">
             <div class="col-md-auto">
                 <h3><strong>{{exam.convocatory.process.name + ' - ' + exam.convocatory.name + ' - ' + exam.exam_place.name }} ({{ dateFormat(exam.exam_date, 'DD/MM/YYYY') }})</strong></h3>
+                <h4><strong>{{ exam.description }}</strong></h4>
             </div>
         </div>
 

@@ -75,16 +75,24 @@ class ExamController extends Controller
 
     public function getAreasEnabled($exam_id)
     {
-        $areas = DB::table('modality_variable_exams as mve')
-        ->join('evaluation_variables as ev', 'mve.evaluation_variable_id', '=', 'ev.id')
-        ->join('convocatory_modalities as cm', 'ev.convocatory_modality_id', '=', 'cm.id')
-        ->join('convocatory_modality_vacancies as cmv', 'cm.id', '=', 'cmv.convocatory_modality_id')
-        ->join('careers as c', 'cmv.career_id', '=', 'c.id')
-        ->join('areas as a', 'c.area_id', '=', 'a.id')
-        ->where('mve.exam_id', '=', $exam_id)
-        ->groupBy('a.id', 'a.name', 'a.exam_type')
-        ->select('a.id', 'a.name', 'a.exam_type')
-        ->get();
+        $exam = Exam::find($exam_id);
+
+        if($exam->type === 'simulacrum'){
+            $areas = DB::table('areas')
+            ->select('id', 'name', 'exam_type')
+            ->get();
+        }else{
+            $areas = DB::table('modality_variable_exams as mve')
+            ->join('evaluation_variables as ev', 'mve.evaluation_variable_id', '=', 'ev.id')
+            ->join('convocatory_modalities as cm', 'ev.convocatory_modality_id', '=', 'cm.id')
+            ->join('convocatory_modality_vacancies as cmv', 'cm.id', '=', 'cmv.convocatory_modality_id')
+            ->join('careers as c', 'cmv.career_id', '=', 'c.id')
+            ->join('areas as a', 'c.area_id', '=', 'a.id')
+            ->where('mve.exam_id', '=', $exam_id)
+            ->groupBy('a.id', 'a.name', 'a.exam_type')
+            ->select('a.id', 'a.name', 'a.exam_type')
+            ->get();
+        }
 
         return response()->json($areas, 200);
     }

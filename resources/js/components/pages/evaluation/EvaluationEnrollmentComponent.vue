@@ -39,8 +39,8 @@
                                     </tr>
                                     <tr class="text-center" style="vertical-align: middle;">
                                         <th>Correcto</th>
-                                        <th>Incorrecto</th>
                                         <th>Blanco</th>
+                                        <th>Incorrecto</th>
                                         <th>Aptitud Académica</th>
                                         <th>Total</th>
                                     </tr>
@@ -57,8 +57,8 @@
                                         <td style="text-align: justify"> {{ enrollment.fullname }} </td>
                                         <td> {{ enrollment.career }} </td>
                                         <td> {{ enrollment.correct_score }} </td>
-                                        <td> {{ enrollment.incorrect_score }} </td>
                                         <td> {{ enrollment.blank_score }} </td>
+                                        <td> {{ enrollment.incorrect_score }} </td>
                                         <td> {{ enrollment.academic_aptitude_value }} </td>
                                         <td> {{ enrollment.score_value }} </td>
                                         <!-- <td class="table-action"> 
