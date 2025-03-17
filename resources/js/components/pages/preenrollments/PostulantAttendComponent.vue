@@ -30,7 +30,7 @@
                 </div>
                 <div class="order-1">
                     <div class="d-grid">
-                        <a class="btn btn-dark mb-3" href="#" @click.prevent="storeRenounce()">
+                        <a class="btn btn-dark mb-3" href="#" @click.prevent="storeEnrollment()">
                             <i class="far fa-fw fa-handshake"></i>
                             Inscribir
                         </a>
@@ -122,7 +122,7 @@ export default {
             });
         };
 
-        const storeRenounce = () => {
+        const storeEnrollment = () => {
             let data = {
                 enrollment_id: props.enrollment_id,
             };
@@ -154,7 +154,14 @@ export default {
                         });
                     })
                     .catch((error) => {
-                        notyfError();
+                        if(error.response.status === 500){
+                            Swal.fire({
+                                title: error.response.data.message,
+                                icon: "error",
+                                draggable: true
+                            });
+                        }
+                        else notyfError();
                     });
                 }
 			})
@@ -164,7 +171,7 @@ export default {
             menu,
             errors,
             userPermissions,
-            storeRenounce
+            storeEnrollment
         };
     },
 };

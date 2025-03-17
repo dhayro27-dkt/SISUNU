@@ -262,7 +262,18 @@ class PostulantPreEnrollmentController extends Controller
 
     public function storeEnrollment(Request $request)
     {
-        $enrollment = Enrollment::find($request->enrollment_id);
+        $enrollment = Enrollment::with('postulant.person')->find($request->enrollment_id);
+        $document_type_id = $enrollment->postulant->person->document_type_id;
+        $document_number = $enrollment->postulant->person->document_number;
+
+        $convocatoryEnrollment = Enrollment::whereHas('postulant.person', function($q) use ($document_type_id, $document_number){
+                                    $q->where('document_type_id', $document_type_id)
+                                        ->where('document_number', $document_number);
+                                })->where('state', Enrollment::INSCRITO)
+                                ->first();
+
+        if($convocatoryEnrollment) return response()->json(['message' => 'El postulante ya se encuentra inscrito!'], 500);
+
         if($enrollment->state != Enrollment::PREINSCRITO || $enrollment->user_id != auth()->id()) abort(404);
 
         $enrollment->state = Enrollment::INSCRITO;
