@@ -15,10 +15,16 @@
             </div>
 
             <div class="col-7 col-md-6">
-                <div class="input-group mb-3 d-flex justify-content-end">
-                    <div class="input-group">
-                        <input type="text" class="form-control" placeholder="Buscar por nombre de proceso" v-model="searchData" @keyup.enter="search()">
-                        <button class="btn btn-primary" type="button" @click="search()">BUSCAR</button>
+                <div class="card-actions d-sm-flex justify-content-between align-items-center">
+                    <div class="mb-3 col-md-4 me-3">
+                        <select class="form-select" v-model="process.process_id" @change="getConvocatories()">
+                            <option v-for="(p, i) in processes" :value="p.id" :key="i">{{ p.name }}</option>
+                        </select>
+                    </div>
+                    <div class="mb-3 col-md-8">
+                        <select class="form-select" v-model="process.convocatory_id" @change="getData()">
+                            <option v-for="(c, i) in convocatories" :value="c.id" :key="i">{{ c.name }}</option>
+                        </select>
                     </div>
                 </div>
             </div>
@@ -32,7 +38,7 @@
                             <table class="table table-hover table-bordered text-center table-sm">
                                 <thead style="vertical-align: middle;">
                                     <tr>
-                                        <th>Proceso de Admisión</th>
+                                        <th>#</th>
                                         <th>Modalidad de Admisión</th>
                                         <th>Lugares de Examen</th>
                                         <th>Fecha de Examen</th>
@@ -43,8 +49,8 @@
                                 </thead>
                                 <tbody style="vertical-align: middle;">
                                     <tr v-for="(m, i) in modalities" :key="i">
-                                        <td> {{ m.convocatory.process.name }} - {{ m.convocatory.name }} </td>
-                                        <td class="text-start"> {{ m.modality.name }} </td>
+                                        <td> {{ i + 1 }} </td>
+                                        <td class="text-start"> {{ cutLengthString(m.modality.name) }} </td>
                                         <td>
                                             <span v-for="(p, j) in m.exam_places" :key="j" class="badge ms-1" :class="bgBadge[j]">{{ p.name }}</span>
                                         </td>
@@ -86,11 +92,6 @@
                                 </tbody>
                             </table>
                         </div>
-                        <pagination
-                            :pagination="pagination"
-                            :offset="5"
-                            @paginate="query === '' ? getData() : search()"
-                        ></pagination>
                     </div>
                 </div>
             </div>
@@ -322,13 +323,13 @@ export default {
     setup() {
         const bgBadge = ref(['badge-primary-light', 'badge-success-light', 'badge-info-light', 'badge-secondary-light', 'badge-warning-light', 'badge-dark-light']);
         const modalities = ref([]);
-        const pagination = ref({
-            current_page: null,
-            last_page: null,
-            path: null,
-            from: null,
-            to: null,
-            total: null,
+
+        const processes = ref([]);
+        const convocatories = ref([]);
+        
+        const process = ref({
+            process_id: "",
+            convocatory_id: 0,
         });
 
         const constancy = ref({
@@ -352,10 +353,8 @@ export default {
 
         const constancies = ref([]);
 
-        const searchData = ref(null);
         const query = ref("");
         const errors = ref([]);
-        const condition = ref(null); /* 1: edit; 2: save; 3: search */
         const formContainer = ref(null);
         const tableContainer = ref(null);
         const $loading = useLoading();
@@ -371,7 +370,7 @@ export default {
 
         onMounted(() => {
             getModelConstancies();
-            getData();
+            getProcesses();
             thisModal = new Modal(evaluationFormulaModal.value);
             mConstancy = new Modal(constancyModal.value);
             rConstancy = new Modal(reportConstancyModal.value);
@@ -397,6 +396,13 @@ export default {
                 },
             });
         };
+
+        const cutLengthString = (text) => {
+            if (text.length > 40) {
+                return text.substring(0, 40) + '...';
+            }
+            return text;
+        }
 
         const dateFormat = (date, format) => {
             return moment(date).format(format);
@@ -478,12 +484,45 @@ export default {
             });
         };
 
+        const getProcesses = () => {
+            convocatories.value = [];
+            process.value.convocatory_id = 0;
+            axios.get("/opening/processes/getAllDataForSelect")
+                .then((response) => {
+                    processes.value = response.data;
+                    if(processes.value.length){
+                        process.value.process_id = processes.value[0].id;
+                        getConvocatories();
+                    }
+                }).catch((error) => {
+                    console.log(error);
+                    notyfError();
+                });
+        }
+
+        const getConvocatories = () => {
+            convocatories.value = [];
+            modalities.value = [];
+            process.value.convocatory_id = 0;
+            axios.post("/opening/convocatories/getDataEnableForProcess", {process_id: process.value.process_id})
+                .then((response) => {
+                    convocatories.value = response.data;
+                    let total = convocatories.value.length;
+                    if(total){
+                        process.value.convocatory_id = convocatories.value[total - 1].id;
+                        getData();
+                    }
+                }).catch((error) => {
+                    console.log(error);
+                    notyfError();
+                });
+        }
+
         const getData = () => {
             const loader = loading(false, tableContainer.value);
-            axios.get("/evaluations/modalities/getalldata?page=" + pagination.value.current_page)
+            axios.post("/evaluations/modalities/getalldata", {convocatory_id: process.value.convocatory_id})
                 .then((response) => {
-                    modalities.value = response.data.data;
-                    updatePagination(response.data);
+                    modalities.value = response.data;
                     loader.hide();
                 }).catch((error) => {
                     console.log(error);
@@ -499,32 +538,6 @@ export default {
                 }).catch((error) => {
                     console.log(error);
                     notyfError();
-                });
-        };
-
-        const updatePagination = (res) => {
-            let data = {
-                current_page: res.current_page,
-                last_page: res.last_page,
-                path: res.path,
-                from: res.from,
-                to: res.to,
-                total: res.total,
-            };
-
-            pagination.value = data;
-        };
-
-        const search = () => {
-            const loader = loading(false, tableContainer.value);
-            axios.post("/evaluation/exam-types/search", {name: searchData.value})
-                .then((response) => {
-                    modalities.value = response.data.data;
-                    updatePagination(response.data);
-                    loader.hide();
-                }).catch((error) => {
-                    notyfError();
-                    loader.hide();
                 });
         };
 
@@ -560,55 +573,26 @@ export default {
                 });
         };
 
-        const destroy = (id) => {
-            Swal.fire({
-                title: "Seguro que desea eliminar?",
-                text: "No podrás revertir esto!",
-                icon: "warning",
-                showCancelButton: true,
-                showConfirmButton: true,
-                cancelButtonColor: "#909497",
-                cancelButtonText: "Cancelar",
-                confirmButtonColor: "#E74C3C",
-                confirmButtonText: "Confirmar",
-                reverseButtons: true,
-            }).then((result) => {
-                if (result.value) {
-                    const loader = loading(false, tableContainer.value);
-                    axios
-                        .delete("/evaluation/exam-types/" + id)
-                        .then((response) => {
-                            clear();
-                            getData();
-                            notyfSuccess(response.data.message);
-                            loader.hide();
-                        })
-                        .catch((error) => {
-                            notyfError();
-                            loader.hide();
-                        });
-                }
-            });
-        };
-
         return {
             bgBadge,
             mConstancy,
             rConstancy,
             constancies,
+            processes,
+            convocatories,
+            process,
             constancy,
             constancyModal,
             modalities,
-            searchData,
-            pagination,
             query,
             errors,
-            condition,
             formContainer,
             tableContainer,
             descriptionEvaluationFormula,
             evaluationFormulaModal,
             reportConstancyModal,
+            getConvocatories,
+            cutLengthString,
             showEvaluationFormula,
             showConstancyModal,
             showReportConstancyModal,
@@ -617,8 +601,6 @@ export default {
             store,
             update,
             getData,
-            search,
-            destroy,
         };
     },
 };

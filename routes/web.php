@@ -679,7 +679,7 @@ Route::group(['middleware' => ['auth']], function () {
 
     //EVALUATION FINAL
     Route::get('/evaluations/modalities', [EvaluationModalityController::class, 'index'])->name('evaluation.modality.index');
-    Route::get('/evaluations/modalities/getalldata', [EvaluationModalityController::class, 'getAllData']);
+    Route::post('/evaluations/modalities/getalldata', [EvaluationModalityController::class, 'getAllData']);
     Route::get('/evaluations/modalities/{cm_id}/getresults', [EvaluationModalityController::class, 'getResults']);
     Route::get('/evaluations/modalities/{cm_id}/manage', [EvaluationModalityController::class, 'manage'])->name('evaluation.modality.manage');
     Route::post('/evaluations/modalities', [EvaluationModalityController::class, 'store']);

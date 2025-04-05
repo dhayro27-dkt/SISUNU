@@ -183,7 +183,6 @@ class StatisticsController extends Controller
                                         }])
                                         ->whereRelation('simulacrum_places.simulacrum', 'convocatory_id', $convocatory_id)
                                         ->whereRelation('simulacrum_places.simulacrum_enrollments', 'deleted_at', NULL)
-                                        ->whereRelation('simulacrum_places.simulacrum_enrollments.deposits', 'deleted_at', NULL)
                                         ->get();
         
         $result = $placesWithDepositTotal->map(function ($place) {

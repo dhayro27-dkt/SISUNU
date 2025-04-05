@@ -225,7 +225,9 @@ class EnrollmentFormController extends Controller
 
     public function enrollment($code)
     {
-      $enrollment = Enrollment::where('code', $code)->first();
+      $enrollment = Enrollment::with('convocatory_modality_place', 'convocatory_modality_vacancy')
+                                ->where('code', $code)
+                                ->first();
       
       if(!$enrollment) abort(404);
       
@@ -268,6 +270,8 @@ class EnrollmentFormController extends Controller
       ])
       ->where('code', $code)
       ->first();
+
+      if(!$this->verifyData($enrollment)) abort(500);
 
       if($enrollment->state === Enrollment::PREINSCRITO) abort(404);
 

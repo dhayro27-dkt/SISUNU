@@ -24,19 +24,24 @@ class ConvocatoryModalityVacancyController extends Controller
                                     ->orderBy('headquarter_id')
                                     ->orderBy('career_id')
                                     ->get();
+        
         $data = [];
 
         $headquarter_id = 0;
         $count = 0;
 
         $convocatoryState = $convocatory_modality->convocatory->state;
+        $total = 0;
 
         foreach($vacancies as $v){
             if($v->total) {
+
+                $total = $v->redistributed_total ? $v->redistributed_total : $v->total;
+
                 if($headquarter_id === $v->headquarter_id){
                     $data[$headquarter_id]['careers'][$v->career_id] = array(
                         'id' => null,
-                        'max' => $convocatoryState ? $v->total : $v->total,
+                        'max' => $convocatoryState ? $total : $total,
                         'total' => 0,
                         'edit' => false,
                         'process_id' => $v->process_id,
@@ -62,7 +67,7 @@ class ConvocatoryModalityVacancyController extends Controller
 
                     $data[$headquarter_id]['careers'][$v->career_id] = array(
                         'id' => null,
-                        'max' => $v->total,
+                        'max' => $total,
                         'total' => 0,
                         'edit' => false,
                         'process_id' => $v->process_id,

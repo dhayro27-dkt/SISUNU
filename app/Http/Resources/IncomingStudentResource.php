@@ -24,17 +24,18 @@ class IncomingStudentResource extends JsonResource
             $person = $enrollment->student->person;
         }
 
+        $enrollment_id = $this->enrollment_id ? $this->enrollment_id : $this->cepreunu_enrollment_id;
         
         $convocatory_modality = $enrollment->convocatory_modality_vacancy->convocatory_modality;
         $convocatory_modality_vacancy = $enrollment->convocatory_modality_vacancy;
 
         return [
-            'id' => $enrollment->id,
+            'id' => $enrollment_id,
             'convocatory_modality_id' => $convocatory_modality->id,
             'is_reserve' => $convocatory_modality->modality->is_reserve,
             'fsId' => $this->id,
             'photo_src' => $person->photo_src ? '/opening/photos/' . $person->id . '/show' : ($person->gender == 'M' ? '/img/man.png' : '/img/women.png'),
-            'file_url' => '/constancies/' . $convocatory_modality->id . '/' . $enrollment->id . '/one-entrance',
+            'file_url' => '/constancies/' . $convocatory_modality->id . '/' . $enrollment_id . '/one-entrance',
             'identification_document' => $person->document_type->abbreviation . " N° " . $person->document_number,
             'fullname' => $person->first_surname . " " . $person->second_surname . " " . $person->name,
             'contact' => $person->cellphone . " / " . $person->phone,

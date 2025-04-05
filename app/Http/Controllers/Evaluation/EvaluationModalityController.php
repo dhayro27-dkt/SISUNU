@@ -24,14 +24,15 @@ class EvaluationModalityController extends Controller
         return view('pages.evaluations.modalities.index');
     }
 
-    public function getAllData()
+    public function getAllData(Request $request)
     {
         $now = Carbon::now()->format('Y-m-d');
         $modalities = ConvocatoryModality::with('convocatory.process', 'modality', 'evaluation_formula', 'exam_places', 'certificate_modality')
                                         ->withCount('final_scores')
+                                        ->where('convocatory_id', $request->convocatory_id)
                                         ->where('exam_date', '<=', $now)
                                         ->orderBy('exam_date', 'desc')
-                                        ->paginate();
+                                        ->get();
         return response()->json($modalities, 200);
     }
 

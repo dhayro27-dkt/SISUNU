@@ -33,7 +33,7 @@ class StatisticCompetenceController extends Controller
                             ->join('final_scores as fs', 'ec.final_score_id', '=', 'fs.id')
                             ->join('enrollments as e', 'fs.enrollment_id', '=', 'e.id')
                             ->join('postulants as post', 'e.postulant_id', '=', 'post.id')
-                            ->join('people as p', 'e.postulant_id', '=', 'p.id')
+                            ->join('people as p', 'post.person_id', '=', 'p.id')
                             ->join('document_types as dt', 'p.document_type_id', '=', 'dt.id')
                             ->join('convocatory_modality_vacancies as cmv', 'e.convocatory_modality_vacancy_id', '=', 'cmv.id')
                             ->join('convocatory_modalities as cm', 'cmv.convocatory_modality_id', '=', 'cm.id')
@@ -98,7 +98,7 @@ class StatisticCompetenceController extends Controller
                         ->join('final_scores as fs', 'ec.final_score_id', '=', 'fs.id')
                         ->join('enrollments as e', 'fs.enrollment_id', '=', 'e.id')
                         ->join('postulants as post', 'e.postulant_id', '=', 'post.id')
-                        ->join('people as p', 'e.postulant_id', '=', 'p.id')
+                        ->join('people as p', 'post.person_id', '=', 'p.id')
                         ->join('document_types as dt', 'p.document_type_id', '=', 'dt.id')
                         ->join('convocatory_modality_vacancies as cmv', 'e.convocatory_modality_vacancy_id', '=', 'cmv.id')
                         ->join('convocatory_modalities as cm', 'cmv.convocatory_modality_id', '=', 'cm.id')
@@ -115,6 +115,8 @@ class StatisticCompetenceController extends Controller
                         ->orderBy('p.name')
                         ->orderBy('ec.id')
                         ->get();
+
+        if(!count($dataGeneral)) return response()->json(["message" => "No se encontró registro de competencias", 'error' => 404]);
 
         $data = $this->getElementsForCompetence($dataGeneral);
         $process_name = Str::slug($process->name);
