@@ -36,6 +36,9 @@ class PostulantPreEnrollmentController extends Controller
     {
         $date = Carbon::now()->format('Y-m-d H:i:s');
         $convocatory = Convocatory::with('process')->where('start_date', '<=', $date)->where('end_date', '>=', $date)->orderBy('id', 'DESC')->first();
+        
+        if(!$convocatory) abort(404);
+
         return view('pages.preenrollments.index', compact('convocatory'));
     }
 

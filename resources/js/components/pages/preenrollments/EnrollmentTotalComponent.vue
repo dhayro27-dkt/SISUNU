@@ -1,5 +1,5 @@
 <template>
-    <a class="nav-icon" href="/preenrollments/postulants" id="alertsDropdown">
+    <a class="nav-icon" href="/preenrollments/postulants" id="alertsDropdown" v-if="total_preenrollments">
         <div class="position-relative">
             <i class="align-middle" data-feather="bell"></i>
             <span class="indicator" v-if="total_preenrollments">{{ total_preenrollments }}</span>
