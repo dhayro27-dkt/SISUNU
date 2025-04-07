@@ -188,10 +188,10 @@ class ConvocatoryStatisticController extends Controller
 
 
             $totales[$cm->id] = [
-                'vacancy_total' => $dataVacancy[$cm->id]->vacancy_total,
-                'vacancy_available' => $dataVacancy[$cm->id]->vacancy_available,
-                'vacancy_cover' => $dataVacancy[$cm->id]->vacancy_cover,
-                'vacancy_tie' => $dataVacancy[$cm->id]->vacancy_tie,
+                'vacancy_total' => isset($dataVacancy[$cm->id]) ? $dataVacancy[$cm->id]->vacancy_total : 0,
+                'vacancy_available' => isset($dataVacancy[$cm->id]) ? $dataVacancy[$cm->id]->vacancy_available : 0,
+                'vacancy_cover' => isset($dataVacancy[$cm->id]) ? $dataVacancy[$cm->id]->vacancy_cover : 0,
+                'vacancy_tie' => isset($dataVacancy[$cm->id]) ? $dataVacancy[$cm->id]->vacancy_tie : 0,
                 'applicants_total' => isset($totalApplicantsForCM[$cm->id]) ? $totalApplicantsForCM[$cm->id] : 0,
                 'vacancy_dropouts_quitters' => isset($totalDataDropoutsQuitters[$cm->id]) ? $totalDataDropoutsQuitters[$cm->id] : 0
             ];
