@@ -479,6 +479,20 @@ class InscriptionController extends Controller
                                             ->where('payment_type_id', $payment_type_id)
                                             ->first();
 
+        $convocatory_id = $convocatory->convocatory_id;
+        $amountRequired = $payment_type->amount;
+
+        if($convocatory_id){
+            $enrollment_person = Enrollment::whereRelation("convocatory_modality_vacancy.convocatory_modality", 'convocatory_id', $convocatory_id)
+                                            ->whereHas('postulant.person', function ($query) use ($document_type_id, $document_number) {
+                                                $query->where('document_type_id', $document_type_id)
+                                                    ->where('document_number', $document_number);
+                                            })
+                                            ->first();
+
+            if($enrollment_person) $amountRequired = $payment_type->amount_by_registered;
+        }
+
         // ===================== VERIFICANDO SI EL POSTULANTE HA SIDO SANCIONADO ===================
         $nowDate = $now->format('Y-m-d');
         $sanctioned_person = SanctionedPerson::where(function ($query) use ($nowDate) {
@@ -571,8 +585,6 @@ class InscriptionController extends Controller
                                                 ], 403);
         }
         // ========================= FIN DE VERIFICACIÓN DE DATOS EN PETICIONARIOS ==============================
-
-        $amountRequired = $payment_type->amount;
 
         $deposits = Deposit::whereRelation('payment_concept', 'type', 1)
                             ->where('document_type_id', $document_type_id)
