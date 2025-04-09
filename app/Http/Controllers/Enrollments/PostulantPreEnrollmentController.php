@@ -269,7 +269,19 @@ class PostulantPreEnrollmentController extends Controller
         $document_type_id = $enrollment->postulant->person->document_type_id;
         $document_number = $enrollment->postulant->person->document_number;
 
-        $convocatoryEnrollment = Enrollment::whereHas('postulant.person', function($q) use ($document_type_id, $document_number){
+        $now = Carbon::now();
+        $date = $now->format('Y-m-d H:i:s');
+
+        $convocatory = Convocatory::with('process')
+                        ->where('start_date', '<=', $date)
+                        ->where('end_date', '>=', $date)
+                        ->orderBy('id', 'DESC')
+                        ->first();
+
+        if(!$convocatory) abort(404);
+
+        $convocatoryEnrollment = Enrollment::whereRelation('convocatory_modality_vacancy.convocatory_modality', 'convocatory_id', $convocatory->id)
+                                ->whereHas('postulant.person', function($q) use ($document_type_id, $document_number){
                                     $q->where('document_type_id', $document_type_id)
                                         ->where('document_number', $document_number);
                                 })->where('state', Enrollment::INSCRITO)
