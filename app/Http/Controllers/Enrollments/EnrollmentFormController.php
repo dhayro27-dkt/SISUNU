@@ -271,7 +271,16 @@ class EnrollmentFormController extends Controller
       ->where('code', $code)
       ->first();
 
-      if(!$this->verifyData($enrollment)) abort(500);
+
+if(!$this->verifyData($enrollment)) {
+    dd('El error es porque verifyData está devolviendo false');
+}
+  // Si el código UUID no existe en la base de datos
+  if(!$enrollment) abort(404, 'Inscripción no encontrada');
+  
+  // Si los datos no coinciden
+  if(!$this->verifyData($enrollment)) abort(500, 'Error de consistencia en los datos de la inscripción');
+
 
       if($enrollment->state === Enrollment::PREINSCRITO) abort(404);
 
@@ -325,17 +334,47 @@ class EnrollmentFormController extends Controller
       return $pdf::Output($person->document_number . ' - Ficha de Inscripción.pdf', 'I');
     }
 
+    // function verifyData($enrollment)
+    // {
+    //   if($enrollment->convocatory_modality_id != $enrollment->convocatory_modality_place->convocatory_modality_id){
+    //     return false;
+    //   }
+
+    //   if($enrollment->convocatory_modality_id != $enrollment->convocatory_modality_vacancy->convocatory_modality_id){
+    //     return false;
+    //   }
+
+    //   return true;
+    // }
+
     function verifyData($enrollment)
     {
-      if($enrollment->convocatory_modality_id != $enrollment->convocatory_modality_place->convocatory_modality_id){
-        return false;
-      }
-
-      if($enrollment->convocatory_modality_id != $enrollment->convocatory_modality_vacancy->convocatory_modality_id){
-        return false;
-      }
-
-      return true;
+        // 1. Verificar si la inscripción vino vacía
+        if (!$enrollment) {
+            dd('Fallo 1: No se encontró la inscripción con ese código en la base de datos.');
+        }
+    
+        // 2. Verificar si hay un desajuste en el lugar de examen
+        if ($enrollment->convocatory_modality_place) {
+            if ($enrollment->convocatory_modality_id != $enrollment->convocatory_modality_place->convocatory_modality_id) {
+                dd(
+                    'Fallo 2 (Lugar): El ID de la inscripción es ' . $enrollment->convocatory_modality_id . 
+                    ', pero el ID en el lugar de examen es ' . $enrollment->convocatory_modality_place->convocatory_modality_id
+                );
+            }
+        }
+    
+        // 3. Verificar si hay un desajuste en la vacante
+        if ($enrollment->convocatory_modality_vacancy) {
+            if ($enrollment->convocatory_modality_id != $enrollment->convocatory_modality_vacancy->convocatory_modality_id) {
+                dd(
+                    'Fallo 3 (Vacante): El ID de la inscripción es ' . $enrollment->convocatory_modality_id . 
+                    ', pero el ID en la vacante es ' . $enrollment->convocatory_modality_vacancy->convocatory_modality_id
+                );
+            }
+        }
+    
+        return true;
     }
 
     /**
